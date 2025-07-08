@@ -1,5 +1,5 @@
 <template>
-  <div class="flex justify-between mt-3">
+  <div class="flex justify-between">
     <div>
       <h5 class="text-base">
         {{ title }}
@@ -9,26 +9,48 @@
       </p>
     </div>
 
-    <div class="flex gap-2">
+    <div class="flex gap-2 mt-1">
       <slot name="prepend-button" />
 
-      <v-btn
-        color="green-darken-2"
-        prepend-icon="mdi-content-save"
-        elevation="0"
-        @click="handleSaveClick"
-      >
-        Save
-      </v-btn>
+      <template v-if="type == 'form'">
+        <v-btn
+          color="green-darken-2"
+          prepend-icon="mdi-content-save"
+          elevation="0"
+          @click="handleSaveClick"
+        >
+          Save
+        </v-btn>
+
+        <v-btn
+          color="grey-darken-1"
+          prepend-icon="mdi-refresh"
+          elevation="0"
+          :to="backToListPage"
+        >
+          Cancel
+        </v-btn>
+      </template>
+
+      <!-- <template v-if="type == 'list'"> -->
+      <!-- <v-btn color="grey-lighten-2" prepend-icon="mdi-magnify" elevation="0" @click="handleSearch">
+          Search
+        </v-btn>
+
+        <v-btn color="grey-darken-1" prepend-icon="mdi-refresh" elevation="0" @click="handleClear">
+          Clear
+        </v-btn> -->
 
       <v-btn
-        color="grey-darken-1"
-        prepend-icon="mdi-refresh"
+        v-if="createPage"
+        color="blue-darken-3"
+        prepend-icon="mdi-plus"
         elevation="0"
-        @click="handleCancelClick"
+        :to="createPage"
       >
-        Cancel
+        Create
       </v-btn>
+      <!-- </template> -->
 
       <slot name="append-button" />
     </div>
@@ -36,8 +58,9 @@
 </template>
 
 <script setup lang="ts">
+const route = useRoute()
 const emit = defineEmits<{
-  (e: 'onSave' | 'onCancel'): void
+  (e: 'onSave' | 'onCancel' | 'onSearch' | 'onClear'): void
 }>()
 
 defineProps({
@@ -46,6 +69,14 @@ defineProps({
     default: '',
   },
   subtitle: {
+    type: String as PropType<string>,
+    default: '',
+  },
+  type: {
+    type: String as PropType<string>,
+    default: 'form',
+  },
+  createPage: {
     type: String as PropType<string>,
     default: '',
   },
@@ -59,11 +90,33 @@ function handleSaveClick(e: MouseEvent) {
   emit('onSave')
 }
 
-function handleCancelClick(e: MouseEvent) {
-  e.stopPropagation()
+const backToListPage = computed(() => {
+  // get route path and remove /create
 
-  console.log('Cancel clicked')
+  return route.path.split('/create')[0]
+})
 
-  emit('onCancel')
-}
+// const handleClear = (e: MouseEvent) => {
+//   e.stopPropagation()
+
+//   console.log('Clear clicked')
+
+//   emit('onClear')
+// }
+
+// const handleSearch = (e: MouseEvent) => {
+//   e.stopPropagation()
+
+//   console.log('Search clicked')
+
+//   emit('onSearch')
+// }
+
+// function handleCancelClick(e: MouseEvent) {
+//   e.stopPropagation()
+
+//   console.log('Cancel clicked')
+
+//   emit('onCancel')
+// }
 </script>
