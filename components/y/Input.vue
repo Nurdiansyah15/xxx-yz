@@ -1,7 +1,7 @@
 <template>
   <v-text-field
     density="compact"
-    :label="label"
+    :label="compLabel"
     variant="outlined"
     :hide-details="hideDetails"
     :clearable="clearable"
@@ -11,7 +11,7 @@
 </template>
 
 <script lang="ts" setup>
-defineProps({
+const props = defineProps({
   label: {
     type: String as PropType<string>,
     default: null,
@@ -32,5 +32,17 @@ defineProps({
     type: Array as PropType<Array<string>>,
     default: undefined,
   },
+  required: {
+    type: Boolean as PropType<boolean>,
+    default: false,
+  },
+})
+
+const compLabel = computed(() => {
+  if (props.required || (props.rules?.length || 0) > 0) {
+    return `*${props.label}`
+  }
+
+  return props.label
 })
 </script>

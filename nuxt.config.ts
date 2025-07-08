@@ -17,6 +17,7 @@ export default defineNuxtConfig({
   },
   compatibilityDate: '2025-05-15',
   eslint: {
+    checker: true,
     config: {
       stylistic: true,
     },

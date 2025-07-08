@@ -1,7 +1,7 @@
 <template>
   <v-card
     variant="outlined"
-    class="mx-auto mt-3 border-2 !border-gray-300"
+    class="mx-auto border-2 !border-gray-300"
   >
     <template #title>
       <slot name="header">
@@ -29,7 +29,7 @@
 </template>
 
 <script setup lang="ts">
-defineProps({
+const props = defineProps({
   title: {
     type: String as PropType<string>,
     required: true,
@@ -38,7 +38,11 @@ defineProps({
     type: Boolean as PropType<boolean>,
     default: true,
   },
+  defaultShowContent: {
+    type: Boolean as PropType<boolean>,
+    default: true,
+  },
 })
 
-const showContent = ref(true)
+const showContent = ref(props.defaultShowContent)
 </script>

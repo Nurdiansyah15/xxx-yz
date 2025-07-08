@@ -4,5 +4,5 @@
         "titleBar.activeBackground": "#7E1826",
         "titleBar.activeForeground": "#FEFBFB"
     },
-     "eslint.useFlatConfig": true
+    "eslint.useFlatConfig": true
 }

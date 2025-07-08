@@ -73,6 +73,9 @@
           <v-list-item
             to="/master/company"
             color="primary"
+            :active="route.path.includes('/master')"
+            :exact="false"
+            active-class="v-list-item--active"
           >
             <template #prepend>
               <v-icon class="text-center ml-[-1px]">
@@ -103,6 +106,10 @@
     </v-main>
   </v-layout>
 </template>
+
+<script setup lang="ts">
+const route = useRoute()
+</script>
 
 <style scoped>
 .v-list-item--active {
