@@ -22,7 +22,10 @@
         </div>
       </slot>
     </template>
-    <v-card-text v-show="showContent">
+    <v-card-text
+      v-show="showContent"
+      class="!pb-2"
+    >
       <slot name="content" />
     </v-card-text>
   </v-card>

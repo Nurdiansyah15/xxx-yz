@@ -19,7 +19,7 @@
       />
     </v-radio-group>
     <p class="text-xs text-zinc-500 font-thin">
-      You can choose whether to use it or not.
+      {{ label || 'You can choose whether to use it or not.' }}
     </p>
   </div>
 </template>
@@ -29,6 +29,7 @@ import { ref, watch } from 'vue'
 
 const props = defineProps<{
   modelValue: boolean | null
+  label: string | null
 }>()
 
 const emit = defineEmits<{
