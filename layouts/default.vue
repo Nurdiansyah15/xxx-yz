@@ -1,6 +1,6 @@
 <template>
   <v-layout>
-    <global-toaster />
+    <toast-wrapper />
 
     <v-main>
       <v-app-bar color="primary">

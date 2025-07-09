@@ -21,16 +21,14 @@
               <y-col cols="2">
                 <y-date-picker label="Date" />
               </y-col>
-              <y-col>
+              <y-col cols="2">
                 <y-autocomplete
                   label="Work Place"
-                  :required="true"
                   :items="['KBN', 'Curug']"
                 />
               </y-col>
               <y-col cols="2">
                 <y-input
-                  type="number"
                   label="Search"
                 />
               </y-col>

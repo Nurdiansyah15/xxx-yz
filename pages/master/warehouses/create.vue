@@ -18,5 +18,6 @@ const toast = useToast()
 const onSave = () => {
   console.log('save')
   toast.success('Berhasil', 'Data berhasil disimpan.')
+  navigateTo('/master/warehouses')
 }
 </script>

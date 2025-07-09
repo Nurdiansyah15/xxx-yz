@@ -4,10 +4,10 @@
       <div
         class="px-3 py-1 rounded-t"
         :class="{
-          'bg-green-300': props.type === 'success',
-          'bg-red-300': props.type === 'error',
-          'bg-blue-300': props.type === 'info',
-          'bg-yellow-300': props.type === 'warning',
+          'bg-green-300': type === 'success',
+          'bg-red-300': type === 'error',
+          'bg-blue-300': type === 'info',
+          'bg-yellow-300': type === 'warning',
         }"
       >
         <div class="flex justify-between">
@@ -20,6 +20,9 @@
               class="rounded"
               src="https://cdn.vuetifyjs.com/images/parallax/material.jpg"
             />
+            <!-- <p>
+              <v-icon size="16" color="grey-darken-2">mdi-information-outline</v-icon>
+            </p> -->
             <p class="text-sm text-zinc-700 mt-1">
               {{ title }}
             </p>
@@ -39,10 +42,10 @@
       <div
         class="px-3 py-2 rounded-b"
         :class="{
-          'bg-green-600': props.type === 'success',
-          'bg-red-600': props.type === 'error',
-          'bg-blue-600': props.type === 'info',
-          'bg-yellow-600': props.type === 'warning',
+          'bg-green-600': type === 'success',
+          'bg-red-600': type === 'error',
+          'bg-blue-600': type === 'info',
+          'bg-yellow-600': type === 'warning',
         }"
       >
         <p
