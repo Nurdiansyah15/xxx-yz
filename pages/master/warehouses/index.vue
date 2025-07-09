@@ -89,7 +89,7 @@
 
       <v-col>
         <v-btn @click="save">
-          soqaw
+          toast
         </v-btn>
       </v-col>
     </v-row>
@@ -108,14 +108,20 @@ const toast = useToast()
 
 function save() {
   toast.success('Berhasil', 'Data berhasil disimpan.')
+  toast.info('Berhasil', 'Data berhasil disimpan.')
+  toast.warning('Berhasil', 'Data berhasil disimpan.')
+  toast.error('Berhasil', 'Data berhasil disimpan.')
+
+  toast.info('HTML', 'Data <strong>berhasil</strong> disimpan.', 'html')
+  toast.info('HTML', '<ul><li>qwe</li><li>asd</li></ul>', 'html')
 }
 
-function showCustom() {
-  toast.show({
-    title: 'Custom!',
-    message: 'Ini custom message',
-    type: 'info',
-    duration: 5000,
-  })
-}
+// function showCustom() {
+//   toast.show({
+//     title: 'Custom!',
+//     message: 'Ini custom message',
+//     type: 'info',
+//     duration: 5000,
+//   })
+// }
 </script>

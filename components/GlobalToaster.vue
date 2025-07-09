@@ -2,7 +2,7 @@
   <transition-group
     name="toast-stagger"
     tag="div"
-    class="fixed top-5 right-4 z-[9999] space-y-3"
+    class="fixed top-8 left-1/2 -translate-x-1/2 z-[9999] space-y-3 w-6/12 px-4"
   >
     <FloatingToast
       v-for="(toast, index) in store.toasts"
@@ -25,10 +25,10 @@ const store = useToastStore()
 }
 .toast-stagger-enter-from {
   opacity: 0;
-  transform: translateX(100%) scale(0.95);
+  transform: translateY(-20%) scale(0.95);
 }
 .toast-stagger-leave-to {
   opacity: 0;
-  transform: translateX(100%) scale(0.95);
+  transform: translateY(-20%) scale(0.95);
 }
 </style>

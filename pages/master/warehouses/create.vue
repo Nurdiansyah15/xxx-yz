@@ -13,7 +13,10 @@
 </template>
 
 <script lang="ts" setup>
+const toast = useToast()
+
 const onSave = () => {
   console.log('save')
+  toast.success('Berhasil', 'Data berhasil disimpan.')
 }
 </script>

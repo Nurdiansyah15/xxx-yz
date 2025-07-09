@@ -4,6 +4,7 @@ export interface Toast {
   message: string
   type?: 'success' | 'error' | 'info' | 'warning'
   duration?: number
+  variant?: 'text' | 'html'
 }
 
 export const useToastStore = defineStore('toast', () => {
@@ -12,7 +13,14 @@ export const useToastStore = defineStore('toast', () => {
 
   const show = (toast: Omit<Toast, 'id'>) => {
     const id = nextId++
-    toasts.value.push({ id, ...toast })
+
+    const toastData: Toast = {
+      id,
+      ...toast,
+      variant: toast.variant ?? 'text',
+    }
+
+    toasts.value.push(toastData)
 
     setTimeout(() => {
       remove(id)
