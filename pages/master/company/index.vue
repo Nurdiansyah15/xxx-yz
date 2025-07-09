@@ -155,7 +155,7 @@
               </div>
             </div>
 
-            <div class="mt-3">
+            <div class="mt-2">
               <template v-if="tabDetail === 'bank'">
                 <div
                   class="flex justify-between gap-2 transition-all ease-in-out duration-500"
@@ -173,7 +173,7 @@
                   </v-btn>
                 </div>
                 <y-table
-                  class="mt-3"
+                  class="mt-2"
                   :thead="['#', 'Bank Name', 'Number', 'Book Name', 'Currency', 'Swift Code', 'Action']"
                 >
                   <template #tbody>
@@ -201,7 +201,7 @@
                   </v-btn>
                 </div>
                 <y-table
-                  class="mt-3"
+                  class="mt-2"
                   :thead="['#', 'Branch Name', 'Address', 'City', 'Phone 1', 'Phone 2', 'Email', 'NPWP', 'President Name', 'President Mail', 'Website', 'Action']"
                 >
                   <template #tbody>

@@ -56,8 +56,7 @@
       <y-col cols="3">
         <y-autocomplete
           label="Workplace"
-          :items="[]"
-          :required="true"
+          :items="['CURUG', 'KBN']"
         />
       </y-col>
       <y-col cols="3">

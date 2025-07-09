@@ -1,12 +1,44 @@
 <template>
   <main>
+    <!-- <div class="flex flex-col mb-3 shadow">
+      <div class="bg-green-200 rounded-t px-3 py-1">
+        <div class="flex justify-between text-zinc-700">
+          <div class="flex justify-start gap-2">
+            <v-img
+              aspect-ratio="1/1"
+              cover
+              class="rounded"
+              width="20"
+              height="20"
+              src="https://cdn.vuetifyjs.com/images/parallax/material.jpg"
+            />
+            <p class="text-zinc-700">User registered successfully!</p>
+          </div>
+          <div>
+            <span class="text-xs mr-2 text-zinc-500 font-thin">Just now</span>
+            <button>
+              <v-icon
+                size="small"
+                class="text-zinc-500 hover:text-zinc700"
+              >
+                mdi-close
+              </v-icon>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="bg-green-700 text-white rounded-b px-3 py-2">
+        <p>The new user has been registered.</p>
+      </div>
+    </div> -->
+
     <y-master-tab />
 
     <y-breadcrumb
-      title="User List"
-      subtitle="List of users"
+      title="Customer List"
+      subtitle="List of customers"
       type="list"
-      create-page="/master/user/create"
+      create-page="/master/customers/create"
     />
 
     <v-row>
@@ -20,14 +52,8 @@
             <y-row>
               <y-col cols="2">
                 <y-autocomplete
-                  label="Role"
-                  :items="['admin', 'user', 'guest']"
-                />
-              </y-col>
-              <y-col cols="2">
-                <y-autocomplete
-                  label="Workplace"
-                  :items="['KBN', 'Curug']"
+                  label="Customer Type"
+                  :items="['Agent', 'Buyer']"
                 />
               </y-col>
               <y-col cols="2">
@@ -68,7 +94,7 @@
         class="mt-[-10px]"
       >
         <y-card
-          title="List Users"
+          title="List customers"
           :show-eye-icon="false"
         >
           <template #content>
@@ -98,13 +124,18 @@
 <script lang="ts" setup>
 const headers = ref([
   { title: 'Photo', key: 'photo' },
-  { title: 'Name', key: 'name' },
-  { title: 'Username', key: 'username' },
+  { title: 'Customer Name', key: 'name' },
+  { title: 'Short Name', key: 'short_name' },
+  { title: 'Company Name', key: 'email' },
+  { title: 'Address', key: 'role' },
+  { title: 'City', key: 'workplace' },
+  { title: 'Phone 1', key: 'phone_1' },
+  { title: 'Phone 2', key: 'phone_2' },
   { title: 'Email', key: 'email' },
-  { title: 'Role', key: 'role' },
-  { title: 'Registration Date', key: 'registration_date' },
-  { title: 'Expiration Date', key: 'expiration_date' },
-  { title: 'Workplace', key: 'workplace' },
+  { title: 'NPWP', key: 'npwp' },
+  { title: 'PIC Name', key: 'pic_name' },
+  { title: 'PIC Phone', key: 'pic_phone' },
+  { title: 'PIC Email', key: 'pic_mail' },
   { title: 'Is Active', key: 'is_active' },
 ])
 </script>

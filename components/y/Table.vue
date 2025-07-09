@@ -4,16 +4,16 @@
     :fixed-header="true"
   >
     <template v-if="thead.length > 0">
+      <!-- :class="{
+              'rounded-l': th === thead[0],
+              'rounded-r': th === thead[thead.length - 1],
+            }" -->
       <thead>
         <tr>
           <th
             v-for="th in thead"
             :key="th"
             class="!bg-blue-800 text-zinc-100"
-            :class="{
-              'rounded-l': th === thead[0],
-              'rounded-r': th === thead[thead.length - 1],
-            }"
           >
             {{ th }}
           </th>
