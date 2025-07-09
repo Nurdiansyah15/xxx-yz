@@ -1,5 +1,7 @@
 <template>
   <v-layout>
+    <global-toaster />
+
     <v-main>
       <v-app-bar color="primary">
         <v-app-bar-nav-icon variant="text" />

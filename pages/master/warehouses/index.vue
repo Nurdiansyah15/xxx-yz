@@ -86,6 +86,12 @@
           </template>
         </y-card>
       </v-col>
+
+      <v-col>
+        <v-btn @click="save">
+          soqaw
+        </v-btn>
+      </v-col>
     </v-row>
   </main>
 </template>
@@ -97,4 +103,19 @@ const headers = ref([
   { title: 'Exim Report', key: 'exim_report', sortable: false },
   { title: 'Is Active', key: 'is_active', sortable: false },
 ])
+
+const toast = useToast()
+
+function save() {
+  toast.success('Berhasil', 'Data berhasil disimpan.')
+}
+
+function showCustom() {
+  toast.show({
+    title: 'Custom!',
+    message: 'Ini custom message',
+    type: 'info',
+    duration: 5000,
+  })
+}
 </script>
