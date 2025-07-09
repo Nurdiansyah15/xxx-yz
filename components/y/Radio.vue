@@ -1,10 +1,12 @@
 <template>
-  <div>
+  <div class="flex flex-col gap-0 justify-start">
     <v-radio-group
       v-model="localValue"
       inline
       density="compact"
+      size="small"
       hide-details
+      class="mt-[-3px]"
     >
       <v-radio
         label="Yes"
@@ -19,7 +21,7 @@
       />
     </v-radio-group>
     <p class="text-xs text-zinc-500 font-thin">
-      {{ label || 'You can choose whether to use it or not.' }}
+      {{ label || 'Active or Inactive' }}
     </p>
   </div>
 </template>
@@ -27,10 +29,16 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
 
-const props = defineProps<{
-  modelValue: boolean | null
-  label: string | null
-}>()
+const props = defineProps({
+  label: {
+    type: String as PropType<string>,
+    default: null,
+  },
+  modelValue: {
+    type: Boolean as PropType<boolean>,
+    default: false,
+  },
+})
 
 const emit = defineEmits<{
   (e: 'update:modelValue', value: boolean | null): void
