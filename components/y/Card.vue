@@ -34,6 +34,8 @@
 <script setup lang="ts">
 const theme = useTheme()
 
+const emit = defineEmits(['showContentChange'])
+
 const props = defineProps({
   title: {
     type: String as PropType<string>,
@@ -50,4 +52,8 @@ const props = defineProps({
 })
 
 const showContent = ref(props.defaultShowContent)
+
+watch(() => showContent.value, (val) => {
+  emit('showContentChange', val)
+})
 </script>
