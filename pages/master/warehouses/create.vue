@@ -1,6 +1,6 @@
 <template>
   <main>
-    <y-master-tab />
+    <master-tab />
 
     <y-breadcrumb
       title="Register warehouse"
