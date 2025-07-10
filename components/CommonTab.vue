@@ -1,5 +1,5 @@
 <template>
-  <div class="bg-gray-200 rounded overflow-hidden border-b shadow-sm mb-2 mt-3">
+  <div class="bg-gray-200 dark:bg-gray-700 rounded overflow-hidden border-b dark:!border-zinc-500 shadow-sm mb-2 mt-3">
     <div class="grid grid-cols-8">
       <template
         v-for="(t, i) in tabs"
@@ -7,8 +7,8 @@
       >
         <div
           :class="{
-            'bg-blue-800 hover:bg-blue-700 text-white font-semibold': isActiveTab(t.path),
-            'hover:bg-gray-300 text-zinc-700': !isActiveTab(t.path),
+            'bg-blue-600 hover:bg-blue-700 dark:bg-blue-700 dark:hover:bg-blue-800 text-white font-semibold dark:!text-zinc-200': isActiveTab(t.path),
+            'hover:bg-gray-300 text-zinc-700 dark:text-zinc-200 dark:hover:bg-gray-600': !isActiveTab(t.path),
           }"
           class="border-b py-2 px-4 w-full text-center"
         >

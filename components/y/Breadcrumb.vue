@@ -4,7 +4,7 @@
       <h5 class="text-base">
         {{ title }}
       </h5>
-      <p class="text-sm text-zinc-500">
+      <p class="text-sm text-zinc-500 dark:text-zinc-400">
         {{ subtitle }}.
       </p>
     </div>

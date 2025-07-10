@@ -73,9 +73,10 @@
         >
           <template #content>
             <v-data-table-server
+              class="mb-2"
               density="compact"
               :header-props="{
-                class: '!bg-blue-800 !whitespace-nowrap text-zinc-100',
+                class: 'bg-blue-600 dark:bg-blue-700 !whitespace-nowrap text-zinc-100',
               }"
               :row-props="{
                 class: 'whitespace-nowrap',
@@ -96,6 +97,8 @@
 </template>
 
 <script lang="ts" setup>
+const navbarStore = useNavbarStore()
+
 const headers = ref([
   { title: 'Photo', key: 'photo' },
   { title: 'Name', key: 'name' },
@@ -107,4 +110,9 @@ const headers = ref([
   { title: 'Workplace', key: 'workplace' },
   { title: 'Is Active', key: 'is_active' },
 ])
+
+onMounted(() => {
+  navbarStore.title = 'Master Management'
+  navbarStore.subtitle = 'User'
+})
 </script>

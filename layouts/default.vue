@@ -28,9 +28,11 @@
           />
           <div class="flex flex-col gap-0">
             <p class="text-lg font-semibold">
-              Master Management
+              {{ navbarStore.title }}
             </p>
-            <span class="text-sm mt-[-2px] p-0">Company Profile</span>
+            <span class="text-sm mt-[-2px] p-0">
+              {{ navbarStore.subtitle }}
+            </span>
           </div>
         </v-toolbar-title>
         <!-- <v-toolbar-subtitle>Company Profile</v-toolbar-subtitle> -->
@@ -50,12 +52,13 @@
         <v-btn
           icon="mdi-theme-light-dark"
           variant="tonal"
+          @click="toggleTheme"
         />
       </v-app-bar>
 
       <v-navigation-drawer
         left
-        class="leftSidebar transition delay-75 ease-in-out"
+        class="transition delay-75 ease-in-out"
         elevation="0"
         rail
         expand-on-hover
@@ -68,10 +71,10 @@
           color="primary"
           :lines="false"
         >
-          <v-divider
-            :thickness="10"
+          <!-- <v-divider
+            :thickness="3"
             color="gray"
-          />
+          /> -->
 
           <v-list-item
             to="/"
@@ -87,10 +90,10 @@
             </v-list-item-title>
           </v-list-item>
 
-          <v-divider
-            :thickness="5"
+          <!-- <v-divider
+            :thickness="3"
             color="gray"
-          />
+          /> -->
 
           <v-list-subheader>
             <h5 class="text-xl font-semibold text-zinc-600 text-center">
@@ -121,10 +124,10 @@
             </h5>
           </v-list-subheader>
 
-          <v-divider
-            :thickness="5"
+          <!-- <v-divider
+            :thickness="3"
             color="gray"
-          />
+          /> -->
         </v-list>
       </v-navigation-drawer>
 
@@ -137,6 +140,33 @@
 
 <script setup lang="ts">
 const route = useRoute()
+const theme = useTheme()
+const navbarStore = useNavbarStore()
+
+function toggleTheme() {
+  const newTheme = theme.global.current.value.dark ? 'light' : 'dark'
+  theme.global.name.value = newTheme
+
+  document.documentElement.setAttribute('data-theme', newTheme)
+  localStorage.setItem('theme', newTheme)
+}
+
+onMounted(() => {
+  const savedTheme = localStorage.getItem('theme')
+
+  if (savedTheme === 'dark' || savedTheme === 'light') {
+    theme.global.name.value = savedTheme
+    document.documentElement.setAttribute('data-theme', savedTheme)
+  }
+  else {
+    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches
+    const defaultTheme = prefersDark ? 'dark' : 'light'
+
+    theme.global.name.value = defaultTheme
+    document.documentElement.setAttribute('data-theme', defaultTheme)
+    localStorage.setItem('theme', defaultTheme)
+  }
+})
 </script>
 
 <style scoped>
