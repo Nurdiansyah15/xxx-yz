@@ -1,4 +1,4 @@
-export interface Toast {
+type Toast = {
   id: number
   title: string
   message: string

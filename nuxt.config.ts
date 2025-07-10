@@ -1,5 +1,6 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
+
   modules: [
     '@pinia/nuxt',
     'pinia-plugin-persistedstate/nuxt',
@@ -10,7 +11,11 @@ export default defineNuxtConfig({
     'vuetify-nuxt-module',
     '@nuxtjs/tailwindcss',
   ],
-  devtools: { enabled: true },
+  devtools: { enabled: true }, runtimeConfig: {
+    public: {
+      baseApi: process.env.BASE_API_URL || 'http://localhost:3000',
+    },
+  },
   devServer: {
     host: '0.0.0.0',
     port: 5003,

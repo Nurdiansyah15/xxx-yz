@@ -1,6 +1,6 @@
 <template>
   <main>
-    <y-master-tab />
+    <master-tab />
 
     <y-breadcrumb
       title="Register User"
@@ -15,7 +15,7 @@
           class="mt-2"
         >
           <template #content>
-            <form-user />
+            <form-master-user />
           </template>
         </y-card>
       </v-col>

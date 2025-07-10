@@ -1,6 +1,6 @@
 <template>
   <main>
-    <y-master-tab />
+    <master-tab />
 
     <y-breadcrumb
       title="Company Profile"
@@ -112,12 +112,13 @@
         <y-card title="Detail Information">
           <template #content>
             <div
-              class="bg-gray-200 rounded flex items-center justify-start overflow-hidden border-b shadow-sm"
+              class="bg-gray-200 dark:bg-gray-700 rounded flex items-center justify-start overflow-hidden border-b dark:border-zinc-500 shadow-sm"
             >
               <div
-                class="py-2 px-4 w-auto text-zinc-700"
+                class="py-2 px-4 w-auto text-zinc-700 dark:text-zinc-200"
                 :class="{
-                  'bg-blue-800 text-white rounded-l': tabDetail === 'bank',
+                  'bg-blue-700 hover:bg-blue-600 dark:bg-blue-600 dark:hover:bg-blue-700 dark:text-zinc-200 text-white rounded-l': tabDetail === 'bank',
+                  'hover:bg-gray-300 dark:hover:bg-gray-600': tabDetail !== 'bank',
                 }"
               >
                 <button
@@ -128,9 +129,11 @@
                 </button>
               </div>
               <div
-                class="py-2 px-4 text-zinc-700 w-auto"
+                class="py-2 px-4 text-zinc-700 dark:text-zinc-200 w-auto"
                 :class="{
-                  'bg-blue-800 text-white': tabDetail === 'branch',
+                  'bg-blue-700 hover:bg-blue-600 dark:bg-blue-600 dark:hover:bg-blue-700 dark:text-zinc-200 text-white': tabDetail === 'branch',
+                  'hover:bg-gray-300 dark:hover:bg-gray-600': tabDetail !== 'branch',
+
                 }"
               >
                 <button
@@ -141,9 +144,10 @@
                 </button>
               </div>
               <div
-                class="py-2 px-4 text-zinc-700 w-auto"
+                class="py-2 px-4 text-zinc-700 dark:text-zinc-200 w-auto"
                 :class="{
-                  'bg-blue-800 text-white rounded-r': tabDetail === 'ceisa',
+                  'bg-blue-700 hover:bg-blue-600 dark:bg-blue-600 dark:hover:bg-blue-700 dark:text-zinc-200 text-white rounded-r': tabDetail === 'ceisa',
+                  'hover:bg-gray-300 dark:hover:bg-gray-600': tabDetail !== 'ceisa',
                 }"
               >
                 <button
@@ -160,20 +164,20 @@
                 <div
                   class="flex justify-between gap-2 transition-all ease-in-out duration-500"
                 >
-                  <h5 class="text-base text-zinc-600">
+                  <h5 class="text-base text-zinc-600 dark:text-zinc-300">
                     Bank Information
                   </h5>
                   <v-btn
                     prepend-icon="mdi-bank"
                     density="compact"
-                    color="grey-lighten-2"
+                    :color="theme.global.current.value.dark ? 'grey-darken-2' : 'grey-lighten-2'"
                     elevation="0"
                   >
                     Add Bank
                   </v-btn>
                 </div>
                 <y-table
-                  class="mt-2"
+                  class="mt-2 mb-3"
                   :thead="['#', 'Bank Name', 'Number', 'Book Name', 'Currency', 'Swift Code', 'Action']"
                 >
                   <template #tbody>
@@ -188,20 +192,21 @@
                 <div
                   class="flex justify-between gap-2 transition-all ease-in-out duration-500"
                 >
-                  <h5 class="text-base text-zinc-600">
+                  <h5 class="text-base text-zinc-600 dark:text-zinc-300">
                     Branch Information
                   </h5>
                   <v-btn
                     prepend-icon="mdi-source-branch-plus"
                     density="compact"
-                    color="grey-lighten-2"
+                    :color="theme.global.current.value.dark ? 'grey-darken-2' : 'grey-lighten-2'"
+
                     elevation="0"
                   >
                     Add Branch
                   </v-btn>
                 </div>
                 <y-table
-                  class="mt-2"
+                  class="mt-2 mb-3"
                   :thead="['#', 'Branch Name', 'Address', 'City', 'Phone 1', 'Phone 2', 'Email', 'NPWP', 'President Name', 'President Mail', 'Website', 'Action']"
                 >
                   <template #tbody>
@@ -214,7 +219,7 @@
 
               <template v-if="tabDetail === 'ceisa'">
                 <div>
-                  <h5 class="text-base mb-3 text-zinc-600">
+                  <h5 class="text-base mb-3 text-zinc-600 dark:text-zinc-300">
                     Ceisa Information
                   </h5>
 
@@ -259,7 +264,9 @@
 </template>
 
 <script setup lang="ts">
+const navbarStore = useNavbarStore()
 const tabDetail = ref<'bank' | 'branch' | 'ceisa'>('bank')
+const theme = useTheme()
 
 const companyName = ref<string>('')
 
@@ -270,4 +277,9 @@ function onSave() {
 function onCancel() {
   console.log('cancel')
 }
+
+onMounted(() => {
+  navbarStore.title = 'Master Management'
+  navbarStore.subtitle = 'Company Profile'
+})
 </script>

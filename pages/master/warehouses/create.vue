@@ -1,6 +1,6 @@
 <template>
   <main>
-    <y-master-tab />
+    <master-tab />
 
     <y-breadcrumb
       title="Register warehouse"
@@ -8,7 +8,7 @@
       @on-save="onSave"
     />
 
-    <form-warehouse />
+    <form-master-warehouse />
   </main>
 </template>
 

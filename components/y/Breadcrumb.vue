@@ -4,7 +4,7 @@
       <h5 class="text-base">
         {{ title }}
       </h5>
-      <p class="text-sm text-zinc-500">
+      <p class="text-sm text-zinc-500 dark:text-zinc-400">
         {{ subtitle }}.
       </p>
     </div>
@@ -26,7 +26,7 @@
           color="grey-darken-1"
           prepend-icon="mdi-refresh"
           elevation="0"
-          :to="backToListPage"
+          :to="backUrl || backToListPage"
         >
           Cancel
         </v-btn>
@@ -77,6 +77,10 @@ defineProps({
     default: 'form',
   },
   createPage: {
+    type: String as PropType<string>,
+    default: '',
+  },
+  backUrl: {
     type: String as PropType<string>,
     default: '',
   },

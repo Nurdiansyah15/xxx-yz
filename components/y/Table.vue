@@ -13,7 +13,7 @@
           <th
             v-for="th in thead"
             :key="th"
-            class="!bg-blue-800 text-zinc-100"
+            class="!bg-blue-700 dark:!bg-blue-600 text-zinc-100 dark:text-zinc-200"
           >
             {{ th }}
           </th>

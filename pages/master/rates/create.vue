@@ -1,6 +1,6 @@
 <template>
   <main>
-    <y-master-tab />
+    <master-tab />
 
     <y-breadcrumb
       title="Register exchange rate"
@@ -8,7 +8,7 @@
       @on-save="onSave"
     />
 
-    <form-exchange-rate />
+    <form-master-exchange-rate />
   </main>
 </template>
 

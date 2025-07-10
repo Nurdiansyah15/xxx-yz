@@ -32,7 +32,7 @@
       </div>
     </div> -->
 
-    <y-master-tab />
+    <master-tab />
 
     <y-breadcrumb
       title="Customer List"
