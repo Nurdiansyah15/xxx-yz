@@ -10,7 +10,7 @@
       @on-save="onSave"
     />
 
-    <form-currency />
+    <form-master-common-currency />
   </main>
 </template>
 

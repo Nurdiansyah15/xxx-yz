@@ -3,13 +3,39 @@
     <toast-wrapper />
 
     <v-main>
-      <v-app-bar color="primary">
-        <v-app-bar-nav-icon variant="text" />
+      <v-app-bar
+        color="primary"
+        elevation="1"
+        scroll-behavior="collapse hide elevate"
+        scroll-threshold="1000"
+      >
+        <!-- <v-app-bar-nav-icon>
+          <v-img
+            aspect-ratio="1/1"
+            cover
+            class="rounded"
+            src="https://cdn.vuetifyjs.com/images/parallax/material.jpg"
+          />
+        </v-app-bar-nav-icon> -->
 
-        <v-toolbar-title>Master Management</v-toolbar-title>
+        <v-toolbar-title class="!ml-3">
+          <v-img
+            aspect-ratio="1/1"
+            class="rounded-lg float-left ml-[-10px] mr-6"
+            :width="50"
+            :height="50"
+            src="https://cdn.vuetifyjs.com/images/parallax/material.jpg"
+          />
+          <div class="flex flex-col gap-0">
+            <p class="text-lg font-semibold">
+              Master Management
+            </p>
+            <span class="text-sm mt-[-2px] p-0">Company Profile</span>
+          </div>
+        </v-toolbar-title>
         <!-- <v-toolbar-subtitle>Company Profile</v-toolbar-subtitle> -->
 
-        <template v-if="$vuetify.display.mdAndUp">
+        <!-- <template v-if="$vuetify.display.mdAndUp">
           <v-btn
             icon="mdi-magnify"
             variant="text"
@@ -19,11 +45,11 @@
             icon="mdi-filter"
             variant="text"
           />
-        </template>
+        </template> -->
 
         <v-btn
-          icon="mdi-dots-vertical"
-          variant="text"
+          icon="mdi-theme-light-dark"
+          variant="tonal"
         />
       </v-app-bar>
 

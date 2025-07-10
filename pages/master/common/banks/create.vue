@@ -11,7 +11,7 @@
       @on-save="onSave"
     />
 
-    <form-bank />
+    <form-master-common-bank />
   </main>
 </template>
 

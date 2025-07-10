@@ -10,7 +10,7 @@
 
     <v-row>
       <v-col cols="12">
-        <form-customer />
+        <form-master-customer />
       </v-col>
     </v-row>
   </main>

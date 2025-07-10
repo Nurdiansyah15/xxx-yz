@@ -15,7 +15,7 @@
           class="mt-2"
         >
           <template #content>
-            <form-user />
+            <form-master-user />
           </template>
         </y-card>
       </v-col>

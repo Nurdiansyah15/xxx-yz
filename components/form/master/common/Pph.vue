@@ -3,7 +3,7 @@
     <v-row>
       <v-col cols="12">
         <y-card
-          title="Bank Information"
+          title="PPH Information"
           class="mt-2"
         >
           <template #content>
@@ -20,9 +20,9 @@
                 />
               </y-col>
               <y-col cols="2">
-                <y-input
-                  type="number"
+                <y-number-input
                   label="Sort"
+                  :min="1"
                 />
               </y-col>
               <y-col cols="3">

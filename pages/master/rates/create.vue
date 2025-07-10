@@ -8,7 +8,7 @@
       @on-save="onSave"
     />
 
-    <form-exchange-rate />
+    <form-master-exchange-rate />
   </main>
 </template>
 

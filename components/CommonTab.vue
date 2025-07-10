@@ -75,7 +75,7 @@ const tabs = ref<Tab[]>([
   },
   {
     name: 'Group',
-    path: '/master/common/Group',
+    path: '/master/common/groups',
   },
   {
     name: 'Sub Group',

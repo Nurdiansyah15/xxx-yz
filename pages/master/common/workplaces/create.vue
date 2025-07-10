@@ -10,7 +10,7 @@
       @on-save="onSave"
     />
 
-    <form-workplace />
+    <form-master-common-workplace />
   </main>
 </template>
 

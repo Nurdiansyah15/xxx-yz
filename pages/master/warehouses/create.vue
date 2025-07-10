@@ -8,7 +8,7 @@
       @on-save="onSave"
     />
 
-    <form-warehouse />
+    <form-master-warehouse />
   </main>
 </template>
 
