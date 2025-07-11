@@ -20,7 +20,7 @@
         color="blue-darken-3"
       />
     </v-radio-group>
-    <p class="text-xs text-zinc-500 font-thin">
+    <p class="text-xs text-zinc-500 font-thin dark:text-zinc-400">
       {{ label || 'Active or Inactive' }}
     </p>
   </div>

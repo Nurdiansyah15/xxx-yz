@@ -7,9 +7,9 @@
       >
         <div
           :class="[
-            'py-2 px-2 w-full text-center transition-colors duration-150',
+            'p-2 w-full text-center transition-colors duration-150 ease-in-out text-nowrap',
             route.path.includes(t.path)
-              ? 'bg-blue-600 hover:bg-blue-700 text-white font-semibold dark:!text-zinc-200'
+              ? 'bg-blue-600 hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600 text-white font-semibold dark:!text-zinc-200 text-sm'
               : 'hover:bg-gray-300 text-zinc-700 dark:text-zinc-200 dark:hover:bg-gray-600',
             i === 0 ? 'rounded-l' : '',
             i === tabs.length - 1 ? 'rounded-r' : '',
@@ -17,8 +17,10 @@
         >
           <nuxt-link
             :to="t.path"
-            class="hover:underline block"
-          >{{ t.name }}</nuxt-link>
+            class="hover:underline flex items-center justify-center text-center h-full w-full"
+          >
+            {{ t.name }}
+          </nuxt-link>
         </div>
       </template>
     </div>
@@ -60,6 +62,10 @@ const tabs = ref<Tab[]>([
   {
     name: 'Material',
     path: '/master/materials',
+  },
+  {
+    name: 'Product',
+    path: '/master/products',
   },
 ])
 </script>

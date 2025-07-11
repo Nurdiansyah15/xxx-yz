@@ -97,8 +97,6 @@
 </template>
 
 <script lang="ts" setup>
-const navbarStore = useNavbarStore()
-
 const headers = ref([
   { title: 'Photo', key: 'photo' },
   { title: 'Name', key: 'name' },
@@ -110,9 +108,4 @@ const headers = ref([
   { title: 'Workplace', key: 'workplace' },
   { title: 'Is Active', key: 'is_active' },
 ])
-
-onMounted(() => {
-  navbarStore.title = 'Master Management'
-  navbarStore.subtitle = 'User'
-})
 </script>

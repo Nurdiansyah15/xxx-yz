@@ -7,14 +7,14 @@
       >
         <div
           :class="{
-            'bg-blue-600 hover:bg-blue-700 dark:bg-blue-700 dark:hover:bg-blue-800 text-white font-semibold dark:!text-zinc-200': isActiveTab(t.path),
+            'bg-blue-600 hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600 text-white font-semibold dark:!text-zinc-200 text-sm': isActiveTab(t.path),
             'hover:bg-gray-300 text-zinc-700 dark:text-zinc-200 dark:hover:bg-gray-600': !isActiveTab(t.path),
           }"
           class="border-b py-2 px-4 w-full text-center"
         >
           <nuxt-link
             :to="t.path"
-            class="hover:underline block"
+            class="hover:underline flex items-center justify-center text-center h-full w-full text-nowrap"
           >{{ t.name }}</nuxt-link>
         </div>
       </template>

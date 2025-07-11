@@ -28,10 +28,10 @@
           />
           <div class="flex flex-col gap-0">
             <p class="text-lg font-semibold">
-              {{ navbarStore.title }}
+              {{ setNavbarTitleAndSubtitle.title }}
             </p>
             <span class="text-sm mt-[-2px] p-0">
-              {{ navbarStore.subtitle }}
+              {{ setNavbarTitleAndSubtitle.subtitle }}
             </span>
           </div>
         </v-toolbar-title>
@@ -85,7 +85,7 @@
                 mdi-gauge
               </v-icon>
             </template>
-            <v-list-item-title class="!text-sm">
+            <v-list-item-title class="!text-base">
               Dashboard
             </v-list-item-title>
           </v-list-item>
@@ -113,7 +113,7 @@
                 mdi-database
               </v-icon>
             </template>
-            <v-list-item-title class="!text-sm">
+            <v-list-item-title class="!text-base">
               Master Data
             </v-list-item-title>
           </v-list-item>
@@ -124,6 +124,23 @@
             </h5>
           </v-list-subheader>
 
+          <v-list-item
+            to="/master/company"
+            color="primary"
+            :active="route.path.includes('/quotation')"
+            :exact="false"
+            active-class="v-list-item--active"
+          >
+            <template #prepend>
+              <v-icon class="text-center ml-[-1px]">
+                mdi-quora
+              </v-icon>
+            </template>
+            <v-list-item-title class="!text-base">
+              Quotation
+            </v-list-item-title>
+          </v-list-item>
+
           <!-- <v-divider
             :thickness="3"
             color="gray"
@@ -131,7 +148,7 @@
         </v-list>
       </v-navigation-drawer>
 
-      <v-container fluid>
+      <v-container fluid height="90vh">
         <slot />
       </v-container>
     </v-main>
@@ -141,7 +158,6 @@
 <script setup lang="ts">
 const route = useRoute()
 const theme = useTheme()
-const navbarStore = useNavbarStore()
 
 function toggleTheme() {
   const newTheme = theme.global.current.value.dark ? 'light' : 'dark'
@@ -165,6 +181,65 @@ onMounted(() => {
     theme.global.name.value = defaultTheme
     document.documentElement.setAttribute('data-theme', defaultTheme)
     localStorage.setItem('theme', defaultTheme)
+  }
+})
+
+const pathMap = new Map<string, { title: string, subtitle: string }>([
+  ['master/company', { title: 'Master Data', subtitle: 'Company Profile' }],
+  ['master/users', { title: 'Master Data', subtitle: 'User' }],
+  ['master/customers', { title: 'Master Data', subtitle: 'Customer' }],
+  ['master/exchange-rates', { title: 'Master Data', subtitle: 'Exchange Rate' }],
+  ['master/rates', { title: 'Master Data', subtitle: 'Exchange Rate' }],
+  ['master/warehouses', { title: 'Master Data', subtitle: 'Warehouse' }],
+  ['master/materials', { title: 'Master Data', subtitle: 'Material' }],
+  ['master/products', { title: 'Master Data', subtitle: 'Products' }],
+  ['master/common', { title: 'Master Data', subtitle: 'Common • Bank' }],
+  ['master/common/banks', { title: 'Master Data', subtitle: 'Common • Bank' }],
+  ['master/common/currencies', { title: 'Master Data', subtitle: 'Common • Currency' }],
+  ['master/common/workplaces', { title: 'Master Data', subtitle: 'Common • Workplace' }],
+  ['master/common/units', { title: 'Master Data', subtitle: 'Common • Unit' }],
+  ['master/common/term-payments', { title: 'Master Data', subtitle: 'Common • Term of Payment' }],
+  ['master/common/shipping-to', { title: 'Master Data', subtitle: 'Common • Shipping To' }],
+  ['master/common/divisions', { title: 'Master Data', subtitle: 'Common • Division' }],
+  ['master/common/categories', { title: 'Master Data', subtitle: 'Common • Category' }],
+  ['master/common/groups', { title: 'Master Data', subtitle: 'Common • Group' }],
+  ['master/common/sub-groups', { title: 'Master Data', subtitle: 'Common • Sub Group' }],
+  ['master/common/order-types', { title: 'Master Data', subtitle: 'Common • Order Type' }],
+  ['master/common/io-types', { title: 'Master Data', subtitle: 'Common • I/O Type' }],
+  ['master/common/vats', { title: 'Master Data', subtitle: 'Common • VAT' }],
+  ['master/common/pph', { title: 'Master Data', subtitle: 'Common • PPH' }],
+  ['master/common/hs-codes', { title: 'Master Data', subtitle: 'Common • HS Code' }],
+  ['master/common/customer-types', { title: 'Master Data', subtitle: 'Common • Customer Type' }],
+  ['quotation', { title: 'Sales', subtitle: 'Quotation' }],
+])
+
+const setNavbarTitleAndSubtitle = computed(() => {
+  const currentPath = route.path
+
+  const isCreate = /\/create$/.test(currentPath)
+  const isEdit = /\/edit$/.test(currentPath) || /\/\d+\/edit$/.test(currentPath)
+
+  const normalizedPath = currentPath
+    .replace(/\/create$/, '')
+    .replace(/\/\d+\/edit$/, '')
+    .replace(/\/edit$/, '')
+    .replace(/\/\d+$/, '')
+    .replace(/^\//, '')
+
+  const suffix = isCreate ? ' • Create' : isEdit ? ' • Edit' : ''
+
+  const matched = pathMap.get(normalizedPath)
+
+  if (matched) {
+    return {
+      title: matched.title,
+      subtitle: matched.subtitle + suffix,
+    }
+  }
+
+  return {
+    title: 'Dashboard',
+    subtitle: (normalizedPath || 'Dashboard') + suffix,
   }
 })
 </script>

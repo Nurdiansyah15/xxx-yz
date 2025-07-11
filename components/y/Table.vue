@@ -1,6 +1,8 @@
 <template>
   <v-table
     density="compact"
+    class="rounded"
+    hover
     :fixed-header="true"
   >
     <template v-if="thead.length > 0">

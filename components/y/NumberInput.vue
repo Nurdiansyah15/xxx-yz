@@ -2,7 +2,7 @@
   <v-number-input
     :reverse="false"
     control-variant="default"
-    :label="label"
+    :label="compLabel"
     :hide-input="false"
     :inset="false"
     variant="outlined"
@@ -10,18 +10,19 @@
     :min="min"
     :rules="rules"
     :hide-details="hideDetails"
+    :size="size"
   />
 </template>
 
 <script lang="ts" setup>
-defineProps({
+const props = defineProps({
   label: {
     type: String as PropType<string>,
-    default: null,
+    default: undefined,
   },
   placeholder: {
     type: String as PropType<string>,
-    default: null,
+    default: undefined,
   },
   clearable: {
     type: Boolean as PropType<boolean>,
@@ -43,5 +44,19 @@ defineProps({
     type: Array as PropType<string[]>,
     default: undefined,
   },
+  size: {
+    type: String as PropType<string>,
+    default: undefined,
+  },
+})
+
+const compLabel = computed(() => {
+  if (!props.label && !props.placeholder) return ''
+
+  if (props.required || (props.rules?.length || 0) > 0) {
+    return `*${props.label}`
+  }
+
+  return props.label
 })
 </script>
