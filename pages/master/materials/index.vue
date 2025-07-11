@@ -162,7 +162,6 @@
 </template>
 
 <script lang="ts" setup>
-const navbarStore = useNavbarStore()
 const showFilterCard = ref(false)
 
 const headers = ref([
@@ -185,11 +184,6 @@ const headers = ref([
   { title: 'Currency', key: 'email', sortable: false },
   { title: 'Is Active', key: 'is_active', sortable: false },
 ])
-
-onMounted(() => {
-  navbarStore.title = 'Master Management'
-  navbarStore.subtitle = 'Material'
-})
 
 const handleFilterShowContentChange = (value: boolean) => {
   console.log('handleFilterShowContentChange', value)

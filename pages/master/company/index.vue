@@ -264,7 +264,6 @@
 </template>
 
 <script setup lang="ts">
-const navbarStore = useNavbarStore()
 const tabDetail = ref<'bank' | 'branch' | 'ceisa'>('bank')
 const theme = useTheme()
 
@@ -277,9 +276,4 @@ function onSave() {
 function onCancel() {
   console.log('cancel')
 }
-
-onMounted(() => {
-  navbarStore.title = 'Master Management'
-  navbarStore.subtitle = 'Company Profile'
-})
 </script>
