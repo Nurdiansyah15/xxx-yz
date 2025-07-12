@@ -16,6 +16,7 @@
           ]"
         >
           <nuxt-link
+            prefetch-on="interaction"
             :to="t.path"
             class="hover:underline flex items-center justify-center text-center h-full w-full"
           >

@@ -8,21 +8,27 @@
         >
           <template #content>
             <y-row>
-              <y-col cols="3">
+              <y-col cols="2">
+                <y-autocomplete
+                  label="Currency"
+                  :required="true"
+                  :items="['IDR', 'USD']"
+                />
+              </y-col>
+              <y-col cols="2">
                 <y-date-picker
                   label="Date"
                   :required="true"
                 />
               </y-col>
-
-              <y-col cols="3">
+              <y-col cols="2">
                 <y-input
                   type="number"
                   label="Rate"
                   :required="true"
                 />
               </y-col>
-              <y-col cols="3">
+              <y-col cols="2">
                 <y-radio
                   v-model="isActive"
                   :required="true"

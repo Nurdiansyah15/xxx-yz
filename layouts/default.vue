@@ -125,7 +125,7 @@
           </v-list-subheader>
 
           <v-list-item
-            to="/master/company"
+            to="/quotations"
             color="primary"
             :active="route.path.includes('/quotation')"
             :exact="false"
@@ -148,7 +148,10 @@
         </v-list>
       </v-navigation-drawer>
 
-      <v-container fluid height="90vh">
+      <v-container
+        fluid
+        height="90vh"
+      >
         <slot />
       </v-container>
     </v-main>

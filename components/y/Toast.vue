@@ -4,10 +4,10 @@
       <div
         class="px-3 py-1 rounded-t"
         :class="{
-          'bg-green-300': type === 'success',
-          'bg-red-300': type === 'error',
-          'bg-blue-300': type === 'info',
-          'bg-yellow-300': type === 'warning',
+          'bg-green-300 dark:bg-green-300': type === 'success',
+          'bg-red-300 dark:bg-red-300': type === 'error',
+          'bg-blue-300 dark:bg-blue-300': type === 'info',
+          'bg-yellow-300 dark:bg-yellow-300': type === 'warning',
         }"
       >
         <div class="flex justify-between">
@@ -42,10 +42,10 @@
       <div
         class="px-3 py-2 rounded-b"
         :class="{
-          'bg-green-600': type === 'success',
-          'bg-red-600': type === 'error',
-          'bg-blue-600': type === 'info',
-          'bg-yellow-600': type === 'warning',
+          'bg-green-600 dark:bg-green-500': type === 'success',
+          'bg-red-600 dark:bg-red-500': type === 'error',
+          'bg-blue-600 dark:bg-blue-500': type === 'info',
+          'bg-yellow-600 dark:bg-yellow-500': type === 'warning',
         }"
       >
         <p
@@ -80,7 +80,7 @@ const emit = defineEmits(['close'])
 
 const variant = computed(() => props.variant ?? 'text')
 
-function close() {
+const close = () => {
   emit('close', props.id)
 }
 
