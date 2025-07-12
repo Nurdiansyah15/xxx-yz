@@ -199,7 +199,6 @@
                     prepend-icon="mdi-source-branch-plus"
                     density="compact"
                     :color="theme.global.current.value.dark ? 'grey-darken-2' : 'grey-lighten-2'"
-
                     elevation="0"
                   >
                     Add Branch
