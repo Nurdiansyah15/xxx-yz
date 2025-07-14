@@ -78,11 +78,11 @@
 <script lang="ts" setup>
 import type { PropType } from 'vue'
 import { ref, watch } from 'vue'
-import type { CreateUserPayload } from '~/types/user.types'
+import type { UserPayload } from '~/types/user.types'
 
 const props = defineProps({
   modelValue: {
-    type: Object as PropType<Partial<CreateUserPayload>>,
+    type: Object as PropType<Partial<UserPayload>>,
     default: () => ({}),
   },
 })
@@ -120,10 +120,21 @@ watch(
 )
 
 // File input
-const onFileChange = (file: File) => {
-  avatar.value = file
-  avatarPreview.value = URL.createObjectURL(file)
+const onFileChange = (file: File | File[] | Event) => {
+  if (file instanceof Event) {
+    const target = file.target as HTMLInputElement
+    const selectedFile = target?.files?.[0]
+    if (selectedFile) {
+      avatar.value = selectedFile
+      avatarPreview.value = URL.createObjectURL(selectedFile)
+    }
+  } else if (file instanceof File || Array.isArray(file)) {
+    const selected = Array.isArray(file) ? file[0] : file
+    avatar.value = selected
+    avatarPreview.value = URL.createObjectURL(selected)
+  }
 }
+
 
 // Form data to submit
 const getFormData = () => ({

@@ -3,13 +3,14 @@ import { useToast } from '@/composables/useToast'
 import { cleanFilter } from '@/utils/filter'
 import { defineStore } from 'pinia'
 
-import type {
-    ApiResponse,
-    CreateUserPayload,
-    Pagination,
-    User,
-    UserFilter,
-    UserQueryParams,
+import {
+    dummyUsers,
+    type ApiResponse,
+    type Pagination,
+    type User,
+    type UserFilter,
+    type UserPayload,
+    type UserQueryParams,
 } from '@/types'
 
 export const useUserStore = defineStore('user', () => {
@@ -17,9 +18,9 @@ export const useUserStore = defineStore('user', () => {
   const loading = ref(false)
 
   const filter = reactive<UserFilter>({
-    roleId: undefined,
-    workPlaceId: undefined,
-    isActive: undefined,
+    role_id: undefined,
+    workplace_id: undefined,
+    status: undefined,
     search: '',
   })
 
@@ -32,7 +33,7 @@ export const useUserStore = defineStore('user', () => {
     to: 0,
   })
 
-  const fetchUsers = async () => {
+  const getUsers = async () => {
     const api = useApi()
     const toast = useToast()
     loading.value = true
@@ -53,32 +54,7 @@ export const useUserStore = defineStore('user', () => {
       console.error(err)
 
       // Fallback dummy (hapus kalau sudah pakai API)
-      users.value = [
-        {
-          id: 1,
-          name: 'Nande Prasetya',
-          username: 'nande',
-          email: 'nande@example.com',
-          role: 'admin',
-          registration_date: '2024-01-01',
-          expiration_date: '2025-01-01',
-          workplace: 'KBN',
-          is_active: true,
-          photo: 'https://i.pravatar.cc/100?u=nande',
-        },
-        {
-          id: 2,
-          name: 'Saa',
-          username: 'saa',
-          email: 'saa@example.com',
-          role: 'user',
-          registration_date: '2023-05-20',
-          expiration_date: '2024-05-20',
-          workplace: 'Curug',
-          is_active: false,
-          photo: 'https://i.pravatar.cc/100?u=saa',
-        },
-      ]
+      users.value = dummyUsers
     } finally {
       loading.value = false
     }
@@ -90,26 +66,26 @@ export const useUserStore = defineStore('user', () => {
     return res.data
   }
 
-  const createUser = async (payload: CreateUserPayload): Promise<void> => {
+  const createUser = async (payload: UserPayload): Promise<void> => {
     const api = useApi()
     const toast = useToast()
     try {
       await api.post('/users', { data: payload, isMultipart: true })
       toast.success('Berhasil', 'User berhasil dibuat.')
-      await fetchUsers()
+      await getUsers()
     } catch (err) {
       toast.error('Gagal', 'Tidak bisa membuat user.')
       throw err
     }
   }
 
-  const updateUser = async (id: number, payload: CreateUserPayload): Promise<void> => {
+  const updateUser = async (id: number, payload: UserPayload): Promise<void> => {
     const api = useApi()
     const toast = useToast()
     try {
       await api.put(`/users/${id}`, { data: payload, isMultipart: true })
       toast.success('Berhasil', 'User berhasil diperbarui.')
-      await fetchUsers()
+      await getUsers()
     } catch (err) {
       toast.error('Gagal', 'Tidak bisa memperbarui user.')
       throw err
@@ -122,7 +98,7 @@ export const useUserStore = defineStore('user', () => {
     try {
       await api.del(`/users/${id}`)
       toast.success('Berhasil', 'User berhasil dihapus.')
-      await fetchUsers()
+      await getUsers()
     } catch (err) {
       toast.error('Gagal', 'Tidak bisa menghapus user.')
       throw err
@@ -134,10 +110,11 @@ export const useUserStore = defineStore('user', () => {
     loading,
     filter,
     pagination,
-    fetchUsers,
+    getUsers,
     fetchUserById,
     createUser,
     updateUser,
     deleteUser,
   }
 })
+

@@ -20,19 +20,19 @@
                 <y-autocomplete
                   label="Role"
                   :items="['admin', 'user', 'guest']"
-                  v-model="filter.roleId" />
+                  v-model="filter.role_id" />
               </y-col>
               <y-col cols="2">
                 <y-autocomplete
                   label="Workplace"
                   :items="['KBN', 'Curug']"
-                  v-model="filter.workPlaceId" />
+                  v-model="filter.workplace_id" />
               </y-col>
               <y-col cols="2">
                 <y-autocomplete
                   label="Status"
                   :items="['Active', 'Inactive']"
-                  v-model="filter.isActive" />
+                  v-model="filter.status" />
               </y-col>
               <y-col cols="2">
                 <y-input label="Search" v-model="filter.search" />
@@ -67,6 +67,7 @@
             <v-data-table-server
               class="mb-2 border border-zinc-300"
               density="comfortable"
+              sticky
               :header-props="{
                 class:
                   'bg-primary text-white whitespace-nowrap border border-zinc-30',
@@ -91,14 +92,14 @@
               @update:page="
                 (page) => {
                   userStore.pagination.page = page;
-                  userStore.fetchUsers();
+                  userStore.getUsers();
                 }
               "
               @update:items-per-page="
                 (n) => {
                   userStore.pagination.perPage = n;
                   userStore.pagination.page = 1;
-                  userStore.fetchUsers();
+                  userStore.getUsers();
                 }
               ">
               <template #item.photo="{item}">
@@ -148,19 +149,19 @@ const headers = ref([
 
 function search() {
   pagination.page = 1
-  userStore.fetchUsers()
+  userStore.getUsers()
 }
 
 function clear() {
-  filter.value.roleId = undefined
-  filter.value.workPlaceId = undefined
-  filter.value.isActive = undefined
+  filter.value.role_id = undefined
+  filter.value.workplace_id = undefined
+  filter.value.status = undefined
   filter.value.search = ''
   pagination.page = 1
-  userStore.fetchUsers()
+  userStore.getUsers()
 }
 
 onMounted(() => {
-  userStore.fetchUsers()
+  userStore.getUsers()
 })
 </script>
