@@ -15,7 +15,7 @@
           class="mt-2"
         >
           <template #content>
-            <form-master-user />
+            <form-master-user ref="formRef" />
           </template>
         </y-card>
       </v-col>
@@ -24,7 +24,21 @@
 </template>
 
 <script lang="ts" setup>
-const onSave = () => {
-  console.log('save')
+import { useUserStore } from '@/stores/master/user.store'
+import { ref } from 'vue'
+
+const formRef = ref()
+const userStore = useUserStore()
+
+const onSave = async () => {
+  const formData = formRef.value.getFormData()
+  
+  try {
+    await userStore.createUser(formData)
+    // Optional redirect or reset form here
+    // example: navigateTo('/master/users') or formRef.value.resetForm()
+  } catch (error) {
+    console.error('Create user failed:', error)
+  }
 }
 </script>
