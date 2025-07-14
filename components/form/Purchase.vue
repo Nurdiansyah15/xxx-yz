@@ -10,9 +10,8 @@
             <y-row>
               <y-col
                 cols="2"
-                class="pr-3 pb-2"
               >
-                <p class="text-zinc-700 dark:text-zinc-200">
+                <p class="text-zinc-700 dark:text-zinc-300 mb-1">
                   Supplier Information
                 </p>
                 <y-autocomplete
@@ -23,31 +22,28 @@
               </y-col>
               <y-col
                 cols="2"
-                class="pr-3 pb-2"
               >
                 <y-autocomplete
                   label="Delivery To"
                   :items="[]"
                   :required="true"
-                  class="mt-5"
+                  class="mt-6"
                 />
               </y-col>
               <y-col
                 cols="2"
-                class="pr-3 pb-2"
               >
                 <y-autocomplete
                   label="Workplace"
                   :items="[]"
                   :required="true"
-                  class="mt-5"
+                  class="mt-6"
                 />
               </y-col>
               <y-col
                 cols="2"
-                class="pr-3 pb-2"
               >
-                <p class="text-zinc-700 dark:text-zinc-200">
+                <p class="text-zinc-700 dark:text-zinc-300 mb-1">
                   Purchase Information
                 </p>
                 <y-input
@@ -57,29 +53,26 @@
               </y-col>
               <y-col
                 cols="2"
-                class="pr-3 pb-2"
               >
                 <y-date-picker
                   label="Purchase Date"
                   :required="true"
-                  class="mt-5"
+                  class="mt-6"
                 />
               </y-col>
               <y-col
                 cols="2"
-                class="pr-3 pb-2"
               >
                 <y-date-picker
                   label="Delivery Date"
                   :required="true"
-                  class="mt-5"
+                  class="mt-6"
                 />
               </y-col>
               <y-col
                 cols="2"
-                class="pr-3 pb-2"
               >
-                <p class="text-zinc-700 dark:text-zinc-300">
+                <p class="text-zinc-700 dark:text-zinc-300 mb-1">
                   Currency Information
                 </p>
                 <y-autocomplete
@@ -90,20 +83,18 @@
               </y-col>
               <y-col
                 cols="2"
-                class="pr-3 pb-2"
               >
                 <y-autocomplete
                   label="Exchange Rate"
                   :items="[]"
                   :required="true"
-                  class="mt-5"
+                  class="mt-6"
                 />
               </y-col>
               <y-col
                 cols="2"
-                class="pr-3 pb-2"
               >
-                <p class="text-zinc-700 dark:text-zinc-300">
+                <p class="text-zinc-700 dark:text-zinc-300 mb-1">
                   Payment Terms Information
                 </p>
                 <y-autocomplete
@@ -114,9 +105,8 @@
               </y-col>
               <y-col
                 cols="2"
-                class="pr-3 pb-2"
               >
-                <p class="text-zinc-700 dark:text-zinc-300">
+                <p class="text-zinc-700 dark:text-zinc-300 mb-1">
                   TAX Information
                 </p>
                 <y-autocomplete
@@ -127,13 +117,12 @@
               </y-col>
               <y-col
                 cols="2"
-                class="pr-3 pb-2"
               >
                 <y-radio
                   v-model="isActive"
                   :required="true"
                   label="Use VAT"
-                  class="mt-4"
+                  class="mt-5"
                 />
               </y-col>
             </y-row>
@@ -153,31 +142,31 @@
                   <p>Reference Data</p>
                   <div class="flex justify-end gap-3">
                     <v-btn
-                    prepend-icon="mdi-cart"
-                    density="compact"
-                    :color="theme.global.current.value.dark ? 'grey-darken-2' : 'grey-lighten-2'"
-                    elevation="0"
-                    @click="productModal = true"
-                  >
-                    Add Product
-                  </v-btn>
+                      prepend-icon="mdi-cart"
+                      density="compact"
+                      :color="theme.global.current.value.dark ? 'grey-darken-2' : 'grey-lighten-2'"
+                      elevation="0"
+                      @click="productModal = true"
+                    >
+                      Add Product
+                    </v-btn>
 
-                  <v-btn
-                    prepend-icon="mdi-cart"
-                    density="compact"
-                    :color="theme.global.current.value.dark ? 'grey-darken-2' : 'grey-lighten-2'"
-                    elevation="0"
-                    @click="productModal = true"
-                  >
-                    Add Material
-                  </v-btn>
+                    <v-btn
+                      prepend-icon="mdi-cart"
+                      density="compact"
+                      :color="theme.global.current.value.dark ? 'grey-darken-2' : 'grey-lighten-2'"
+                      elevation="0"
+                      @click="productModal = true"
+                    >
+                      Add Material
+                    </v-btn>
                   </div>
                 </div>
               </y-col>
               <y-col cols="12">
                 <y-table
                   :thead="thead"
-                  height="32vh"
+                  height="30vh"
                 >
                   <template #tbody>
                     <tr
@@ -277,15 +266,6 @@ const productModal = ref(false)
 const materialModal = ref(false)
 
 const thead = [
-  '#', 'Buyer Code', 'Product Code', 'Product Name', 'Unit', 'Print Info', 'Plastic Type',
-  {
-    text: 'Spec.',
-    children: ['Thick', 'Width', 'Gusset', 'Length', 'Flap', 'Under Gusset', 'Tape', 'Print'],
-  }, 'Consumption/KG',
-  {
-    text: 'Consumption/Modal',
-    children: ['Basic Price/KG', 'Price Tape', 'Price Print', 'Additional Price'],
-  },
-  'Price Modal', 'Margin', 'Unit Price', 'Disc.', 'Subtotal', 'Qty', 'Total Price', 'Remark',
+  '#', 'Reference ID', 'Customer PO No.', 'Product Code', 'Product Name', 'Unit', 'Item Code', 'Reference Qty', 'PO Qty', 'Price Buy', 'Disc.', 'Total', 'Action',
 ]
 </script>

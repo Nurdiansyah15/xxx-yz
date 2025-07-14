@@ -68,7 +68,7 @@
                 />
               </y-col>
               <y-col cols="2">
-                <y-number-input
+                <y-currency
                   label="Basic Price"
                   :required="true"
                   :min="0"
@@ -102,14 +102,14 @@
                 />
               </y-col>
               <y-col cols="2">
-                <y-number-input
+                <y-currency
                   label="Plastic Type Price"
                   :required="true"
                   :min="0"
                 />
               </y-col>
               <y-col cols="2">
-                <y-number-input
+                <y-currency
                   label="Tape Price"
                   :required="true"
                   :min="0"
@@ -182,7 +182,7 @@
                             {{ n }}
                           </td>
                           <td>
-                            <y-number-input
+                            <y-currency
                               width="150"
                               :min="0"
                               :required="true"

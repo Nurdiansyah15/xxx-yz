@@ -38,19 +38,7 @@
             <y-row>
               <y-col cols="2">
                 <y-autocomplete
-                  label="Customer"
-                  :items="[]"
-                />
-              </y-col>
-              <y-col cols="2">
-                <y-autocomplete
-                  label="Brand"
-                  :items="[]"
-                />
-              </y-col>
-              <y-col cols="2">
-                <y-autocomplete
-                  label="Order Type"
+                  label="Supplier"
                   :items="[]"
                 />
               </y-col>
@@ -68,7 +56,25 @@
               </y-col>
               <y-col cols="2">
                 <y-autocomplete
-                  label="Workplace"
+                  label="Exchange Rate"
+                  :items="[]"
+                />
+              </y-col>
+              <y-col cols="2">
+                <y-autocomplete
+                  label="Payment Terms"
+                  :items="[]"
+                />
+              </y-col>
+              <y-col cols="2">
+                <y-autocomplete
+                  label="PPH"
+                  :items="[]"
+                />
+              </y-col>
+              <y-col cols="2">
+                <y-autocomplete
+                  label="VAT"
                   :items="[]"
                 />
               </y-col>
@@ -86,11 +92,6 @@
               <y-col cols="2">
                 <y-input
                   label="Order No."
-                />
-              </y-col>
-              <y-col cols="2">
-                <y-input
-                  label="Customer PO No."
                 />
               </y-col>
               <y-col cols="4">
@@ -127,7 +128,7 @@
         class="mt-[-10px]"
       >
         <card-widget
-          :cols="5"
+          :cols="6"
           :data="cardWidgetData"
         />
       </v-col>
@@ -203,45 +204,48 @@ import type { CardWidget } from '~/types/card-widget.types'
 const showFilterCard = ref(false)
 
 const cardWidgetData = ref<CardWidget[]>([
-  { icon: 'mdi-note-text', header: 'Total Sales', title: '56.009', subtitle: '10 Quotations' },
-  { icon: 'mdi-text-box-outline', header: 'Invoiced', title: '56.009', subtitle: '10 Quotations' },
-  { icon: 'mdi-timer-sand', header: 'In Progress', title: '56.009', subtitle: '10 Quotations' },
-  { icon: 'mdi-truck-outline', header: 'Delivered', title: '56.009', subtitle: '10 Quotations' },
-  { icon: 'mdi-check', header: 'Completed', title: '56.009', subtitle: '10 Quotations' },
+  { icon: 'mdi-note-text', header: 'Total Sales', title: '56.009', subtitle: '10 Purchase Orders' },
+  { icon: 'mdi-text-box-outline', header: 'Invoiced', title: '56.009', subtitle: '10 Purchase Orders' },
+  { icon: 'mdi-timer-sand', header: 'In Progress', title: '56.009', subtitle: '10 Purchase Orders' },
+  { icon: 'mdi-truck-outline', header: 'Delivered', title: '56.009', subtitle: '10 Purchase Orders' },
+  { icon: 'mdi-check', header: 'Completed', title: '56.009', subtitle: '10 Purchase Orders' },
+  { icon: 'mdi-close', header: 'Cancelled', title: '56.009', subtitle: '10 Purchase Orders' },
 ])
 
 const headers = ref([
-  { title: 'Customer', key: 'customer', sortable: false },
-  { title: 'Brand', key: 'Brand', sortable: false },
-  { title: 'Customer PO No.', key: 'Brand', sortable: false },
-  { title: 'Order. No.', key: 'Brand', sortable: false },
-  { title: 'Order. Date', key: 'Brand', sortable: false },
-  { title: 'Delivery Date', key: 'Brand', sortable: false },
-  { title: 'Order Type', key: 'Brand', sortable: false },
+  { title: 'Supplier', key: 'customer', sortable: false },
+  { title: 'Delivery To', key: 'Brand', sortable: false },
   { title: 'Workplace', key: 'Brand', sortable: false },
-  { title: 'Ship To', key: 'Brand', sortable: false },
+  { title: 'PO. No.', key: 'Brand', sortable: false },
+  { title: 'PO. Date', key: 'Brand', sortable: false },
+  { title: 'Delivery Date', key: 'Brand', sortable: false },
   { title: 'Currency', key: 'Brand', sortable: false },
+  { title: 'Payment Terms', key: 'Brand', sortable: false },
   { title: 'Exc. Rate', key: 'Brand', sortable: false },
   { title: 'Subtotal', key: 'Brand', sortable: false },
   { title: 'Disc.', key: 'Brand', sortable: false },
   { title: 'VAT', key: 'Brand', sortable: false },
+  { title: 'PPH', key: 'Brand', sortable: false },
   { title: 'Total', key: 'Brand', sortable: false },
   { title: 'Status', key: 'Brand', sortable: false },
 ])
 
 const detailHeaders = ref([
-  { title: 'Customer', key: 'customer', sortable: false },
-  { title: 'Brand', key: 'Brand', sortable: false },
-  { title: 'Quo. No.', key: 'Brand', sortable: false },
-  { title: 'Quo. Date', key: 'Brand', sortable: false },
-  { title: 'Buyer Style', key: 'Brand', sortable: false },
-  { title: 'Product Code', key: 'Brand', sortable: false },
-  { title: 'Product Name', key: 'Brand', sortable: false },
-  { title: 'Unit', key: 'Brand', sortable: false },
-  { title: 'Print Info', key: 'Brand', sortable: false },
-  { title: 'Plastic Type', key: 'Brand', sortable: false },
-  { title: 'Spec.', key: 'Brand', sortable: false },
-  { title: 'Exp. Date', key: 'Brand', sortable: false },
+  { title: 'Supplier', key: 'customer', sortable: false },
+  { title: 'Delivery To', key: 'Brand', sortable: false },
+  { title: 'Workplace', key: 'Brand', sortable: false },
+  { title: 'PO. No.', key: 'Brand', sortable: false },
+  { title: 'PO. Date', key: 'Brand', sortable: false },
+  { title: 'Delivery Date', key: 'Brand', sortable: false },
+  { title: 'Currency', key: 'Brand', sortable: false },
+  { title: 'Payment Terms', key: 'Brand', sortable: false },
+  { title: 'Exc. Rate', key: 'Brand', sortable: false },
+  { title: 'Subtotal', key: 'Brand', sortable: false },
+  { title: 'Disc.', key: 'Brand', sortable: false },
+  { title: 'VAT', key: 'Brand', sortable: false },
+  { title: 'PPH', key: 'Brand', sortable: false },
+  { title: 'Total', key: 'Brand', sortable: false },
+  { title: 'Status', key: 'Brand', sortable: false },
   { title: 'Currency', key: 'Brand', sortable: false },
   { title: 'Exc. Rate', key: 'Brand', sortable: false },
   { title: 'Subtotal', key: 'Brand', sortable: false },
