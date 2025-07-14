@@ -22,6 +22,7 @@
           </nuxt-link>
           <button
             v-else
+            type="button"
             class="hover:underline flex items-center justify-center text-center h-full w-full text-nowrap"
             @click="() => t.onClick?.()"
           >

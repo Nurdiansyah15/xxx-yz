@@ -141,6 +141,24 @@
             </v-list-item-title>
           </v-list-item>
 
+          <v-list-item
+            to="/sales-orders"
+            color="primary"
+            :active="route.path.includes('/sales-orders')"
+            :exact="false"
+            active-class="v-list-item--active"
+            class="mt-2"
+          >
+            <template #prepend>
+              <v-icon class="text-center ml-[-1px]">
+                mdi-cart
+              </v-icon>
+            </template>
+            <v-list-item-title class="!text-base">
+              Sales Order
+            </v-list-item-title>
+          </v-list-item>
+
           <!-- <v-divider
             :thickness="3"
             color="gray"
@@ -213,7 +231,8 @@ const pathMap = new Map<string, { title: string, subtitle: string }>([
   ['master/common/pph', { title: 'Master Data', subtitle: 'Common • PPH' }],
   ['master/common/hs-codes', { title: 'Master Data', subtitle: 'Common • HS Code' }],
   ['master/common/customer-types', { title: 'Master Data', subtitle: 'Common • Customer Type' }],
-  ['quotation', { title: 'Sales', subtitle: 'Quotation' }],
+  ['quotations', { title: 'Sales', subtitle: 'Quotation' }],
+  ['sales-orders', { title: 'Sales', subtitle: 'Sales Order' }],
 ])
 
 const setNavbarTitleAndSubtitle = computed(() => {
