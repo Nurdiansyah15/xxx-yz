@@ -15,14 +15,14 @@
           <th
             v-if="typeof th === 'string'"
             :rowspan="2"
-            class="text-nowrap !bg-blue-700 dark:!bg-blue-600 text-zinc-100 dark:text-zinc-200"
+            class="border text-nowrap !bg-blue-700 dark:!bg-blue-600 text-zinc-100 dark:text-zinc-200"
           >
             {{ th }}
           </th>
           <th
             v-else
             :colspan="th.children.length"
-            class="text-nowrap !bg-blue-700 dark:!bg-blue-600 text-zinc-100 dark:text-zinc-200 text-center"
+            class="border text-nowrap !bg-blue-700 dark:!bg-blue-600 text-zinc-100 dark:text-zinc-200 text-center"
           >
             {{ th.text }}
           </th>
@@ -39,7 +39,7 @@
             <th
               v-for="(child, cidx) in th.children"
               :key="'child-' + index + '-' + cidx"
-              class="text-nowrap !bg-blue-700 dark:!bg-blue-600 text-zinc-100 dark:text-zinc-200"
+              class="border text-nowrap !bg-blue-700 dark:!bg-blue-600 text-zinc-100 dark:text-zinc-200"
             >
               {{ child }}
             </th>
