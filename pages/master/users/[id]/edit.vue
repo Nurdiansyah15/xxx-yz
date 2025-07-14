@@ -24,14 +24,14 @@
 import { useUserStore } from '@/stores/master/user.store'
 import { useRoute } from 'vue-router'
 
-import type { CreateUserPayload } from '@/types/'
+import type { UserPayload } from '@/types/'
 
 const route = useRoute()
 const userStore = useUserStore()
 
 const userId = Number(route.params.id)
 const formRef = ref()
-const userData = ref<Partial<CreateUserPayload>>({})
+const userData = ref<Partial<UserPayload>>({})
 
 onMounted(async () => {
   try {
