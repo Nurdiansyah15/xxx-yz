@@ -148,42 +148,15 @@
           class="mt-2"
         >
           <template #content>
-            <div
-              class="bg-gray-200 dark:bg-gray-700 rounded flex items-center justify-start overflow-hidden border-b dark:border-zinc-500 shadow-sm"
-            >
-              <div
-                class="py-2 px-4 w-auto text-zinc-700 dark:text-zinc-200"
-                :class="{
-                  'bg-blue-700 hover:bg-blue-600 dark:bg-blue-600 dark:hover:bg-blue-700 dark:text-zinc-200 text-white rounded-l': tabDetail === 'material',
-                  'hover:bg-gray-300 dark:hover:bg-gray-600': tabDetail !== 'material',
-                }"
-              >
-                <button
-                  type="button"
-                  class="cursor-pointer"
-                  @click="tabDetail = 'material'"
-                >
-                  Material
-                </button>
-              </div>
-              <div
-                class="py-2 px-4 w-auto text-zinc-700 dark:text-zinc-200"
-                :class="{
-                  'bg-blue-700 hover:bg-blue-600 dark:bg-blue-600 dark:hover:bg-blue-700 dark:text-zinc-200 text-white rounded-l': tabDetail === 'conversion',
-                  'hover:bg-gray-300 dark:hover:bg-gray-600': tabDetail !== 'conversion',
-                }"
-              >
-                <button
-                  type="button"
-                  class="cursor-pointer"
-                  @click="tabDetail = 'conversion'"
-                >
-                  Conversion
-                </button>
-              </div>
-            </div>
+            <y-tab
+              :tabs="[
+                { name: 'Material', onClick: () => activeTabName = 'Material' },
+                { name: 'Conversion', onClick: () => activeTabName = 'Conversion' },
+              ]"
+              :active-name="activeTabName"
+            />
 
-            <template v-if="tabDetail === 'material'">
+            <template v-if="activeTabName === 'Material'">
               <div>
                 <h5 class="text-base my-2 text-zinc-600 dark:text-zinc-300">
                   Material Information
@@ -235,7 +208,7 @@
               </div>
             </template>
 
-            <template v-if="tabDetail === 'conversion'">
+            <template v-else>
               <div>
                 <h5 class="text-base my-2 text-zinc-600 dark:text-zinc-300">
                   Conversion Information
@@ -270,7 +243,7 @@
 <script lang="ts" setup>
 const isActive = ref(true)
 
-const tabDetail = ref<'material' | 'conversion'>('material')
+const activeTabName = ref<'Material' | 'Conversion'>('Material')
 
 const removeMaterial = (n: number) => {
   console.log(n)

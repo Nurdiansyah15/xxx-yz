@@ -79,6 +79,7 @@
           <v-list-item
             to="/"
             color="primary"
+            class="mt-2"
           >
             <template #prepend>
               <v-icon class="text-center ml-[-1px]">
@@ -147,7 +148,7 @@
             :active="route.path.includes('/sales-orders')"
             :exact="false"
             active-class="v-list-item--active"
-            class="mt-2"
+            class="mt-3"
           >
             <template #prepend>
               <v-icon class="text-center ml-[-1px]">
@@ -156,6 +157,24 @@
             </template>
             <v-list-item-title class="!text-base">
               Sales Order
+            </v-list-item-title>
+          </v-list-item>
+
+          <v-list-item
+            to="/purchase-orders"
+            color="primary"
+            :active="route.path.includes('/purchase-orders')"
+            :exact="false"
+            active-class="v-list-item--active"
+            class="mt-3"
+          >
+            <template #prepend>
+              <v-icon class="text-center ml-[-1px]">
+                mdi-calculator
+              </v-icon>
+            </template>
+            <v-list-item-title class="!text-base">
+              Purchase Order
             </v-list-item-title>
           </v-list-item>
 
@@ -233,6 +252,7 @@ const pathMap = new Map<string, { title: string, subtitle: string }>([
   ['master/common/customer-types', { title: 'Master Data', subtitle: 'Common • Customer Type' }],
   ['quotations', { title: 'Sales', subtitle: 'Quotation' }],
   ['sales-orders', { title: 'Sales', subtitle: 'Sales Order' }],
+  ['purchase-orders', { title: 'Purchase', subtitle: 'Purchase Order' }],
 ])
 
 const setNavbarTitleAndSubtitle = computed(() => {
