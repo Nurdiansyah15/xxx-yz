@@ -126,40 +126,41 @@
 </template>
 
 <script lang="ts" setup>
-import { useUserStore } from "@/stores/master/user.store";
-import { storeToRefs } from "pinia";
+import { useUserStore } from '@/stores/master/user.store'
+import { storeToRefs } from 'pinia'
 
-const userStore = useUserStore();
-const {users, loading, filter} = storeToRefs(userStore);
+const userStore = useUserStore()
+const { users, loading, filter } = storeToRefs(userStore)
+const { pagination } = userStore
 
 const headers = ref([
-  {title: "Photo", key: "photo"},
-  {title: "Name", key: "name"},
-  {title: "Username", key: "username"},
-  {title: "Email", key: "email"},
-  {title: "Role", key: "role"},
-  {title: "Registration Date", key: "registration_date"},
-  {title: "Expiration Date", key: "expiration_date"},
-  {title: "Workplace", key: "workplace"},
-  {title: "Is Active", key: "is_active"},
-  {title: "Action", key: "action"},
-]);
+  { title: 'Photo', key: 'photo' },
+  { title: 'Name', key: 'name' },
+  { title: 'Username', key: 'username' },
+  { title: 'Email', key: 'email' },
+  { title: 'Role', key: 'role' },
+  { title: 'Registration Date', key: 'registration_date' },
+  { title: 'Expiration Date', key: 'expiration_date' },
+  { title: 'Workplace', key: 'workplace' },
+  { title: 'Is Active', key: 'is_active' },
+  { title: 'Action', key: 'action' },
+])
 
 function search() {
-  userStore.pagination.page = 1;
-  userStore.fetchUsers();
+  pagination.page = 1
+  userStore.fetchUsers()
 }
 
 function clear() {
-  userStore.filter.roleId = undefined;
-  userStore.filter.workPlaceId = undefined;
-  userStore.filter.isActive = undefined;
-  userStore.filter.search = "";
-  userStore.pagination.page = 1;
-  userStore.fetchUsers();
+  filter.value.roleId = undefined
+  filter.value.workPlaceId = undefined
+  filter.value.isActive = undefined
+  filter.value.search = ''
+  pagination.page = 1
+  userStore.fetchUsers()
 }
 
 onMounted(() => {
-  userStore.fetchUsers();
-});
+  userStore.fetchUsers()
+})
 </script>
