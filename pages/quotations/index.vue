@@ -186,6 +186,8 @@
 </template>
 
 <script lang="ts" setup>
+import type { ActiveTab } from '~/types/active-tab.types'
+
 const showFilterCard = ref(false)
 
 const headers = ref([
@@ -222,8 +224,6 @@ const detailHeaders = ref([
   { title: 'VAT', key: 'Brand', sortable: false },
   { title: 'Total', key: 'Brand', sortable: false },
 ])
-
-type ActiveTab = 'All' | 'Detail'
 
 const activeTabName = ref<ActiveTab>('All')
 

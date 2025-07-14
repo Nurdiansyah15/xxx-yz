@@ -8,7 +8,10 @@
         >
           <template #content>
             <y-row>
-              <y-col cols="2">
+              <y-col
+                cols="2"
+                class="pr-3 pb-2"
+              >
                 <p class="text-zinc-700 dark:text-zinc-200">
                   Customer Information
                 </p>
@@ -18,7 +21,10 @@
                   :required="true"
                 />
               </y-col>
-              <y-col cols="2">
+              <y-col
+                cols="2"
+                class="pr-3 pb-2"
+              >
                 <y-autocomplete
                   label="Brand"
                   :items="[]"
@@ -26,7 +32,10 @@
                   class="mt-5"
                 />
               </y-col>
-              <y-col cols="2">
+              <y-col
+                cols="2"
+                class="pr-3 pb-2"
+              >
                 <p class="text-zinc-700 dark:text-zinc-200">
                   Quotation Information
                 </p>
@@ -35,21 +44,30 @@
                   :required="true"
                 />
               </y-col>
-              <y-col cols="2">
+              <y-col
+                cols="2"
+                class="pr-3 pb-2"
+              >
                 <y-date-picker
                   label="Quotation Date"
                   :required="true"
                   class="mt-5"
                 />
               </y-col>
-              <y-col cols="2">
+              <y-col
+                cols="2"
+                class="pr-3 pb-2"
+              >
                 <y-date-picker
                   label="Expired Date"
                   :required="true"
                   class="mt-5"
                 />
               </y-col>
-              <y-col cols="2">
+              <y-col
+                cols="2"
+                class="pr-3 pb-2"
+              >
                 <p class="text-zinc-700 dark:text-zinc-300">
                   TAX Information
                 </p>
@@ -59,7 +77,10 @@
                   label="Use VAT"
                 />
               </y-col>
-              <y-col cols="2">
+              <y-col
+                cols="2"
+                class="pr-3 pb-2"
+              >
                 <p class="text-zinc-700 dark:text-zinc-300">
                   Currency Information
                 </p>
@@ -69,7 +90,10 @@
                   :required="true"
                 />
               </y-col>
-              <y-col cols="2">
+              <y-col
+                cols="2"
+                class="pr-3 pb-2"
+              >
                 <y-autocomplete
                   label="Exchange Rate"
                   :items="[]"
@@ -142,46 +166,27 @@
                   class="grid grid-cols-5 gap-3"
                   :class="{ 'mb-2': i !== 2 }"
                 >
-                  <div class="bg-zinc-100 dark:bg-zinc-600 py-1 rounded px-2 items-center">
-                    <div class="flex justify-between">
-                      <p class="font-semibold text-sm mb-1 text-zinc-700 dark:text-zinc-300">
-                        Total Qty
-                      </p>
-                      <p>123</p>
-                    </div>
-                  </div>
-                  <div class="bg-zinc-100 dark:bg-zinc-600 py-1 rounded px-2 items-center">
-                    <div class="flex justify-between">
-                      <p class="font-semibold text-sm mb-1 text-zinc-700 dark:text-zinc-300">
-                        Subtotal ({{ d }})
-                      </p>
-                      <p>11.509</p>
-                    </div>
-                  </div>
-                  <div class="bg-zinc-100 dark:bg-zinc-600 py-1 rounded px-2 items-center">
-                    <div class="flex justify-between">
-                      <p class="font-semibold text-sm mb-1 text-zinc-700 dark:text-zinc-300">
-                        Discount ({{ d }})
-                      </p>
-                      <p>0</p>
-                    </div>
-                  </div>
-                  <div class="bg-zinc-100 dark:bg-zinc-600 py-1 rounded px-2 items-center">
-                    <div class="flex justify-between">
-                      <p class="font-semibold text-sm mb-1 text-zinc-700 dark:text-zinc-300">
-                        VAT ({{ d }})
-                      </p>
-                      <p>8.00</p>
-                    </div>
-                  </div>
-                  <div class="bg-blue-600 dark:bg-blue-500 text-zinc-100 py-1 rounded px-2 items-center">
-                    <div class="flex justify-between">
-                      <p class="font-semibold text-sm mb-1 text-zinc-100 dark:text-zinc-200">
-                        Grandtotal ({{ d }})
-                      </p>
-                      <p>1.256.99</p>
-                    </div>
-                  </div>
+                  <card-summary
+                    :title="`Total Qty (${d})`"
+                    value="10"
+                  />
+                  <card-summary
+                    :title="`Subtotal (${d})`"
+                    value="10"
+                  />
+                  <card-summary
+                    :title="`Disc. (${d})`"
+                    value="10"
+                  />
+                  <card-summary
+                    :title="`VAT (${d})`"
+                    value="10"
+                  />
+                  <card-summary
+                    :title="`Grandtotal (${d})`"
+                    value="101232"
+                    variant="primary"
+                  />
                 </div>
                 <!-- <div class="flex justify-end gap-3">
                   <div class="flex flex-col">

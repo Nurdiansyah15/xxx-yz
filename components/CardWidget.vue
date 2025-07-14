@@ -3,7 +3,7 @@
     <div
       v-for="(d, i) in data"
       :key="i"
-      class="flex justify-start items-center text-start bg-zinc-100 dark:bg-zinc-600 px-3 py-1 rounded gap-2 shadow-sm"
+      class="flex justify-start items-center text-start bg-zinc-100 dark:bg-zinc-800 px-3 py-1 rounded gap-2 shadow-sm"
     >
       <!-- hover:bg-zinc-200 dark:hover:bg-zinc-500 -->
       <div class="bg-zinc-300 dark:bg-zinc-700 p-2 rounded-lg">
@@ -25,12 +25,7 @@
 </template>
 
 <script lang="ts" setup>
-type Widget = {
-  icon: string
-  header: string
-  title: string
-  subtitle: string
-}
+import type { CardWidget } from '~/types/card-widget.types'
 
 defineProps({
   cols: {
@@ -38,7 +33,7 @@ defineProps({
     default: 5,
   },
   data: {
-    type: Array as PropType<Widget[]>,
+    type: Array as PropType<CardWidget[]>,
     default: () => [],
   },
 })
