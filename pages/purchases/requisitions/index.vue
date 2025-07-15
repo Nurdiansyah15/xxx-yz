@@ -1,0 +1,204 @@
+<template>
+  <main>
+    <y-tab
+      :tabs="[
+        { name: 'All', onClick: () => setActive('All') },
+        { name: 'Detail', onClick: () => setActive('Detail') },
+      ]"
+      :active-name="activeTabName"
+    />
+
+    <y-breadcrumb
+      title="Purchase Requisition List"
+      subtitle="List of purchase requisitions"
+      type="list"
+      create-page="/purchases/requisitions/create"
+    >
+      <template #prepend-button>
+        <v-btn
+          prepend-icon="mdi-file-export"
+          color="green-darken-2"
+          elevation="0"
+          variant="tonal"
+        >
+          Export
+        </v-btn>
+      </template>
+    </y-breadcrumb>
+
+    <v-row>
+      <v-col cols="12">
+        <y-card
+          title="Filter Search"
+          class="mt-2"
+          :default-show-content="false"
+          @show-content-change="handleFilterShowContentChange"
+        >
+          <template #content>
+            <y-row>
+              <y-col cols="2">
+                <y-autocomplete
+                  label="Workplace"
+                  :items="[]"
+                />
+              </y-col>
+              <y-col cols="2">
+                <y-date-picker
+                  label="Start Date"
+                />
+              </y-col>
+              <y-col cols="2">
+                <y-date-picker
+                  label="End Date"
+                />
+              </y-col>
+              <y-col cols="2">
+                <y-input
+                  label="Request No."
+                />
+              </y-col>
+              <y-col cols="4">
+                <y-input
+                  label="Search"
+                />
+              </y-col>
+              <y-col cols="3">
+                <div class="flex justify-start gap-2">
+                  <v-btn
+                    color="grey-lighten-2"
+                    prepend-icon="mdi-magnify"
+                    elevation="0"
+                  >
+                    Search
+                  </v-btn>
+
+                  <v-btn
+                    color="grey-darken-1"
+                    prepend-icon="mdi-refresh"
+                    elevation="0"
+                  >
+                    Clear
+                  </v-btn>
+                </div>
+              </y-col>
+            </y-row>
+          </template>
+        </y-card>
+      </v-col>
+
+      <v-col
+        cols="12"
+        class="mt-[-10px]"
+      >
+        <card-widget
+          :cols="6"
+          :data="cardWidgetData"
+        />
+      </v-col>
+
+      <v-col
+        v-if="activeTabName === 'All'"
+        cols="12"
+        class="mt-[-10px]"
+      >
+        <y-card
+          title="List purchase requisition"
+          :show-eye-icon="false"
+        >
+          <template #content>
+            {{ showFilterCard }}
+            <v-data-table-server
+              density="compact"
+              :header-props="{
+                class: 'bg-blue-700 dark:bg-blue-600 !whitespace-nowrap text-zinc-100',
+              }"
+              :row-props="{
+                class: 'whitespace-nowrap',
+              }"
+              hover
+              :height="showFilterCard ? '36vh' : '47vh'"
+
+              :headers="headers"
+              :items-per-page-options="[10, 20, 50, 100]"
+              :items="[]"
+              :items-length="100"
+              class="mb-2 rounded"
+            />
+          </template>
+        </y-card>
+      </v-col>
+
+      <v-col
+        v-if="activeTabName === 'Detail'"
+        cols="12"
+        class="mt-[-10px]"
+      >
+        <y-card
+          title="List purchase requisition detail"
+          :show-eye-icon="false"
+        >
+          <template #content>
+            <v-data-table-server
+              density="compact"
+              :header-props="{
+                class: 'bg-blue-700 dark:bg-blue-600 !whitespace-nowrap text-zinc-100',
+              }"
+              :row-props="{
+                class: 'whitespace-nowrap',
+              }"
+              hover
+              :height="!showFilterCard ? '49vh' : '38vh'"
+              :headers="detailHeaders"
+              :items-per-page-options="[10, 20, 50, 100]"
+              :items="[]"
+              :items-length="100"
+              class="mb-2 rounded"
+            />
+          </template>
+        </y-card>
+      </v-col>
+    </v-row>
+  </main>
+</template>
+
+<script lang="ts" setup>
+import type { ActiveTab } from '~/types/active-tab.types'
+import type { CardWidget } from '~/types/card-widget.types'
+
+const showFilterCard = ref(false)
+
+const cardWidgetData = ref<CardWidget[]>([
+  { icon: 'mdi-note-text', header: 'Total Sales', title: '56.009', subtitle: '10 Purchase Orders' },
+])
+
+const headers = ref([
+  { title: 'Request No.', key: 'customer', sortable: false },
+  { title: 'Request Date', key: 'customer', sortable: false },
+  { title: 'Workplace', key: 'customer', sortable: false },
+  { title: 'Request Staff', key: 'customer', sortable: false },
+  { title: 'Request To', key: 'customer', sortable: false },
+])
+
+const detailHeaders = ref([
+  { title: 'Request No.', key: 'customer', sortable: false },
+  { title: 'Request Date', key: 'customer', sortable: false },
+  { title: 'Workplace', key: 'customer', sortable: false },
+  { title: 'Request Staff', key: 'customer', sortable: false },
+  { title: 'Request To', key: 'customer', sortable: false },
+  { title: 'Reference ID', key: 'customer', sortable: false },
+  { title: 'Customer PO No.', key: 'customer', sortable: false },
+  { title: 'Workplace', key: 'customer', sortable: false },
+  { title: 'Product Code', key: 'customer', sortable: false },
+  { title: 'Product Name', key: 'customer', sortable: false },
+])
+
+const activeTabName = ref<ActiveTab>('All')
+
+const setActive = (name: ActiveTab) => {
+  activeTabName.value = name
+}
+
+const handleFilterShowContentChange = (value: boolean) => {
+  showFilterCard.value = value
+}
+</script>

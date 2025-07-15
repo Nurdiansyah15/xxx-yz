@@ -97,19 +97,19 @@
                 />
               </y-col>
               <y-col cols="2">
-                <y-number-input
+                <y-currency
                   label="Conversion Qty"
                   :min="1"
                 />
               </y-col>
               <y-col cols="2">
-                <y-number-input
+                <y-currency
                   label="Price Buy"
                   :min="0"
                 />
               </y-col>
               <y-col cols="2">
-                <y-number-input
+                <y-currency
                   label="Price Sales"
                   :min="0"
                 />

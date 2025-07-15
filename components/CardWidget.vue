@@ -1,13 +1,18 @@
 <template>
-  <div class="grid grid-cols-5 gap-3">
+  <div
+    class="grid gap-3"
+    :class="[`grid-cols-${cols}`]"
+  >
     <div
       v-for="(d, i) in data"
       :key="i"
       class="flex justify-start items-center text-start bg-zinc-100 dark:bg-zinc-800 px-3 py-1 rounded gap-2 shadow-sm"
     >
       <!-- hover:bg-zinc-200 dark:hover:bg-zinc-500 -->
-      <div class="bg-zinc-300 dark:bg-zinc-700 p-2 rounded-lg">
-        <v-icon>{{ d.icon }}</v-icon>
+      <div class="bg-zinc-200 dark:bg-zinc-700 p-2 rounded-lg">
+        <v-icon class="text-zinc-700 dark:text-zinc-100">
+          {{ d.icon }}
+        </v-icon>
       </div>
       <div>
         <p class="text-sm text-zinc-700 dark:text-zinc-100">
