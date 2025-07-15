@@ -21,9 +21,10 @@
                 />
               </y-col>
               <y-col cols="2">
-                <y-number-input
+                <y-currency
                   label="Sort"
                   :min="1"
+                  :precision="0"
                 />
               </y-col>
               <y-col cols="3">
