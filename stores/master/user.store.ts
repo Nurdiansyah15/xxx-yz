@@ -3,15 +3,15 @@ import { useToast } from '@/composables/useToast'
 import { cleanFilter } from '@/utils/filter'
 import { defineStore } from 'pinia'
 
-import {
-    dummyUsers,
-    type ApiResponse,
-    type Pagination,
-    type User,
-    type UserFilter,
-    type UserPayload,
-    type UserQueryParams,
+import type {
+  ApiResponse,
+  Pagination,
+  User,
+  UserFilter,
+  UserPayload,
+  UserQueryParams,
 } from '@/types'
+import { userMapper } from '~/utils/mappers/user.mappers'
 
 export const useUserStore = defineStore('user', () => {
   const users = ref<User[]>([])
@@ -32,7 +32,7 @@ export const useUserStore = defineStore('user', () => {
     from: 0,
     to: 0,
   })
-
+ const  endpoint = '/api/v1/master/users'
   const getUsers = async () => {
     const api = useApi()
     const toast = useToast()
@@ -45,32 +45,31 @@ export const useUserStore = defineStore('user', () => {
         perPage: pagination.perPage,
       }
 
-      const res = await api.get<ApiResponse<User[]>>('/users', params)
-
-      users.value = res.data
+      const res = await api.get<ApiResponse<any>>(endpoint, params)
+      users.value = res.data.map(userMapper)
       Object.assign(pagination, res.meta)
     } catch (err) {
       toast.error('Gagal', 'Tidak bisa mengambil data user.')
-      console.error(err)
+      console.log("err", err)
 
       // Fallback dummy (hapus kalau sudah pakai API)
-      users.value = dummyUsers
+      // users.value = dummyUsers
     } finally {
       loading.value = false
     }
   }
 
   const fetchUserById = async (id: number): Promise<User> => {
-    const api = useApi()
-    const res = await api.get<ApiResponse<User>>(`/users/${id}`)
-    return res.data
-  }
+  const api = useApi()
+  const res = await api.get<ApiResponse<any>>(`${endpoint}/${id}`)
+  return userMapper(res.data)
+}
 
   const createUser = async (payload: UserPayload): Promise<void> => {
     const api = useApi()
     const toast = useToast()
     try {
-      await api.post('/users', { data: payload, isMultipart: true })
+      await api.post(endpoint, { data: payload, isMultipart: true })
       toast.success('Berhasil', 'User berhasil dibuat.')
       await getUsers()
     } catch (err) {
@@ -83,7 +82,7 @@ export const useUserStore = defineStore('user', () => {
     const api = useApi()
     const toast = useToast()
     try {
-      await api.put(`/users/${id}`, { data: payload, isMultipart: true })
+      await api.put(`${endpoint}/${id}`, { data: payload, isMultipart: true })
       toast.success('Berhasil', 'User berhasil diperbarui.')
       await getUsers()
     } catch (err) {
@@ -96,7 +95,7 @@ export const useUserStore = defineStore('user', () => {
     const api = useApi()
     const toast = useToast()
     try {
-      await api.del(`/users/${id}`)
+      await api.del(`${endpoint}/${id}`)
       toast.success('Berhasil', 'User berhasil dihapus.')
       await getUsers()
     } catch (err) {

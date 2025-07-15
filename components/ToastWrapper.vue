@@ -2,7 +2,7 @@
   <transition-group
     name="toast-stagger"
     tag="div"
-    class="fixed top-8 left-1/2 -translate-x-1/2 z-[9999] space-y-3 w-6/12 px-4"
+    class="fixed top-8 left-1/2 -translate-x-1/2 z-[9999] space-y-3 w-1/2 px-4"
   >
     <y-toast
       v-for="(toast, index) in store.toasts"

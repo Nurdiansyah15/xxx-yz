@@ -1,8 +1,12 @@
 {
     "workbench.colorCustomizations": {
-        "activityBar.background": "#5A111B",
-        "titleBar.activeBackground": "#7E1826",
+        "activityBar.background": "#1f306b",
+        "titleBar.activeBackground": "#1f306b",
         "titleBar.activeForeground": "#FEFBFB"
     },
-    "eslint.useFlatConfig": true
+    
+    "eslint.useFlatConfig": true,
+    "cSpell.words": [
+        "Exim"
+    ]
 }
