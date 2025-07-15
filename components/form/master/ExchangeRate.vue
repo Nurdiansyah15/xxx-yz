@@ -12,12 +12,14 @@
                 <y-autocomplete
                   label="Currency"
                   :required="true"
+                  v-model="currency"
                   :items="['IDR', 'USD']"
                 />
               </y-col>
               <y-col cols="2">
                 <y-date-picker
                   label="Date"
+                  v-model="date"
                   :required="true"
                 />
               </y-col>
@@ -25,6 +27,7 @@
                 <y-input
                   type="number"
                   label="Rate"
+                  v-model="rate"
                   :required="true"
                 />
               </y-col>
@@ -43,5 +46,39 @@
 </template>
 
 <script lang="ts" setup>
+import type { ExchangeRatePayload } from '~/types'
+
 const isActive = ref(true)
+const date = ref(new Date())
+const currency = ref('IDR')
+const rate = ref(0)
+
+
+const props = defineProps({
+  modelValue: {
+    type: Object as PropType<Partial<ExchangeRatePayload>>,
+  },
+})
+
+watch(() => props.modelValue, (value) => {
+  if (value) {
+    isActive.value = value.is_active ?? true
+    date.value = value.date ?? new Date()
+    currency.value = value.currency ?? 'IDR'
+    rate.value = value.rate ?? 0
+  }
+})
+
+const getFormData = () => {
+  return {
+    isActive: isActive.value,
+    date: date.value,
+    currency: currency.value,
+    rate: rate.value,
+  }
+}
+
+defineExpose({
+  getFormData
+})
 </script>

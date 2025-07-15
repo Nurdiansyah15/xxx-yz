@@ -1,4 +1,4 @@
-import type { Pagination } from "."
+import type { Pagination } from ".."
 
 export interface Customer {
   id: number

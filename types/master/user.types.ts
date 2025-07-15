@@ -1,4 +1,4 @@
-import type { Pagination } from './api.types'
+import type { Pagination } from '../api.types'
 
 export interface User {
   id: number

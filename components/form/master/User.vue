@@ -78,7 +78,7 @@
 <script lang="ts" setup>
 import type { PropType } from 'vue'
 import { ref, watch } from 'vue'
-import type { UserPayload } from '~/types/user.types'
+import type { UserPayload } from '~/types/master/user.types'
 
 const props = defineProps({
   modelValue: {

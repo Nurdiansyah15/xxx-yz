@@ -60,22 +60,66 @@
           :show-eye-icon="false"
         >
           <template #content>
-            <v-data-table-server
-              density="compact"
+                <v-data-table-server
+              class="mb-2 border border-zinc-300"
+              density="comfortable"
               :header-props="{
-                class: '!bg-blue-800 !whitespace-nowrap text-zinc-100',
+                class:
+                  'bg-primary text-white whitespace-nowrap border border-zinc-30',
               }"
               :row-props="{
-                class: 'whitespace-nowrap',
+                class: 'whitespace-nowrap border-b border-zinc-200',
               }"
+              :cell-props="{
+                class: 'border-x border-zinc-200 px-2 py-2',
+              }"
+              sticky
               hover
               height="53vh"
               :headers="headers"
+              :loading="loading"
+              :item-value="'id'"
               :items-per-page-options="[10, 20, 50, 100]"
-              :items="[]"
-              :items-length="100"
-              item-value="name"
-            />
+              :items="exchangeRates"
+              loading-text="Loading... Please wait"
+              :items-length="exchangeRates.length"
+              :page="exchangeRateStore.pagination.page"
+              :items-per-page="exchangeRateStore.pagination.perPage"
+              @update:page="
+                (page) => {
+                  exchangeRateStore.pagination.page = page;
+                  exchangeRateStore.fetchExchangeRates();
+                }
+              "
+              @update:items-per-page="
+                (n) => {
+                  exchangeRateStore.pagination.perPage = n;
+                  exchangeRateStore.pagination.page = 1;
+                  exchangeRateStore.fetchExchangeRates();
+                }
+              ">
+              <template #item.is_active="{item}">
+                <div class="text-center">
+                <v-chip 
+                 density="comfortable"
+                 size="small"
+                :color="item.is_active ? 'green' : 'red'" dark small>
+                  {{ item.is_active ? "Active" : "Inactive" }}
+                </v-chip>
+                </div>
+              </template>
+              <template #item.action="{item}">
+                <v-btn
+                  prepend-icon="mdi-pencil"
+                  size="x-small"
+                  color="blue-darken-1"
+                  variant="tonal"
+                  class="mr-2"
+                  :to="`/master/customers/${item.id}/edit`">
+                  Edit
+                </v-btn>
+              </template>
+            </v-data-table-server>
           </template>
         </y-card>
       </v-col>
@@ -84,9 +128,25 @@
 </template>
 
 <script lang="ts" setup>
-const headers = ref([
+import { useExchangeRateStore } from '@/stores/master/exchange-rate.store'
+import { storeToRefs } from 'pinia'
+import { onMounted } from 'vue'
+const exchangeRateStore = useExchangeRateStore()
+
+const { exchangeRates, loading, pagination } = storeToRefs(exchangeRateStore)
+
+const headers = [
   { title: 'Date', key: 'date', sortable: false },
   { title: 'Rate', key: 'rate', sortable: false },
   { title: 'Is Active', key: 'is_active', sortable: false },
-])
+   { title: 'Action ', key: 'action', sortable: false },
+]
+
+// watch(() => pagination.value.page, () => {
+//   exchangeRateStore.fetchExchangeRates()
+// })
+
+onMounted(() => {
+  exchangeRateStore.fetchExchangeRates()
+})
 </script>
