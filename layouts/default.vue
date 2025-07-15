@@ -156,6 +156,12 @@ const purchaseSubMenus = ref([
     title: 'Purchase Requisitions',
     active: '/purchases/requisitions',
   },
+  {
+    to: '/purchases/minimum-stocks',
+    icon: 'mdi-math-compass',
+    title: 'Minimum Stocks',
+    active: '/purchases/minimum-stocks',
+  },
 ])
 
 function toggleTheme() {
