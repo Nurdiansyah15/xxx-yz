@@ -64,6 +64,8 @@
         expand-on-hover
         temporary
         permanent
+        @mouseenter="hover = true"
+        @mouseleave="hover = false"
       >
         <v-list
           density="compact"
@@ -76,118 +78,58 @@
             color="gray"
           /> -->
 
-          <v-list-item
+          <sidebar-menu
             to="/"
-            color="primary"
-            class="mt-2"
-          >
-            <template #prepend>
-              <v-icon class="text-center ml-[-1px]">
-                mdi-gauge
-              </v-icon>
-            </template>
-            <v-list-item-title class="!text-base">
-              Dashboard
-            </v-list-item-title>
-          </v-list-item>
+            icon="mdi-gauge"
+            title="Dashboard"
+          />
 
-          <!-- <v-divider
-            :thickness="3"
-            color="gray"
-          /> -->
+          <sidebar-divider />
 
-          <v-list-subheader>
-            <h5 class="text-xl font-semibold text-zinc-600 text-center">
-              ....
-            </h5>
-          </v-list-subheader>
-
-          <v-list-item
+          <sidebar-menu
             to="/master/company"
-            color="primary"
+            icon="mdi-database"
+            title="Master Data"
             :active="route.path.includes('/master')"
             :exact="false"
-            active-class="v-list-item--active"
-          >
-            <template #prepend>
-              <v-icon class="text-center ml-[-1px]">
-                mdi-database
-              </v-icon>
-            </template>
-            <v-list-item-title class="!text-base">
-              Master Data
-            </v-list-item-title>
-          </v-list-item>
+            :active-class="activeClass"
+          />
 
-          <v-list-subheader>
-            <h5 class="text-xl font-semibold text-zinc-600 text-center">
-              ....
-            </h5>
-          </v-list-subheader>
+          <sidebar-divider />
 
-          <v-list-item
+          <sidebar-menu
             to="/quotations"
-            color="primary"
-            :active="route.path.includes('/quotation')"
+            icon="mdi-quora"
+            title="Quotation"
+            :active="route.path.includes('/quotations')"
             :exact="false"
-            active-class="v-list-item--active"
-          >
-            <template #prepend>
-              <v-icon class="text-center ml-[-1px]">
-                mdi-quora
-              </v-icon>
-            </template>
-            <v-list-item-title class="!text-base">
-              Quotation
-            </v-list-item-title>
-          </v-list-item>
+            :active-class="activeClass"
+          />
 
-          <v-list-item
+          <sidebar-menu
             to="/sales-orders"
-            color="primary"
+            icon="mdi-cart"
+            title="Sales Order"
             :active="route.path.includes('/sales-orders')"
             :exact="false"
-            active-class="v-list-item--active"
-            class="mt-3"
-          >
-            <template #prepend>
-              <v-icon class="text-center ml-[-1px]">
-                mdi-cart
-              </v-icon>
-            </template>
-            <v-list-item-title class="!text-base">
-              Sales Order
-            </v-list-item-title>
-          </v-list-item>
+            :active-class="activeClass"
+          />
 
-          <v-list-item
-            to="/purchase-orders"
-            color="primary"
-            :active="route.path.includes('/purchase-orders')"
-            :exact="false"
-            active-class="v-list-item--active"
-            class="mt-3"
-          >
-            <template #prepend>
-              <v-icon class="text-center ml-[-1px]">
-                mdi-calculator
-              </v-icon>
-            </template>
-            <v-list-item-title class="!text-base">
-              Purchase Order
-            </v-list-item-title>
-          </v-list-item>
+          <sidebar-divider />
 
-          <!-- <v-divider
-            :thickness="3"
-            color="gray"
-          /> -->
+          <sidebar-group
+            group="purchase"
+            :hover="hover"
+            :active="'/purchases'"
+            :submenus="purchaseSubMenus"
+            title="Purchase"
+            icon="mdi-calculator"
+          />
         </v-list>
       </v-navigation-drawer>
 
       <v-container
         fluid
-        height="90vh"
       >
         <slot />
       </v-container>
@@ -198,6 +140,23 @@
 <script setup lang="ts">
 const route = useRoute()
 const theme = useTheme()
+const hover = ref(false)
+const activeClass = 'v-list-item--active'
+
+const purchaseSubMenus = ref([
+  {
+    to: '/purchases/orders',
+    icon: 'mdi-relation-many-to-one-or-many',
+    title: 'Purchase Order',
+    active: '/purchases/orders',
+  },
+  {
+    to: '/purchases/requisitions',
+    icon: 'mdi-math-compass',
+    title: 'Purchase Requisitions',
+    active: '/purchases/requisitions',
+  },
+])
 
 function toggleTheme() {
   const newTheme = theme.global.current.value.dark ? 'light' : 'dark'
@@ -252,7 +211,8 @@ const pathMap = new Map<string, { title: string, subtitle: string }>([
   ['master/common/customer-types', { title: 'Master Data', subtitle: 'Common • Customer Type' }],
   ['quotations', { title: 'Sales', subtitle: 'Quotation' }],
   ['sales-orders', { title: 'Sales', subtitle: 'Sales Order' }],
-  ['purchase-orders', { title: 'Purchase', subtitle: 'Purchase Order' }],
+  ['purchases/orders', { title: 'Purchase', subtitle: 'Purchase Order' }],
+  ['purchases/requisitions', { title: 'Purchase', subtitle: 'Purchase Requisition' }],
 ])
 
 const setNavbarTitleAndSubtitle = computed(() => {
@@ -288,6 +248,6 @@ const setNavbarTitleAndSubtitle = computed(() => {
 
 <style scoped>
 .v-list-item--active {
-  @apply !bg-blue-800 !text-white;
+  @apply !bg-blue-800 !text-white dark:!bg-blue-600 dark:!text-zinc-200;
 }
 </style>

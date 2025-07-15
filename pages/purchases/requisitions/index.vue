@@ -9,10 +9,10 @@
     />
 
     <y-breadcrumb
-      title="Purchase Order List"
-      subtitle="List of purchase orders"
+      title="Purchase Requisition List"
+      subtitle="List of purchase requisitions"
       type="list"
-      create-page="/purchase-orders/create"
+      create-page="/purchases/requisitions/create"
     >
       <template #prepend-button>
         <v-btn
@@ -38,47 +38,10 @@
             <y-row>
               <y-col cols="2">
                 <y-autocomplete
-                  label="Supplier"
+                  label="Workplace"
                   :items="[]"
                 />
               </y-col>
-              <y-col cols="2">
-                <y-autocomplete
-                  label="Date Type"
-                  :items="[]"
-                />
-              </y-col>
-              <y-col cols="2">
-                <y-autocomplete
-                  label="Currency"
-                  :items="[]"
-                />
-              </y-col>
-              <y-col cols="2">
-                <y-autocomplete
-                  label="Exchange Rate"
-                  :items="[]"
-                />
-              </y-col>
-              <y-col cols="2">
-                <y-autocomplete
-                  label="Payment Terms"
-                  :items="[]"
-                />
-              </y-col>
-              <y-col cols="2">
-                <y-autocomplete
-                  label="PPH"
-                  :items="[]"
-                />
-              </y-col>
-              <y-col cols="2">
-                <y-autocomplete
-                  label="VAT"
-                  :items="[]"
-                />
-              </y-col>
-
               <y-col cols="2">
                 <y-date-picker
                   label="Start Date"
@@ -91,7 +54,7 @@
               </y-col>
               <y-col cols="2">
                 <y-input
-                  label="Order No."
+                  label="Request No."
                 />
               </y-col>
               <y-col cols="4">
@@ -139,10 +102,11 @@
         class="mt-[-10px]"
       >
         <y-card
-          title="List quotation"
+          title="List purchase requisition"
           :show-eye-icon="false"
         >
           <template #content>
+            {{ showFilterCard }}
             <v-data-table-server
               density="compact"
               :header-props="{
@@ -152,7 +116,7 @@
                 class: 'whitespace-nowrap',
               }"
               hover
-              :height="showFilterCard ? '32vh' : '49vh'"
+              :height="showFilterCard ? '36vh' : '47vh'"
 
               :headers="headers"
               :items-per-page-options="[10, 20, 50, 100]"
@@ -170,7 +134,7 @@
         class="mt-[-10px]"
       >
         <y-card
-          title="List quotation"
+          title="List purchase requisition detail"
           :show-eye-icon="false"
         >
           <template #content>
@@ -205,53 +169,27 @@ const showFilterCard = ref(false)
 
 const cardWidgetData = ref<CardWidget[]>([
   { icon: 'mdi-note-text', header: 'Total Sales', title: '56.009', subtitle: '10 Purchase Orders' },
-  { icon: 'mdi-text-box-outline', header: 'Invoiced', title: '56.009', subtitle: '10 Purchase Orders' },
-  { icon: 'mdi-timer-sand', header: 'In Progress', title: '56.009', subtitle: '10 Purchase Orders' },
-  { icon: 'mdi-truck-outline', header: 'Delivered', title: '56.009', subtitle: '10 Purchase Orders' },
-  { icon: 'mdi-check', header: 'Completed', title: '56.009', subtitle: '10 Purchase Orders' },
-  { icon: 'mdi-close', header: 'Cancelled', title: '56.009', subtitle: '10 Purchase Orders' },
 ])
 
 const headers = ref([
-  { title: 'Supplier', key: 'customer', sortable: false },
-  { title: 'Delivery To', key: 'Brand', sortable: false },
-  { title: 'Workplace', key: 'Brand', sortable: false },
-  { title: 'PO. No.', key: 'Brand', sortable: false },
-  { title: 'PO. Date', key: 'Brand', sortable: false },
-  { title: 'Delivery Date', key: 'Brand', sortable: false },
-  { title: 'Currency', key: 'Brand', sortable: false },
-  { title: 'Payment Terms', key: 'Brand', sortable: false },
-  { title: 'Exc. Rate', key: 'Brand', sortable: false },
-  { title: 'Subtotal', key: 'Brand', sortable: false },
-  { title: 'Disc.', key: 'Brand', sortable: false },
-  { title: 'VAT', key: 'Brand', sortable: false },
-  { title: 'PPH', key: 'Brand', sortable: false },
-  { title: 'Total', key: 'Brand', sortable: false },
-  { title: 'Status', key: 'Brand', sortable: false },
+  { title: 'Request No.', key: 'customer', sortable: false },
+  { title: 'Request Date', key: 'customer', sortable: false },
+  { title: 'Workplace', key: 'customer', sortable: false },
+  { title: 'Request Staff', key: 'customer', sortable: false },
+  { title: 'Request To', key: 'customer', sortable: false },
 ])
 
 const detailHeaders = ref([
-  { title: 'Supplier', key: 'customer', sortable: false },
-  { title: 'Delivery To', key: 'Brand', sortable: false },
-  { title: 'Workplace', key: 'Brand', sortable: false },
-  { title: 'PO. No.', key: 'Brand', sortable: false },
-  { title: 'PO. Date', key: 'Brand', sortable: false },
-  { title: 'Delivery Date', key: 'Brand', sortable: false },
-  { title: 'Currency', key: 'Brand', sortable: false },
-  { title: 'Payment Terms', key: 'Brand', sortable: false },
-  { title: 'Exc. Rate', key: 'Brand', sortable: false },
-  { title: 'Subtotal', key: 'Brand', sortable: false },
-  { title: 'Disc.', key: 'Brand', sortable: false },
-  { title: 'VAT', key: 'Brand', sortable: false },
-  { title: 'PPH', key: 'Brand', sortable: false },
-  { title: 'Total', key: 'Brand', sortable: false },
-  { title: 'Status', key: 'Brand', sortable: false },
-  { title: 'Currency', key: 'Brand', sortable: false },
-  { title: 'Exc. Rate', key: 'Brand', sortable: false },
-  { title: 'Subtotal', key: 'Brand', sortable: false },
-  { title: 'Disc.', key: 'Brand', sortable: false },
-  { title: 'VAT', key: 'Brand', sortable: false },
-  { title: 'Total', key: 'Brand', sortable: false },
+  { title: 'Request No.', key: 'customer', sortable: false },
+  { title: 'Request Date', key: 'customer', sortable: false },
+  { title: 'Workplace', key: 'customer', sortable: false },
+  { title: 'Request Staff', key: 'customer', sortable: false },
+  { title: 'Request To', key: 'customer', sortable: false },
+  { title: 'Reference ID', key: 'customer', sortable: false },
+  { title: 'Customer PO No.', key: 'customer', sortable: false },
+  { title: 'Workplace', key: 'customer', sortable: false },
+  { title: 'Product Code', key: 'customer', sortable: false },
+  { title: 'Product Name', key: 'customer', sortable: false },
 ])
 
 const activeTabName = ref<ActiveTab>('All')

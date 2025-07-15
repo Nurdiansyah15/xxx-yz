@@ -51,6 +51,10 @@ const props = defineProps({
     type: String as PropType<string>,
     default: undefined,
   },
+  precision: {
+    type: Number as PropType<number>,
+    default: 2,
+  },
 })
 
 const emit = defineEmits<{
@@ -61,7 +65,7 @@ const { inputRef, formattedValue, numberValue, setValue } = useCurrencyInput({
   currency: 'EUR',
   hideCurrencySymbolOnFocus: false,
   hideGroupingSeparatorOnFocus: false,
-  precision: 2,
+  precision: props.precision,
   valueRange: { min: 0 },
   currencyDisplay: CurrencyDisplay.hidden,
 })

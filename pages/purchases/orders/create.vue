@@ -6,7 +6,7 @@
       @on-save="onSave"
     />
 
-    <form-purchase />
+    <form-purchase-order />
   </main>
 </template>
 
