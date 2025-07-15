@@ -19,24 +19,30 @@
           <template #content>
             <y-row>
               <y-col cols="2">
-                <y-date-picker label="Date" />
+                <y-autocomplete
+                  label="Workplace"
+                  :items="['KBN', 'Curug']"
+                  v-model="filter.workplace"
+                />
               </y-col>
               <y-col cols="2">
                 <y-autocomplete
-                  label="Work Place"
-                  :items="['KBN', 'Curug']"
+                  label="Status"
+                  :items="['Active', 'Inactive']"
+                  item-title="text"
+                  item-value="value"
+                  v-model="filter.status"
                 />
               </y-col>
               <y-col cols="2">
-                <y-input
-                  label="Search"
-                />
+                <y-input label="Search" v-model="filter.search" />
               </y-col>
               <y-col cols="4">
                 <div class="flex justify-start gap-2">
                   <v-btn
                     color="grey-lighten-2"
                     prepend-icon="mdi-magnify"
+                    @click="search"
                     elevation="0"
                   >
                     Search
@@ -45,6 +51,7 @@
                   <v-btn
                     color="grey-darken-1"
                     prepend-icon="mdi-refresh"
+                    @click="clear"
                     elevation="0"
                   >
                     Clear
@@ -56,70 +63,107 @@
         </y-card>
       </v-col>
 
-      <v-col
-        cols="12"
-        class="mt-[-10px]"
-      >
-        <y-card
-          title="List Warehouses"
-          :show-eye-icon="false"
-        >
+      <v-col cols="12" class="mt-[-10px]">
+        <y-card title="List Warehouses" :show-eye-icon="false">
           <template #content>
             <v-data-table-server
-              density="compact"
+               class="mb-2 border border-zinc-300"
+              density="comfortable"
               :header-props="{
-                class: '!bg-blue-800 !whitespace-nowrap text-zinc-100',
+                class:
+                  'bg-primary text-white whitespace-nowrap border border-zinc-30',
               }"
               :row-props="{
-                class: 'whitespace-nowrap',
+                class: 'whitespace-nowrap border-b border-zinc-200',
               }"
+              :cell-props="{
+                class: 'border-x border-zinc-200 px-2 py-2',
+              }"
+              sticky
+              :headers="headers"
+              :items="warehouses"
+              :items-length="warehouses.length"
+              :loading="loading"
+              :items-per-page="pagination.perPage"
+              :page="pagination.page"
+              :items-per-page-options="[10, 20, 50, 100]"
+              item-value="id"
+              loading-text="Loading... Please wait"
               hover
               height="53vh"
-              :headers="headers"
-              :items-per-page-options="[10, 20, 50, 100]"
-              :items="[]"
-              :items-length="100"
-              item-value="name"
-            />
+              @update:page="(page) => { pagination.page = page; getWarehouses() }"
+              @update:items-per-page="(n) => {
+                pagination.perPage = n;
+                pagination.page = 1;
+                getWarehouses()
+              }"
+            >
+              <template #item.is_active="{ item }">
+                <div class="text-center">
+                  <v-chip
+                    size="small"
+                    density="comfortable"
+                    :color="item.is_active ? 'green' : 'red'"
+                    dark
+                  >
+                    {{ item.is_active ? 'Active' : 'Inactive' }}
+                  </v-chip>
+                </div>
+              </template>
+              <template #item.useExamReport="{ item }">
+                <span>{{ item.useEximReport ? 'Yes' : 'No' }}</span>
+              </template>
+              <template #item.action="{ item }">
+                <v-btn
+                  prepend-icon="mdi-pencil"
+                  size="x-small"
+                  color="blue-darken-1"
+                  variant="tonal"
+                  class="mr-2"
+                  :to="`/master/warehouses/${item.id}/edit`"
+                >
+                  Edit
+                </v-btn>
+              </template>
+            </v-data-table-server>
           </template>
         </y-card>
-      </v-col>
-
-      <v-col>
-        <v-btn @click="save">
-          toast
-        </v-btn>
       </v-col>
     </v-row>
   </main>
 </template>
 
 <script lang="ts" setup>
+import { useWarehouseStore } from '@/stores/master/warehouse.store'
+import { storeToRefs } from 'pinia'
+import { onMounted, ref } from 'vue'
+
+const warehouseStore = useWarehouseStore()
+const { warehouses, loading, filter, pagination } = storeToRefs(warehouseStore)
+const getWarehouses = () => warehouseStore.fetchWarehouses()
+
 const headers = ref([
-  { title: 'Name', key: 'name', sortable: false },
-  { title: 'Work Place', key: 'workplace.name', sortable: false },
-  { title: 'Exim Report', key: 'exim_report', sortable: false },
-  { title: 'Is Active', key: 'is_active', sortable: false },
+  { title: 'Name', key: 'name' },
+  { title: 'Workplace', key: 'workplace' },
+  { title: 'Use Exam Report', key: 'useExamReport' },
+  { title: 'Status', key: 'is_active' },
+  { title: 'Action', key: 'action', sortable: false },
 ])
 
-const toast = useToast()
-
-function save() {
-  toast.success('Berhasil', 'Data berhasil disimpan.')
-  toast.info('Berhasil', 'Data berhasil disimpan.')
-  toast.warning('Berhasil', 'Data berhasil disimpan.')
-  toast.error('Berhasil', 'Data berhasil disimpan.')
-
-  toast.info('HTML', 'Data <strong>berhasil</strong> disimpan.', 'html')
-  toast.info('HTML', '<ul><li>qwe</li><li>asd</li></ul>', 'html')
+function search() {
+  pagination.value.page = 1
+  getWarehouses()
 }
 
-// function showCustom() {
-//   toast.show({
-//     title: 'Custom!',
-//     message: 'Ini custom message',
-//     type: 'info',
-//     duration: 5000,
-//   })
-// }
+function clear() {
+  filter.value.workplace = undefined
+  filter.value.status = undefined
+  filter.value.search = ''
+  pagination.value.page = 1
+  getWarehouses()
+}
+
+onMounted(() => {
+  getWarehouses()
+})
 </script>

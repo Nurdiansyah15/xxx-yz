@@ -15,5 +15,8 @@ export interface Meta {
 
 export interface ApiResponse<T> {
   data: T
-  meta: Meta
+  meta: Pagination
+  status?: string
+  message?: string
+  status_code?: number 
 }

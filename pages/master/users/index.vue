@@ -104,7 +104,7 @@
               ">
               <template #item.photo="{item}">
                 <v-avatar size="32">
-                  <img :src="item.photo" alt="photo" />
+                  <img :src="item.photo ?? undefined" alt="photo" />
                 </v-avatar>
               </template>
                 <template #item.is_active="{item}">
@@ -112,8 +112,8 @@
                 <v-chip 
                  density="comfortable"
                  size="small"
-                :color="item.is_active ? 'green' : 'red'" dark small>
-                  {{ item.is_active ? "Active" : "Inactive" }}
+                :color="item.isActive ? 'green' : 'red'" dark small>
+                  {{ item.isActive ? "Active" : "Inactive" }}
                 </v-chip>
                 </div>
               </template>
@@ -150,10 +150,10 @@ const headers = ref([
   { title: 'Username', key: 'username' },
   { title: 'Email', key: 'email' },
   { title: 'Role', key: 'role' },
-  { title: 'Registration Date', key: 'registration_date' },
-  { title: 'Expiration Date', key: 'expiration_date' },
+  { title: 'Registration Date', key: 'registrationDate' },
+  { title: 'Expiration Date', key: 'expirationDate' },
   { title: 'Workplace', key: 'workplace' },
-  { title: 'Is Active', key: 'is_active' },
+  { title: 'Is Active', key: 'isActive' },
   { title: 'Action', key: 'action' },
 ])
 
