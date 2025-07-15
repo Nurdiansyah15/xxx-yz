@@ -107,6 +107,16 @@
                   <img :src="item.photo" alt="photo" />
                 </v-avatar>
               </template>
+                <template #item.is_active="{item}">
+                <div class="text-center">
+                <v-chip 
+                 density="comfortable"
+                 size="small"
+                :color="item.is_active ? 'green' : 'red'" dark small>
+                  {{ item.is_active ? "Active" : "Inactive" }}
+                </v-chip>
+                </div>
+              </template>
               <template #item.action="{item}">
                 <v-btn
                   prepend-icon="mdi-pencil"

@@ -1,4 +1,6 @@
 export * from './api.types';
-export * from './customer.types';
-export * from './user.types';
+export * from './master/customer.types';
+export * from './master/exchange-rate.types';
+export * from './master/user.types';
+
 

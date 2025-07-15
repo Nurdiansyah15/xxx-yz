@@ -186,7 +186,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { ActiveTab } from '~/types/active-tab.types'
+import type { ActiveTab } from '~/types/ui/active-tab.types'
 
 const showFilterCard = ref(false)
 
