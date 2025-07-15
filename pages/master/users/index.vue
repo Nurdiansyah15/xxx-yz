@@ -6,54 +6,52 @@
       title="User List"
       subtitle="List of users"
       type="list"
-      create-page="/master/users/create"
-    />
+      create-page="/master/users/create" />
 
     <v-row>
       <v-col cols="12">
         <y-card
           title="Filter Search"
           class="mt-2"
-          :default-show-content="false"
-        >
+          :default-show-content="false">
           <template #content>
             <y-row>
               <y-col cols="2">
                 <y-autocomplete
                   label="Role"
                   :items="['admin', 'user', 'guest']"
-                />
+                  v-model="filter.role_id" />
               </y-col>
               <y-col cols="2">
                 <y-autocomplete
                   label="Workplace"
                   :items="['KBN', 'Curug']"
-                />
+                  v-model="filter.workplace_id" />
               </y-col>
               <y-col cols="2">
                 <y-autocomplete
                   label="Status"
                   :items="['Active', 'Inactive']"
-                />
+                  v-model="filter.status" />
               </y-col>
               <y-col cols="2">
-                <y-input label="Search" />
+                <y-input label="Search" v-model="filter.search" />
               </y-col>
               <y-col cols="4">
                 <div class="flex justify-start gap-2">
                   <v-btn
                     color="grey-lighten-2"
                     prepend-icon="mdi-magnify"
-                    elevation="0"
-                  >
+                    @click="search"
+                    elevation="0">
                     Search
                   </v-btn>
 
                   <v-btn
                     color="grey-darken-1"
                     prepend-icon="mdi-refresh"
-                    elevation="0"
-                  >
+                    @click="clear"
+                    elevation="0">
                     Clear
                   </v-btn>
                 </div>
@@ -63,32 +61,74 @@
         </y-card>
       </v-col>
 
-      <v-col
-        cols="12"
-        class="mt-[-10px]"
-      >
-        <y-card
-          title="List Users"
-          :show-eye-icon="false"
-        >
+      <v-col cols="12" class="mt-[-10px]">
+        <y-card title="List Users" :show-eye-icon="false">
           <template #content>
             <v-data-table-server
-              class="mb-2"
-              density="compact"
+              class="mb-2 border border-zinc-300"
+              density="comfortable"
+              sticky
               :header-props="{
-                class: 'bg-blue-600 dark:bg-blue-700 !whitespace-nowrap text-zinc-100',
+                class:
+                  'bg-primary text-white whitespace-nowrap border border-zinc-30',
               }"
               :row-props="{
-                class: 'whitespace-nowrap',
+                class: 'whitespace-nowrap border-b border-zinc-200',
+              }"
+              :cell-props="{
+                class: 'border-x border-zinc-200 px-2 py-2',
               }"
               hover
               height="53vh"
               :headers="headers"
+              :loading="loading"
+              :item-value="'id'"
               :items-per-page-options="[10, 20, 50, 100]"
-              :items="[]"
-              :items-length="100"
-              item-value="name"
-            />
+              :items="users"
+              loading-text="Loading... Please wait"
+              :items-length="users.length"
+              :page="userStore.pagination.page"
+              :items-per-page="userStore.pagination.perPage"
+              @update:page="
+                (page) => {
+                  userStore.pagination.page = page;
+                  userStore.getUsers();
+                }
+              "
+              @update:items-per-page="
+                (n) => {
+                  userStore.pagination.perPage = n;
+                  userStore.pagination.page = 1;
+                  userStore.getUsers();
+                }
+              ">
+              <template #item.photo="{item}">
+                <v-avatar size="32">
+                  <img :src="item.photo" alt="photo" />
+                </v-avatar>
+              </template>
+                <template #item.is_active="{item}">
+                <div class="text-center">
+                <v-chip 
+                 density="comfortable"
+                 size="small"
+                :color="item.is_active ? 'green' : 'red'" dark small>
+                  {{ item.is_active ? "Active" : "Inactive" }}
+                </v-chip>
+                </div>
+              </template>
+              <template #item.action="{item}">
+                <v-btn
+                  prepend-icon="mdi-pencil"
+                  size="x-small"
+                  color="blue-darken-1"
+                  variant="tonal"
+                  class="mr-2"
+                  :to="`/master/users/${item.id}/edit`">
+                  Edit
+                </v-btn>
+              </template>
+            </v-data-table-server>
           </template>
         </y-card>
       </v-col>
@@ -97,6 +137,13 @@
 </template>
 
 <script lang="ts" setup>
+import { useUserStore } from '@/stores/master/user.store'
+import { storeToRefs } from 'pinia'
+
+const userStore = useUserStore()
+const { users, loading, filter } = storeToRefs(userStore)
+const { pagination } = userStore
+
 const headers = ref([
   { title: 'Photo', key: 'photo' },
   { title: 'Name', key: 'name' },
@@ -107,5 +154,24 @@ const headers = ref([
   { title: 'Expiration Date', key: 'expiration_date' },
   { title: 'Workplace', key: 'workplace' },
   { title: 'Is Active', key: 'is_active' },
+  { title: 'Action', key: 'action' },
 ])
+
+function search() {
+  pagination.page = 1
+  userStore.getUsers()
+}
+
+function clear() {
+  filter.value.role_id = undefined
+  filter.value.workplace_id = undefined
+  filter.value.status = undefined
+  filter.value.search = ''
+  pagination.page = 1
+  userStore.getUsers()
+}
+
+onMounted(() => {
+  userStore.getUsers()
+})
 </script>

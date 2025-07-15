@@ -197,8 +197,8 @@
 </template>
 
 <script lang="ts" setup>
-import type { ActiveTab } from '~/types/active-tab.types'
-import type { CardWidget } from '~/types/card-widget.types'
+import type { ActiveTab } from '~/types/ui/active-tab.types'
+import type { CardWidget } from '~/types/ui/card-widget.types'
 
 const showFilterCard = ref(false)
 
