@@ -20,13 +20,10 @@
 </template>
 
 <script lang="ts" setup>
-import { onMounted, ref } from "vue"
-import { useRoute, useRouter } from "vue-router"
-import { useCustomerStore } from "~/stores/master/customer.store"
-import type { CustomerPayload } from "~/types"
+import { useCustomerStore } from '~/stores/master/customer.store'
+import type { CustomerPayload } from '~/types'
 
 const route = useRoute()
-const router = useRouter()
 const formRef = ref()
 const customerStore = useCustomerStore()
 
@@ -36,8 +33,9 @@ const customerData = ref<Partial<CustomerPayload>>({})
 onMounted(async () => {
   try {
     customerData.value = await customerStore.fetchCustomerById(customerId)
-  } catch (error) {
-    console.error("Failed to load customer", error)
+  }
+  catch (error) {
+    console.error('Failed to load customer', error)
   }
 })
 
@@ -46,9 +44,10 @@ const onSave = async () => {
 
   try {
     await customerStore.updateCustomer(customerId, formData)
-    router.push("/master/customers") // atau route list customer
-  } catch (error) {
-    console.error("Update customer failed:", error)
+    navigateTo('/master/customers')
+  }
+  catch (error) {
+    console.error('Update customer failed:', error)
   }
 }
 </script>

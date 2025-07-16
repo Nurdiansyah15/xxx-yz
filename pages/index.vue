@@ -2,9 +2,17 @@
   <v-container>
     <v-row>
       <!-- Profile Card -->
-      <v-col cols="12" md="6">
-        <v-card elevation="2" class="pa-4">
-          <v-card-title class="text-h6 font-weight-bold">👤 User Info</v-card-title>
+      <v-col
+        cols="12"
+        md="6"
+      >
+        <v-card
+          elevation="2"
+          class="pa-4"
+        >
+          <v-card-title class="text-h6 font-weight-bold">
+            👤 User Info
+          </v-card-title>
           <v-divider class="mb-3" />
           <v-list density="compact">
             <v-list-item>
@@ -32,19 +40,37 @@
       </v-col>
 
       <!-- Permissions Table -->
-      <v-col cols="12" md="6">
-        <v-card elevation="2" class="pa-4">
-          <v-card-title class="text-h6 font-weight-bold">🔐 Permissions</v-card-title>
+      <v-col
+        cols="12"
+        md="6"
+      >
+        <v-card
+          elevation="2"
+          class="pa-4"
+        >
+          <v-card-title class="text-h6 font-weight-bold">
+            🔐 Permissions
+          </v-card-title>
           <v-divider class="mb-3" />
           <v-table dense>
             <thead>
               <tr>
                 <th>Module</th>
-                <th class="text-center">Create</th>
-                <th class="text-center">Read</th>
-                <th class="text-center">Update</th>
-                <th class="text-center">Delete</th>
-                <th class="text-center">Print</th>
+                <th class="text-center">
+                  Create
+                </th>
+                <th class="text-center">
+                  Read
+                </th>
+                <th class="text-center">
+                  Update
+                </th>
+                <th class="text-center">
+                  Delete
+                </th>
+                <th class="text-center">
+                  Print
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -93,5 +119,4 @@ import { storeToRefs } from 'pinia'
 
 const auth = useAuthStore()
 const { user } = storeToRefs(auth) // <-- sekarang reactive
-
 </script>

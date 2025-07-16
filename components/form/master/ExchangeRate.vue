@@ -10,24 +10,24 @@
             <y-row>
               <y-col cols="2">
                 <y-autocomplete
+                  v-model="currency"
                   label="Currency"
                   :required="true"
-                  v-model="currency"
                   :items="['IDR', 'USD']"
                 />
               </y-col>
               <y-col cols="2">
                 <y-date-picker
-                  label="Date"
                   v-model="date"
+                  label="Date"
                   :required="true"
                 />
               </y-col>
               <y-col cols="2">
                 <y-input
+                  v-model="rate"
                   type="number"
                   label="Rate"
-                  v-model="rate"
                   :required="true"
                 />
               </y-col>
@@ -52,7 +52,6 @@ const isActive = ref(true)
 const date = ref(new Date())
 const currency = ref('IDR')
 const rate = ref(0)
-
 
 const props = defineProps({
   modelValue: {
@@ -79,6 +78,6 @@ const getFormData = () => {
 }
 
 defineExpose({
-  getFormData
+  getFormData,
 })
 </script>

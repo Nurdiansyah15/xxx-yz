@@ -1,4 +1,4 @@
-import type { Pagination } from ".."
+import type { Pagination } from '..'
 
 export interface Customer {
   id: number
@@ -36,10 +36,10 @@ export interface CustomerPayload {
   photo?: File | string // jika pakai upload file
 }
 
-export interface CustomerFilter{
-    search?: string
-    status?: boolean
-    customer_type?: number
+export interface CustomerFilter {
+  search?: string
+  status?: boolean
+  customer_type?: number
 }
 export interface CustomerQueryParams extends CustomerFilter, Pick<Pagination, 'page' | 'perPage'> {}
 export const dummyCustomers: Customer[] = [
@@ -232,7 +232,5 @@ export const dummyCustomers: Customer[] = [
     photo: 'https://ui-avatars.com/api/?name=CV+Sinar+Terang',
     created_at: '2025-07-12T13:00:00Z',
     updated_at: '2025-07-12T13:00:00Z',
-  }
-];
-
-
+  },
+]

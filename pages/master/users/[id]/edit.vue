@@ -5,14 +5,21 @@
     <y-breadcrumb
       title="Edit User"
       subtitle="Update user information"
+      back-url="/master/users"
       @on-save="onSave"
     />
 
     <v-row>
       <v-col cols="12">
-        <y-card title="User Information" class="mt-2">
+        <y-card
+          title="User Information"
+          class="mt-2"
+        >
           <template #content>
-            <form-master-user ref="formRef" :modelValue="userData" />
+            <form-master-user
+              ref="formRef"
+              :model-value="userData"
+            />
           </template>
         </y-card>
       </v-col>
@@ -35,7 +42,7 @@ const userData = ref<Partial<UserPayload>>({})
 
 onMounted(async () => {
   try {
-    const res = await userStore.fetchUserById(userId) 
+    const res = await userStore.fetchUserById(userId)
     userData.value = {
       name: res.name,
       username: res.username,
@@ -45,12 +52,11 @@ onMounted(async () => {
       role: res.role,
       workplace: res.workplace,
       registration_date: res.registrationDate,
-      // expiration_date: res.expirationDate,
       is_active: res.isActive,
       avatar: null, // file not available
-      // avatar_preview: res.photo,
     }
-  } catch (err) {
+  }
+  catch (err) {
     console.error(err)
   }
 })

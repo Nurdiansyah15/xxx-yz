@@ -1,5 +1,3 @@
-import type { Pagination } from "../api.types"
-
 export interface Role {
   role_id: number
   role_name: string
@@ -8,7 +6,7 @@ export interface Role {
   is_role_active: boolean
 }
 
-export interface RolePayload {
+export interface RolePayload extends Record<string, unknown> {
   role_name: string
   role_level: number
   is_role_admin: boolean
@@ -20,4 +18,17 @@ export interface RoleFilter {
   is_role_active?: boolean
 }
 
-export interface RoleQueryParams extends RoleFilter, Pick<Pagination, 'page' | 'perPage'> {}
+export interface RoleQueryParams extends Record<string, unknown> {
+  search?: string
+  is_role_active?: boolean
+  page: number
+  perPage: number
+}
+
+export interface RawRole {
+  role_id: number
+  role_name: string
+  role_level: number
+  is_role_admin: boolean
+  is_role_active: boolean
+}

@@ -30,7 +30,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { CardWidget } from '~/types/ui/card-widget.types';
+import type { CardWidget } from '~/types/ui/card-widget.types'
 
 defineProps({
   cols: {

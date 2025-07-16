@@ -1,5 +1,17 @@
 import type { Pagination } from '../api.types'
 
+export interface RawUser {
+  user_id: number
+  user_name: string
+  user_email: string
+  user_role: string
+  created_at: string
+  user_expiration_date: string
+  user_work_place: string
+  is_user_active: boolean
+  user_photo: string
+}
+
 export interface User {
   id: number
   name: string
@@ -13,7 +25,7 @@ export interface User {
   photo?: string | null
 }
 
-export interface UserPayload {
+export interface UserPayload extends Record<string, unknown> {
   name: string
   username: string
   email: string
@@ -27,7 +39,6 @@ export interface UserPayload {
   avatar?: File | null
   avatar_preview?: string
 }
-
 
 // export interface UpdateUserPayload {
 //   name?: string
@@ -44,5 +55,3 @@ export interface UserFilter {
   search?: string
 }
 export interface UserQueryParams extends UserFilter, Pick<Pagination, 'page' | 'perPage'> {}
-
-

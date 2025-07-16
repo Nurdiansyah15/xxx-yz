@@ -1,5 +1,5 @@
 export function useValidationRules() {
-  const required = (label: string) => (v: any) =>
+  const required = (label: string) => (v: unknown) =>
     !!v || `${label} is required`
 
   const minLength = (min: number, label = 'Field') => (v: string) =>
@@ -17,7 +17,7 @@ export function useValidationRules() {
   const match = (compare: string, label = 'Confirmation') => (v: string) =>
     v === compare || `${label} does not match`
 
-  const isBoolean = (label = 'Field') => (v: any) =>
+  const isBoolean = (label = 'Field') => (v: unknown) =>
     typeof v === 'boolean' || `${label} must be true or false`
 
   const isChecked = (label = 'Field') => (v: boolean) =>

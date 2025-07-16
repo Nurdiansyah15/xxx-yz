@@ -2,8 +2,7 @@ export function useApi() {
   const config = useRuntimeConfig()
   const token = useCookie('token')
 
- const baseURL: string = config.public.baseApi as string
-
+  const baseURL: string = config.public.baseApi as string
 
   const buildHeaders = (isMultipart = false) => {
     const headers: Record<string, string> = {}
@@ -19,22 +18,26 @@ export function useApi() {
     return headers
   }
 
-  const toFormData = (data: Record<string, any>): FormData => {
+  const toFormData = <T extends Record<string, unknown>>(data: T): FormData => {
     const formData = new FormData()
     for (const key in data) {
       const value = data[key]
       if (Array.isArray(value)) {
         value.forEach((v, i) => {
-          formData.append(`${key}[${i}]`, v)
+          formData.append(`${key}[${i}]`, String(v))
         })
-      } else if (value !== undefined && value !== null) {
-        formData.append(key, value)
+      }
+      else if (value !== undefined && value !== null) {
+        formData.append(key, String(value))
       }
     }
     return formData
   }
 
-  const get = async <T = any>(url: string, params?: Record<string, any>): Promise<T> => {
+  const get = async <T = unknown>(
+    url: string,
+    params?: Record<string, unknown>,
+  ): Promise<T> => {
     try {
       return await $fetch<T>(url, {
         baseURL,
@@ -42,19 +45,23 @@ export function useApi() {
         headers: buildHeaders(),
         params,
       })
-    } catch (error) {
+    }
+    catch (error) {
       console.error(`[GET] ${url} failed:`, error)
       throw error
     }
   }
 
-  const post = async <T = any>(
+  const post = async <
+    T = unknown,
+    D extends Record<string, unknown> = Record<string, unknown>,
+  >(
     url: string,
     {
       data,
       isMultipart = false,
     }: {
-      data: any
+      data: D
       isMultipart?: boolean
     },
   ): Promise<T> => {
@@ -65,19 +72,23 @@ export function useApi() {
         headers: buildHeaders(isMultipart),
         body: isMultipart ? toFormData(data) : data,
       })
-    } catch (error) {
+    }
+    catch (error) {
       console.error(`[POST] ${url} failed:`, error)
       throw error
     }
   }
 
-  const put = async <T = any>(
+  const put = async <
+    T = unknown,
+    D extends Record<string, unknown> = Record<string, unknown>,
+  >(
     url: string,
     {
       data,
       isMultipart = false,
     }: {
-      data: any
+      data: D
       isMultipart?: boolean
     },
   ): Promise<T> => {
@@ -88,19 +99,23 @@ export function useApi() {
         headers: buildHeaders(isMultipart),
         body: isMultipart ? toFormData(data) : data,
       })
-    } catch (error) {
+    }
+    catch (error) {
       console.error(`[PUT] ${url} failed:`, error)
       throw error
     }
   }
 
-  const patch = async <T = any>(
+  const patch = async <
+    T = unknown,
+    D extends Record<string, unknown> = Record<string, unknown>,
+  >(
     url: string,
     {
       data,
       isMultipart = false,
     }: {
-      data: any
+      data: D
       isMultipart?: boolean
     },
   ): Promise<T> => {
@@ -111,26 +126,28 @@ export function useApi() {
         headers: buildHeaders(isMultipart),
         body: isMultipart ? toFormData(data) : data,
       })
-    } catch (error) {
+    }
+    catch (error) {
       console.error(`[PATCH] ${url} failed:`, error)
       throw error
     }
   }
 
-  const del = async <T = any>(url: string): Promise<T> => {
+  const del = async <T = unknown>(url: string): Promise<T> => {
     try {
       return await $fetch<T>(url, {
         baseURL,
         method: 'DELETE',
         headers: buildHeaders(),
       })
-    } catch (error) {
+    }
+    catch (error) {
       console.error(`[DELETE] ${url} failed:`, error)
       throw error
     }
   }
 
-  const download = async (url: string, params?: Record<string, any>) => {
+  const download = async (url: string, params?: Record<string, unknown>) => {
     try {
       const blob = await $fetch<Blob>(url, {
         baseURL,
@@ -144,7 +161,8 @@ export function useApi() {
       link.href = URL.createObjectURL(blob)
       link.download = 'file'
       link.click()
-    } catch (error) {
+    }
+    catch (error) {
       console.error(`[DOWNLOAD] ${url} failed:`, error)
       throw error
     }

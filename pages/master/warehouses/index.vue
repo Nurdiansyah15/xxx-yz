@@ -20,30 +20,33 @@
             <y-row>
               <y-col cols="2">
                 <y-autocomplete
+                  v-model="filter.workplace"
                   label="Workplace"
                   :items="['KBN', 'Curug']"
-                  v-model="filter.workplace"
                 />
               </y-col>
               <y-col cols="2">
                 <y-autocomplete
+                  v-model="filter.status"
                   label="Status"
                   :items="['Active', 'Inactive']"
                   item-title="text"
                   item-value="value"
-                  v-model="filter.status"
                 />
               </y-col>
               <y-col cols="2">
-                <y-input label="Search" v-model="filter.search" />
+                <y-input
+                  v-model="filter.search"
+                  label="Search"
+                />
               </y-col>
               <y-col cols="4">
                 <div class="flex justify-start gap-2">
                   <v-btn
                     color="grey-lighten-2"
                     prepend-icon="mdi-magnify"
-                    @click="search"
                     elevation="0"
+                    @click="search"
                   >
                     Search
                   </v-btn>
@@ -51,8 +54,8 @@
                   <v-btn
                     color="grey-darken-1"
                     prepend-icon="mdi-refresh"
-                    @click="clear"
                     elevation="0"
+                    @click="clear"
                   >
                     Clear
                   </v-btn>
@@ -63,11 +66,17 @@
         </y-card>
       </v-col>
 
-      <v-col cols="12" class="mt-[-10px]">
-        <y-card title="List Warehouses" :show-eye-icon="false">
+      <v-col
+        cols="12"
+        class="mt-[-10px]"
+      >
+        <y-card
+          title="List Warehouses"
+          :show-eye-icon="false"
+        >
           <template #content>
             <v-data-table-server
-               class="mb-2 border border-zinc-300"
+              class="mb-2 border border-zinc-300"
               density="comfortable"
               :header-props="{
                 class:
@@ -98,7 +107,7 @@
                 getWarehouses()
               }"
             >
-              <template #item.is_active="{ item }">
+              <template #[`item.is_active`]="{ item }">
                 <div class="text-center">
                   <v-chip
                     size="small"
@@ -110,10 +119,10 @@
                   </v-chip>
                 </div>
               </template>
-              <template #item.useExamReport="{ item }">
+              <template #[`item.useExamReport`]="{ item }">
                 <span>{{ item.useEximReport ? 'Yes' : 'No' }}</span>
               </template>
-              <template #item.action="{ item }">
+              <template #[`item.action`]="{ item }">
                 <v-btn
                   prepend-icon="mdi-pencil"
                   size="x-small"
@@ -135,8 +144,6 @@
 
 <script lang="ts" setup>
 import { useWarehouseStore } from '@/stores/master/warehouse.store'
-import { storeToRefs } from 'pinia'
-import { onMounted, ref } from 'vue'
 
 const warehouseStore = useWarehouseStore()
 const { warehouses, loading, filter, pagination } = storeToRefs(warehouseStore)

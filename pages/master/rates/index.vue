@@ -60,7 +60,7 @@
           :show-eye-icon="false"
         >
           <template #content>
-                <v-data-table-server
+            <v-data-table-server
               class="mb-2 border border-zinc-300"
               density="comfortable"
               :header-props="{
@@ -97,25 +97,30 @@
                   exchangeRateStore.pagination.page = 1;
                   exchangeRateStore.fetchExchangeRates();
                 }
-              ">
-              <template #item.is_active="{item}">
+              "
+            >
+              <template #[`item.is_active`]="{ item }">
                 <div class="text-center">
-                <v-chip 
-                 density="comfortable"
-                 size="small"
-                :color="item.is_active ? 'green' : 'red'" dark small>
-                  {{ item.is_active ? "Active" : "Inactive" }}
-                </v-chip>
+                  <v-chip
+                    density="comfortable"
+                    size="small"
+                    :color="item.is_active ? 'green' : 'red'"
+                    dark
+                    small
+                  >
+                    {{ item.is_active ? "Active" : "Inactive" }}
+                  </v-chip>
                 </div>
               </template>
-              <template #item.action="{item}">
+              <template #[`item.action`]="{ item }">
                 <v-btn
                   prepend-icon="mdi-pencil"
                   size="x-small"
                   color="blue-darken-1"
                   variant="tonal"
                   class="mr-2"
-                  :to="`/master/customers/${item.id}/edit`">
+                  :to="`/master/customers/${item.id}/edit`"
+                >
                   Edit
                 </v-btn>
               </template>
@@ -129,17 +134,16 @@
 
 <script lang="ts" setup>
 import { useExchangeRateStore } from '@/stores/master/exchange-rate.store'
-import { storeToRefs } from 'pinia'
-import { onMounted } from 'vue'
+
 const exchangeRateStore = useExchangeRateStore()
 
-const { exchangeRates, loading, pagination } = storeToRefs(exchangeRateStore)
+const { exchangeRates, loading } = storeToRefs(exchangeRateStore)
 
 const headers = [
   { title: 'Date', key: 'date', sortable: false },
   { title: 'Rate', key: 'rate', sortable: false },
   { title: 'Is Active', key: 'is_active', sortable: false },
-   { title: 'Action ', key: 'action', sortable: false },
+  { title: 'Action ', key: 'action', sortable: false },
 ]
 
 // watch(() => pagination.value.page, () => {

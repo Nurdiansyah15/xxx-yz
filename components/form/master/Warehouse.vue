@@ -10,24 +10,24 @@
             <y-row>
               <y-col cols="3">
                 <y-input
+                  v-model="name"
                   label="Name"
                   :required="true"
-                  v-model="name"
                 />
               </y-col>
 
               <y-col cols="3">
                 <y-autocomplete
+                  v-model="workplace"
                   label="Work Place"
                   :required="true"
-                  v-model="workplace"
                   :items="['KBN', 'Curug']"
                 />
               </y-col>
               <y-col cols="2">
                 <y-radio
                   v-model="exim"
-                  
+
                   :required="true"
                   label="Exim Report"
                 />
@@ -48,8 +48,6 @@
 
 <script lang="ts" setup>
 import type { WarehousePayload } from '@/types/master/warehouse.types'
-import type { PropType } from 'vue'
-import { ref, watch } from 'vue'
 
 const props = defineProps({
   modelValue: {
@@ -74,7 +72,7 @@ watch(
     isActive.value = val.is_active ?? true
     exim.value = val.useEximReport ?? false
   },
-  { immediate: true }
+  { immediate: true },
 )
 
 // Submit ke parent
