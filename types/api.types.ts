@@ -18,5 +18,5 @@ export interface ApiResponse<T> {
   meta: Pagination
   status?: string
   message?: string
-  status_code?: number 
+  status_code?: number
 }

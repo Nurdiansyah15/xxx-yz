@@ -1,26 +1,28 @@
-import type { Pagination } from "../api.types"
+import type { Pagination } from '../api.types'
 
 export interface ExchangeRate {
-    id: number
-    rate: number
-    date: Date
-    is_active: boolean
-    created_at: Date
-    updated_at: Date
+  id: number
+  rate: number
+  date: Date
+  is_active: boolean
+  created_at: Date
+  updated_at: Date
 }
 
 export interface ExchangeRateFilter {
-    search?: string
-    status?: boolean
+  search?: string
+  status?: boolean
 }
 
 export interface ExchangeRatePayload {
-    rate: number
-    date: Date
-    currency: string
-    is_active: boolean
+  rate: number
+  date: Date
+  currency: string
+  is_active: boolean
 }
-export interface ExchangeRateQueryParams extends ExchangeRateFilter, Pick<Pagination, 'page' | 'perPage'> {}export const dummyExchangeRates: ExchangeRate[] = [
+export interface ExchangeRateQueryParams extends ExchangeRateFilter, Pick<Pagination, 'page' | 'perPage'> {}
+
+export const dummyExchangeRates: ExchangeRate[] = [
   {
     id: 1,
     rate: 15300,

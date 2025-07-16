@@ -17,22 +17,20 @@
 </template>
 
 <script lang="ts" setup>
-import { ref } from "vue"
-import { useRouter } from "vue-router"
-import { useCustomerStore } from "~/stores/master/customer.store"
+import { useCustomerStore } from '~/stores/master/customer.store'
 
 const formRef = ref()
 const customerStore = useCustomerStore()
-const router = useRouter()
 
 const onSave = async () => {
   const formData = formRef.value.getFormData()
 
   try {
     await customerStore.createCustomer(formData)
-    router.push("/master/customers") // redirect setelah sukses
-  } catch (error) {
-    console.error("Create customer failed:", error)
+    navigateTo('/master/customers')
+  }
+  catch (error) {
+    console.error('Create customer failed:', error)
   }
 }
 </script>

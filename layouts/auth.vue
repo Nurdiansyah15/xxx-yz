@@ -1,6 +1,6 @@
 <template>
   <v-app>
-   <toast-wrapper />
+    <toast-wrapper />
     <v-main class="bg-grey-lighten-4">
       <slot />
     </v-main>

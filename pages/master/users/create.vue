@@ -5,6 +5,7 @@
     <y-breadcrumb
       title="Register User"
       subtitle="Complete all fields in the user information"
+      back-url="/master/users"
       @on-save="onSave"
     />
 
@@ -25,19 +26,19 @@
 
 <script lang="ts" setup>
 import { useUserStore } from '@/stores/master/user.store'
-import { ref } from 'vue'
 
 const formRef = ref()
 const userStore = useUserStore()
 
 const onSave = async () => {
   const formData = formRef.value.getFormData()
-  
+
   try {
     await userStore.createUser(formData)
     // Optional redirect or reset form here
     // example: navigateTo('/master/users') or formRef.value.resetForm()
-  } catch (error) {
+  }
+  catch (error) {
     console.error('Create user failed:', error)
   }
 }

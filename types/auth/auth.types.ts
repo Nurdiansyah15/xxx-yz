@@ -16,3 +16,8 @@ export interface Profile {
   user_work_place?: string
   user_permissions?: UserPermission[]
 }
+
+export interface LoginResponse {
+  token: string
+  user: Profile
+}

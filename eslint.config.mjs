@@ -11,7 +11,7 @@ export default withNuxt({
   // plugins: {
   //   // tailwindcss: require('eslint-plugin-tailwindcss'),
   // },
-  extends: [
-    'plugin:tailwindcss/recommended',
-  ],
+  // extends: [
+  //   'plugin:tailwindcss/recommended',
+  // ],
 })
