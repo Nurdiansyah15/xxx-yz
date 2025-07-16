@@ -35,6 +35,7 @@ const onSave = async () => {
   
   try {
     await userStore.createUser(formData)
+    navigateTo('/master/users')
     // Optional redirect or reset form here
     // example: navigateTo('/master/users') or formRef.value.resetForm()
   } catch (error) {

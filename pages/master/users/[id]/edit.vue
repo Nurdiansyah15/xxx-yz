@@ -44,11 +44,11 @@ onMounted(async () => {
       password_confirmation: '', // default empty or fetched if available
       role: res.role,
       workplace: res.workplace,
-      registration_date: res.registration_date,
-      expiration_date: res.expiration_date,
-      is_active: res.is_active,
+      registration_date: res.registrationDate,
+      // expiration_date: res.expirationDate,
+      is_active: res.isActive,
       avatar: null, // file not available
-      avatar_preview: res.photo,
+      // avatar_preview: res.photo,
     }
   } catch (err) {
     console.error(err)
