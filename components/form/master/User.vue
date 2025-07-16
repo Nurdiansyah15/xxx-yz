@@ -57,7 +57,7 @@
         />
       </y-col>
       <y-col cols="3">
-        <master-dropdown
+        <input-master-drop-down
           v-model="role"
           :items="roleOptions"
           item-title="role_name"

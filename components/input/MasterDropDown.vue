@@ -8,6 +8,7 @@
     :item-value="itemValue"
     :clearable="clearable"
     :hide-details="hideDetails"
+    :loading="loading"
     :density="'compact'"
     :variant="'outlined'"
     :rules="rules"
@@ -35,6 +36,10 @@ const props = defineProps({
   itemValue: {
     type: String,
     default: 'id',
+  },
+  loading: {
+    type: Boolean,
+    default: false,
   },
   label: {
     type: String,
