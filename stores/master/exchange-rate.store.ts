@@ -1,8 +1,7 @@
+import type { ApiResponse, ExchangeRate, ExchangeRateFilter, ExchangeRatePayload, ExchangeRateQueryParams, Pagination } from '@/types'
 import {
   dummyExchangeRates,
-
 } from '@/types'
-import type { ApiResponse, ExchangeRate, ExchangeRateFilter, ExchangeRatePayload, ExchangeRateQueryParams, Pagination } from '@/types'
 
 export const useExchangeRateStore = defineStore('exchange-rate', () => {
   const api = useApi()
