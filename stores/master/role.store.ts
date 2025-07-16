@@ -1,14 +1,9 @@
-import { useApi } from '@/composables/useApi'
-import { useToast } from '@/composables/useToast'
-import { cleanFilter } from '@/utils/filter'
-import { defineStore } from 'pinia'
-
 import type { ApiResponse, Pagination } from '@/types'
 import type {
-    Role,
-    RoleFilter,
-    RolePayload,
-    RoleQueryParams,
+  Role,
+  RoleFilter,
+  RolePayload,
+  RoleQueryParams,
 } from '@/types/master/role.types'
 import { roleMapper } from '@/utils/mappers/role.mappers'
 
@@ -32,7 +27,7 @@ export const useRoleStore = defineStore('role', () => {
 
   const endpoint = '/api/v1/master/roles'
 
-  const getRoles = async () => {
+  const getRoles = async (): Promise<void> => {
     const api = useApi()
     const toast = useToast()
     loading.value = true
@@ -44,20 +39,23 @@ export const useRoleStore = defineStore('role', () => {
         perPage: pagination.perPage,
       }
 
-      const res = await api.get<ApiResponse<any>>(endpoint, params)
+      const res = await api.get<ApiResponse<Role[]>>(endpoint, params)
       roles.value = res.data.map(roleMapper)
       Object.assign(pagination, res.meta)
-    } catch (err) {
+    }
+    catch (err: unknown) {
       toast.error('Gagal', 'Tidak bisa mengambil data role.')
       console.error(err)
-    } finally {
+    }
+    finally {
       loading.value = false
     }
   }
 
   const fetchRoleById = async (id: number): Promise<Role> => {
     const api = useApi()
-    const res = await api.get<ApiResponse<any>>(`${endpoint}/${id}`)
+    // 🔥 tipekan response sebagai Role
+    const res = await api.get<ApiResponse<Role>>(`${endpoint}/${id}`)
     return roleMapper(res.data)
   }
 
@@ -65,26 +63,25 @@ export const useRoleStore = defineStore('role', () => {
     const api = useApi()
     const toast = useToast()
     try {
-      await api.post(endpoint, { data: payload })
+      await api.post<ApiResponse<Role>, RolePayload>(endpoint, { data: payload })
       toast.success('Berhasil', 'Role berhasil dibuat.')
       await getRoles()
-    } catch (err) {
+    }
+    catch (err: unknown) {
       toast.error('Gagal', 'Tidak bisa membuat role.')
       throw err
     }
   }
 
-  const updateRole = async (
-    id: number,
-    payload: RolePayload
-  ): Promise<void> => {
+  const updateRole = async (id: number, payload: RolePayload): Promise<void> => {
     const api = useApi()
     const toast = useToast()
     try {
-      await api.put(`${endpoint}/${id}`, { data: payload })
+      await api.put<ApiResponse<Role>, RolePayload>(`${endpoint}/${id}`, { data: payload })
       toast.success('Berhasil', 'Role berhasil diperbarui.')
       await getRoles()
-    } catch (err) {
+    }
+    catch (err: unknown) {
       toast.error('Gagal', 'Tidak bisa memperbarui role.')
       throw err
     }
@@ -94,10 +91,11 @@ export const useRoleStore = defineStore('role', () => {
     const api = useApi()
     const toast = useToast()
     try {
-      await api.del(`${endpoint}/${id}`)
+      await api.del<ApiResponse<null>>(`${endpoint}/${id}`)
       toast.success('Berhasil', 'Role berhasil dihapus.')
       await getRoles()
-    } catch (err) {
+    }
+    catch (err: unknown) {
       toast.error('Gagal', 'Tidak bisa menghapus role.')
       throw err
     }

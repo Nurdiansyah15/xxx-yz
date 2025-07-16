@@ -17,10 +17,8 @@
 </template>
 
 <script lang="ts" setup>
-import { useExchangeRateStore } from '@/stores/master/exchange-rate.store';
-import type { ExchangeRatePayload } from '@/types'; // ganti sesuai path
-import { onMounted, ref } from 'vue';
-import { useRoute } from 'vue-router';
+import { useExchangeRateStore } from '@/stores/master/exchange-rate.store'
+import type { ExchangeRatePayload } from '@/types' // ganti sesuai path
 
 const route = useRoute()
 const exchangeRateStore = useExchangeRateStore()

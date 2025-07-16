@@ -1,7 +1,10 @@
-// useFormValidator.ts
-import { ref } from 'vue'
+interface FormRef {
+  validate: () => boolean | Promise<boolean>
+  reset: () => void
+  resetValidation: () => void
+}
 
-export function useFormValidator<T = any>() {
+export function useFormValidator<T extends FormRef = FormRef>() {
   const formRef = ref<T | null>(null)
 
   const validate = async () => {

@@ -14,7 +14,8 @@
 </template>
 
 <script lang="ts" setup>
-import { useExchangeRateStore } from '../../../stores/master/exchange-rate.store';
+import { useExchangeRateStore } from '../../../stores/master/exchange-rate.store'
+
 const exchangeRateStore = useExchangeRateStore()
 const formRef = ref()
 
@@ -22,9 +23,8 @@ const onSave = () => {
   const formData = formRef.value.getFormData()
 
   exchangeRateStore.createExchangeRate(formData)
-
 }
-const onCancel = () => {
-  console.log('cancel')
-}
+// const onCancel = () => {
+//   console.log('cancel')
+// }
 </script>

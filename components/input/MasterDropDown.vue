@@ -15,16 +15,17 @@
 </template>
 
 <script lang="ts" setup>
-import type { PropType } from 'vue'
-import { computed } from 'vue'
+type Item = Record<string, unknown>
+
+type RuleFn = (value: unknown) => true | string
 
 const props = defineProps({
   modelValue: {
-    type: [String, Number, Object, null] as PropType<any>,
+    type: [String, Number, Object, null] as PropType<string | number | Item | null>,
     default: null,
   },
   items: {
-    type: Array as PropType<any[]>,
+    type: Array as PropType<Item[]>,
     default: () => [],
   },
   itemTitle: {
@@ -52,15 +53,17 @@ const props = defineProps({
     default: true,
   },
   rules: {
-    type: Array as PropType<any[]>,
+    type: Array as PropType<RuleFn[]>,
     default: () => [],
   },
 })
 
-const emit = defineEmits(['update:modelValue'])
+const emit = defineEmits<{
+  (e: 'update:modelValue', value: string | number | Item | null): void
+}>()
 
 const model = computed({
   get: () => props.modelValue,
-  set: (val) => emit('update:modelValue', val),
+  set: (val: string | number | Item | null) => emit('update:modelValue', val),
 })
 </script>

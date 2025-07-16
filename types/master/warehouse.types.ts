@@ -1,29 +1,29 @@
-import type { Pagination } from "../api.types";
+import type { Pagination } from '../api.types'
 
 export interface Warehouse {
-  id: number;
-  name: string;
-  workplace: string;
-  useEximReport: boolean;
-  is_active: boolean;
+  id: number
+  name: string
+  workplace: string
+  useEximReport: boolean
+  is_active: boolean
 }
 
 export interface WarehousePayload {
-  name: string;
-  workplace: string;
-  useEximReport: boolean;
-  is_active: boolean;
+  name: string
+  workplace: string
+  useEximReport: boolean
+  is_active: boolean
 }
 
 export interface WarehouseFilter {
-  workplace?: number;
-  search?: string;
-  status?: boolean;
+  workplace?: number
+  search?: string
+  status?: boolean
 }
 
 export interface WarehouseQueryParams
   extends WarehouseFilter,
-    Pick<Pagination, "page" | "perPage"> {}
+  Pick<Pagination, 'page' | 'perPage'> {}
 export const dummyWarehouses: Warehouse[] = [
   {
     id: 1,

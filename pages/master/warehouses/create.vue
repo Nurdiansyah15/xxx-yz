@@ -13,7 +13,7 @@
 </template>
 
 <script lang="ts" setup>
-import { useWarehouseStore } from "~/stores/master/warehouse.store";
+import { useWarehouseStore } from '~/stores/master/warehouse.store'
 
 const warehouseStore = useWarehouseStore()
 const formRef = ref()
@@ -26,5 +26,3 @@ const onSave = async () => {
   navigateTo('/master/warehouses')
 }
 </script>
-
-

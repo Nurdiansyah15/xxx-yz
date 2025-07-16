@@ -16,8 +16,6 @@
 <script lang="ts" setup>
 import { useWarehouseStore } from '@/stores/master/warehouse.store'
 import type { WarehousePayload } from '@/types/master/warehouse.types'
-import { onMounted, ref } from 'vue'
-import { useRoute } from 'vue-router'
 
 const formRef = ref()
 const route = useRoute()
