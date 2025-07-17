@@ -125,6 +125,17 @@
             title="Purchase"
             icon="mdi-calculator"
           />
+
+          <sidebar-divider />
+
+          <sidebar-group
+            group="inventory"
+            :hover="hover"
+            :active="'/inventories'"
+            :submenus="inventorySubMenus"
+            title="Inventory"
+            icon="mdi-cube-outline"
+          />
         </v-list>
       </v-navigation-drawer>
 
@@ -158,9 +169,30 @@ const purchaseSubMenus = ref([
   },
   {
     to: '/purchases/minimum-stocks',
-    icon: 'mdi-math-compass',
+    icon: 'mdi-stocking',
     title: 'Minimum Stocks',
     active: '/purchases/minimum-stocks',
+  },
+])
+
+const inventorySubMenus = ref([
+  {
+    to: '/inventories/material-requests',
+    icon: 'mdi-cube-unfolded',
+    title: 'Material Request',
+    active: '/inventories/material-requests',
+  },
+  {
+    to: '/inventories/ins',
+    icon: 'mdi-cube-scan',
+    title: 'Inventory In',
+    active: '/inventories/ins',
+  },
+  {
+    to: '/inventories/outs',
+    icon: 'mdi-cube-send',
+    title: 'Inventory Out',
+    active: '/inventories/outs',
   },
 ])
 
@@ -198,6 +230,7 @@ const pathMap = new Map<string, { title: string, subtitle: string }>([
   ['master/warehouses', { title: 'Master Data', subtitle: 'Warehouse' }],
   ['master/materials', { title: 'Master Data', subtitle: 'Material' }],
   ['master/products', { title: 'Master Data', subtitle: 'Products' }],
+
   ['master/common', { title: 'Master Data', subtitle: 'Common • Bank' }],
   ['master/common/banks', { title: 'Master Data', subtitle: 'Common • Bank' }],
   ['master/common/currencies', { title: 'Master Data', subtitle: 'Common • Currency' }],
@@ -215,10 +248,17 @@ const pathMap = new Map<string, { title: string, subtitle: string }>([
   ['master/common/pph', { title: 'Master Data', subtitle: 'Common • PPH' }],
   ['master/common/hs-codes', { title: 'Master Data', subtitle: 'Common • HS Code' }],
   ['master/common/customer-types', { title: 'Master Data', subtitle: 'Common • Customer Type' }],
+
   ['quotations', { title: 'Sales', subtitle: 'Quotation' }],
   ['sales-orders', { title: 'Sales', subtitle: 'Sales Order' }],
+
   ['purchases/orders', { title: 'Purchase', subtitle: 'Purchase Order' }],
   ['purchases/requisitions', { title: 'Purchase', subtitle: 'Purchase Requisition' }],
+  ['purchases/minimum-stocks', { title: 'Purchase', subtitle: 'Minimum Stock' }],
+
+  ['inventories/material-requests', { title: 'Inventory', subtitle: 'Material Request' }],
+  ['inventories/ins', { title: 'Inventory', subtitle: 'Inventory In' }],
+  ['inventories/outs', { title: 'Inventory', subtitle: 'Inventory Out' }],
 ])
 
 const setNavbarTitleAndSubtitle = computed(() => {

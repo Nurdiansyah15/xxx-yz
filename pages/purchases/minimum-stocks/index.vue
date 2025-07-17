@@ -12,7 +12,7 @@
       title="Stock List"
       subtitle="List of stocks"
       type="list"
-      create-page="/purchases/orders/create"
+      create-page="/purchases/minimum-stocks/create"
     >
       <template #prepend-button>
         <v-btn

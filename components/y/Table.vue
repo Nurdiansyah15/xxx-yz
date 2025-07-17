@@ -54,9 +54,11 @@
 </template>
 
 <script lang="ts" setup>
+import type { Thead } from '~/types/ui/thead-table.types'
+
 defineProps({
   thead: {
-    type: Array as PropType<(string | { text: string, children: string[] })[]>,
+    type: Array as PropType<(string | Thead)[]>,
     default: () => [],
   },
 })

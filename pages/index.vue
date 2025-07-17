@@ -115,7 +115,6 @@
 
 <script setup lang="ts">
 import { useAuthStore } from '@/stores/auth/auth.store'
-import { storeToRefs } from 'pinia'
 
 const auth = useAuthStore()
 const { user } = storeToRefs(auth) // <-- sekarang reactive
