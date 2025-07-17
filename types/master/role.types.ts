@@ -1,9 +1,9 @@
 export interface Role {
-  role_id: number
-  role_name: string
-  role_level: number
-  is_role_admin: boolean
-  is_role_active: boolean
+  id: number
+  name: string
+  level: number
+  isAdmin: boolean
+  isActive: boolean
 }
 
 export interface RolePayload extends Record<string, unknown> {

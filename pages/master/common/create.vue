@@ -42,9 +42,11 @@ const onSave = async () => {
   try {
     await commonCodeStore.createCommonCode(formData)
     navigateTo('/master/common')
-  } catch (error) {
+  }
+  catch (error) {
     console.error('Create Common Code failed:', error)
-  } finally {
+  }
+  finally {
     loading.value = false
   }
 }

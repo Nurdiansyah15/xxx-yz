@@ -1,4 +1,4 @@
-import type { CommonCode, CommonCodePayload } from "~/types/master/common-code.types";
+import type { CommonCode, CommonCodePayload } from '~/types/master/common-code.types'
 
 export const commonCodeMapper = (raw: any): CommonCode => ({
   id: raw.common_code_id,
@@ -36,4 +36,3 @@ export const toCommonCodePayload = (form: CommonCodePayload): Record<string, any
   common_code_number_value_3: form.numberValue3,
   common_code_sort: form.sortOrder,
 })
-
