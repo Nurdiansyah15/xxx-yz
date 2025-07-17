@@ -104,9 +104,9 @@ const togglePassword = () => {
 const usernameRules = [required('Username'), minLength(3, 'Username')]
 const passwordRules = [required('Password'), minLength(6, 'Password')]
 const password = ref('')
-const loading = ref(false)
 const form = ref<HTMLFormElement | null>(null)
 const auth = useAuthStore()
+const loading = computed(() => auth.isLoading)
 const handleLogin = async () => {
   const isValid = await form.value?.validate()
 
@@ -122,7 +122,6 @@ const handleLogin = async () => {
 definePageMeta({
   layout: 'auth',
 })
-// 📷 Carousel images
 const images = [
   'https://images.unsplash.com/photo-1722842895153-ba7bf9d53dfb?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
   'https://images.unsplash.com/photo-1730584475949-a01e4663003a?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',

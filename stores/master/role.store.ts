@@ -1,5 +1,6 @@
 import type { ApiResponse, Pagination } from '@/types'
 import type {
+  RawRole,
   Role,
   RoleFilter,
   RolePayload,
@@ -39,8 +40,9 @@ export const useRoleStore = defineStore('role', () => {
         perPage: pagination.perPage,
       }
 
-      const res = await api.get<ApiResponse<Role[]>>(endpoint, params)
+      const res = await api.get<ApiResponse<RawRole[]>>(endpoint, params)
       roles.value = res.data.map(roleMapper)
+      console.log(roles.value)
       Object.assign(pagination, res.meta)
     }
     catch (err: unknown) {
@@ -55,7 +57,7 @@ export const useRoleStore = defineStore('role', () => {
   const fetchRoleById = async (id: number): Promise<Role> => {
     const api = useApi()
     // 🔥 tipekan response sebagai Role
-    const res = await api.get<ApiResponse<Role>>(`${endpoint}/${id}`)
+    const res = await api.get<ApiResponse<RawRole>>(`${endpoint}/${id}`)
     return roleMapper(res.data)
   }
 

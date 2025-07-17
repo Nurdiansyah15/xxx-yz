@@ -36,7 +36,7 @@ export function useApi() {
 
   const get = async <T = unknown>(
     url: string,
-    params?:  any
+    params?: any,
   ): Promise<T> => {
     try {
       return await $fetch<T>(url, {

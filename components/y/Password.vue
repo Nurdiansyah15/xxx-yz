@@ -36,7 +36,7 @@ const props = defineProps({
     default: false,
   },
   rules: {
-    type: Array as PropType<string[]>,
+    type: Array as PropType<Array<(v: any) => true | string>>,
     default: () => [],
   },
 })
