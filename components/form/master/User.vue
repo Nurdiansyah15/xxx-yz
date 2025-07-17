@@ -57,7 +57,7 @@
         />
       </y-col>
       <y-col cols="3">
-        <master-dropdown
+        <input-master-drop-down
           v-model="role"
           :items="roleOptions"
           item-title="role_name"
@@ -67,11 +67,14 @@
         />
       </y-col>
       <y-col cols="3">
-        <y-autocomplete
+        <dropdown-common-code
           v-model="workplace"
           label="Workplace"
-          :items="['CURUG', 'KBN']"
+          item-value="id"
+          category-code="WORKPLACE"
+          :return-object="false"
         />
+        {{ workplace }}
       </y-col>
       <y-col cols="3">
         <y-date-picker

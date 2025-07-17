@@ -1,8 +1,7 @@
+import type { ApiResponse, Customer, CustomerFilter, CustomerPayload, CustomerQueryParams, Pagination } from '@/types'
 import {
   dummyCustomers,
-
 } from '@/types'
-import type { ApiResponse, Customer, CustomerFilter, CustomerPayload, CustomerQueryParams, Pagination } from '@/types'
 
 export const useCustomerStore = defineStore('customer', () => {
   const customers = ref<Customer[]>([])

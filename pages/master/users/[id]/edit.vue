@@ -52,10 +52,8 @@ onMounted(async () => {
       role: res.role,
       workplace: res.workplace,
       registration_date: res.registrationDate,
-      expiration_date: res.expirationDate,
       is_active: res.isActive,
       avatar: null, // file not available
-      avatar_preview: res?.photo || null,
     }
   }
   catch (err) {

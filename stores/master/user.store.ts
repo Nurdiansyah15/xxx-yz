@@ -3,10 +3,10 @@ import { cleanFilter } from '@/utils/filter'
 import type {
   ApiResponse,
   Pagination,
+  RawUser,
   User,
   UserFilter,
   UserPayload,
-  RawUser,
 } from '@/types'
 import { userMapper } from '~/utils/mappers/user.mappers'
 

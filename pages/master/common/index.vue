@@ -5,41 +5,37 @@
     <common-tab />
 
     <y-breadcrumb
-      title="Bank List"
-      subtitle="List of banks"
+      :title="selectedCategory?.name"
+      :subtitle="`List of ${selectedCategory?.name}`"
       type="list"
-      create-page="/master/common/banks/create"
-    />
+      create-page="/master/common/create" />
 
     <v-row>
       <v-col cols="12">
         <y-card
           title="Filter Search"
           class="mt-2"
-          :default-show-content="false"
-        >
+          :default-show-content="false">
           <template #content>
             <y-row>
               <y-col cols="2">
-                <y-input
-                  label="Search"
-                />
+                <y-input label="Search" />
               </y-col>
               <y-col cols="4">
                 <div class="flex justify-start gap-2">
                   <v-btn
                     color="grey-lighten-2"
                     prepend-icon="mdi-magnify"
-                    elevation="0"
-                  >
+                    v-model="commonCodeStore.filter.global"
+                    elevation="0">
                     Search
+                    
                   </v-btn>
 
                   <v-btn
                     color="grey-darken-1"
                     prepend-icon="mdi-refresh"
-                    elevation="0"
-                  >
+                    elevation="0">
                     Clear
                   </v-btn>
                 </div>
@@ -49,31 +45,76 @@
         </y-card>
       </v-col>
 
-      <v-col
-        cols="12"
-        class="mt-[-10px]"
-      >
+      <v-col cols="12" class="mt-[-10px]">
         <y-card
-          title="List Banks"
-          :show-eye-icon="false"
-        >
+          :title="`List ${selectedCategory?.name}`"
+          :show-eye-icon="false">
           <template #content>
             <v-data-table-server
-              density="compact"
+              class="mb-2 border border-zinc-300"
+              density="comfortable"
+              sticky
               :header-props="{
-                class: '!bg-blue-800 !whitespace-nowrap text-zinc-100',
+                class:
+                  'bg-primary text-white whitespace-nowrap border border-zinc-30',
               }"
               :row-props="{
-                class: 'whitespace-nowrap',
+                class: 'whitespace-nowrap border-b border-zinc-200',
+              }"
+              :cell-props="{
+                class: 'border-x border-zinc-200 px-2 py-2',
               }"
               hover
               height="48vh"
               :headers="headers"
               :items-per-page-options="[10, 20, 50, 100]"
-              :items="[]"
-              :items-length="100"
+              :loading="loading"
+              :items="codes"
+              :items-length="codes.length"
               item-value="name"
-            />
+              @update:page="
+                (p) => {
+                  filter.page = p;
+                  commonCodeStore.getCommonCodes();
+                }
+              "
+              @update:items-per-page="
+                (n) => {
+                  filter.limit = n;
+                  filter.page = 1;
+                  commonCodeStore.getCommonCodes();
+                }
+              ">
+              <template #item.isActive="{item}">
+                <div class="text-center">
+                  <v-chip
+                    density="comfortable"
+                    size="small"
+                    :color="item.isActive ? 'green' : 'red'"
+                    dark
+                    small>
+                    {{ item.isActive ? "Active" : "Inactive" }}
+                  </v-chip>
+                </div>
+              </template>
+              <template #item.action="{item}">
+                <div class="flex items-center justify-center gap-2">
+                  <v-btn
+                  prepend-icon="mdi-pencil"
+                  size="x-small"
+                  color="blue-darken-1"
+                  variant="tonal"
+                  class="mr-2"
+                  :to="`/master/common/${item.id}/edit`">
+                  Edit
+                </v-btn>
+                <button-delete-icon
+                  title="Delete Common Code"
+                  :description="`Do you want to delete ${item.name} ?`"
+                  @confirm-delete="onDelete(item.id)" />
+                </div>
+              </template>
+            </v-data-table-server>
           </template>
         </y-card>
       </v-col>
@@ -82,10 +123,48 @@
 </template>
 
 <script lang="ts" setup>
+import { storeToRefs } from "pinia";
+import { useCommonCategoryStore } from "~/stores/master/common-category.store";
+import { useCommonCodeStore } from "~/stores/master/common-code.store";
+const commonCategoryStore = useCommonCategoryStore();
+const {selectedCategory} = storeToRefs(commonCategoryStore);
+const commonCodeStore = useCommonCodeStore();
+const {codes, loading, filter} = storeToRefs(commonCodeStore);
+
 const headers = ref([
-  { title: 'Name', key: 'name', sortable: false },
-  { title: 'Description', key: 'description', sortable: false },
-  { title: 'Sort', key: 'sort', sortable: false },
-  { title: 'Is Active', key: 'is_active', sortable: false },
-])
+  {title: "#", key: "id"},
+  {title: "Category", key: "category.code"},
+  {title: "Name", key: "name"},
+  {title: "Description", key: "desc"},
+  {title: "String Value 1", key: "stringValue1"},
+  {title: "String Value 2", key: "stringValue2"},
+  {title: "String Value 3", key: "stringValue3"},
+  {title: "Number Value 1", key: "numberValue1"},
+  {title: "Number Value 2", key: "numberValue2"},
+  {title: "Number Value 3", key: "numberValue3"},
+  {title: "Active", key: "isActive"},
+  {title: "Action", key: "action", sortable: false},
+]);
+const onDelete = (id: number) => {
+  commonCodeStore.deleteCommonCode(id);
+
+}
+onMounted(() => {
+  if (selectedCategory.value) {
+    onCategoryChange();
+  }
+  commonCodeStore.getCommonCodes();
+});
+watch(selectedCategory, () => {
+  onCategoryChange();
+});
+watch(filter, () => {
+  commonCodeStore.getCommonCodes();
+})
+const onCategoryChange = () => {
+  commonCodeStore.filter.common_category_code = selectedCategory.value?.code;
+  // commonCodeStore.filter.common_category_id = selectedCategory.value?.id;
+  // commonCodeStore.filter.global = selectedCategory.value?.code;
+  commonCodeStore.getCommonCodes();
+};
 </script>
