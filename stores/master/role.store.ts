@@ -3,8 +3,7 @@ import type {
   RawRole,
   Role,
   RoleFilter,
-  RolePayload,
-  RoleQueryParams,
+  RolePayload
 } from '@/types/master/role.types'
 import { roleMapper } from '@/utils/mappers/role.mappers'
 
@@ -34,9 +33,9 @@ export const useRoleStore = defineStore('role', () => {
     loading.value = true
 
     try {
-      const params: RoleQueryParams = {
+      const params: Record<string, any> = {
         ...cleanFilter(filter),
-        page: pagination.page,
+        limit: pagination.page,
         perPage: pagination.perPage,
       }
 
@@ -46,7 +45,6 @@ export const useRoleStore = defineStore('role', () => {
       Object.assign(pagination, res.meta)
     }
     catch (err: unknown) {
-      toast.error('Gagal', 'Tidak bisa mengambil data role.')
       console.error(err)
     }
     finally {

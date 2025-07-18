@@ -60,23 +60,18 @@
         />
       </y-col>
       <y-col cols="3">
-        <input-master-drop-down
-          v-model="roleId"
-          :items="roleOptions"
-          item-title="name"
-          item-value="id"
-          label="Role"
-          :return-object="false"
+        <dropdown-role
+          v-model="role"
           :rules="roleRules"
+          :return-object="true"
         />
       </y-col>
       <y-col cols="3">
         <dropdown-common-code
-          v-model="workplaceId"
+          v-model="workplace"
           label="Workplace"
           item-value="id"
           category-code="WORKPLACE"
-          :return-object="false"
           :rules="workplaceRules"
         />
       </y-col>
@@ -103,8 +98,9 @@
 </template>
 
 <script lang="ts" setup>
-import { useRoleStore } from '@/stores/master/role.store'
-import type { UserPayload } from '~/types/master/user.types'
+import type { CommonCode } from '~/types/master/common-code.types'
+import type { Role } from '~/types/master/role.types'
+import type { User, UserPayload } from '~/types/master/user.types'
 const { required, minLength, validEmail, match } = useValidationRules()
 const nameRules = [required('Name'), minLength(3, 'Name')]
 const usernameRules = [required('Username'), minLength(3, 'Username')]
@@ -118,12 +114,10 @@ const roleRules = [required('Role')]
 const workplaceRules = [required('Workplace')]
 
 
-const roleStore = useRoleStore()
-const roleOptions = computed(() => roleStore.roles)
 
 const props = defineProps({
   modelValue: {
-    type: Object as PropType<Partial<UserPayload>>,
+    type: Object as PropType<Partial<User>>,
     default: () => ({}),
   },
 })
@@ -134,8 +128,8 @@ const username = ref('')
 const email = ref('')
 const password = ref('')
 const passwordConfirmation = ref('')
-const roleId = ref('')
-const workplaceId = ref('')
+const role = ref<Role | null>(null)
+const workplace = ref<CommonCode | null>(null)
 const registrationDate = ref('')
 const expirationDate = ref('')
 const isActive = ref(true)
@@ -152,21 +146,19 @@ watch(
     email.value = val.email || ''
     password.value = ''
     passwordConfirmation.value = ''
-    roleId.value = val.roleId || ''
-    workplaceId.value = val.workplaceId || ''
+    role.value = val.role || null
+    workplace.value = val.workplace || null
     registrationDate.value = val.registrationDate || ''
     expirationDate.value = val.expirationDate || ''
     isActive.value = val.isActive ?? true
-    if (val.avatar) {
-      avatarPreview.value = val.avatar
-    }
+    // if (val.avatar) {
+    //   avatarPreview.value = val.avatar
+    // }
   },
   { immediate: true },
 )
 
-onMounted(() => {
-  if (!roleStore.roles.length) roleStore.getRoles()
-})
+
 
 // Handle file input
 const onFileChange = (file: File | File[] | Event) => {
@@ -191,8 +183,8 @@ const getFormData = (): UserPayload => ({
   email: email.value,
   password: password.value,
   passwordConfirmation: passwordConfirmation.value,
-  roleId: roleId.value,
-  workplaceId: workplaceId.value || undefined,
+  roleId: `${role.value?.id}`,
+  workplaceId: `${workplace.value?.id}` ,
   registrationDate: registrationDate.value || undefined,
   expirationDate: expirationDate.value || undefined,
   isActive: isActive.value,
