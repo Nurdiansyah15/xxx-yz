@@ -1,4 +1,4 @@
-import type { CommonCategory } from "~/types/master/common-category.types";
+import type { CommonCategory } from '~/types/master/common-category.types'
 
 export const commonCategoryMapper = (raw: any): CommonCategory => ({
   id: raw.common_category_id,

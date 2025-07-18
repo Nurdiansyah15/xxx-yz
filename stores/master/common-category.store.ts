@@ -20,10 +20,11 @@ export const useCommonCategoryStore = defineStore('commonCategory', () => {
       if (!selectedCategory.value && categories.value.length > 0) {
         selectedCategory.value = categories.value[0]
       }
-
-    } catch (error) {
+    }
+    catch (error) {
       console.error('Failed to fetch common categories:', error)
-    } finally {
+    }
+    finally {
       loading.value = false
     }
   }
@@ -40,7 +41,7 @@ export const useCommonCategoryStore = defineStore('commonCategory', () => {
     setSelectedCategory,
   }
 }, {
- persist: {
+  persist: {
     storage: piniaPluginPersistedstate.sessionStorage(),
   },
 })

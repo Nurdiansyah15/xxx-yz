@@ -1,7 +1,7 @@
 <!-- eslint-disable @typescript-eslint/no-explicit-any -->
 <template>
   <v-autocomplete
-     v-model:search-input="search"
+    v-model:search-input="search"
     :label="label"
     :items="options"
     :loading="loading"
@@ -9,12 +9,12 @@
     :item-title="itemTitle"
     :clearable="clearable"
     :return-object="returnObject"
-    v-on:update:search="onSearch"
     :disabled="disabled"
     :model-value="modelValue"
     :density="'compact'"
     :variant="'outlined'"
-    @update:modelValue="$emit('update:modelValue', $event)"
+    @update:search="onSearch"
+    @update:model-value="$emit('update:modelValue', $event)"
   />
 </template>
 
@@ -65,9 +65,11 @@ const fetchOptions = async (keyword?: string) => {
     }
     const res = await api.get<ApiResponse<unknown[]>>('/api/v1/master/common-codes', params)
     options.value = res.data.map(commonCodeMapper)
-  } catch (err) {
+  }
+  catch (err) {
     console.error('Failed fetching options', err)
-  } finally {
+  }
+  finally {
     loading.value = false
   }
 }
@@ -86,6 +88,6 @@ watch(search, (val) => {
 watch(
   () => props.categoryCode,
   () => fetchOptions(),
-  { immediate: true }
+  { immediate: true },
 )
 </script>

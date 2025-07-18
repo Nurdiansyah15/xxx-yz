@@ -44,29 +44,39 @@
                   cols="3"
                 >
                   <y-input
-                    v-model="companyName"
+                    v-model="company.name"
                     label="Company Name"
                   />
                 </y-col>
                 <y-col
                   cols="3"
                 >
-                  <y-input label="City" />
-                </y-col>
-                <y-col
-                  cols="3"
-                >
-                  <y-input label="Phone 1" />
-                </y-col>
-                <y-col
-                  cols="3"
-                >
-                  <y-input label="Phone 2" />
+                  <y-input
+                    v-model="company.city"
+                    label="City"
+                  />
                 </y-col>
                 <y-col
                   cols="3"
                 >
                   <y-input
+                    v-model="company.phone"
+                    label="Phone 1"
+                  />
+                </y-col>
+                <y-col
+                  cols="3"
+                >
+                  <y-input
+                    v-model="company.phone2"
+                    label="Phone 2"
+                  />
+                </y-col>
+                <y-col
+                  cols="3"
+                >
+                  <y-input
+                    v-model="company.email"
                     label="Email"
                     type="email"
                   />
@@ -75,6 +85,7 @@
                   cols="3"
                 >
                   <y-input
+                    v-model="company.npwp"
                     label="NPWP"
                     type="number"
                   />
@@ -82,22 +93,34 @@
                 <y-col
                   cols="3"
                 >
-                  <y-input label="President Name" />
+                  <y-input
+                    v-model="company.president"
+                    label="President Name"
+                  />
                 </y-col>
                 <y-col
                   cols="3"
                 >
-                  <y-input label="President Mail" />
+                  <y-input
+                    v-model="company.presidentMail"
+                    label="President Mail"
+                  />
                 </y-col>
                 <y-col
                   cols="3"
                 >
-                  <y-input label="Website" />
+                  <y-input
+                    v-model="company.website"
+                    label="Website"
+                  />
                 </y-col>
                 <y-col
                   cols="9"
                 >
-                  <y-input label="Address" />
+                  <y-input
+                    v-model="company.address"
+                    label="Address"
+                  />
                 </y-col>
               </y-row>
             </v-form>
@@ -178,11 +201,26 @@
                 </div>
                 <y-table
                   class="mt-2 mb-3"
-                  :thead="['#', 'Bank Name', 'Number', 'Book Name', 'Currency', 'Swift Code', 'Action']"
+                  :thead="['#', 'Bank Name', 'Bank Book Number', 'Bank Book Name', 'Currency', 'Swift Code', 'Action']"
                 >
                   <template #tbody>
-                    <tr>
-                      <td>1</td>
+                    <tr
+                      v-for="(b, i) in companyBanks"
+                      :key="i"
+                    >
+                      <td>{{ i + 1 }}</td>
+                      <td>{{ b.bankName }}</td>
+                      <td>{{ b.bookNo }}</td>
+                      <td>{{ b.bookName }}</td>
+                      <td>{{ b.currencyName }}</td>
+                      <td>{{ b.swift }}</td>
+                      <td>
+                        <v-btn
+                          prepend-icon="mdi-trash-can-outline"
+                          density="compact"
+                          elevation="0"
+                        />
+                      </td>
                     </tr>
                   </template>
                 </y-table>
@@ -263,16 +301,27 @@
 </template>
 
 <script setup lang="ts">
+import { useCompanyStore } from '~/stores/master/company.store'
+
 const tabDetail = ref<'bank' | 'branch' | 'ceisa'>('bank')
+const companyStore = useCompanyStore()
 const theme = useTheme()
 
-const companyName = ref<string>('')
-
-function onSave() {
-  console.log('save')
+const { company, companyBanks } = storeToRefs(companyStore)
+const onSave = async () => {
+  await companyStore.updateCompany()
 }
 
 function onCancel() {
   console.log('cancel')
 }
+
+onMounted(async () => {
+  companyBanks.value = []
+
+  await Promise.all([
+    companyStore.getCompany(),
+    companyStore.getCompanyBank(),
+  ])
+})
 </script>

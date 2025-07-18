@@ -18,7 +18,11 @@
       height="3"
     />
 
-    <form-master-common-code disabled-category ref="formRef" :model-value="commonData" />
+    <form-master-common-code
+      ref="formRef"
+      disabled-category
+      :model-value="commonData"
+    />
   </main>
 </template>
 
@@ -39,12 +43,12 @@ const commonId = Number(useRoute().params.id)
 const commonData = ref<Partial<CommonCodePayload>>({})
 
 onMounted(async () => {
-   try {
+  try {
     const data = await commonCodeStore.getCommonCodeById(commonId)
     commonData.value = {
       categoryId: data?.categoryId ?? 0,
       name: data?.name ?? '',
-      description: data?.desc?? '',
+      description: data?.desc ?? '',
       isActive: data?.isActive ?? false,
       stringValue1: data?.stringValue1 ?? '',
     //   stringValue2: data?.stringValue2 ?? '',
@@ -54,8 +58,9 @@ onMounted(async () => {
     //   numberValue3: data?.numberValue3 ?? undefined,
     //   sortOrder: data?.sortOrder ?? undefined
     }
-  } catch (error) {
-      
+  }
+  catch (error) {
+
   }
 })
 const onSave = async () => {
@@ -65,9 +70,11 @@ const onSave = async () => {
   try {
     await commonCodeStore.updateCommonCode(commonId, (formData))
     navigateTo('/master/common')
-  } catch (error) {
+  }
+  catch (error) {
     console.error('Create Common Code failed:', error)
-  } finally {
+  }
+  finally {
     loading.value = false
   }
 }
