@@ -1,15 +1,14 @@
-import type { ApiResponse, Customer, CustomerFilter, CustomerPayload, CustomerQueryParams, Pagination } from '@/types'
+import type { ApiResponse, Customer, CustomerFilter, CustomerPayload, Pagination, RawCustomer } from '@/types'
 import {
   dummyCustomers,
 } from '@/types'
+import { customerMapper, toRawPayloadCustomer } from '~/utils/mappers/customer.mappers'
 
 export const useCustomerStore = defineStore('customer', () => {
   const customers = ref<Customer[]>([])
   const loading = ref(false)
   const filter = reactive<CustomerFilter>({
     search: '',
-    status: undefined,
-    customer_type: undefined,
   })
   const pagination = reactive<Pagination>({
     page: 1,
@@ -19,23 +18,24 @@ export const useCustomerStore = defineStore('customer', () => {
     from: 0,
     to: 0,
   })
+  const endpoint = '/api/v1/master/customers'
   const fetchCustomerById = async (id: number): Promise<Customer> => {
     const api = useApi()
-    const res = await api.get<ApiResponse<Customer>>(`/customers/${id}`)
-    return res.data
+    const res = await api.get<ApiResponse<RawCustomer>>(`${endpoint}/${id}`)
+    return customerMapper(res.data)
   }
   const getCustomers = async () => {
     const api = useApi()
     const toast = useToast()
     loading.value = true
     try {
-      const params: CustomerQueryParams = {
+      const params: Record<string, any> = {
         ...cleanFilter(filter),
         page: pagination.page,
-        perPage: pagination.perPage,
+        limit: pagination.perPage,
       }
-      const res = await api.get<ApiResponse<Customer[]>>('/customers', params)
-      customers.value = res.data
+      const res = await api.get<ApiResponse<RawCustomer[]>>(endpoint, params)
+      customers.value = res.data.map(customerMapper)
       Object.assign(pagination, res.meta)
     }
     catch (err) {
@@ -53,7 +53,7 @@ export const useCustomerStore = defineStore('customer', () => {
     const api = useApi()
     const toast = useToast()
     try {
-      await api.post('/customers', { data: payload, isMultipart: true })
+      await api.post(endpoint, { data: toRawPayloadCustomer(payload), })
       toast.success('Berhasil', 'Customer berhasil dibuat.')
       await getCustomers()
     }
@@ -69,7 +69,7 @@ export const useCustomerStore = defineStore('customer', () => {
     const api = useApi()
     const toast = useToast()
     try {
-      await api.put(`/customers/${id}`, { data: payload, isMultipart: true })
+      await api.put(`${endpoint}/${id}`, { data: toRawPayloadCustomer(payload), })
       toast.success('Berhasil', 'Customer berhasil diperbarui.')
       await getCustomers()
     }
@@ -82,7 +82,7 @@ export const useCustomerStore = defineStore('customer', () => {
     const api = useApi()
     const toast = useToast()
     try {
-      await api.del(`/customers/${id}`)
+      await api.del(`${endpoint}/${id}`)
       toast.success('Berhasil', 'Customer berhasil dihapus.')
       await getCustomers()
     }

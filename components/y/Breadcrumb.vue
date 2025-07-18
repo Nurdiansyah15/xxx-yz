@@ -41,15 +41,21 @@
           Clear
         </v-btn> -->
 
-      <v-btn
-        v-if="createPage"
-        color="blue-darken-3"
-        prepend-icon="mdi-plus"
-        elevation="0"
-        :to="createPage"
+      <access-control
+        :roles="['super_admin']"
+        :permission="{ module: 'master', action: 'create' }"
       >
-        Create
-      </v-btn>
+        <v-btn
+          v-if="createPage"
+          color="blue-darken-3"
+          prepend-icon="mdi-plus"
+          elevation="0"
+          :to="createPage"
+        >
+          Create
+        </v-btn>
+      </access-control>
+
       <!-- </template> -->
 
       <slot name="append-button" />

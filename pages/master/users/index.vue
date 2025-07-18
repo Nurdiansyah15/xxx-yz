@@ -2,11 +2,10 @@
   <main>
     <master-tab />
 
-    <y-breadcrumb
-      title="User List"
+    <page-header
+      title="Users"
       subtitle="List of users"
-      type="list"
-      create-page="/master/users/create"
+      :actions="headerActions"
     />
 
     <v-row>
@@ -19,17 +18,21 @@
           <template #content>
             <y-row>
               <y-col cols="2">
-                <y-autocomplete
+                <input-master-drop-down
                   v-model="filter.role_id"
+                  :items="roles"
+                  item-title="name"
+                  item-value="id"
                   label="Role"
-                  :items="['admin', 'user', 'guest']"
+                  :return-object="false"
                 />
               </y-col>
               <y-col cols="2">
-                <y-autocomplete
+                <dropdown-common-code
                   v-model="filter.workplace_id"
                   label="Workplace"
-                  :items="['KBN', 'Curug']"
+                  item-value="id"
+                  category-code="WORKPLACE"
                 />
               </y-col>
               <y-col cols="2">
@@ -127,7 +130,7 @@
                   >
                 </v-avatar>
               </template>
-              <template #[`item.is_active`]="{ item }">
+              <template #item.isActive="{ item }">
                 <div class="text-center">
                   <v-chip
                     density="comfortable"
@@ -140,17 +143,24 @@
                   </v-chip>
                 </div>
               </template>
-              <template #[`item.action`]="{ item }">
-                <v-btn
-                  prepend-icon="mdi-pencil"
-                  size="x-small"
-                  color="blue-darken-1"
-                  variant="tonal"
-                  class="mr-2"
-                  :to="`/master/users/${item.id}/edit`"
-                >
-                  Edit
-                </v-btn>
+              <template #item.action="{ item }">
+                <div class="flex items-center justify-center gap-2">
+                  <v-btn
+                    prepend-icon="mdi-pencil"
+                    size="x-small"
+                    color="blue-darken-1"
+                    variant="tonal"
+                    class="mr-2"
+                    :to="`/master/users/${item.id}/edit`"
+                  >
+                    Edit
+                  </v-btn>
+                  <button-delete-icon
+                    title="Delete Common Code"
+                    :description="`Do you want to delete ${item.name} ?`"
+                    @confirm-delete="onDelete(item.id)"
+                  />
+                </div>
               </template>
             </v-data-table-server>
           </template>
@@ -162,23 +172,38 @@
 
 <script lang="ts" setup>
 import { useUserStore } from '@/stores/master/user.store'
+import { useRoleStore } from '~/stores/master/role.store'
 
 const userStore = useUserStore()
+const roleStore = useRoleStore()
+const { roles } = storeToRefs(roleStore)
 const { users, loading, filter } = storeToRefs(userStore)
 const { pagination } = userStore
-
+const headerActions = ref<any>([
+  {
+    label: 'Create User',
+    to: '/master/users/create',
+    icon: 'mdi-account-plus',
+    color: 'primary',
+    roles: ['super_admin'],
+    permission: { module: 'master', action: 'create' },
+  },
+])
 const headers = ref([
   { title: 'Photo', key: 'photo' },
   { title: 'Name', key: 'name' },
   { title: 'Username', key: 'username' },
   { title: 'Email', key: 'email' },
-  { title: 'Role', key: 'role' },
+  { title: 'Role', key: 'role.name' },
   { title: 'Registration Date', key: 'registrationDate' },
   { title: 'Expiration Date', key: 'expirationDate' },
-  { title: 'Workplace', key: 'workplace' },
+  { title: 'Workplace', key: 'workplace.name' },
   { title: 'Is Active', key: 'isActive' },
   { title: 'Action', key: 'action' },
 ])
+const onDelete = (id: number) => {
+  userStore.deleteUser(id)
+}
 
 function search() {
   pagination.page = 1
@@ -196,5 +221,6 @@ function clear() {
 
 onMounted(() => {
   userStore.getUsers()
+  roleStore.getRoles()
 })
 </script>

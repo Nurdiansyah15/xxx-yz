@@ -4,11 +4,10 @@
 
     <common-tab />
 
-    <y-breadcrumb
-      :title="selectedCategory?.name"
-      :subtitle="`List of ${selectedCategory?.name}`"
-      type="list"
-      create-page="/master/common/create"
+    <page-header
+      :title="selectedCategory?.name || ''"
+      :subtitle="`List of ${selectedCategory?.name || ''}`"
+      :actions="headerActions"
     />
 
     <v-row>
@@ -118,11 +117,16 @@
                   >
                     Edit
                   </v-btn>
-                  <button-delete-icon
-                    title="Delete Common Code"
-                    :description="`Do you want to delete ${item.name} ?`"
-                    @confirm-delete="onDelete(item.id)"
-                  />
+                  <access-control
+                    :roles="['super_admin']"
+                    :permission="{ module: 'master', action: 'delete' }"
+                  >
+                    <button-delete-icon
+                      title="Delete Common Code"
+                      :description="`Do you want to delete ${item.name} ?`"
+                      @confirm-delete="onDelete(item.id)"
+                    />
+                  </access-control>
                 </div>
               </template>
             </v-data-table-server>
@@ -142,7 +146,16 @@ const commonCategoryStore = useCommonCategoryStore()
 const { selectedCategory } = storeToRefs(commonCategoryStore)
 const commonCodeStore = useCommonCodeStore()
 const { codes, loading, filter } = storeToRefs(commonCodeStore)
-
+const headerActions = ref<any>([
+  {
+    label: 'Create',
+    to: '/master/common/create',
+    icon: 'mdi-plus',
+    color: 'primary',
+    roles: ['super_admin'],
+    permission: { module: 'master', action: 'create' },
+  },
+])
 const headers = ref([
   { title: '#', key: 'id' },
   { title: 'Category', key: 'category.code' },

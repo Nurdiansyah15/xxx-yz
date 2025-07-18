@@ -47,13 +47,13 @@ onMounted(async () => {
       name: res.name,
       username: res.username,
       email: res.email,
-      password: '', // default empty or fetched if available
-      password_confirmation: '', // default empty or fetched if available
-      role: res.role,
-      workplace: res.workplace,
-      registration_date: res.registrationDate,
-      is_active: res.isActive,
-      avatar: null, // file not available
+      password: '',
+      passwordConfirmation: '',
+      roleId: Number(res.role?.id).toString(),
+      workplaceId: Number(res.workplace?.id).toString(),
+      registrationDate: res.registrationDate,
+      expirationDate: res.expirationDate?.toString(),
+      isActive: res.isActive,
     }
   }
   catch (err) {
@@ -63,7 +63,6 @@ onMounted(async () => {
 
 const onSave = async () => {
   const form = formRef.value.getFormData()
-
   await userStore.updateUser(userId, form) // ← kamu update payload-nya juga ya
 }
 </script>

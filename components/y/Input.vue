@@ -11,6 +11,7 @@
 </template>
 
 <script lang="ts" setup>
+type RuleFn = (value: string) => boolean | string
 const props = defineProps({
   label: {
     type: String as PropType<string>,
@@ -29,8 +30,8 @@ const props = defineProps({
     default: true,
   },
   rules: {
-    type: Array as PropType<Array<string>>,
-    default: undefined,
+    type: Array as PropType<RuleFn[]>,
+    default: () => [],
   },
   required: {
     type: Boolean as PropType<boolean>,
