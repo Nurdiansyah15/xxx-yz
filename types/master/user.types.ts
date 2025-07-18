@@ -1,13 +1,15 @@
 import type { Pagination } from '../api.types'
+import type { CommonCode, RawCommonCode } from './common-code.types'
+import type { RawRole, Role } from './role.types'
 
 export interface RawUser {
   user_id: number
   user_name: string
   user_email: string
-  user_role: string
+  user_role: RawRole
   created_at: string
   user_expiration_date: string
-  user_work_place: string
+  user_work_place?: RawCommonCode
   is_user_active: boolean
   user_photo: string
 }
@@ -17,27 +19,27 @@ export interface User {
   name: string
   username: string
   email: string
-  role: string
+  role?: Role
   registrationDate: string
   expirationDate: string | null
-  workplace: string
+  workplace?: CommonCode
   isActive: boolean
   photo?: string | null
 }
 
-export interface UserPayload extends Record<string, unknown> {
+export interface UserPayload {
   name: string
   username: string
   email: string
   password: string
-  password_confirmation: string
-  role: string
-  workplace?: string
-  registration_date?: string
-  expiration_date?: string
-  is_active: boolean
-  avatar?: File | null
-  avatar_preview?: string
+  passwordConfirmation: string
+  roleId: string
+  workplaceId?: string
+  registrationDate?: string
+  expirationDate?: string
+  isActive: boolean
+  avatar?: string | null
+  photo?: File | null
 }
 
 // export interface UpdateUserPayload {

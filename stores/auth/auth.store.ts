@@ -1,15 +1,16 @@
 import type { ApiResponse } from '~/types'
-import type { Profile, LoginResponse } from '~/types/auth/auth.types'
+import type { LoginResponse, Profile } from '~/types/auth/auth.types'
 
 export const useAuthStore = defineStore('auth', () => {
   const user = ref<Profile | null>(null)
   const token = useCookie<string | null>('token')
   const api = useApi()
   const toast = useToast()
-
+  const isLoading = ref(false)
   const isLoggedIn = computed(() => !!token.value)
 
   const login = async (user_name: string, user_password: string): Promise<void> => {
+    isLoading.value = true
     try {
       const res = await api.post<ApiResponse<LoginResponse>, { user_name: string, user_password: string }>(
         '/auth/login',
@@ -22,12 +23,16 @@ export const useAuthStore = defineStore('auth', () => {
       user.value = res.data.user
       console.log('token value', token.value)
       toast.success('Success', 'Login successful.')
+      // fetchUser()
       await navigateTo('/')
     }
     catch (error: unknown) {
       console.log('Login failed:', error)
       toast.error('Login Failed', (error as Error)?.message || 'Please try again.')
       throw error
+    }
+    finally {
+      isLoading.value = false
     }
   }
 
@@ -43,13 +48,12 @@ export const useAuthStore = defineStore('auth', () => {
     try {
       const res = await api.get<ApiResponse<Profile>>('/auth/me')
       user.value = res.data
-      console.log('user value', user.value)
     }
     catch (error) {
       console.error('Failed to fetch user:', error)
       token.value = null
       user.value = null
-      await navigateTo('/login')
+      await navigateTo('/auth')
     }
   }
 
@@ -60,5 +64,6 @@ export const useAuthStore = defineStore('auth', () => {
     login,
     logout,
     fetchUser,
+    isLoading,
   }
 })

@@ -21,14 +21,14 @@
 
 <script lang="ts" setup>
 import { useCustomerStore } from '~/stores/master/customer.store'
-import type { CustomerPayload } from '~/types'
+import type { Customer } from '~/types'
 
 const route = useRoute()
 const formRef = ref()
 const customerStore = useCustomerStore()
 
 const customerId = Number(route.params.id)
-const customerData = ref<Partial<CustomerPayload>>({})
+const customerData = ref<Partial<Customer>>({})
 
 onMounted(async () => {
   try {

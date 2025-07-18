@@ -1,5 +1,3 @@
-import { cleanFilter } from '@/utils/filter'
-
 import type {
   ApiResponse,
   Pagination,
@@ -8,7 +6,7 @@ import type {
   UserFilter,
   UserPayload,
 } from '@/types'
-import { userMapper } from '~/utils/mappers/user.mappers'
+import { toUserRawPayload, userMapper } from '~/utils/mappers/user.mappers'
 
 export const useUserStore = defineStore('user', () => {
   const users = ref<User[]>([])
@@ -40,17 +38,15 @@ export const useUserStore = defineStore('user', () => {
     try {
       const params = {
         ...cleanFilter(filter as Record<string, unknown>),
+        limit: pagination.perPage,
         page: pagination.page,
-        perPage: pagination.perPage,
       }
-
       const res = await api.get<ApiResponse<RawUser[]>>(endpoint, params)
       users.value = res.data.map(userMapper)
       Object.assign(pagination, res.meta)
     }
     catch (err) {
       toast.error('Gagal', 'Tidak bisa mengambil data user.')
-      console.log('err', err)
     }
     finally {
       loading.value = false
@@ -67,12 +63,12 @@ export const useUserStore = defineStore('user', () => {
     const api = useApi()
     const toast = useToast()
     try {
-      await api.post(endpoint, { data: payload, isMultipart: true })
+      await api.post(endpoint, { data: toUserRawPayload(payload), isMultipart: false })
       toast.success('Berhasil', 'User berhasil dibuat.')
       await getUsers()
     }
     catch (err) {
-      toast.error('Gagal', 'Tidak bisa membuat user.')
+      toast.error('Gagal', 'Tidak bisa membuat user .' + err)
       throw err
     }
   }
@@ -81,7 +77,7 @@ export const useUserStore = defineStore('user', () => {
     const api = useApi()
     const toast = useToast()
     try {
-      await api.put(`${endpoint}/${id}`, { data: payload, isMultipart: true })
+      await api.put(`${endpoint}/${id}`, { data: toUserRawPayload(payload) })
       toast.success('Berhasil', 'User berhasil diperbarui.')
       await getUsers()
     }

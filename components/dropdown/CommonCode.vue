@@ -1,7 +1,6 @@
-<!-- eslint-disable @typescript-eslint/no-explicit-any -->
 <template>
   <v-autocomplete
-     v-model:search-input="search"
+    v-model:search-input="search"
     :label="label"
     :items="options"
     :loading="loading"
@@ -9,12 +8,14 @@
     :item-title="itemTitle"
     :clearable="clearable"
     :return-object="returnObject"
-    v-on:update:search="onSearch"
     :disabled="disabled"
     :model-value="modelValue"
+    :hide-details="false"
     :density="'compact'"
     :variant="'outlined'"
-    @update:modelValue="$emit('update:modelValue', $event)"
+    :rules="rules"
+    @update:search="onSearch"
+    @update:model-value="$emit('update:modelValue', $event)"
   />
 </template>
 
@@ -24,26 +25,49 @@ import { commonCodeMapper } from '@/utils/mappers/common-code.mappers'
 import { ref, watch } from 'vue'
 import type { ApiResponse } from '~/types'
 
-interface Props {
-  label?: string
-  categoryCode: string
-  modelValue: any
-  returnObject?: boolean
-  itemValue?: string
-  itemTitle?: string
-  clearable?: boolean
-  disabled?: boolean
-  debounce?: number
-}
-
-const props = withDefaults(defineProps<Props>(), {
-  label: 'Select option',
-  returnObject: true,
-  itemValue: 'id',
-  itemTitle: 'name',
-  clearable: true,
-  disabled: false,
-  debounce: 500,
+type RuleFn = (value: unknown) => true | string
+// Langsung define props
+const props = defineProps({
+  label: {
+    type: String,
+    default: 'Select option',
+  },
+  categoryCode: {
+    type: String,
+    required: true,
+  },
+  modelValue: {
+    type: null,
+    required: true,
+  },
+  returnObject: {
+    type: Boolean,
+    default: true,
+  },
+  itemValue: {
+    type: String,
+    default: 'id',
+  },
+  itemTitle: {
+    type: String,
+    default: 'name',
+  },
+  clearable: {
+    type: Boolean,
+    default: true,
+  },
+  disabled: {
+    type: Boolean,
+    default: false,
+  },
+  debounce: {
+    type: Number,
+    default: 500,
+  },
+  rules: {
+    type: Array as PropType<RuleFn[]>,
+    default: () => [],
+  },
 })
 
 const emit = defineEmits(['update:modelValue'])
@@ -63,11 +87,16 @@ const fetchOptions = async (keyword?: string) => {
       limit: 5,
       page: 1,
     }
-    const res = await api.get<ApiResponse<unknown[]>>('/api/v1/master/common-codes', params)
+    const res = await api.get<ApiResponse<unknown[]>>(
+      '/api/v1/master/common-codes',
+      params,
+    )
     options.value = res.data.map(commonCodeMapper)
-  } catch (err) {
+  }
+  catch (err) {
     console.error('Failed fetching options', err)
-  } finally {
+  }
+  finally {
     loading.value = false
   }
 }
@@ -86,6 +115,31 @@ watch(search, (val) => {
 watch(
   () => props.categoryCode,
   () => fetchOptions(),
-  { immediate: true }
+  { immediate: true },
+)
+watch(
+  () => props.modelValue,
+  async (val) => {
+    // Cek jika returnObject = false dan modelValue tidak kosong
+    if (!val || props.returnObject) return
+    const exist = options.value.find((opt: any) => opt[props.itemValue] === val)
+    if (exist) return
+
+    loading.value = true
+    try {
+      const res = await api.get<ApiResponse<unknown>>(
+        `/api/v1/master/common-codes/${val}`, // endpoint get by ID
+      )
+      const mapped = commonCodeMapper(res.data)
+      options.value = [...options.value, mapped]
+    }
+    catch (err) {
+      console.error('Failed fetching single data by ID', err)
+    }
+    finally {
+      loading.value = false
+    }
+  },
+  { immediate: true },
 )
 </script>

@@ -34,11 +34,10 @@
 
     <master-tab />
 
-    <y-breadcrumb
-      title="Customer List"
-      subtitle="List of customers"
-      type="list"
-      create-page="/master/customers/create"
+     <page-header
+      title="Customers"
+      subtitle="List of Customers"
+      :actions="headerActions"
     />
 
     <v-row>
@@ -51,21 +50,24 @@
           <template #content>
             <y-row>
               <y-col cols="2">
-                <y-autocomplete
-                  v-model="filter.customer_type"
+               <dropdown-common-code
+                  v-model="filter.customer_type_id"
                   label="Customer Type"
-                  :items="['Agent', 'Buyer']"
+                  item-value="id"
+                  category-code="CUSTOMERTYPE"
                 />
+
               </y-col>
               <y-col cols="2">
                 <y-autocomplete
-                  v-model="filter.status"
+                  v-model="filter.is_customer_active"
                   label="Status"
+                  :required="false"
                   :items="['Active', 'Inactive']"
                 />
               </y-col>
               <y-col cols="2">
-                <y-input label="Search" />
+                <y-input label="Search" v-model="filter.search" />
               </y-col>
               <y-col cols="4">
                 <div class="flex justify-start gap-2">
@@ -141,39 +143,37 @@
                 }
               "
             >
-              <template #[`item.is_active`]="{ item }">
+             <template #item.isActive="{ item }">
                 <div class="text-center">
                   <v-chip
                     density="comfortable"
                     size="small"
-                    :color="item.is_active ? 'green' : 'red'"
+                    :color="item.isActive ? 'green' : 'red'"
                     dark
                     small
                   >
-                    {{ item.is_active ? "Active" : "Inactive" }}
+                    {{ item.isActive ? "Active" : "Inactive" }}
                   </v-chip>
                 </div>
               </template>
-
-              <template #[`item.photo`]="{ item }">
-                <v-avatar size="32">
-                  <img
-                    :src="item.photo"
-                    alt="photo"
+              <template #item.action="{ item }">
+                <div class="flex items-center justify-center gap-2">
+                  <v-btn
+                    prepend-icon="mdi-pencil"
+                    size="x-small"
+                    color="blue-darken-1"
+                    variant="tonal"
+                    class="mr-2"
+                    :to="`/master/customer/${item.id}/edit`"
                   >
-                </v-avatar>
-              </template>
-              <template #[`item.action`]="{ item }">
-                <v-btn
-                  prepend-icon="mdi-pencil"
-                  size="x-small"
-                  color="blue-darken-1"
-                  variant="tonal"
-                  class="mr-2"
-                  :to="`/master/customers/${item.id}/edit`"
-                >
-                  Edit
-                </v-btn>
+                    Edit
+                  </v-btn>
+                  <button-delete-icon
+                    title="Delete Common Code"
+                    :description="`Do you want to delete ${item.name} ?`"
+                    @confirm-delete="onDelete(item.id)"
+                  />
+                </div>
               </template>
             </v-data-table-server>
           </template>
@@ -191,28 +191,46 @@ const { customers, loading, filter } = storeToRefs(customerStore)
 const { pagination } = customerStore
 const headers = ref([
   { title: 'Photo', key: 'photo' },
+  { title: 'Customer Type', key: 'type.name' },
   { title: 'Customer Name', key: 'name' },
-  { title: 'Short Name', key: 'short_name' },
-  { title: 'Company Name', key: 'email' },
+  { title: 'Short Name', key: 'shortName' },
+  { title: 'Company Name', key: 'companyName' },
   { title: 'Address', key: 'address' },
   { title: 'City', key: 'city' },
-  { title: 'Phone 1', key: 'phone_1' },
-  { title: 'Phone 2', key: 'phone_2' },
+  { title: 'Phone 1', key: 'phone1' },
+  { title: 'Phone 2', key: 'phone2' },
   { title: 'Email', key: 'email' },
   { title: 'NPWP', key: 'npwp' },
-  { title: 'PIC Name', key: 'pic_name' },
-  { title: 'PIC Phone', key: 'pic_phone' },
-  { title: 'PIC Email', key: 'pic_mail' },
-  { title: 'Is Active', key: 'is_active' },
+  { title: 'Bank', key: 'bank.name' },
+  { title: 'Bank No', key: 'bankNo' },
+  { title: 'Bank Name', key: 'bankName' },
+  { title: 'Currency', key: 'currency.name' },
+  { title: 'swift', key: 'swift' },
+  { title: 'PIC Name', key: 'picName' },
+  { title: 'PIC Phone', key: 'picPhone' },
+  { title: 'PIC Email', key: 'picEmail' },
+  { title: 'Is Active', key: 'isActive' },
   { title: 'Action', key: 'action' },
 ])
-
+const headerActions = ref<any>([
+  {
+    label: 'Create Customer',
+    to: '/master/customers/create',
+    icon: 'mdi-account-plus',
+    color: 'primary',
+    roles: ['super_admin'],
+    permission: { module: 'master', action: 'create' },
+  },
+])
 function getCustomers() {
   customerStore.getCustomers()
 }
+const onDelete = async (id: number) => {
+  await customerStore.deleteCustomer(id)
+}
 function clear() {
-  filter.value.customer_type = undefined
-  filter.value.status = undefined
+  filter.value.customer_type_id = undefined
+  filter.value.is_customer_active = undefined
   filter.value.search = ''
   pagination.page = 1
   customerStore.getCustomers()

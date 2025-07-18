@@ -1,7 +1,4 @@
-import { useApi } from '@/composables/useApi'
-import { useToast } from '@/composables/useToast'
 import { commonCodeMapper, toCommonCodePayload } from '@/utils/mappers/common-code.mappers'
-import { defineStore } from 'pinia'
 import type { ApiResponse } from '~/types'
 import type { CommonCode, CommonCodeFilter, CommonCodePayload } from '~/types/master/common-code.types'
 
@@ -30,9 +27,11 @@ export const useCommonCodeStore = defineStore('commonCode', () => {
     try {
       const res = await api.get<ApiResponse<any[]>>(endpoint, filter)
       codes.value = res.data.map(commonCodeMapper)
-    } catch (error) {
+    }
+    catch (error) {
       console.error('Failed to fetch common codes:', error)
-    } finally {
+    }
+    finally {
       loading.value = false
     }
   }
@@ -48,7 +47,8 @@ export const useCommonCodeStore = defineStore('commonCode', () => {
       const data = toCommonCodePayload(payload)
       await api.post(endpoint, { data })
       toast.success('Berhasil', 'Common code berhasil ditambahkan')
-    } catch (error) {
+    }
+    catch (error) {
       toast.error('Gagal', 'Gagal menambahkan common code')
       throw error
     }
@@ -62,7 +62,8 @@ export const useCommonCodeStore = defineStore('commonCode', () => {
       const data = toCommonCodePayload(payload)
       await api.put(`${endpoint}/${id}`, { data })
       toast.success('Berhasil', 'Common code berhasil diperbarui')
-    } catch (error) {
+    }
+    catch (error) {
       toast.error('Gagal', 'Gagal memperbarui common code')
       throw error
     }
@@ -73,7 +74,8 @@ export const useCommonCodeStore = defineStore('commonCode', () => {
       await api.del(`${endpoint}/${id}`)
       toast.success('Berhasil', 'Common code berhasil dihapus')
       await getCommonCodes()
-    } catch (error) {
+    }
+    catch (error) {
       toast.error('Gagal', 'Gagal menghapus common code')
       throw error
     }

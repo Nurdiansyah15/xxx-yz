@@ -1,5 +1,5 @@
 <template>
-  <v-form>
+  <v-form ref="form">
     <y-row>
       <v-col cols="12">
         <y-row>
@@ -13,7 +13,7 @@
           </y-col>
           <y-col cols="5">
             <y-file-input
-              v-model="avatar"
+              v-model="photo"
               label="Photo Profile"
               class="mt-2"
               @change="onFileChange"
@@ -26,20 +26,21 @@
         <y-input
           v-model="name"
           label="Name"
-          :required="true"
+          :rules="nameRules"
         />
       </y-col>
       <y-col cols="3">
         <y-input
           v-model="username"
           label="Username"
-          :required="true"
+          :rules="usernameRules"
         />
       </y-col>
       <y-col cols="3">
         <y-input
           v-model="email"
           label="Email"
+          :rules="emailRules"
         />
       </y-col>
       <y-col cols="3">
@@ -47,6 +48,7 @@
           v-model="password"
           label="Password"
           :required="true"
+          :rules="passwordRules"
         />
       </y-col>
       <y-col cols="3">
@@ -54,27 +56,29 @@
           v-model="passwordConfirmation"
           label="Password Confirmation"
           :required="true"
+          :rules="passwordConfirmationRules"
         />
       </y-col>
       <y-col cols="3">
         <input-master-drop-down
-          v-model="role"
+          v-model="roleId"
           :items="roleOptions"
-          item-title="role_name"
-          item-value="role_id"
+          item-title="name"
+          item-value="id"
           label="Role"
-          :rules="[(v: any) => !!v || 'Role wajib diisi']"
+          :return-object="false"
+          :rules="roleRules"
         />
       </y-col>
       <y-col cols="3">
         <dropdown-common-code
-          v-model="workplace"
+          v-model="workplaceId"
           label="Workplace"
           item-value="id"
           category-code="WORKPLACE"
           :return-object="false"
+          :rules="workplaceRules"
         />
-        {{ workplace }}
       </y-col>
       <y-col cols="3">
         <y-date-picker
@@ -84,7 +88,7 @@
       </y-col>
       <y-col cols="3">
         <y-date-picker
-          v-model="expiredDate"
+          v-model="expirationDate"
           label="Expired Date"
         />
       </y-col>
@@ -101,9 +105,22 @@
 <script lang="ts" setup>
 import { useRoleStore } from '@/stores/master/role.store'
 import type { UserPayload } from '~/types/master/user.types'
+const { required, minLength, validEmail, match } = useValidationRules()
+const nameRules = [required('Name'), minLength(3, 'Name')]
+const usernameRules = [required('Username'), minLength(3, 'Username')]
+const emailRules = [required('Email'), validEmail]
+const passwordRules = [required('Password'), minLength(6, 'Password')]
+const passwordConfirmationRules = [
+  required('Password Confirmation'),
+  (v: string) => match(password.value, 'Password')(v),
+]
+const roleRules = [required('Role')]
+const workplaceRules = [required('Workplace')]
+
 
 const roleStore = useRoleStore()
 const roleOptions = computed(() => roleStore.roles)
+
 const props = defineProps({
   modelValue: {
     type: Object as PropType<Partial<UserPayload>>,
@@ -117,17 +134,15 @@ const username = ref('')
 const email = ref('')
 const password = ref('')
 const passwordConfirmation = ref('')
-const role = ref('')
-const workplace = ref('')
+const roleId = ref('')
+const workplaceId = ref('')
 const registrationDate = ref('')
-const expiredDate = ref('')
+const expirationDate = ref('')
 const isActive = ref(true)
-const avatar = ref<File | null>(null)
-const avatarPreview = ref(
-  'https://cdn.vuetifyjs.com/images/parallax/material.jpg',
-)
+const photo = ref<File | null>(null)
+const avatarPreview = ref('https://cdn.vuetifyjs.com/images/parallax/material.jpg')
 
-// When editing existing user
+// Sync form with modelValue (edit mode)
 watch(
   () => props.modelValue,
   (val) => {
@@ -135,51 +150,60 @@ watch(
     name.value = val.name || ''
     username.value = val.username || ''
     email.value = val.email || ''
-    role.value = val.role || ''
-    workplace.value = val.workplace || ''
-    registrationDate.value = val.registration_date || ''
-    expiredDate.value = val.expiration_date || ''
-    isActive.value = val.is_active ?? true
-    if (val.avatar_preview) avatarPreview.value = val.avatar_preview
+    password.value = ''
+    passwordConfirmation.value = ''
+    roleId.value = val.roleId || ''
+    workplaceId.value = val.workplaceId || ''
+    registrationDate.value = val.registrationDate || ''
+    expirationDate.value = val.expirationDate || ''
+    isActive.value = val.isActive ?? true
+    if (val.avatar) {
+      avatarPreview.value = val.avatar
+    }
   },
   { immediate: true },
 )
+
 onMounted(() => {
   if (!roleStore.roles.length) roleStore.getRoles()
 })
-// File input
+
+// Handle file input
 const onFileChange = (file: File | File[] | Event) => {
   if (file instanceof Event) {
-    const target = file.target as HTMLInputElement
-    const selectedFile = target?.files?.[0]
-    if (selectedFile) {
-      avatar.value = selectedFile
-      avatarPreview.value = URL.createObjectURL(selectedFile)
+    const input = file.target as HTMLInputElement
+    const f = input?.files?.[0]
+    if (f) {
+      photo.value = f
+      avatarPreview.value = URL.createObjectURL(f)
     }
-  }
-  else if (file instanceof File || Array.isArray(file)) {
-    const selected = Array.isArray(file) ? file[0] : file
-    avatar.value = selected
-    avatarPreview.value = URL.createObjectURL(selected)
+  } else {
+    const f = Array.isArray(file) ? file[0] : file
+    photo.value = f
+    avatarPreview.value = URL.createObjectURL(f)
   }
 }
 
-// Form data to submit
-const getFormData = () => ({
+// Final payload getter
+const getFormData = (): UserPayload => ({
   name: name.value,
   username: username.value,
   email: email.value,
   password: password.value,
-  password_confirmation: passwordConfirmation.value,
-  role: role.value,
-  workplace: workplace.value,
-  registration_date: registrationDate.value,
-  expiration_date: expiredDate.value,
-  is_active: isActive.value,
-  avatar: avatar.value,
+  passwordConfirmation: passwordConfirmation.value,
+  roleId: roleId.value,
+  workplaceId: workplaceId.value || undefined,
+  registrationDate: registrationDate.value || undefined,
+  expirationDate: expirationDate.value || undefined,
+  isActive: isActive.value,
+  avatar: avatarPreview.value,
+  photo: photo.value || null,
 })
+const form = ref() // untuk referensi ke v-form
 
-defineExpose({
-  getFormData,
-})
+const validate = async () => {
+  const { valid } = await form.value?.validate()
+  return valid
+}
+defineExpose({ getFormData  , validate })
 </script>
