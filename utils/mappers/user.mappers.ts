@@ -1,4 +1,5 @@
 import type { RawUser, User, UserPayload } from '@/types/master/user.types'
+import { commonCodeMapper } from './common-code.mappers'
 import { roleMapper } from './role.mappers'
 
 export const userMapper = (raw: RawUser): User => ({
@@ -11,10 +12,7 @@ export const userMapper = (raw: RawUser): User => ({
   registrationDate: formatDate(raw.created_at),
   expirationDate: formatDate(raw.user_expiration_date),
   workplace: raw.user_work_place
-    ? {
-        id: raw.user_work_place.common_code_id,
-        name: raw.user_work_place.common_code_name,
-      }
+    ? commonCodeMapper(raw.user_work_place)
     : undefined,
   isActive: raw.is_user_active,
   photo: raw.user_photo,
