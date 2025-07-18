@@ -4,8 +4,8 @@
 //     (to , from)=>{
 //         const auth = useAuthStore()
 
-//         // if(!auth.isLoggedIn){
-//         //     return navigateTo('/login')
-//         // }
+//         if(!auth.isLoggedIn){
+//             return navigateTo('/login')
+//         }
 //     }
 // )
