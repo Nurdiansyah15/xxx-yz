@@ -46,7 +46,6 @@ export const useUserStore = defineStore('user', () => {
       Object.assign(pagination, res.meta)
     }
     catch (err) {
-      toast.error('Gagal', 'Tidak bisa mengambil data user.')
     }
     finally {
       loading.value = false

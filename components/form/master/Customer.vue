@@ -1,5 +1,5 @@
 <template>
-  <v-form>
+  <v-form ref="form">
     <v-row>
       <v-col cols="12">
         <y-card title="Customer Information" class="mt-2">
@@ -26,11 +26,11 @@
 
               <y-col cols="3">
                 <dropdown-common-code
-                  v-model="customerTypeId"
+                  v-model="customerType"
                   label="Customer Type"
                   item-value="id"
                   category-code="CUSTOMERTYPE"
-                  :return-object="false" />
+                  :return-object="true" />
               </y-col>
               <y-col cols="3">
                 <y-input v-model="name" label="Name" required />
@@ -43,7 +43,11 @@
               </y-col>
 
               <y-col cols="3">
-                <y-input v-model="email" label="Email" type="email" />
+                <y-input
+                  v-model="email"
+                  label="Email"
+                  type="email"
+                  :rules="emailRules" />
               </y-col>
               <y-col cols="3">
                 <y-input v-model="phone1" label="Phone 1" />
@@ -62,7 +66,10 @@
                 <y-input v-model="picPhone" label="PIC Phone" />
               </y-col>
               <y-col cols="3">
-                <y-input v-model="picEmail" label="PIC Email" />
+                <y-input
+                  v-model="picEmail"
+                  label="PIC Email"
+                  :rules="emailRules" />
               </y-col>
               <y-col cols="3">
                 <y-input v-model="city" label="City" />
@@ -73,11 +80,11 @@
 
               <y-col cols="3">
                 <dropdown-common-code
-                  v-model="bankId"
+                  v-model="bank"
                   label="Bank"
                   category-code="BANK"
                   item-value="id"
-                  :return-object="false" />
+                  :return-object="true" />
               </y-col>
               <y-col cols="3">
                 <y-input v-model="bankNo" label="Bank No" />
@@ -88,11 +95,11 @@
 
               <y-col cols="3">
                 <dropdown-common-code
-                  v-model="currencyId"
+                  v-model="currency"
                   label="Currency"
                   category-code="CURRENCY"
                   item-value="id"
-                  :return-object="false" />
+                  :return-object="true" />
               </y-col>
               <y-col cols="3">
                 <y-input v-model="swift" label="Swift" />
@@ -143,15 +150,18 @@
 </template>
 
 <script setup lang="ts">
-import type { Customer, CustomerPayload } from "~/types";
-
+import type { Customer, CustomerPayload } from "@/types";
+import type { CommonCode } from "~/types/master/common-code.types";
+const form = ref();
+const {required, validEmail} = useValidationRules();
 const props = defineProps({
   modelValue: {
     type: Object as PropType<Partial<Customer>>,
     default: () => ({}),
   },
 });
-
+const picEmailRules = [required("PIC Email"), validEmail];
+const emailRules = [required("Email"), validEmail];
 // Form fields
 const name = ref("");
 const shortName = ref("");
@@ -166,11 +176,11 @@ const picName = ref("");
 const picPhone = ref("");
 const picEmail = ref("");
 const isActive = ref(true);
-const customerTypeId = ref("");
-const bankId = ref("");
+const customerType = ref<CommonCode | null>(null);
+const bank = ref<CommonCode | null>(null);
 const bankNo = ref("");
 const bankName = ref("");
-const currencyId = ref("");
+const currency = ref<CommonCode | null>(null);
 const photo = ref<File | string | null>(null);
 const swift = ref("");
 
@@ -214,15 +224,20 @@ const getFormData = (): CustomerPayload => ({
   picEmail: picEmail.value,
   isActive: isActive.value,
   photo: photo.value,
-  typeId: customerTypeId.value,
-  bankId: bankId.value,
+  typeId: `${customerType.value?.id}`,
+  bankId: `${bank.value?.id}`,
   bankNo: bankNo.value,
   bankName: bankName.value,
-  currencyId: currencyId.value,
+  currencyId: `${currency.value?.id}`,
   swift: swift.value,
 });
 
-defineExpose({getFormData});
+const validate = () => {
+  const {valid} = form.value?.validate();
+  return valid;
+};
+
+defineExpose({getFormData, validate});
 
 // Prefill (for edit)
 watch(
@@ -243,11 +258,11 @@ watch(
     picEmail.value = val.picEmail || "";
     isActive.value = val.isActive ?? true;
     photo.value = val.photo || null;
-    customerTypeId.value = `${val.typeId}`;
-    bankId.value = `${val.bankId}`;
+    customerType.value = val.type || null;
+    bank.value = val.bank || null;
     bankNo.value = val.bankNo || "";
     bankName.value = val.bankName || "";
-    currencyId.value = `${val.currencyId}`;
+    currency.value = val.currency || null;
     swift.value = val.swift || "";
   },
   {immediate: true},

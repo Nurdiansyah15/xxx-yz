@@ -27,7 +27,7 @@ const props = defineProps({
   },
   hideDetails: {
     type: Boolean as PropType<boolean>,
-    default: true,
+    default: false,
   },
   rules: {
     type: Array as PropType<RuleFn[]>,

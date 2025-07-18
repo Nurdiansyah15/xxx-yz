@@ -15,4 +15,10 @@ const auth = useAuthStore()
 onMounted(() => {
   auth.fetchUser()
 })
+watch(
+  () => auth.user,
+  () => {
+    if (!auth.user) auth.fetchUser()
+  },
+)
 </script>
