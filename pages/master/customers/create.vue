@@ -38,9 +38,7 @@ const formRef = ref()
 const customerStore = useCustomerStore()
 
 const onSave = async () => {
-  const isValid = await formRef.value?.validate?.()
 
-  if (!isValid) return
   const formData = formRef.value.getFormData()
 
   try {
