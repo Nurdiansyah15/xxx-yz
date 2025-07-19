@@ -57,38 +57,16 @@ export type CompanyBank = {
 }
 
 export type RawCompanyBank = {
-  company_bank_id: number
-  company_id: number
-  company: {
-    company_id: number
-    company_name: string
-    company_address: string | null
-    company_city: string | null
-    company_phone: string
-    company_phone2: string
-    company_email: string | null
-    company_npwp: string | null
-    company_website: string | null
-    company_president: string | null
-    company_president_mail: string | null
-    company_logo: string | null
-    is_company_active: boolean
-    company_ceisa_nib: string | null
-    company_ceisa_user_name: string | null
-    company_ceisa_password: string | null
-    company_ceisa_api_key: string | null
-    company_ceisa_prefix: string | null
-    created_at: string
-    updated_at: string
-  }
-  bank_id: number
+  company_bank_id: number | null
+  company_id: number | null
+  bank_id: number | null
   company_bank_book_no: string
   company_bank_book_name: string
-  currency_id: number
+  currency_id: number | null
   company_bank_swift: string
   is_company_bank_active: boolean
-  created_at: string
-  updated_at: string
+  created_at?: string
+  updated_at?: string
   bank?: {
     common_code_id: number
     common_category_id: number
@@ -121,4 +99,13 @@ export type RawCompanyBank = {
     created_at: string
     updated_at: string
   }
+}
+
+export type CompanyBankPayload = {
+  bank_id: number
+  company_bank_book_name: string
+  company_bank_book_no: string
+  company_bank_swift: string
+  currency_id: number
+  is_company_bank_active: boolean
 }

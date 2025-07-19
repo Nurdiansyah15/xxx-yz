@@ -11,13 +11,14 @@
     :loading="loading"
     :density="'compact'"
     :variant="'outlined'"
-    :rules="rules" />
+    :rules="rules"
+  />
 </template>
 
 <script lang="ts" setup>
-type Item = Record<string, unknown>;
+type Item = Record<string, unknown>
 
-type RuleFn = (value: unknown) => true | string;
+type RuleFn = (value: unknown) => true | string
 
 const props = defineProps({
   modelValue: {
@@ -32,11 +33,11 @@ const props = defineProps({
   },
   itemTitle: {
     type: String,
-    default: "name",
+    default: 'name',
   },
   itemValue: {
     type: String,
-    default: "id",
+    default: 'id',
   },
   loading: {
     type: Boolean,
@@ -44,11 +45,11 @@ const props = defineProps({
   },
   label: {
     type: String,
-    default: "",
+    default: '',
   },
   placeholder: {
     type: String,
-    default: "",
+    default: '',
   },
   clearable: {
     type: Boolean,
@@ -62,14 +63,14 @@ const props = defineProps({
     type: Array as PropType<RuleFn[]>,
     default: () => [],
   },
-});
+})
 
 const emit = defineEmits<{
-  (e: "update:modelValue", value: string | number | Item | null): void;
-}>();
+  (e: 'update:modelValue', value: string | number | Item | null): void
+}>()
 
 const model = computed({
   get: () => props.modelValue,
-  set: (val: string | number | Item | null) => emit("update:modelValue", val),
-});
+  set: (val: string | number | Item | null) => emit('update:modelValue', val),
+})
 </script>

@@ -1,6 +1,7 @@
 <template>
   <main>
     <master-tab />
+
     <common-tab />
 
     <y-breadcrumb

@@ -48,6 +48,10 @@ export function useApi() {
     }
     catch (error) {
       console.error(`[GET] ${url} failed:`, error)
+      // if error is 401, redirect to login
+      if (error?.response?.status === 401) {
+        await navigateTo('/auth')
+      }
       throw error
     }
   }

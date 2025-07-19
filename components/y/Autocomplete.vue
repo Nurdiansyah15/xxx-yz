@@ -21,7 +21,7 @@ const props = defineProps({
     default: null,
   },
   items: {
-    type: Array as PropType<string[]>,
+    type: Array as PropType<Record<string, unknown>[] | string[] | number[]>,
     default: () => [],
   },
   hideDetails: {

@@ -1,16 +1,18 @@
-import type { CommonCode, CommonCodePayload } from '~/types/master/common-code.types';
+import type { CommonCode, CommonCodePayload } from '~/types/master/common-code.types'
 
 export const commonCodeMapper = (raw: any): CommonCode => ({
   id: raw?.common_code_id,
   categoryId: raw?.common_category_id,
-  category: raw?.common_category ? {
-    id: raw.common_category?.common_category_id,
-    code: raw.common_category?.common_category_code,
-    name: raw.common_category?.common_category_name,
-    isActive: raw.common_category?.is_common_category_active,
-    createdAt: raw.common_category?.created_at,
-    updatedAt: raw.common_category?.updated_at,
-  } : undefined,
+  category: raw?.common_category
+    ? {
+        id: raw.common_category?.common_category_id,
+        code: raw.common_category?.common_category_code,
+        name: raw.common_category?.common_category_name,
+        isActive: raw.common_category?.is_common_category_active,
+        createdAt: raw.common_category?.created_at,
+        updatedAt: raw.common_category?.updated_at,
+      }
+    : undefined,
   name: raw?.common_code_name,
   desc: raw?.common_code_desc,
   stringValue1: raw?.common_code_string_value_1,
@@ -22,7 +24,7 @@ export const commonCodeMapper = (raw: any): CommonCode => ({
   isActive: raw?.is_common_code_active,
   createdAt: raw?.created_at,
   updatedAt: raw?.updated_at,
-});
+})
 
 export const toCommonCodePayload = (form: CommonCodePayload): Record<string, any> => ({
   common_category_id: form.categoryId,

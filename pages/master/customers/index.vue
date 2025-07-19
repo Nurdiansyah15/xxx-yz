@@ -34,7 +34,7 @@
 
     <master-tab />
 
-     <page-header
+    <page-header
       title="Customers"
       subtitle="List of Customers"
       :actions="headerActions"
@@ -50,13 +50,12 @@
           <template #content>
             <y-row>
               <y-col cols="2">
-               <dropdown-common-code
+                <dropdown-common-code
                   v-model="filter.customer_type_id"
                   label="Customer Type"
                   item-value="id"
                   category-code="CUSTOMERTYPE"
                 />
-
               </y-col>
               <y-col cols="2">
                 <y-autocomplete
@@ -67,7 +66,10 @@
                 />
               </y-col>
               <y-col cols="2">
-                <y-input label="Search" v-model="filter.search" />
+                <y-input
+                  v-model="filter.search"
+                  label="Search"
+                />
               </y-col>
               <y-col cols="4">
                 <div class="flex justify-start gap-2">
@@ -143,7 +145,7 @@
                 }
               "
             >
-             <template #item.isActive="{ item }">
+              <template #item.isActive="{ item }">
                 <div class="text-center">
                   <v-chip
                     density="comfortable"

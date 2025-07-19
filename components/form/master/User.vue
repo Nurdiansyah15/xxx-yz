@@ -105,6 +105,7 @@
 <script lang="ts" setup>
 import { useRoleStore } from '@/stores/master/role.store'
 import type { UserPayload } from '~/types/master/user.types'
+
 const { required, minLength, validEmail, match } = useValidationRules()
 const nameRules = [required('Name'), minLength(3, 'Name')]
 const usernameRules = [required('Username'), minLength(3, 'Username')]
@@ -116,7 +117,6 @@ const passwordConfirmationRules = [
 ]
 const roleRules = [required('Role')]
 const workplaceRules = [required('Workplace')]
-
 
 const roleStore = useRoleStore()
 const roleOptions = computed(() => roleStore.roles)
@@ -177,7 +177,8 @@ const onFileChange = (file: File | File[] | Event) => {
       photo.value = f
       avatarPreview.value = URL.createObjectURL(f)
     }
-  } else {
+  }
+  else {
     const f = Array.isArray(file) ? file[0] : file
     photo.value = f
     avatarPreview.value = URL.createObjectURL(f)
@@ -205,5 +206,5 @@ const validate = async () => {
   const { valid } = await form.value?.validate()
   return valid
 }
-defineExpose({ getFormData  , validate })
+defineExpose({ getFormData, validate })
 </script>

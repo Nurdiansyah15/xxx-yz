@@ -50,8 +50,8 @@ export const companyBankMapper = (raw: RawCompanyBank[]): CompanyBank[] => (
   raw.map((r) => {
     return {
       id: r.bank_id,
-      commonCodeId: r.company_bank_id,
-      currencyId: r.currency_id,
+      commonCodeBankId: r.company_bank_id,
+      commonCodeCurrencyId: r.currency_id,
       bankName: r.company_bank_book_name,
       bookNo: r.company_bank_book_no,
       bookName: r?.bank?.common_code_name ?? '',

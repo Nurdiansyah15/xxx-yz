@@ -1,41 +1,41 @@
-import { companyBankMapper, companyMapper, companyRevert } from '~/utils/mappers/company.mappers.ts'
-import type { Company, CompanyBank, RawCompany, RawCompanyBank } from '~/types/master/company.types'
+import type { CompanyBankPayload, RawCompany, RawCompanyBank } from '~/types/master/company.types'
 import type { ApiResponse } from '~/types'
 
 export const useCompanyStore = defineStore('company', () => {
   const endpoint = '/api/v1/master/company'
-  const company = ref<Company>({
-    id: 0,
-    name: '',
-    address: null,
-    city: null,
-    phone: '',
-    phone2: '',
-    email: null,
-    npwp: null,
-    website: null,
-    president: null,
-    presidentMail: null,
-    logo: null,
-    isActive: false,
-    ceisaNIB: null,
-    ceisaUsername: null,
-    ceisaPassword: null,
-    ceisaAPIKey: null,
-    ceisaPrefix: null,
-    createdAt: '',
-    updatedAt: '',
+  const company = ref<RawCompany>({
+    company_id: 0,
+    company_name: '',
+    company_address: null,
+    company_city: null,
+    company_phone: '',
+    company_phone2: '',
+    company_email: null,
+    company_npwp: null,
+    company_website: null,
+    company_president: null,
+    company_president_mail: null,
+    company_logo: null,
+    is_company_active: true,
+    company_ceisa_nib: null,
+    company_ceisa_user_name: null,
+    company_ceisa_password: null,
+    company_ceisa_api_key: null,
+    company_ceisa_prefix: null,
+    created_at: '',
+    updated_at: '',
   })
-  const companyBanks = ref<CompanyBank[]>([])
+  const companyBanks = ref<RawCompanyBank[]>([])
   const toast = useToast()
   const api = useApi()
   const loading = ref(false)
+  const deletedCompanyBankIds = ref<number[]>([])
 
   const getCompany = async (): Promise<void> => {
     loading.value = true
 
     await api.get<ApiResponse<RawCompany>>(endpoint)
-      .then(res => company.value = companyMapper(res.data))
+      .then(res => company.value = res.data)
       .catch(err => toast.error('Error', err?.message || err?.response?.data?.message || 'Something went wrong'))
       .finally(() => (loading.value = false))
   }
@@ -44,19 +44,46 @@ export const useCompanyStore = defineStore('company', () => {
     loading.value = true
 
     await api.get<ApiResponse<RawCompanyBank[]>>(endpoint + '/banks')
-      .then(res => companyBanks.value = companyBankMapper(res.data))
+      .then(res => companyBanks.value = res.data)
       .catch(err => toast.error('Error', err?.message || err?.response?.data?.message || 'Something went wrong'))
       .finally(() => (loading.value = false))
   }
 
   const updateCompany = async (): Promise<void> => {
-    // loading.value = true
-    const payload = companyRevert(company.value)
+    loading.value = true
 
-    console.log('payload', payload)
+    if (company.value) {
+      await api.put<ApiResponse<RawCompany>, RawCompany>(endpoint, { data: company.value })
+        .then((res) => {
+          company.value = res.data
+          toast.success('Success', 'Company updated successfully')
+        })
+        .catch(err => toast.error('Error', err?.message || err?.response?.data?.message || 'Something went wrong'))
+        .finally(() => (loading.value = false))
+    }
+  }
 
-    await api.put<ApiResponse<RawCompany>, RawCompany>(endpoint, { data: payload })
-      .then(res => company.value = companyMapper(res.data))
+  const updateCompanyBank = async (id: number, payload: CompanyBankPayload): Promise<void> => {
+    loading.value = true
+
+    await api.put<ApiResponse<null>, CompanyBankPayload>(`${endpoint}/banks/${id}`, { data: payload })
+      .then(() => toast.success('Success', 'Company bank updated successfully'))
+      .catch(err => toast.error('Error', err?.message || err?.response?.data?.message || 'Something went wrong'))
+      .finally(() => (loading.value = false))
+  }
+
+  const saveCompanyBank = async (payload: CompanyBankPayload): Promise<void> => {
+    loading.value = true
+
+    await api.post<ApiResponse<null>, CompanyBankPayload>(`${endpoint}/banks`, { data: payload })
+      .catch(err => toast.error('Error', err?.message || err?.response?.data?.message || 'Something went wrong'))
+      .finally(() => (loading.value = false))
+  }
+
+  const deleteCompanyBank = async (id: number): Promise<void> => {
+    loading.value = true
+
+    await api.del<ApiResponse<null>>(`${endpoint}/banks/${id}`)
       .catch(err => toast.error('Error', err?.message || err?.response?.data?.message || 'Something went wrong'))
       .finally(() => (loading.value = false))
   }
@@ -68,6 +95,10 @@ export const useCompanyStore = defineStore('company', () => {
     getCompany,
     updateCompany,
     getCompanyBank,
+    deletedCompanyBankIds,
+    updateCompanyBank,
+    saveCompanyBank,
+    deleteCompanyBank,
   }
 })
 

@@ -53,7 +53,7 @@ export const useCustomerStore = defineStore('customer', () => {
     const api = useApi()
     const toast = useToast()
     try {
-      await api.post(endpoint, { data: toRawPayloadCustomer(payload), })
+      await api.post(endpoint, { data: toRawPayloadCustomer(payload) })
       toast.success('Berhasil', 'Customer berhasil dibuat.')
       await getCustomers()
     }
@@ -69,7 +69,7 @@ export const useCustomerStore = defineStore('customer', () => {
     const api = useApi()
     const toast = useToast()
     try {
-      await api.put(`${endpoint}/${id}`, { data: toRawPayloadCustomer(payload), })
+      await api.put(`${endpoint}/${id}`, { data: toRawPayloadCustomer(payload) })
       toast.success('Berhasil', 'Customer berhasil diperbarui.')
       await getCustomers()
     }
