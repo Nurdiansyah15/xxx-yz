@@ -4,81 +4,94 @@
 
     <!-- MAIN AREA -->
     <v-main class="flex flex-col h-screen max-h-screen overflow-hidden">
-
       <!-- 🔵 Sticky Navbar -->
       <v-app-bar
         color="primary"
         elevation="1"
         scroll-behavior="collapse hide elevate"
         height="64"
-        class="z-10"
-      >
+        class="z-10">
         <v-toolbar-title class="!ml-3">
           <v-img
             aspect-ratio="1/1"
             class="rounded-lg float-left ml-[-10px] mr-6"
             :width="50"
             :height="50"
-            src="https://cdn.vuetifyjs.com/images/parallax/material.jpg"
-          />
+            src="https://cdn.vuetifyjs.com/images/parallax/material.jpg" />
           <div class="flex flex-col gap-0">
-            <p class="text-lg font-semibold">{{ setNavbarTitleAndSubtitle.title }}</p>
-            <span class="text-sm mt-[-2px] p-0">{{ setNavbarTitleAndSubtitle.subtitle }}</span>
+            <p class="text-lg font-semibold">
+              {{ setNavbarTitleAndSubtitle.title }}
+            </p>
+            <span class="text-sm mt-[-2px] p-0">{{
+              setNavbarTitleAndSubtitle.subtitle
+            }}</span>
           </div>
         </v-toolbar-title>
 
-        <v-btn icon="mdi-theme-light-dark" variant="tonal" @click="toggleTheme" />
+        <v-btn
+          icon="mdi-theme-light-dark"
+          variant="tonal"
+          @click="toggleTheme" />
       </v-app-bar>
 
       <!-- 🔵 Sticky Sidebar -->
       <v-navigation-drawer
         left
-        permanent
-        expand-on-hover
+        class="transition delay-75 ease-in-out"
+        elevation="0"
         rail
-        class="z-20"
-        elevation="1"
-      >
+        expand-on-hover
+        temporary
+        permanent
+        @mouseenter="hover = true"
+        @mouseleave="hover = false">
         <v-list density="compact" nav color="primary" :lines="false">
+          <!-- <v-divider
+            :thickness="3"
+            color="gray"
+          /> -->
+
           <sidebar-menu to="/" icon="mdi-gauge" title="Dashboard" />
+
           <sidebar-divider />
+
           <sidebar-menu
             to="/master/company"
             icon="mdi-database"
             title="Master Data"
             :active="route.path.includes('/master')"
             :exact="false"
-            :active-class="activeClass"
-          />
+            :active-class="activeClass" />
+
           <sidebar-divider />
+
           <sidebar-menu
             to="/quotations"
             icon="mdi-quora"
             title="Quotation"
             :active="route.path.includes('/quotations')"
             :exact="false"
-            :active-class="activeClass"
-          />
+            :active-class="activeClass" />
+
           <sidebar-menu
             to="/sales-orders"
             icon="mdi-cart"
             title="Sales Order"
             :active="route.path.includes('/sales-orders')"
             :exact="false"
-            :active-class="activeClass"
-          />
+            :active-class="activeClass" />
+
           <sidebar-divider />
+
           <sidebar-group
             group="purchase"
             :hover="hover"
             :active="'/purchases'"
             :submenus="purchaseSubMenus"
             title="Purchase"
-            icon="mdi-calculator"
-          />
+            icon="mdi-calculator" />
         </v-list>
       </v-navigation-drawer>
-
       <!-- 🔵 SCROLLABLE CONTENT AREA -->
       <div class="flex-1 overflow-y-auto px-4 py-4 custom-scroll">
         <slot />
@@ -88,124 +101,160 @@
 </template>
 
 <script setup lang="ts">
-const route = useRoute()
-const theme = useTheme()
-const hover = ref(false)
-const activeClass = 'v-list-item--active'
+const route = useRoute();
+const theme = useTheme();
+const hover = ref(false);
+const activeClass = "v-list-item--active";
 
 const purchaseSubMenus = ref([
   {
-    to: '/purchases/orders',
-    icon: 'mdi-relation-many-to-one-or-many',
-    title: 'Purchase Order',
-    active: '/purchases/orders',
+    to: "/purchases/orders",
+    icon: "mdi-relation-many-to-one-or-many",
+    title: "Purchase Order",
+    active: "/purchases/orders",
   },
   {
-    to: '/purchases/requisitions',
-    icon: 'mdi-math-compass',
-    title: 'Purchase Requisitions',
-    active: '/purchases/requisitions',
+    to: "/purchases/requisitions",
+    icon: "mdi-math-compass",
+    title: "Purchase Requisitions",
+    active: "/purchases/requisitions",
   },
   {
-    to: '/purchases/minimum-stocks',
-    icon: 'mdi-math-compass',
-    title: 'Minimum Stocks',
-    active: '/purchases/minimum-stocks',
+    to: "/purchases/minimum-stocks",
+    icon: "mdi-math-compass",
+    title: "Minimum Stocks",
+    active: "/purchases/minimum-stocks",
   },
-])
+]);
 
 function toggleTheme() {
-  const newTheme = theme.global.current.value.dark ? 'light' : 'dark'
-  theme.global.name.value = newTheme
+  const newTheme = theme.global.current.value.dark ? "light" : "dark";
+  theme.global.name.value = newTheme;
 
-  document.documentElement.setAttribute('data-theme', newTheme)
-  localStorage.setItem('theme', newTheme)
+  document.documentElement.setAttribute("data-theme", newTheme);
+  localStorage.setItem("theme", newTheme);
 }
 
 onMounted(() => {
-  const savedTheme = localStorage.getItem('theme')
+  const savedTheme = localStorage.getItem("theme");
 
-  if (savedTheme === 'dark' || savedTheme === 'light') {
-    theme.global.name.value = savedTheme
-    document.documentElement.setAttribute('data-theme', savedTheme)
+  if (savedTheme === "dark" || savedTheme === "light") {
+    theme.global.name.value = savedTheme;
+    document.documentElement.setAttribute("data-theme", savedTheme);
+  } else {
+    const prefersDark = window.matchMedia(
+      "(prefers-color-scheme: dark)",
+    ).matches;
+    const defaultTheme = prefersDark ? "dark" : "light";
+
+    theme.global.name.value = defaultTheme;
+    document.documentElement.setAttribute("data-theme", defaultTheme);
+    localStorage.setItem("theme", defaultTheme);
   }
-  else {
-    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches
-    const defaultTheme = prefersDark ? 'dark' : 'light'
+});
 
-    theme.global.name.value = defaultTheme
-    document.documentElement.setAttribute('data-theme', defaultTheme)
-    localStorage.setItem('theme', defaultTheme)
-  }
-})
-
-const pathMap = new Map<string, { title: string, subtitle: string }>([
-  ['master/company', { title: 'Master Data', subtitle: 'Company Profile' }],
-  ['master/users', { title: 'Master Data', subtitle: 'User' }],
-  ['master/customers', { title: 'Master Data', subtitle: 'Customer' }],
-  ['master/exchange-rates', { title: 'Master Data', subtitle: 'Exchange Rate' }],
-  ['master/rates', { title: 'Master Data', subtitle: 'Exchange Rate' }],
-  ['master/warehouses', { title: 'Master Data', subtitle: 'Warehouse' }],
-  ['master/materials', { title: 'Master Data', subtitle: 'Material' }],
-  ['master/products', { title: 'Master Data', subtitle: 'Products' }],
-  ['master/common', { title: 'Master Data', subtitle: 'Common • Bank' }],
-  ['master/common/banks', { title: 'Master Data', subtitle: 'Common • Bank' }],
-  ['master/common/currencies', { title: 'Master Data', subtitle: 'Common • Currency' }],
-  ['master/common/workplaces', { title: 'Master Data', subtitle: 'Common • Workplace' }],
-  ['master/common/units', { title: 'Master Data', subtitle: 'Common • Unit' }],
-  ['master/common/term-payments', { title: 'Master Data', subtitle: 'Common • Term of Payment' }],
-  ['master/common/shipping-to', { title: 'Master Data', subtitle: 'Common • Shipping To' }],
-  ['master/common/divisions', { title: 'Master Data', subtitle: 'Common • Division' }],
-  ['master/common/categories', { title: 'Master Data', subtitle: 'Common • Category' }],
-  ['master/common/groups', { title: 'Master Data', subtitle: 'Common • Group' }],
-  ['master/common/sub-groups', { title: 'Master Data', subtitle: 'Common • Sub Group' }],
-  ['master/common/order-types', { title: 'Master Data', subtitle: 'Common • Order Type' }],
-  ['master/common/io-types', { title: 'Master Data', subtitle: 'Common • I/O Type' }],
-  ['master/common/vats', { title: 'Master Data', subtitle: 'Common • VAT' }],
-  ['master/common/pph', { title: 'Master Data', subtitle: 'Common • PPH' }],
-  ['master/common/hs-codes', { title: 'Master Data', subtitle: 'Common • HS Code' }],
-  ['master/common/customer-types', { title: 'Master Data', subtitle: 'Common • Customer Type' }],
-  ['quotations', { title: 'Sales', subtitle: 'Quotation' }],
-  ['sales-orders', { title: 'Sales', subtitle: 'Sales Order' }],
-  ['purchases/orders', { title: 'Purchase', subtitle: 'Purchase Order' }],
-  ['purchases/requisitions', { title: 'Purchase', subtitle: 'Purchase Requisition' }],
-])
+const pathMap = new Map<string, {title: string; subtitle: string}>([
+  ["master/company", {title: "Master Data", subtitle: "Company Profile"}],
+  ["master/users", {title: "Master Data", subtitle: "User"}],
+  ["master/customers", {title: "Master Data", subtitle: "Customer"}],
+  ["master/exchange-rates", {title: "Master Data", subtitle: "Exchange Rate"}],
+  ["master/rates", {title: "Master Data", subtitle: "Exchange Rate"}],
+  ["master/warehouses", {title: "Master Data", subtitle: "Warehouse"}],
+  ["master/materials", {title: "Master Data", subtitle: "Material"}],
+  ["master/products", {title: "Master Data", subtitle: "Products"}],
+  ["master/common", {title: "Master Data", subtitle: "Common • Bank"}],
+  ["master/common/banks", {title: "Master Data", subtitle: "Common • Bank"}],
+  [
+    "master/common/currencies",
+    {title: "Master Data", subtitle: "Common • Currency"},
+  ],
+  [
+    "master/common/workplaces",
+    {title: "Master Data", subtitle: "Common • Workplace"},
+  ],
+  ["master/common/units", {title: "Master Data", subtitle: "Common • Unit"}],
+  [
+    "master/common/term-payments",
+    {title: "Master Data", subtitle: "Common • Term of Payment"},
+  ],
+  [
+    "master/common/shipping-to",
+    {title: "Master Data", subtitle: "Common • Shipping To"},
+  ],
+  [
+    "master/common/divisions",
+    {title: "Master Data", subtitle: "Common • Division"},
+  ],
+  [
+    "master/common/categories",
+    {title: "Master Data", subtitle: "Common • Category"},
+  ],
+  ["master/common/groups", {title: "Master Data", subtitle: "Common • Group"}],
+  [
+    "master/common/sub-groups",
+    {title: "Master Data", subtitle: "Common • Sub Group"},
+  ],
+  [
+    "master/common/order-types",
+    {title: "Master Data", subtitle: "Common • Order Type"},
+  ],
+  [
+    "master/common/io-types",
+    {title: "Master Data", subtitle: "Common • I/O Type"},
+  ],
+  ["master/common/vats", {title: "Master Data", subtitle: "Common • VAT"}],
+  ["master/common/pph", {title: "Master Data", subtitle: "Common • PPH"}],
+  [
+    "master/common/hs-codes",
+    {title: "Master Data", subtitle: "Common • HS Code"},
+  ],
+  [
+    "master/common/customer-types",
+    {title: "Master Data", subtitle: "Common • Customer Type"},
+  ],
+  ["quotations", {title: "Sales", subtitle: "Quotation"}],
+  ["sales-orders", {title: "Sales", subtitle: "Sales Order"}],
+  ["purchases/orders", {title: "Purchase", subtitle: "Purchase Order"}],
+  [
+    "purchases/requisitions",
+    {title: "Purchase", subtitle: "Purchase Requisition"},
+  ],
+]);
 
 const setNavbarTitleAndSubtitle = computed(() => {
-  const currentPath = route.path
+  const currentPath = route.path;
 
-  const isCreate = /\/create$/.test(currentPath)
-  const isEdit = /\/edit$/.test(currentPath) || /\/\d+\/edit$/.test(currentPath)
+  const isCreate = /\/create$/.test(currentPath);
+  const isEdit =
+    /\/edit$/.test(currentPath) || /\/\d+\/edit$/.test(currentPath);
 
   const normalizedPath = currentPath
-    .replace(/\/create$/, '')
-    .replace(/\/\d+\/edit$/, '')
-    .replace(/\/edit$/, '')
-    .replace(/\/\d+$/, '')
-    .replace(/^\//, '')
+    .replace(/\/create$/, "")
+    .replace(/\/\d+\/edit$/, "")
+    .replace(/\/edit$/, "")
+    .replace(/\/\d+$/, "")
+    .replace(/^\//, "");
 
-  const suffix = isCreate ? ' • Create' : isEdit ? ' • Edit' : ''
+  const suffix = isCreate ? " • Create" : isEdit ? " • Edit" : "";
 
-  const matched = pathMap.get(normalizedPath)
+  const matched = pathMap.get(normalizedPath);
 
   if (matched) {
     return {
       title: matched.title,
       subtitle: matched.subtitle + suffix,
-    }
+    };
   }
 
   return {
-    title: 'Dashboard',
-    subtitle: (normalizedPath || 'Dashboard') + suffix,
-  }
-})
+    title: "Dashboard",
+    subtitle: (normalizedPath || "Dashboard") + suffix,
+  };
+});
 </script>
 
 <style scoped>
-.v-list-item--active {
-  @apply !bg-blue-800 !text-white dark:!bg-blue-600 dark:!text-zinc-200;
-}
+
 </style>
 <style scoped>
 .custom-scroll::-webkit-scrollbar {
