@@ -31,7 +31,7 @@
         <y-card
           title="Filter Search"
           class="mt-2"
-          :default-show-content="false"
+          :default-show-content="true"
           @show-content-change="handleFilterShowContentChange"
         >
           <template #content>

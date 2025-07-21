@@ -2,105 +2,95 @@
   <main>
     <master-tab />
 
-    <y-breadcrumb
-      title="Product Info"
+    <page-header
+      title="Products"
       subtitle="List of products"
-      type="list"
-      create-page="/master/products/create"
-    >
-      <template #prepend-button>
-        <v-btn
-          prepend-icon="mdi-file-export"
-          color="green-darken-1"
-          elevation="0"
-          variant="tonal"
-        >
-          Export
-        </v-btn>
-        <v-btn
-          prepend-icon="mdi-file-export"
-          color="blue-darken-1"
-          elevation="0"
-          variant="tonal"
-        >
-          Upload
-        </v-btn>
-      </template>
-    </y-breadcrumb>
+      :actions="[
+        {
+          icon: 'mdi-file-export',
+          label: 'Export',
+          color: 'success',
+          to: '/master/products/export',
+        },
+        {
+          icon: 'mdi-file-export',
+          label: 'Upload',
+          color: 'secondary',
+          to: '/master/products/upload',
+        },
+        {
+          icon: 'mdi-plus',
+          label: 'Create',
+          color: 'primary',
+          to: '/master/products/create',
+        },
+      ]" />
 
     <v-row>
       <v-col cols="12">
         <y-card
           title="Filter Search"
           class="mt-2"
-          :default-show-content="false"
-          @show-content-change="handleFilterShowContentChange"
-        >
+          :default-show-content="true"
+          @show-content-change="handleFilterShowContentChange">
           <template #content>
             <y-row>
               <y-col cols="2">
-                <y-autocomplete
+                <dropdown-common-code
                   label="Category"
-                  :items="['admin', 'user', 'guest']"
-                />
+                  category-code="CATEGORY"
+                  hide-details />
               </y-col>
               <y-col cols="2">
                 <y-autocomplete
                   label="Type"
-                  :items="['admin', 'user', 'guest']"
-                />
+                  :items="['admin', 'user', 'guest']" />
               </y-col>
               <y-col cols="2">
-                <y-autocomplete
+                <dropdown-common-code
                   label="Group"
-                  :items="['admin', 'user', 'guest']"
-                />
+                  category-code="GROUP"
+                  hide-details />
               </y-col>
               <y-col cols="2">
-                <y-autocomplete
+                <dropdown-common-code
                   label="Subgroup"
-                  :items="['admin', 'user', 'guest']"
-                />
+                  category-code="SUBGROUP"
+                  hide-details />
               </y-col>
               <y-col cols="2">
-                <y-autocomplete
+                <dropdown-common-code
                   label="HS Code"
-                  :items="['admin', 'user', 'guest']"
-                />
+                  category-code="HSCODE"
+                  hide-details />
               </y-col>
               <y-col cols="2">
-                <y-autocomplete
+                <dropdown-common-code
                   label="Unit"
-                  :items="['admin', 'user', 'guest']"
-                />
+                  category-code="UNIT"
+                  hide-details />
               </y-col>
               <y-col cols="2">
-                <y-autocomplete
+                <dropdown-common-code
                   label="Currency"
-                  :items="['admin', 'user', 'guest']"
-                />
+                  category-code="CURRENCY"
+                  hide-details />
               </y-col>
               <y-col cols="2">
                 <y-autocomplete
                   label="Plastic Type"
-                  :items="['admin', 'user', 'guest']"
-                />
+                  :items="['admin', 'user', 'guest']" />
               </y-col>
               <y-col cols="2">
                 <y-autocomplete
                   label="Status"
-                  :items="['admin', 'user', 'guest']"
-                />
+                  :items="['admin', 'user', 'guest']" />
               </y-col>
               <y-col cols="2">
-                <y-input
-                  label="Product Code"
-                />
+                <y-input label="Product Code" />
               </y-col>
               <y-col cols="2">
-                <y-input
-                  label="Product Name"
-                />
+                <y-input label="Product Name" />
               </y-col>
               <y-col cols="2">
                 <y-input label="Search" />
@@ -110,16 +100,14 @@
                   <v-btn
                     color="grey-lighten-2"
                     prepend-icon="mdi-magnify"
-                    elevation="0"
-                  >
+                    elevation="0">
                     Search
                   </v-btn>
 
                   <v-btn
                     color="grey-darken-1"
                     prepend-icon="mdi-refresh"
-                    elevation="0"
-                  >
+                    elevation="0">
                     Clear
                   </v-btn>
                 </div>
@@ -129,14 +117,8 @@
         </y-card>
       </v-col>
 
-      <v-col
-        cols="12"
-        class="mt-[-10px]"
-      >
-        <y-card
-          title="List Materials"
-          :show-eye-icon="false"
-        >
+      <v-col cols="12" class="mt-[-10px]">
+        <y-card title="List Materials" :show-eye-icon="false">
           <template #content>
             <v-data-table-server
               class="mb-3 rounded"
@@ -153,8 +135,7 @@
               :items-per-page-options="[10, 20, 50, 100]"
               :items="[]"
               :items-length="100"
-              item-value="name"
-            />
+              item-value="name" />
           </template>
         </y-card>
       </v-col>
@@ -163,31 +144,31 @@
 </template>
 
 <script lang="ts" setup>
-const showFilterCard = ref(false)
+const showFilterCard = ref(false);
 
 const headers = ref([
-  { title: 'Category', key: 'photo', sortable: false },
-  { title: 'Type', key: 'name', sortable: false },
-  { title: 'Group', key: 'username', sortable: false },
-  { title: 'Subgroup', key: 'email', sortable: false },
-  { title: 'HS Code', key: 'email', sortable: false },
-  { title: 'Product Code', key: 'role', sortable: false },
-  { title: 'Product name', key: 'email', sortable: false },
-  { title: 'Description', key: 'email', sortable: false },
-  { title: 'Unit', key: 'email', sortable: false },
-  { title: 'Currency', key: 'email', sortable: false },
-  { title: 'Basic Price', key: 'email', sortable: false },
-  { title: 'Basic Type', key: 'email', sortable: false },
-  { title: 'Plastic Type Price', key: 'email', sortable: false },
-  { title: 'Tape', key: 'email', sortable: false },
-  { title: 'Tape Price', key: 'email', sortable: false },
-  { title: 'Sheet 1/Double', key: 'email', sortable: false },
-  { title: 'Zipper', key: 'email', sortable: false },
-  { title: 'Is Active', key: 'is_active', sortable: false },
-])
+  {title: "Category", key: "photo", sortable: false},
+  {title: "Type", key: "name", sortable: false},
+  {title: "Group", key: "username", sortable: false},
+  {title: "Subgroup", key: "email", sortable: false},
+  {title: "HS Code", key: "email", sortable: false},
+  {title: "Product Code", key: "role", sortable: false},
+  {title: "Product name", key: "email", sortable: false},
+  {title: "Description", key: "email", sortable: false},
+  {title: "Unit", key: "email", sortable: false},
+  {title: "Currency", key: "email", sortable: false},
+  {title: "Basic Price", key: "email", sortable: false},
+  {title: "Basic Type", key: "email", sortable: false},
+  {title: "Plastic Type Price", key: "email", sortable: false},
+  {title: "Tape", key: "email", sortable: false},
+  {title: "Tape Price", key: "email", sortable: false},
+  {title: "Sheet 1/Double", key: "email", sortable: false},
+  {title: "Zipper", key: "email", sortable: false},
+  {title: "Is Active", key: "is_active", sortable: false},
+]);
 
 const handleFilterShowContentChange = (value: boolean) => {
-  console.log('handleFilterShowContentChange', value)
-  showFilterCard.value = value
-}
+  console.log("handleFilterShowContentChange", value);
+  showFilterCard.value = value;
+};
 </script>

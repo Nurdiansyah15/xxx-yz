@@ -5,7 +5,7 @@
     :append-inner-icon="passwordVisible ? 'mdi-eye' : 'mdi-eye-off'"
     :type="passwordVisible ? 'text' : 'password'"
     :clearable="clearable"
-    :hide-details="hideDetails"
+     hide-details="auto"
     :label="compLabel"
     :placeholder="placeholder"
     :rules="rules"

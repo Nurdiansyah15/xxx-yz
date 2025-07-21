@@ -26,9 +26,14 @@ onMounted(async () => {
 })
 
 const updateValue = (val: string | number | any | null) => {
-  const value = typeof val === 'object' && val !== null ? val.id : val
-  emit('update:modelValue', value)
+  if (props.returnObject) {
+    emit('update:modelValue', val)
+  } else {
+    const value = typeof val === 'object' && val !== null ? val.id : val
+    emit('update:modelValue', value)
+  }
 }
+
 
 const onSearch = (val: string) => {
   search.value = val
@@ -52,6 +57,7 @@ watch(search, (val) => {
     item-title="name"
     item-value="id"
     label="Role"
+    :return-object="returnObject"
     placeholder="Select Role"
     :rules="rules"
     :loading="loading"

@@ -1,23 +1,18 @@
 <template>
-  <v-layout>
+  <v-layout class="h-screen max-h-screen overflow-hidden">
     <toast-wrapper />
 
-    <v-main>
+    <!-- MAIN AREA -->
+    <v-main class="flex flex-col h-screen max-h-screen overflow-hidden">
+
+      <!-- 🔵 Sticky Navbar -->
       <v-app-bar
         color="primary"
         elevation="1"
         scroll-behavior="collapse hide elevate"
-        scroll-threshold="1000"
+        height="64"
+        class="z-10"
       >
-        <!-- <v-app-bar-nav-icon>
-          <v-img
-            aspect-ratio="1/1"
-            cover
-            class="rounded"
-            src="https://cdn.vuetifyjs.com/images/parallax/material.jpg"
-          />
-        </v-app-bar-nav-icon> -->
-
         <v-toolbar-title class="!ml-3">
           <v-img
             aspect-ratio="1/1"
@@ -27,65 +22,26 @@
             src="https://cdn.vuetifyjs.com/images/parallax/material.jpg"
           />
           <div class="flex flex-col gap-0">
-            <p class="text-lg font-semibold">
-              {{ setNavbarTitleAndSubtitle.title }}
-            </p>
-            <span class="text-sm mt-[-2px] p-0">
-              {{ setNavbarTitleAndSubtitle.subtitle }}
-            </span>
+            <p class="text-lg font-semibold">{{ setNavbarTitleAndSubtitle.title }}</p>
+            <span class="text-sm mt-[-2px] p-0">{{ setNavbarTitleAndSubtitle.subtitle }}</span>
           </div>
         </v-toolbar-title>
-        <!-- <v-toolbar-subtitle>Company Profile</v-toolbar-subtitle> -->
 
-        <!-- <template v-if="$vuetify.display.mdAndUp">
-          <v-btn
-            icon="mdi-magnify"
-            variant="text"
-          />
-
-          <v-btn
-            icon="mdi-filter"
-            variant="text"
-          />
-        </template> -->
-
-        <v-btn
-          icon="mdi-theme-light-dark"
-          variant="tonal"
-          @click="toggleTheme"
-        />
+        <v-btn icon="mdi-theme-light-dark" variant="tonal" @click="toggleTheme" />
       </v-app-bar>
 
+      <!-- 🔵 Sticky Sidebar -->
       <v-navigation-drawer
         left
-        class="transition delay-75 ease-in-out"
-        elevation="0"
-        rail
-        expand-on-hover
-        temporary
         permanent
-        @mouseenter="hover = true"
-        @mouseleave="hover = false"
+        expand-on-hover
+        rail
+        class="z-20"
+        elevation="1"
       >
-        <v-list
-          density="compact"
-          nav
-          color="primary"
-          :lines="false"
-        >
-          <!-- <v-divider
-            :thickness="3"
-            color="gray"
-          /> -->
-
-          <sidebar-menu
-            to="/"
-            icon="mdi-gauge"
-            title="Dashboard"
-          />
-
+        <v-list density="compact" nav color="primary" :lines="false">
+          <sidebar-menu to="/" icon="mdi-gauge" title="Dashboard" />
           <sidebar-divider />
-
           <sidebar-menu
             to="/master/company"
             icon="mdi-database"
@@ -94,9 +50,7 @@
             :exact="false"
             :active-class="activeClass"
           />
-
           <sidebar-divider />
-
           <sidebar-menu
             to="/quotations"
             icon="mdi-quora"
@@ -105,7 +59,6 @@
             :exact="false"
             :active-class="activeClass"
           />
-
           <sidebar-menu
             to="/sales-orders"
             icon="mdi-cart"
@@ -114,9 +67,7 @@
             :exact="false"
             :active-class="activeClass"
           />
-
           <sidebar-divider />
-
           <sidebar-group
             group="purchase"
             :hover="hover"
@@ -128,11 +79,10 @@
         </v-list>
       </v-navigation-drawer>
 
-      <v-container
-        fluid
-      >
+      <!-- 🔵 SCROLLABLE CONTENT AREA -->
+      <div class="flex-1 overflow-y-auto px-4 py-4 custom-scroll">
         <slot />
-      </v-container>
+      </div>
     </v-main>
   </v-layout>
 </template>
@@ -255,5 +205,18 @@ const setNavbarTitleAndSubtitle = computed(() => {
 <style scoped>
 .v-list-item--active {
   @apply !bg-blue-800 !text-white dark:!bg-blue-600 dark:!text-zinc-200;
+}
+</style>
+<style scoped>
+.custom-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+.custom-scroll::-webkit-scrollbar-thumb {
+  background: rgba(100, 100, 100, 0.4);
+  border-radius: 9999px;
+}
+.custom-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(100, 100, 100, 0.4) transparent;
 }
 </style>

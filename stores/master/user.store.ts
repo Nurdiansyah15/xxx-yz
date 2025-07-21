@@ -71,6 +71,56 @@ export const useUserStore = defineStore('user', () => {
       throw err
     }
   }
+ const getUsersPdf = async (): Promise<void> => {
+  const api = useApi()
+  const toast = useToast()
+
+  try {
+    const res = await api.get<ApiResponse<any>>(`${endpoint}/pdf`)
+    const fileUrl = res.data?.file_path
+    if (!fileUrl) throw new Error("File path tidak ditemukan")
+
+    // Ambil file sebagai blob
+    const response = await fetch(fileUrl)
+    const blob = await response.blob()
+
+    // Buat elemen a untuk download
+    const link = document.createElement('a')
+    const url = window.URL.createObjectURL(blob)
+    link.href = url
+
+    // Opsional: kasih nama file
+    link.download = 'users.pdf'
+
+    // Trigger download
+    document.body.appendChild(link)
+    link.click()
+
+    // Cleanup
+    document.body.removeChild(link)
+    window.URL.revokeObjectURL(url)
+
+    toast.success('Berhasil', 'File berhasil diunduh')
+  } catch (err) {
+    toast.error('Gagal', 'Tidak bisa mengunduh file.')
+    throw err
+  }
+}
+
+
+  const getUserExcel = async (): Promise<void> => {
+    const api = useApi()
+    const toast = useToast()
+    try {
+      await api.download(`${endpoint}/excel`,)
+      toast.success('Berhasil', 'User berhasil dibuat.')
+      await getUsers()
+    }
+    catch (err) {
+      toast.error('Gagal', 'Tidak bisa membuat user .' + err)
+      throw err
+    }
+  }
 
   const updateUser = async (id: number, payload: UserPayload): Promise<void> => {
     const api = useApi()
@@ -110,5 +160,7 @@ export const useUserStore = defineStore('user', () => {
     createUser,
     updateUser,
     deleteUser,
+    getUsersPdf,
+    getUserExcel
   }
 })

@@ -102,7 +102,7 @@ const togglePassword = () => {
   showPassword.value = !showPassword.value
 }
 const usernameRules = [required('Username'), minLength(3, 'Username')]
-const passwordRules = [required('Password'), minLength(6, 'Password')]
+const passwordRules = [required('Password'),]
 const password = ref('')
 const form = ref<HTMLFormElement | null>(null)
 const auth = useAuthStore()

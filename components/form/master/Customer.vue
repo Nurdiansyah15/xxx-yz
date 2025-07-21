@@ -30,16 +30,17 @@
                   label="Customer Type"
                   item-value="id"
                   category-code="CUSTOMERTYPE"
+                  :rules="customerTypeRules"
                   :return-object="true" />
               </y-col>
               <y-col cols="3">
-                <y-input v-model="name" label="Name" required />
+                <y-input v-model="name" label="Name" :rules="nameRules"  />
               </y-col>
               <y-col cols="3">
                 <y-input v-model="shortName" label="Short Name" />
               </y-col>
               <y-col cols="3">
-                <y-input v-model="companyName" label="Company Name" />
+                <y-input v-model="companyName" label="Company Name" :rules="companyNameRules" />
               </y-col>
 
               <y-col cols="3">
@@ -60,7 +61,7 @@
               </y-col>
 
               <y-col cols="3">
-                <y-input v-model="picName" label="PIC Name" />
+                <y-input v-model="picName" label="PIC Name" :rules="picNameRules" />
               </y-col>
               <y-col cols="3">
                 <y-input v-model="picPhone" label="PIC Phone" />
@@ -161,6 +162,11 @@ const props = defineProps({
   },
 });
 const picEmailRules = [required("PIC Email"), validEmail];
+const nameRules = [required("Name")];
+const companyNameRules = [required("Company Name")];
+const customerTypeRules = [required("Customer Type")];
+const picNameRules = [required("PIC Name")];
+
 const emailRules = [required("Email"), validEmail];
 // Form fields
 const name = ref("");
@@ -232,10 +238,10 @@ const getFormData = (): CustomerPayload => ({
   swift: swift.value,
 });
 
-const validate = () => {
-  const {valid} = form.value?.validate();
-  return valid;
-};
+const validate = async () => {
+  const { valid } = await form.value?.validate()
+  return valid
+}
 
 defineExpose({getFormData, validate});
 

@@ -16,7 +16,7 @@ export interface ExchangeRateFilter {
 
 export interface ExchangeRatePayload {
   rate: number
-  date: Date
+  date: string
   currency: string
   is_active: boolean
 }
