@@ -1,60 +1,55 @@
 export function useApi() {
-  const config = useRuntimeConfig()
-  const token = useCookie('token')
+  const config = useRuntimeConfig();
+  const token = useCookie("token");
 
-  const baseURL: string = config.public.baseApi as string
+  const baseURL: string = config.public.baseApi as string;
 
   const buildHeaders = (isMultipart = false) => {
-    const headers: Record<string, string> = {}
+    const headers: Record<string, string> = {};
 
     if (token.value) {
-      headers['Authorization'] = `Bearer ${token.value}`
+      headers["Authorization"] = `Bearer ${token.value}`;
     }
 
     if (!isMultipart) {
-      headers['Content-Type'] = 'application/json'
+      headers["Content-Type"] = "application/json";
     }
 
-    return headers
-  }
+    return headers;
+  };
 
   const toFormData = <T extends Record<string, unknown>>(data: T): FormData => {
-    const formData = new FormData()
+    const formData = new FormData();
     for (const key in data) {
-      const value = data[key]
+      const value = data[key];
       if (Array.isArray(value)) {
         value.forEach((v, i) => {
-          formData.append(`${key}[${i}]`, String(v))
-        })
-      }
-      else if (value !== undefined && value !== null) {
-        formData.append(key, String(value))
+          formData.append(`${key}[${i}]`, String(v));
+        });
+      } else if (value !== undefined && value !== null) {
+        formData.append(key, String(value));
       }
     }
-    return formData
-  }
+    return formData;
+  };
 
-  const get = async <T = unknown>(
-    url: string,
-    params?: any,
-  ): Promise<T> => {
+  const get = async <T = unknown>(url: string, params?: any): Promise<T> => {
     try {
       return await $fetch<T>(url, {
         baseURL,
-        method: 'GET',
+        method: "GET",
         headers: buildHeaders(),
         params,
-      })
-    }
-    catch (error) {
-      console.error(`[GET] ${url} failed:`, error)
+      });
+    } catch (error) {
+      console.error(`[GET] ${url} failed:`, error);
       // if error is 401, redirect to login
       if (error?.response?.status === 401) {
         await navigateTo('/auth')
       }
-      throw error
+      throw error;
     }
-  }
+  };
 
   const post = async <
     T = unknown,
@@ -65,23 +60,22 @@ export function useApi() {
       data,
       isMultipart = false,
     }: {
-      data: D
-      isMultipart?: boolean
+      data: D;
+      isMultipart?: boolean;
     },
   ): Promise<T> => {
     try {
       return await $fetch<T>(url, {
         baseURL,
-        method: 'POST',
+        method: "POST",
         headers: buildHeaders(isMultipart),
         body: isMultipart ? toFormData(data) : data,
-      })
+      });
+    } catch (error) {
+      handleApiError(error, "POST", url);
+      throw error; // Ensure function always returns/rejects a Promise
     }
-    catch (error) {
-      console.error(`[POST] ${url} failed:`, error)
-      throw error
-    }
-  }
+  };
 
   const put = async <
     T = unknown,
@@ -92,23 +86,22 @@ export function useApi() {
       data,
       isMultipart = false,
     }: {
-      data: D
-      isMultipart?: boolean
+      data: D;
+      isMultipart?: boolean;
     },
   ): Promise<T> => {
     try {
       return await $fetch<T>(url, {
         baseURL,
-        method: 'PUT',
+        method: "PUT",
         headers: buildHeaders(isMultipart),
         body: isMultipart ? toFormData(data) : data,
-      })
+      });
+    } catch (error) {
+      handleApiError(error, "PUT", url);
+      throw error;
     }
-    catch (error) {
-      console.error(`[PUT] ${url} failed:`, error)
-      throw error
-    }
-  }
+  };
 
   const patch = async <
     T = unknown,
@@ -119,57 +112,71 @@ export function useApi() {
       data,
       isMultipart = false,
     }: {
-      data: D
-      isMultipart?: boolean
+      data: D;
+      isMultipart?: boolean;
     },
   ): Promise<T> => {
     try {
       return await $fetch<T>(url, {
         baseURL,
-        method: 'PATCH',
+        method: "PATCH",
         headers: buildHeaders(isMultipart),
         body: isMultipart ? toFormData(data) : data,
-      })
+      });
+    } catch (error) {
+      handleApiError(error, "PATCH", url);
+      throw error;
     }
-    catch (error) {
-      console.error(`[PATCH] ${url} failed:`, error)
-      throw error
-    }
-  }
+  };
 
   const del = async <T = unknown>(url: string): Promise<T> => {
     try {
       return await $fetch<T>(url, {
         baseURL,
-        method: 'DELETE',
+        method: "DELETE",
         headers: buildHeaders(),
-      })
+      });
+    } catch (error) {
+      handleApiError(error, "DELETE", url);
+      throw error;
     }
-    catch (error) {
-      console.error(`[DELETE] ${url} failed:`, error)
-      throw error
-    }
-  }
+  };
 
   const download = async (url: string, params?: Record<string, unknown>) => {
     try {
       const blob = await $fetch<Blob>(url, {
         baseURL,
-        method: 'GET',
+        method: "GET",
         headers: buildHeaders(),
         params,
-        responseType: 'blob',
-      })
+        responseType: "blob",
+      });
 
-      const link = document.createElement('a')
-      link.href = URL.createObjectURL(blob)
-      link.download = 'file'
-      link.click()
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = "file";
+      link.click();
+    } catch (error) {
+      handleApiError(error, "GET", url);
+      throw error;
     }
-    catch (error) {
-      console.error(`[DOWNLOAD] ${url} failed:`, error)
-      throw error
+  };
+  function handleApiError(error: any, method: string, url: string) {
+    console.error(`[${method}] ${url} failed:`, error);
+
+    if (error?.data?.errors && typeof error.data.errors === "object") {
+      const messages = Object.entries(error.data.errors)
+        .map(([field, msg]) => `${field}: ${msg}`)
+        .join("\n");
+
+      throw new Error(messages);
     }
+
+    if (error?.data?.message) {
+      throw new Error(error.data.message);
+    }
+
+    throw error;
   }
 
   return {
@@ -179,5 +186,5 @@ export function useApi() {
     patch,
     del,
     download,
-  }
+  };
 }

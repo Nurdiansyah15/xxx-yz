@@ -2,11 +2,26 @@
   <main>
     <master-tab />
 
-    <y-breadcrumb
+      <page-header
       title="Register Customer"
       subtitle="Fill all customer information data"
-      @on-save="onSave"
-    />
+      :actions="[
+        {
+          label: 'Save',
+          icon: 'mdi-content-save',
+          color: 'success',
+          click: onSave,
+          roles: ['super_admin'],
+          loading: customerStore.loading,
+          permission: {module: 'master', action: 'create'},
+        },
+        {
+          label: 'Cancel',
+          icon: 'mdi-arrow-left',
+          color: 'grey',
+          to: '/master/customers',
+        },
+      ]" />
 
     <v-row>
       <v-col cols="12">
@@ -23,6 +38,7 @@ const formRef = ref()
 const customerStore = useCustomerStore()
 
 const onSave = async () => {
+
   const formData = formRef.value.getFormData()
 
   try {

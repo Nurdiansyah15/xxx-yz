@@ -31,6 +31,7 @@
             :to="action.to"
             :color="action.color || 'primary'"
             @click="action.click"
+            :loading="action.loading"
           >
             <template
               v-if="action.icon"
@@ -55,6 +56,7 @@ interface PageAction {
   color?: string
   to?: string
   click?: () => void
+  loading?: boolean
   roles?: string[]
   permission?: {
     module: string

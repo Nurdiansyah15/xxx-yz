@@ -166,7 +166,7 @@
                     color="blue-darken-1"
                     variant="tonal"
                     class="mr-2"
-                    :to="`/master/customer/${item.id}/edit`"
+                    :to="`/master/customers/${item.id}/edit`"
                   >
                     Edit
                   </v-btn>

@@ -1,30 +1,35 @@
 <template>
   <v-autocomplete
     v-model="model"
+    v-model:search="search"
     :label="label"
     :placeholder="placeholder"
-    :items="items"
+    :items="props.items"
     :item-title="itemTitle"
     :item-value="itemValue"
     :clearable="clearable"
     :hide-details="hideDetails"
     :loading="loading"
-    :density="'compact'"
-    :variant="'outlined'"
+    density="compact"
+    variant="outlined"
     :rules="rules"
+    @update:model-value="$emit('update:modelValue', $event)"
+    @click:clear="onClear"
+    @update:search="onSearch"
+    @update:search-input="onSearch"
   />
 </template>
 
 <script lang="ts" setup>
-type Item = Record<string, unknown>
+import type { PropType } from "vue";
+import { computed, ref } from "vue";
 
-type RuleFn = (value: unknown) => true | string
+type Item = Record<string, unknown>;
+type RuleFn = (value: unknown) => true | string;
 
 const props = defineProps({
   modelValue: {
-    type: [String, Number, Object, null] as PropType<
-      string | number | Item | null
-    >,
+    type: [String, Number, Object, null] as PropType<string | number | Item | null>,
     default: null,
   },
   items: {
@@ -45,11 +50,11 @@ const props = defineProps({
   },
   label: {
     type: String,
-    default: '',
+    default: "Role",
   },
   placeholder: {
     type: String,
-    default: '',
+    default: "Select Role",
   },
   clearable: {
     type: Boolean,
@@ -66,11 +71,24 @@ const props = defineProps({
 })
 
 const emit = defineEmits<{
-  (e: 'update:modelValue', value: string | number | Item | null): void
-}>()
+  (e: "update:modelValue", value: string | number | Item | null): void;
+  (e: "search", keyword: string): void;
+}>();
 
 const model = computed({
   get: () => props.modelValue,
-  set: (val: string | number | Item | null) => emit('update:modelValue', val),
-})
+  set: (val) => emit("update:modelValue", val),
+});
+
+const search = ref("");
+
+const onSearch = (val: string) => {
+  search.value = val
+  emit("search", val)
+}
+
+const onClear = () => {
+  emit('update:modelValue', null)
+  emit('search', '')
+}
 </script>

@@ -3,10 +3,24 @@
     <master-tab />
 
     <page-header
-      title="Users"
-      subtitle="List of Users"
-      :actions="headerActions"
-    />
+      title="Register User"
+      subtitle="fill all user information data"
+      :actions="[
+        {
+          label: 'Save',
+          icon: 'mdi-content-save',
+          color: 'success',
+          click: onSave,
+          roles: ['super_admin'],
+          permission: {module: 'master', action: 'create'},
+        },
+        {
+          label: 'Cancel',
+          icon: 'mdi-arrow-left',
+          color: 'grey',
+          to: '/master/users',
+        },
+      ]" />
 
     <v-row>
       <v-col cols="12">
@@ -24,20 +38,10 @@
 </template>
 
 <script lang="ts" setup>
-import { useUserStore } from '@/stores/master/user.store'
-
-const headerActions = ref<any>([
-  {
-    label: 'Create User',
-    to: '/master/users/create',
-    icon: 'mdi-account-plus',
-    color: 'primary',
-    roles: ['super_admin'],
-    permission: { module: 'master', action: 'create' },
-  },
-])
-const formRef = ref()
-const userStore = useUserStore()
+import { useUserStore } from "@/stores/master/user.store";
+const headerActions = ref<any>();
+const formRef = ref();
+const userStore = useUserStore();
 
 const onSave = async () => {
   const isValid = await formRef.value?.validate?.()

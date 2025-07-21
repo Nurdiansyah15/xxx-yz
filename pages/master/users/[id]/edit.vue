@@ -2,13 +2,25 @@
   <main>
     <master-tab />
 
-    <y-breadcrumb
+    <page-header
       title="Edit User"
-      subtitle="Update user information"
-      back-url="/master/users"
-      @on-save="onSave"
-    />
-
+      subtitle="Edit user information data"
+      :actions="[
+        {
+          label: 'Save',
+          icon: 'mdi-content-save',
+          color: 'success',
+          click: onSave,
+          roles: ['super_admin'],
+          permission: {module: 'master', action: 'create'},
+        },
+        {
+          label: 'Cancel',
+          icon: 'mdi-arrow-left',
+          color: 'grey',
+          to: '/master/users',
+        },
+      ]" />
     <v-row>
       <v-col cols="12">
         <y-card
@@ -30,31 +42,20 @@
 <script lang="ts" setup>
 import { useUserStore } from '@/stores/master/user.store'
 import { useRoute } from 'vue-router'
+import type { User } from '~/types'
 
-import type { UserPayload } from '@/types/'
 
 const route = useRoute()
 const userStore = useUserStore()
 
 const userId = Number(route.params.id)
 const formRef = ref()
-const userData = ref<Partial<UserPayload>>({})
+const userData = ref<Partial<User>>({})
 
 onMounted(async () => {
   try {
     const res = await userStore.fetchUserById(userId)
-    userData.value = {
-      name: res.name,
-      username: res.username,
-      email: res.email,
-      password: '',
-      passwordConfirmation: '',
-      roleId: Number(res.role?.id).toString(),
-      workplaceId: Number(res.workplace?.id).toString(),
-      registrationDate: res.registrationDate,
-      expirationDate: res.expirationDate?.toString(),
-      isActive: res.isActive,
-    }
+    userData.value = res
   }
   catch (err) {
     console.error(err)

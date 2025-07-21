@@ -21,17 +21,15 @@ export const useAuthStore = defineStore('auth', () => {
 
       token.value = res.data.token
       user.value = res.data.user
-      console.log('token value', token.value)
       toast.success('Success', 'Login successful.')
-      // fetchUser()
       await navigateTo('/')
     }
     catch (error: unknown) {
-      console.log('Login failed:', error)
       toast.error('Login Failed', (error as Error)?.message || 'Please try again.')
       throw error
     }
     finally {
+      if (token.value) await fetchUser()
       isLoading.value = false
     }
   }

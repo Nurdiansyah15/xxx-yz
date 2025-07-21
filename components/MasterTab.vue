@@ -9,7 +9,7 @@
           :class="[
             'p-2 w-full text-center transition-colors duration-150 ease-in-out text-nowrap',
             route.path.includes(t.path)
-              ? 'bg-blue-600 hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600 text-white font-semibold dark:!text-zinc-200 text-sm'
+              ? 'bg-primary hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-primary text-white font-semibold dark:!text-zinc-200 text-sm'
               : 'hover:bg-gray-200 text-zinc-700 dark:text-zinc-200 dark:hover:bg-gray-600',
             i === 0 ? 'rounded-l' : '',
             i === tabs.length - 1 ? 'rounded-r' : '',
