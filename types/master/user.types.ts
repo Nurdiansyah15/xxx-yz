@@ -33,8 +33,8 @@ export interface UserPayload {
   email: string
   password: string
   passwordConfirmation: string
-  roleId: string
-  workplaceId?: string
+  roleId?: number
+  workplaceId?: number
   registrationDate?: string
   expirationDate?: string
   isActive: boolean

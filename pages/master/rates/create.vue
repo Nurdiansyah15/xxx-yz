@@ -3,11 +3,25 @@
   <main>
     <master-tab />
 
-    <y-breadcrumb
-      title="Register exchange rate"
+    <page-header
+      title="Register Exchange Rate"
       subtitle="Fill all exchange rate information data"
-      @on-save="onSave"
-    />
+      :actions="[
+        {
+          label: 'Save',
+          icon: 'mdi-content-save',
+          color: 'success',
+          click: onSave,
+          roles: ['super_admin'],
+          permission: {module: 'master', action: 'create'},
+        },
+        {
+          label: 'Cancel',
+          icon: 'mdi-arrow-left',
+          color: 'grey',
+          to: '/master/rates',
+        },
+      ]" />
 
     <form-master-exchange-rate ref="formRef" />
   </main>
