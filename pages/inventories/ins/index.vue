@@ -218,9 +218,9 @@
               :row-props="{
                 class: 'whitespace-nowrap',
               }"
+              :headers="detailHeaders"
               hover
               :height="!showFilterCard ? '49vh' : '38vh'"
-              :headers="detailHeaders"
               :items-per-page-options="[10, 20, 50, 100]"
               :items="[]"
               :items-length="100"

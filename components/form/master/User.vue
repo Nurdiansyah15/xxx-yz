@@ -98,10 +98,10 @@
 </template>
 
 <script lang="ts" setup>
+import { useRoleStore } from '~/stores/master/role.store'
 import type { CommonCode } from '~/types/master/common-code.types'
 import type { Role } from '~/types/master/role.types'
 import type { User, UserPayload } from '~/types/master/user.types'
-
 const { required, minLength, validEmail, match } = useValidationRules()
 const nameRules = [required('Name'), minLength(3, 'Name')]
 const usernameRules = [required('Username'), minLength(3, 'Username')]

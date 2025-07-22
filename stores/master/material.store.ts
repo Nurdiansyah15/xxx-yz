@@ -1,5 +1,5 @@
 import type { ApiResponse } from '~/types'
-import type { MaterialPayload, Materials, Material, MaterialParam } from '~/types/master/material.types'
+import type { Material, MaterialParam, MaterialPayload, Materials } from '~/types/master/material.types'
 
 export const useMaterialStore = defineStore('material', () => {
   const api = useApi()
@@ -9,7 +9,7 @@ export const useMaterialStore = defineStore('material', () => {
   const defaultParams = {
     category_id: null,
     color_id: null,
-    convert_unit_id: null,
+  convert_unit_id: null,
     currency_id: null,
     group_id: null,
     hs_code_id: null,
