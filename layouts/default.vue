@@ -90,7 +90,7 @@
             :submenus="purchaseSubMenus"
             title="Purchase"
             icon="mdi-calculator" />
-            <sidebar-group
+          <sidebar-group
             group="product-management"
             :hover="hover"
             :active="'/product-management'"
@@ -276,7 +276,6 @@ const setNavbarTitleAndSubtitle = computed(() => {
 });
 </script>
 
-<style scoped></style>
 <style scoped>
 .custom-scroll::-webkit-scrollbar {
   width: 6px;

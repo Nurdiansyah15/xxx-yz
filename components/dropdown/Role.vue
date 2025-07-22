@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { useRoleStore } from '@/stores/master/role.store';
-import { storeToRefs } from 'pinia';
-import { onMounted, ref, watch } from 'vue';
+import { useRoleStore } from '@/stores/master/role.store'
+import { storeToRefs } from 'pinia'
+import { onMounted, ref, watch } from 'vue'
 
 const props = defineProps<{
   modelValue: string | number | any | null
@@ -28,12 +28,12 @@ onMounted(async () => {
 const updateValue = (val: string | number | any | null) => {
   if (props.returnObject) {
     emit('update:modelValue', val)
-  } else {
+  }
+  else {
     const value = typeof val === 'object' && val !== null ? val.id : val
     emit('update:modelValue', value)
   }
 }
-
 
 const onSearch = (val: string) => {
   search.value = val
@@ -61,7 +61,7 @@ watch(search, (val) => {
     placeholder="Select Role"
     :rules="rules"
     :loading="loading"
-    @update:modelValue="updateValue"
+    @update:model-value="updateValue"
     @search="onSearch"
   />
 </template>

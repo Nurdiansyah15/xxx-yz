@@ -14,7 +14,7 @@
 type RuleFn = (value: string) => boolean | string
 const props = defineProps({
   label: {
-    type: [Date, String, null , undefined , ] as PropType< Date| string | null | undefined>,
+    type: [Date, String, null, undefined] as PropType<Date | string | null | undefined>,
     default: null,
   },
   placeholder: {
@@ -27,7 +27,7 @@ const props = defineProps({
   },
   hideDetails: {
     type: [Boolean, String] as PropType<boolean | string>,
-    default: "auto",
+    default: 'auto',
   },
   rules: {
     type: Array as PropType<RuleFn[]>,
@@ -44,7 +44,8 @@ const compLabel = computed(() => {
   let labelStr: string
   if (props.label instanceof Date) {
     labelStr = props.label.toLocaleString()
-  } else {
+  }
+  else {
     labelStr = String(props.label)
   }
   if (props.required || (props.rules?.length || 0) > 0) {

@@ -13,7 +13,7 @@
           color: 'success',
           click: onSave,
           roles: ['super_admin'],
-          permission: {module: 'master', action: 'create'},
+          permission: { module: 'master', action: 'create' },
         },
         {
           label: 'Cancel',
@@ -21,7 +21,8 @@
           color: 'grey',
           to: '/master/rates',
         },
-      ]" />
+      ]"
+    />
 
     <form-master-exchange-rate ref="formRef" />
   </main>

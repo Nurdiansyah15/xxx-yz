@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { useCustomerStore } from '@/stores/master/customer.store';
-import { storeToRefs } from 'pinia';
-import { onMounted, ref, watch } from 'vue';
+import { useCustomerStore } from '@/stores/master/customer.store'
+import { storeToRefs } from 'pinia'
+import { onMounted, ref, watch } from 'vue'
 
 const props = defineProps<{
   modelValue: string | number | any | null
@@ -56,7 +56,7 @@ watch(search, (val) => {
     placeholder="Select Customer"
     :rules="rules"
     :loading="loading"
-    @update:modelValue="updateValue"
+    @update:model-value="updateValue"
     @search="onSearch"
   />
 </template>

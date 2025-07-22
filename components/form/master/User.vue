@@ -101,6 +101,7 @@
 import type { CommonCode } from '~/types/master/common-code.types'
 import type { Role } from '~/types/master/role.types'
 import type { User, UserPayload } from '~/types/master/user.types'
+
 const { required, minLength, validEmail, match } = useValidationRules()
 const nameRules = [required('Name'), minLength(3, 'Name')]
 const usernameRules = [required('Username'), minLength(3, 'Username')]
@@ -113,7 +114,8 @@ const passwordConfirmationRules = [
 const roleRules = [required('Role')]
 const workplaceRules = [required('Workplace')]
 
-
+const roleStore = useRoleStore()
+const roleOptions = computed(() => roleStore.roles)
 
 const props = defineProps({
   modelValue: {
@@ -158,8 +160,6 @@ watch(
   { immediate: true },
 )
 
-
-
 // Handle file input
 const onFileChange = (file: File | File[] | Event) => {
   if (file instanceof Event) {
@@ -169,7 +169,8 @@ const onFileChange = (file: File | File[] | Event) => {
       photo.value = f
       avatarPreview.value = URL.createObjectURL(f)
     }
-  } else {
+  }
+  else {
     const f = Array.isArray(file) ? file[0] : file
     photo.value = f
     avatarPreview.value = URL.createObjectURL(f)
@@ -197,5 +198,5 @@ const validate = async () => {
   const { valid } = await form.value?.validate()
   return valid
 }
-defineExpose({ getFormData  , validate })
+defineExpose({ getFormData, validate })
 </script>

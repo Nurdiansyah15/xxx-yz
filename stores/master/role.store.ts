@@ -3,7 +3,7 @@ import type {
   RawRole,
   Role,
   RoleFilter,
-  RolePayload
+  RolePayload,
 } from '@/types/master/role.types'
 import { roleMapper } from '@/utils/mappers/role.mappers'
 

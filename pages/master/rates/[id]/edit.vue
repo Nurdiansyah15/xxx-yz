@@ -12,7 +12,7 @@
           color: 'success',
           click: onUpdate,
           roles: ['super_admin'],
-          permission: {module: 'master', action: 'update'},
+          permission: { module: 'master', action: 'update' },
         },
         {
           label: 'Cancel',
@@ -31,8 +31,8 @@
 </template>
 
 <script lang="ts" setup>
-import { useExchangeRateStore } from '@/stores/master/exchange-rate.store';
-import type { ExchangeRatePayload } from '@/types'; // ganti sesuai path
+import { useExchangeRateStore } from '@/stores/master/exchange-rate.store'
+import type { ExchangeRatePayload } from '@/types' // ganti sesuai path
 
 const route = useRoute()
 const exchangeRateStore = useExchangeRateStore()
@@ -44,7 +44,7 @@ onMounted(async () => {
   const data = await exchangeRateStore.getExchangeRateById(id)
   formData.value = {
     ...data,
-    date: data.date instanceof Date ? data.date.toISOString().slice(0, 10) : data.date
+    date: data.date instanceof Date ? data.date.toISOString().slice(0, 10) : data.date,
   }
 })
 

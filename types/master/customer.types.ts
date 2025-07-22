@@ -29,7 +29,6 @@ export interface Customer {
   shortName?: string
 }
 
-
 export interface RawCustomer {
   customer_id: number
   customer_type_id: number
@@ -79,7 +78,6 @@ export interface CustomerPayload {
   swift: string
 }
 
-
 export interface CustomerFilter {
   company_name?: string
   customer_id?: number
@@ -95,5 +93,5 @@ export interface CustomerFilter {
 }
 
 export const dummyCustomers: Customer[] = [
-  
+
 ]
