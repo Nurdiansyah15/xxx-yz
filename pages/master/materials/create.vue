@@ -5,7 +5,8 @@
     <y-breadcrumb
       title="Register material"
       subtitle="Fill all material information data"
-      @on-save="onSave"
+      back-url="/master/materials"
+      @on-save=" materialStore.save()"
     />
 
     <form-master-material />
@@ -13,10 +14,33 @@
 </template>
 
 <script lang="ts" setup>
-const toast = useToast()
-const onSave = () => {
-  console.log('save')
-  toast.success('Berhasil', 'Data berhasil disimpan.')
-  navigateTo('/master/materials')
-}
+import { useMaterialStore } from '~/stores/master/material.store'
+
+const materialStore = useMaterialStore()
+
+const { payload } = storeToRefs(materialStore)
+
+onMounted(async () => {
+  payload.value = {
+    category_id: null,
+    color_id: null,
+    convert_unit_id: null,
+    currency_id: null,
+    group_id: null,
+    hs_code_id: null,
+    inventory_unit_id: null,
+    is_item_active: true,
+    item_code: '',
+    item_convert_qty: 0,
+    item_description: '',
+    item_minimum: 0,
+    item_name: '',
+    item_price_buy: 0,
+    item_price_sales: 0,
+    maker_id: null,
+    purchase_unit_id: null,
+    sub_group_id: null,
+    type_id: null,
+  }
+})
 </script>

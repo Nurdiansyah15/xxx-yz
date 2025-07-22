@@ -1,7 +1,7 @@
 <template>
   <v-autocomplete
     density="compact"
-    :hide-details="hideDetails"
+    :hide-details="true"
     variant="outlined"
     :label="compLabel"
     :placeholder="placeholder"

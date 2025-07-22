@@ -101,6 +101,7 @@
 import type { CommonCode } from '~/types/master/common-code.types'
 import type { Role } from '~/types/master/role.types'
 import type { User, UserPayload } from '~/types/master/user.types'
+
 const { required, minLength, validEmail, match } = useValidationRules()
 const nameRules = [required('Name'), minLength(3, 'Name')]
 const usernameRules = [required('Username'), minLength(3, 'Username')]
@@ -112,7 +113,6 @@ const passwordConfirmationRules = [
 ]
 const roleRules = [required('Role')]
 const workplaceRules = [required('Workplace')]
-
 
 const roleStore = useRoleStore()
 const roleOptions = computed(() => roleStore.roles)
@@ -160,8 +160,6 @@ watch(
   { immediate: true },
 )
 
-
-
 // Handle file input
 const onFileChange = (file: File | File[] | Event) => {
   if (file instanceof Event) {
@@ -187,7 +185,7 @@ const getFormData = (): UserPayload => ({
   password: password.value,
   passwordConfirmation: passwordConfirmation.value,
   roleId: `${role.value?.id}`,
-  workplaceId: `${workplace.value?.id}` ,
+  workplaceId: `${workplace.value?.id}`,
   registrationDate: registrationDate.value || undefined,
   expirationDate: expirationDate.value || undefined,
   isActive: isActive.value,

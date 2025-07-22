@@ -243,6 +243,6 @@ function search() {
 }
 
 onMounted(() => {
-  getCustomers()
+  clear()
 })
 </script>

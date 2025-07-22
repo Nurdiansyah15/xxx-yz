@@ -1,4 +1,4 @@
-import type { CompanyBankPayload, RawCompany, RawCompanyBank } from '~/types/master/company.types'
+import type { CompanyBankPayload, CompanyBranch, CompanyBranchPayload, RawCompany, RawCompanyBank } from '~/types/master/company.types'
 import type { ApiResponse } from '~/types'
 
 export const useCompanyStore = defineStore('company', () => {
@@ -26,10 +26,12 @@ export const useCompanyStore = defineStore('company', () => {
     updated_at: '',
   })
   const companyBanks = ref<RawCompanyBank[]>([])
+  const companyBranches = ref<CompanyBranch[]>([])
   const toast = useToast()
   const api = useApi()
   const loading = ref(false)
   const deletedCompanyBankIds = ref<number[]>([])
+  const deletedCompanyBranchIds = ref<number[]>([])
 
   const getCompany = async (): Promise<void> => {
     loading.value = true
@@ -53,11 +55,8 @@ export const useCompanyStore = defineStore('company', () => {
     loading.value = true
 
     if (company.value) {
-      await api.put<ApiResponse<RawCompany>, RawCompany>(endpoint, { data: company.value })
-        .then((res) => {
-          company.value = res.data
-          toast.success('Success', 'Company updated successfully')
-        })
+      await api.put<ApiResponse<RawCompany>, RawCompany>(endpoint, { data: company.value, isMultipart: true })
+        .then(res => toast.success('Success', res?.message || 'Company updated successfully'))
         .catch(err => toast.error('Error', err?.message || err?.response?.data?.message || 'Something went wrong'))
         .finally(() => (loading.value = false))
     }
@@ -76,6 +75,7 @@ export const useCompanyStore = defineStore('company', () => {
     loading.value = true
 
     await api.post<ApiResponse<null>, CompanyBankPayload>(`${endpoint}/banks`, { data: payload })
+      .then(res => toast.success('Success', res?.message || 'Company bank created successfully'))
       .catch(err => toast.error('Error', err?.message || err?.response?.data?.message || 'Something went wrong'))
       .finally(() => (loading.value = false))
   }
@@ -84,6 +84,43 @@ export const useCompanyStore = defineStore('company', () => {
     loading.value = true
 
     await api.del<ApiResponse<null>>(`${endpoint}/banks/${id}`)
+      .then(res => toast.success('Success', res?.message || 'Company bank deleted successfully'))
+      .catch(err => toast.error('Error', err?.message || err?.response?.data?.message || 'Something went wrong'))
+      .finally(() => (loading.value = false))
+  }
+
+  const getCompanyBranch = async (): Promise<void> => {
+    loading.value = true
+
+    await api.get<ApiResponse<CompanyBranch[]>>(endpoint + '/branches')
+      .then(res => companyBranches.value = res.data)
+      .catch(err => toast.error('Error', err?.message || err?.response?.data?.message || 'Something went wrong'))
+      .finally(() => (loading.value = false))
+  }
+
+  const updateCompanyBranch = async (id: number, payload: CompanyBranchPayload): Promise<void> => {
+    loading.value = true
+
+    await api.put<ApiResponse<null>, CompanyBranchPayload>(`${endpoint}/branches/${id}`, { data: payload })
+      .then(res => toast.success('Success', res?.message || 'Company branch updated successfully'))
+      .catch(err => toast.error('Error', err?.message || err?.response?.data?.message || 'Something went wrong'))
+      .finally(() => (loading.value = false))
+  }
+
+  const saveCompanyBranch = async (payload: CompanyBranchPayload): Promise<void> => {
+    loading.value = true
+
+    await api.post<ApiResponse<null>, CompanyBranchPayload>(`${endpoint}/branches`, { data: payload })
+      .then(res => toast.success('Success', res?.message || 'Company branch created successfully'))
+      .catch(err => toast.error('Error', err?.message || err?.response?.data?.message || 'Something went wrong'))
+      .finally(() => (loading.value = false))
+  }
+
+  const deleteCompanyBranch = async (id: number): Promise<void> => {
+    loading.value = true
+
+    await api.del<ApiResponse<null>>(`${endpoint}/branches/${id}`)
+      .then(res => toast.success('Success', res?.message || 'Company branch deleted successfully'))
       .catch(err => toast.error('Error', err?.message || err?.response?.data?.message || 'Something went wrong'))
       .finally(() => (loading.value = false))
   }
@@ -92,13 +129,19 @@ export const useCompanyStore = defineStore('company', () => {
     company,
     loading,
     companyBanks,
+    companyBranches,
+    deletedCompanyBankIds,
+    deletedCompanyBranchIds,
     getCompany,
     updateCompany,
     getCompanyBank,
-    deletedCompanyBankIds,
     updateCompanyBank,
     saveCompanyBank,
     deleteCompanyBank,
+    updateCompanyBranch,
+    saveCompanyBranch,
+    deleteCompanyBranch,
+    getCompanyBranch,
   }
 })
 

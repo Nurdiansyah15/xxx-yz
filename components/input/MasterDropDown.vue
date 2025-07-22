@@ -21,11 +21,8 @@
 </template>
 
 <script lang="ts" setup>
-import type { PropType } from "vue";
-import { computed, ref } from "vue";
-
-type Item = Record<string, unknown>;
-type RuleFn = (value: unknown) => true | string;
+type Item = Record<string, unknown>
+type RuleFn = (value: unknown) => true | string
 
 const props = defineProps({
   modelValue: {
@@ -50,11 +47,11 @@ const props = defineProps({
   },
   label: {
     type: String,
-    default: "Role",
+    default: 'Role',
   },
   placeholder: {
     type: String,
-    default: "Select Role",
+    default: 'Select Role',
   },
   clearable: {
     type: Boolean,
@@ -71,20 +68,20 @@ const props = defineProps({
 })
 
 const emit = defineEmits<{
-  (e: "update:modelValue", value: string | number | Item | null): void;
-  (e: "search", keyword: string): void;
-}>();
+  (e: 'update:modelValue', value: string | number | Item | null): void
+  (e: 'search', keyword: string): void
+}>()
 
 const model = computed({
   get: () => props.modelValue,
-  set: (val) => emit("update:modelValue", val),
-});
+  set: val => emit('update:modelValue', val),
+})
 
-const search = ref("");
+const search = ref('')
 
 const onSearch = (val: string) => {
   search.value = val
-  emit("search", val)
+  emit('search', val)
 }
 
 const onClear = () => {

@@ -12,7 +12,7 @@
           color: 'success',
           click: onSave,
           roles: ['super_admin'],
-          permission: {module: 'master', action: 'create'},
+          permission: { module: 'master', action: 'create' },
         },
         {
           label: 'Cancel',
@@ -20,7 +20,8 @@
           color: 'grey',
           to: '/master/users',
         },
-      ]" />
+      ]"
+    />
 
     <v-row>
       <v-col cols="12">
@@ -38,10 +39,11 @@
 </template>
 
 <script lang="ts" setup>
-import { useUserStore } from "@/stores/master/user.store";
-const headerActions = ref<any>();
-const formRef = ref();
-const userStore = useUserStore();
+import { useUserStore } from '@/stores/master/user.store'
+
+const headerActions = ref<any>()
+const formRef = ref()
+const userStore = useUserStore()
 
 const onSave = async () => {
   const isValid = await formRef.value?.validate?.()

@@ -19,24 +19,23 @@
             <v-form>
               <y-row>
                 <v-col cols="12">
-                  {{ company }}
-                </v-col>
-                <v-col cols="12">
                   <y-row>
                     <y-col
                       cols="1"
                     >
                       <v-img
-                        aspect-ratio="1/1"
                         cover
                         class="rounded"
-                        src="https://cdn.vuetifyjs.com/images/parallax/material.jpg"
+                        :src="logoPreview"
+                        width="100"
+                        height="60"
                       />
                     </y-col>
                     <y-col
                       cols="5"
                     >
                       <y-file-input
+                        v-model="logo"
                         label="Company Logo"
                         class="mt-2"
                       />
@@ -204,6 +203,7 @@
                   </v-btn>
                 </div>
                 <y-table
+                  height="29vh"
                   class="mt-2 mb-3"
                   :thead="['#', 'Bank Name', 'Bank Book Number', 'Bank Book Name', 'Currency', 'Swift Code', 'Action']"
                 >
@@ -224,10 +224,14 @@
                           />
                         </td>
                         <td>
-                          <y-input v-model="b.company_bank_book_name" />
+                          <y-input
+                            v-model="b.company_bank_book_name"
+                          />
                         </td>
                         <td>
-                          <y-input v-model="b.company_bank_book_no" />
+                          <y-input
+                            v-model="b.company_bank_book_no"
+                          />
                         </td>
                         <td>
                           <y-autocomplete
@@ -238,7 +242,9 @@
                           />
                         </td>
                         <td>
-                          <y-input v-model="b.company_bank_swift" />
+                          <y-input
+                            v-model="b.company_bank_swift"
+                          />
                         </td>
                         <td>
                           <v-btn
@@ -252,7 +258,10 @@
                     </template>
                     <template v-else>
                       <tr>
-                        <td colspan="7">
+                        <td
+                          colspan="7"
+                          class="text-center"
+                        >
                           No Data
                         </td>
                       </tr>
@@ -273,18 +282,116 @@
                     density="compact"
                     :color="theme.global.current.value.dark ? 'grey-darken-2' : 'grey-lighten-2'"
                     elevation="0"
+                    @click="addBranch"
                   >
                     Add Branch
                   </v-btn>
                 </div>
                 <y-table
+                  height="29vh"
                   class="mt-2 mb-3"
-                  :thead="['#', 'Branch Name', 'Address', 'City', 'Phone 1', 'Phone 2', 'Email', 'NPWP', 'President Name', 'President Mail', 'Website', 'Action']"
+                  :thead="['#', 'Branch Name', 'Address', 'City', 'Phone 1', 'Phone 2', 'Email', 'NPWP', 'PIC Name', 'PIC Mail', 'Website', 'Action']"
                 >
                   <template #tbody>
-                    <tr>
-                      <td>1</td>
-                    </tr>
+                    <template v-if="companyBranches.length > 0">
+                      <template
+                        v-for="(b, i) in companyBranches"
+                        :key="i"
+                      >
+                        <tr>
+                          <td>{{ i + 1 }}</td>
+                          <td>
+                            <y-input
+                              v-model="b.branch_name"
+                              class="my-2"
+                              :required="true"
+                              label="Branch Name"
+                            />
+                          </td>
+                          <td>
+                            <y-input
+                              v-model="b.branch_address"
+                              class="my-2"
+                              label="Address"
+                            />
+                          </td>
+                          <td>
+                            <y-input
+                              v-model="b.branch_city"
+                              class="my-2"
+                              label="City"
+                            />
+                          </td>
+                          <td>
+                            <y-input
+                              v-model="b.branch_phone"
+                              class="my-2"
+                              label="Phone"
+                            />
+                          </td>
+                          <td>
+                            <y-input
+                              v-model="b.branch_phone2"
+                              class="my-2"
+                              label="Phone 2"
+                            />
+                          </td>
+                          <td>
+                            <y-input
+                              v-model="b.branch_email"
+                              class="my-2"
+                              label="Email"
+                            />
+                          </td>
+                          <td>
+                            <y-input
+                              v-model="b.branch_npwp"
+                              class="my-2"
+                              label="NPWP"
+                            />
+                          </td>
+                          <td>
+                            <y-input
+                              v-model="b.branch_pic_mail"
+                              class="my-2"
+                              label="PIC Mail"
+                            />
+                          </td>
+                          <td>
+                            <y-input
+                              v-model="b.branch_pic_name"
+                              class="my-2"
+                              label="PIC Name"
+                            />
+                          </td>
+                          <td>
+                            <y-input
+                              v-model="b.branch_website"
+                              class="my-2"
+                              label="Website"
+                            />
+                          </td>
+                          <td>
+                            <v-btn
+                              icon="mdi-close"
+                              size="small"
+                              elevation="0"
+                              @click="removeBranch(i)"
+                            />
+                          </td>
+                        </tr>
+                      </template>
+                    </template>
+                    <template v-else>
+                      <tr>
+                        <td
+                          colspan="12"
+                          class="text-center"
+                        >
+                          <p>No Data</p>
+                        </td>
+                      </tr>
+                    </template>
                   </template>
                 </y-table>
               </template>
@@ -359,29 +466,38 @@ const commonCodeStore = useCommonCodeStore()
 const theme = useTheme()
 const listCurrency = ref<CommonCode[]>([])
 const listBank = ref<CommonCode[]>([])
+const logoPreview = ref('https://cdn.vuetifyjs.com/images/parallax/material.jpg')
+const logo = ref<File | null>(null)
 
-const { company, companyBanks, deletedCompanyBankIds } = storeToRefs(companyStore)
+const { company, companyBanks, deletedCompanyBankIds, companyBranches, deletedCompanyBranchIds } = storeToRefs(companyStore)
+
+watch(() => logo.value, (val) => {
+  if (val) {
+    const reader = new FileReader()
+    reader.onload = () => {
+      logoPreview.value = reader.result as string
+    }
+    reader.readAsDataURL(val)
+  }
+})
+
 const onSave = async () => {
-  await companyStore.updateCompany()
-
   if (companyBanks.value.length > 0) {
     companyBanks.value.forEach(async (b) => {
-      if (b.bank_id) {
-        if (b.currency_id !== null) {
-          await companyStore.updateCompanyBank(b.bank_id, {
-            bank_id: b.bank_id,
-            company_bank_book_name: b.company_bank_book_name,
-            company_bank_book_no: b.company_bank_book_no,
-            company_bank_swift: b.company_bank_swift,
-            currency_id: b.currency_id,
-            is_company_bank_active: true,
-          })
-        }
-        else {
-          console.error('currency_id is null')
-        }
+      // for updated company bank
+      if (b.company_bank_id && b.bank_id && b.currency_id) {
+        await companyStore.updateCompanyBank(b.company_bank_id, {
+          bank_id: b.bank_id,
+          company_bank_book_name: b.company_bank_book_name,
+          company_bank_book_no: b.company_bank_book_no,
+          company_bank_swift: b.company_bank_swift,
+          currency_id: b.currency_id,
+          is_company_bank_active: true,
+        })
       }
-      else {
+
+      // for new company bank
+      if (!b.company_bank_id && b.bank_id && b.currency_id) {
         await companyStore.saveCompanyBank({
           bank_id: b?.bank_id || 0,
           company_bank_book_name: b.company_bank_book_name,
@@ -394,10 +510,96 @@ const onSave = async () => {
     })
   }
 
-  if (deletedCompanyBankIds.value.length > 0) {
-    deletedCompanyBankIds.value.forEach(async (id) => {
-      await companyStore.deleteCompanyBank(id)
+  if (companyBranches.value.length > 0) {
+    companyBranches.value.forEach(async (b) => {
+      if (b.branch_id) {
+        await companyStore.updateCompanyBranch(b.branch_id, {
+          branch_id: b.branch_id,
+          branch_address: b.branch_address,
+          branch_city: b.branch_city,
+          branch_email: b.branch_email,
+          branch_name: b.branch_name,
+          branch_npwp: b.branch_npwp,
+          branch_phone: b.branch_phone,
+          branch_phone2: b.branch_phone2,
+          branch_pic_mail: b.branch_pic_mail,
+          branch_pic_name: b.branch_pic_name,
+          branch_pic_phone: b.branch_pic_phone,
+          branch_website: b.branch_website,
+          is_branch_active: true,
+          work_place_id: b.work_place_id,
+        })
+      }
+
+      if (!b.branch_id) {
+        await companyStore.saveCompanyBranch({
+          branch_id: null,
+          branch_address: b.branch_address,
+          branch_city: b.branch_city,
+          branch_email: b.branch_email,
+          branch_name: b.branch_name,
+          branch_npwp: b.branch_npwp,
+          branch_phone: b.branch_phone,
+          branch_phone2: b.branch_phone2,
+          branch_pic_mail: b.branch_pic_mail,
+          branch_pic_name: b.branch_pic_name,
+          branch_pic_phone: b.branch_pic_phone,
+          branch_website: b.branch_website,
+          is_branch_active: true,
+          work_place_id: b.work_place_id,
+        })
+      }
     })
+  }
+
+  if (deletedCompanyBankIds.value.length > 0) {
+    deletedCompanyBankIds.value.forEach(async id => await companyStore.deleteCompanyBank(id))
+  }
+
+  if (deletedCompanyBranchIds.value.length > 0) {
+    deletedCompanyBranchIds.value.forEach(async id => await companyStore.deleteCompanyBranch(id))
+  }
+
+  if (logo.value) {
+    company.value.company_logo = logo.value
+  }
+  else {
+    company.value.company_logo = null
+  }
+
+  await companyStore.updateCompany()
+
+  await nextTick()
+
+  logo.value = null
+  companyBanks.value = []
+  companyBranches.value = []
+  deletedCompanyBankIds.value = []
+
+  await Promise.all([
+    companyStore.getCompany(),
+    companyStore.getCompanyBank(),
+    companyStore.getCompanyBranch(),
+  ])
+
+  await nextTick()
+
+  setPreviewImage()
+}
+
+const setPreviewImage = () => {
+  if (company.value?.company_logo) {
+    const logo = company.value.company_logo
+
+    if (typeof logo === 'string') {
+      logoPreview.value = logo
+    }
+    else if (logo instanceof File) {
+      logoPreview.value = URL.createObjectURL(logo)
+    }
+  }
+  else {
+    logoPreview.value = 'https://cdn.vuetifyjs.com/images/parallax/material.jpg'
   }
 }
 
@@ -414,11 +616,39 @@ const addBank = () => {
   })
 }
 
+const addBranch = () => {
+  companyBranches.value.push({
+    branch_id: null,
+    branch_address: '',
+    branch_city: '',
+    branch_email: '',
+    branch_name: '',
+    branch_npwp: '',
+    branch_phone: '',
+    branch_phone2: '',
+    branch_pic_mail: '',
+    branch_pic_name: '',
+    branch_pic_phone: '',
+    branch_website: '',
+    is_branch_active: true,
+    work_place_id: null,
+  })
+}
+
 const removeBank = (i: number) => {
-  if (companyBanks.value[i]?.bank_id) {
-    deletedCompanyBankIds.value.push(companyBanks.value[i].bank_id)
+  if (companyBanks.value[i]?.company_bank_id) {
+    deletedCompanyBankIds.value.push(companyBanks.value[i].company_bank_id)
   }
+
   companyBanks.value.splice(i, 1)
+}
+
+const removeBranch = (i: number) => {
+  if (companyBranches.value[i]?.branch_id) {
+    deletedCompanyBankIds.value.push(companyBranches.value[i].branch_id)
+  }
+
+  companyBranches.value.splice(i, 1)
 }
 
 function onCancel() {
@@ -427,11 +657,13 @@ function onCancel() {
 
 onMounted(async () => {
   companyBanks.value = []
+  companyBranches.value = []
   deletedCompanyBankIds.value = []
 
   await Promise.all([
     companyStore.getCompany(),
     companyStore.getCompanyBank(),
+    companyStore.getCompanyBranch(),
   ])
 
   commonCodeStore.filter.common_category_code = 'CURRENCY'
@@ -441,5 +673,9 @@ onMounted(async () => {
   commonCodeStore.filter.common_category_code = 'BANK'
   await commonCodeStore.getCommonCodes()
   listBank.value = commonCodeStore.codes
+
+  await nextTick()
+
+  setPreviewImage()
 })
 </script>

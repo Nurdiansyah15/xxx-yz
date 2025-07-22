@@ -10,7 +10,7 @@ export type RawCompany = {
   company_website: string | null
   company_president: string | null
   company_president_mail: string | null
-  company_logo: string | null
+  company_logo?: string | null | File
   is_company_active: boolean
   company_ceisa_nib: string | null
   company_ceisa_user_name: string | null
@@ -108,4 +108,21 @@ export type CompanyBankPayload = {
   company_bank_swift: string
   currency_id: number
   is_company_bank_active: boolean
+}
+
+export type CompanyBranch = {
+  branch_id?: number | null
+  branch_address: string
+  branch_city: string
+  branch_email: string
+  branch_name: string
+  branch_npwp: string
+  branch_phone: string
+  branch_phone2: string
+  branch_pic_mail: string
+  branch_pic_name: string
+  branch_pic_phone: string
+  branch_website: string
+  is_branch_active: boolean
+  work_place_id: number | null
 }

@@ -1,7 +1,7 @@
 <template>
   <v-autocomplete
     v-model:search-input="search"
-    :label="label"
+    :label="compLabel"
     :items="options"
     :loading="loading"
     :item-value="itemValue"
@@ -14,6 +14,9 @@
     :density="'compact'"
     :variant="'outlined'"
     :rules="rules"
+    aria-autocomplete="none"
+    autocomplete="off"
+    :required="required"
     @update:search="onSearch"
     @update:model-value="$emit('update:modelValue', $event)"
   />
@@ -68,9 +71,13 @@ const props = defineProps({
     type: Array as PropType<RuleFn[]>,
     default: () => [],
   },
+  required: {
+    type: Boolean,
+    default: false,
+  },
 })
 
-const emit = defineEmits(['update:modelValue'])
+defineEmits(['update:modelValue'])
 
 const api = useApi()
 const options = ref<unknown[]>([])
@@ -142,4 +149,14 @@ watch(
   },
   { immediate: true },
 )
+
+const compLabel = computed(() => {
+  if (!props.label) return ''
+
+  if (props.required || (props.rules?.length || 0) > 0) {
+    return `*${props.label}`
+  }
+
+  return props.label
+})
 </script>

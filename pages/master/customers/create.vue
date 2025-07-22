@@ -2,7 +2,7 @@
   <main>
     <master-tab />
 
-      <page-header
+    <page-header
       title="Register Customer"
       subtitle="Fill all customer information data"
       :actions="[
@@ -13,7 +13,7 @@
           click: onSave,
           roles: ['super_admin'],
           loading: customerStore.loading,
-          permission: {module: 'master', action: 'create'},
+          permission: { module: 'master', action: 'create' },
         },
         {
           label: 'Cancel',
@@ -21,7 +21,8 @@
           color: 'grey',
           to: '/master/customers',
         },
-      ]" />
+      ]"
+    />
 
     <v-row>
       <v-col cols="12">
@@ -38,7 +39,6 @@ const formRef = ref()
 const customerStore = useCustomerStore()
 
 const onSave = async () => {
-
   const formData = formRef.value.getFormData()
 
   try {

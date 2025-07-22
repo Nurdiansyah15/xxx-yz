@@ -35,7 +35,8 @@
                   label="Customer Type"
                   item-value="id"
                   category-code="CUSTOMERTYPE"
-                  :return-object="true" />
+                  :return-object="true"
+                />
               </y-col>
               <y-col cols="3">
                 <y-input
@@ -62,7 +63,8 @@
                   v-model="email"
                   label="Email"
                   type="email"
-                  :rules="emailRules" />
+                  :rules="emailRules"
+                />
               </y-col>
               <y-col cols="3">
                 <y-input
@@ -99,7 +101,8 @@
                 <y-input
                   v-model="picEmail"
                   label="PIC Email"
-                  :rules="emailRules" />
+                  :rules="emailRules"
+                />
               </y-col>
               <y-col cols="3">
                 <y-input
@@ -120,7 +123,8 @@
                   label="Bank"
                   category-code="BANK"
                   item-value="id"
-                  :return-object="true" />
+                  :return-object="true"
+                />
               </y-col>
               <y-col cols="3">
                 <y-input
@@ -141,7 +145,8 @@
                   label="Currency"
                   category-code="CURRENCY"
                   item-value="id"
-                  :return-object="true" />
+                  :return-object="true"
+                />
               </y-col>
               <y-col cols="3">
                 <y-input
@@ -205,39 +210,40 @@
 </template>
 
 <script setup lang="ts">
-import type { Customer, CustomerPayload } from "@/types";
-import type { CommonCode } from "~/types/master/common-code.types";
-const form = ref();
-const {required, validEmail} = useValidationRules();
+import type { Customer, CustomerPayload } from '@/types'
+import type { CommonCode } from '~/types/master/common-code.types'
+
+const form = ref()
+const { required, validEmail } = useValidationRules()
 const props = defineProps({
   modelValue: {
     type: Object as PropType<Partial<Customer>>,
     default: () => ({}),
   },
-});
-const picEmailRules = [required("PIC Email"), validEmail];
-const emailRules = [required("Email"), validEmail];
+})
+const picEmailRules = [required('PIC Email'), validEmail]
+const emailRules = [required('Email'), validEmail]
 // Form fields
-const name = ref("");
-const shortName = ref("");
-const email = ref("");
-const phone1 = ref("");
-const phone2 = ref("");
-const address = ref("");
-const city = ref("");
-const companyName = ref("");
-const npwp = ref("");
-const picName = ref("");
-const picPhone = ref("");
-const picEmail = ref("");
-const isActive = ref(true);
-const customerType = ref<CommonCode | null>(null);
-const bank = ref<CommonCode | null>(null);
-const bankNo = ref("");
-const bankName = ref("");
-const currency = ref<CommonCode | null>(null);
-const photo = ref<File | string | null>(null);
-const swift = ref("");
+const name = ref('')
+const shortName = ref('')
+const email = ref('')
+const phone1 = ref('')
+const phone2 = ref('')
+const address = ref('')
+const city = ref('')
+const companyName = ref('')
+const npwp = ref('')
+const picName = ref('')
+const picPhone = ref('')
+const picEmail = ref('')
+const isActive = ref(true)
+const customerType = ref<CommonCode | null>(null)
+const bank = ref<CommonCode | null>(null)
+const bankNo = ref('')
+const bankName = ref('')
+const currency = ref<CommonCode | null>(null)
+const photo = ref<File | string | null>(null)
+const swift = ref('')
 
 // Avatar preview
 const avatarPreview = computed(() => {
@@ -289,37 +295,37 @@ const getFormData = (): CustomerPayload => ({
 })
 
 const validate = () => {
-  const {valid} = form.value?.validate();
-  return valid;
-};
+  const { valid } = form.value?.validate()
+  return valid
+}
 
-defineExpose({getFormData, validate});
+defineExpose({ getFormData, validate })
 
 // Prefill (for edit)
 watch(
   () => props.modelValue,
   (val) => {
-    if (!val) return;
-    name.value = val.name || "";
-    shortName.value = val.shortName || "";
-    email.value = val.email || "";
-    phone1.value = val.phone1 || "";
-    phone2.value = val.phone2 || "";
-    address.value = val.address || "";
-    city.value = val.city || "";
-    companyName.value = val.companyName || "";
-    npwp.value = val.npwp || "";
-    picName.value = val.picName || "";
-    picPhone.value = val.picPhone || "";
-    picEmail.value = val.picEmail || "";
-    isActive.value = val.isActive ?? true;
-    photo.value = val.photo || null;
-    customerType.value = val.type || null;
-    bank.value = val.bank || null;
-    bankNo.value = val.bankNo || "";
-    bankName.value = val.bankName || "";
-    currency.value = val.currency || null;
-    swift.value = val.swift || "";
+    if (!val) return
+    name.value = val.name || ''
+    shortName.value = val.shortName || ''
+    email.value = val.email || ''
+    phone1.value = val.phone1 || ''
+    phone2.value = val.phone2 || ''
+    address.value = val.address || ''
+    city.value = val.city || ''
+    companyName.value = val.companyName || ''
+    npwp.value = val.npwp || ''
+    picName.value = val.picName || ''
+    picPhone.value = val.picPhone || ''
+    picEmail.value = val.picEmail || ''
+    isActive.value = val.isActive ?? true
+    photo.value = val.photo || null
+    customerType.value = val.type || null
+    bank.value = val.bank || null
+    bankNo.value = val.bankNo || ''
+    bankName.value = val.bankName || ''
+    currency.value = val.currency || null
+    swift.value = val.swift || ''
   },
   { immediate: true },
 )
