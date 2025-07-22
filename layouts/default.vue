@@ -90,6 +90,15 @@
             :submenus="purchaseSubMenus"
             title="Purchase"
             icon="mdi-calculator" />
+            <sidebar-group
+            group="product-management"
+            :hover="hover"
+            :active="'/product-management'"
+            :submenus="productionManagementSubMenus"
+            title="Production Management"
+            icon="mdi-cog-outline" />
+
+          <sidebar-divider />
         </v-list>
       </v-navigation-drawer>
       <!-- 🔵 SCROLLABLE CONTENT AREA -->
@@ -124,6 +133,20 @@ const purchaseSubMenus = ref([
     icon: "mdi-math-compass",
     title: "Minimum Stocks",
     active: "/purchases/minimum-stocks",
+  },
+]);
+const productionManagementSubMenus = ref([
+  {
+    to: "/product-management/worksheet",
+    icon: "mdi-shape-outline",
+    title: "Worksheet",
+    active: "/product-management/worksheet",
+  },
+  {
+    to: "/product-management/work-in-progress",
+    icon: "mdi-progress-check",
+    title: "Work In Progress",
+    active: "/product-management/work-in-progress",
   },
 ]);
 
@@ -253,9 +276,7 @@ const setNavbarTitleAndSubtitle = computed(() => {
 });
 </script>
 
-<style scoped>
-
-</style>
+<style scoped></style>
 <style scoped>
 .custom-scroll::-webkit-scrollbar {
   width: 6px;
