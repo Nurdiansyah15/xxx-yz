@@ -90,6 +90,13 @@
             :submenus="purchaseSubMenus"
             title="Purchase"
             icon="mdi-calculator" />
+            <sidebar-group
+            group="inventories"
+            :hover="hover"
+            :active="'/inventories'"
+            :submenus="inventoriesSubMenus"
+            title="Inventories"
+            icon="mdi-warehouse" />
           <sidebar-group
             group="product-management"
             :hover="hover"
@@ -133,6 +140,27 @@ const purchaseSubMenus = ref([
     icon: "mdi-math-compass",
     title: "Minimum Stocks",
     active: "/purchases/minimum-stocks",
+  },
+]);
+
+const inventoriesSubMenus = ref([
+  {
+    to: "/inventories/material-requests",
+    icon: "mdi-cube",
+    title: "Material Request",
+    active: "/inventories/material-requests",
+  }  ,
+{
+    to: "/inventories/ins",
+    icon: "mdi-package-variant",
+    title: "Inventory In",
+    active: "/inventories/ins",
+  },
+  {
+    to: "/inventories/outs",
+    icon: "mdi-package-variant",
+    title: "Inventory Out",
+    active: "/inventories/outs",
   },
 ]);
 const productionManagementSubMenus = ref([

@@ -7,7 +7,6 @@
       <div
         class="bg-gray-100 dark:bg-gray-700 rounded overflow-hidden border-b dark:!border-zinc-500 shadow-sm mb-2 mt-3"
       >
-        <!-- 🔵 Progress Bar -->
         <v-progress-linear
           v-if="loading"
           indeterminate
@@ -64,7 +63,7 @@ onMounted(() => {
 <style scoped>
 .custom-scrollbar {
   scrollbar-width: thin;
-  scrollbar-color: #60a5fa transparent;
+  scrollbar-color: #cccccc transparent;
 }
 .custom-scrollbar::-webkit-scrollbar {
   height: 6px;
@@ -73,12 +72,12 @@ onMounted(() => {
   background: transparent;
 }
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background-color: #60a5fa;
+  background-color: cccccc;
   border-radius: 9999px;
 }
 @media (prefers-color-scheme: dark) {
   .custom-scrollbar::-webkit-scrollbar-thumb {
-    background-color: #3b82f6;
+    background-color: #cccccc;
   }
 }
 </style>

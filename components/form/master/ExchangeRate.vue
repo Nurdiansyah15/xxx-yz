@@ -1,5 +1,5 @@
 <template>
-  <v-form>
+  <v-form ref="form">
     <v-row>
       <v-col cols="12">
         <y-card
@@ -8,29 +8,30 @@
         >
           <template #content>
             <div class="flex flex-row flex-wrap gap-2">
-              <y-autocomplete
+              <dropdown-common-code
                 v-model="currency"
                 label="Currency"
-                :required="true"
-                hide-details
-                :items="['IDR', 'USD']"
+                item-value="id"
+                category-code="CURRENCY"
+                :rules="currencyRules"
+                :return-object="true"
               />
               <y-date-picker
                 v-model="date"
                 label="Date"
-                hide-details
+                :rules="dateRules"
                 :required="true"
               />
               <y-input
                 v-model="rate"
                 type="number"
                 label="Rate"
-                :required="true"
+                :rules="rateRules"
               />
-              <y-radio
+              <!-- <y-radio
                 v-model="isActive"
                 :required="true"
-              />
+              /> -->
             </div>
           </template>
         </y-card>
@@ -40,16 +41,24 @@
 </template>
 
 <script lang="ts" setup>
-import type { ExchangeRatePayload } from '~/types'
+import type { CommonCode } from '~/types/master/common-code.types'
+import type { ExchangeRate } from '~/types/master/exchange-rate.types'
+const { required, numeric } = useValidationRules()
+const rateRules = [required('Rate'), numeric('Rate')]
+const dateRules = [required('Date')]
+const currencyRules = [required('Currency')]
 
+
+const form = ref()
 const isActive = ref(true)
 const date = ref('')
-const currency = ref('IDR')
+const currency = ref<CommonCode | null>(null)
 const rate = ref(0)
 
 const props = defineProps({
   modelValue: {
-    type: Object as PropType<Partial<ExchangeRatePayload>>,
+    type: Object as PropType<Partial<ExchangeRate>>,
+    default:  () => ({}),
   },
 })
 
@@ -57,9 +66,9 @@ watch(
   () => props.modelValue,
   (value) => {
     if (value) {
-      isActive.value = value.is_active ?? true
+      isActive.value = value.isActive?? true
       date.value = value.date ?? ''
-      currency.value = value.currency ?? 'IDR'
+      currency.value = value.currency ?? null
       rate.value = value.rate ?? 0
     }
   },
@@ -69,12 +78,24 @@ const getFormData = () => {
   return {
     isActive: isActive.value,
     date: date.value,
-    currency: currency.value,
+    currency: currency.value?.id,
     rate: rate.value,
   }
 }
-
+const resetForm = () => {
+ 
+  form.value?.reset()
+}
+const validate = async () => {
+  const { valid } = await form.value?.validate()
+  return valid
+}
 defineExpose({
   getFormData,
+  resetForm,
+  validate,
 })
+
+
+
 </script>
