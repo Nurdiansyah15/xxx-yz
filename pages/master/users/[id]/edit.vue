@@ -12,7 +12,7 @@
           color: 'success',
           click: onSave,
           roles: ['super_admin'],
-          permission: {module: 'master', action: 'create'},
+          permission: { module: 'master', action: 'create' },
         },
         {
           label: 'Cancel',
@@ -20,7 +20,8 @@
           color: 'grey',
           to: '/master/users',
         },
-      ]" />
+      ]"
+    />
     <v-row>
       <v-col cols="12">
         <y-card
@@ -43,7 +44,6 @@
 import { useUserStore } from '@/stores/master/user.store'
 import { useRoute } from 'vue-router'
 import type { User } from '~/types'
-
 
 const route = useRoute()
 const userStore = useUserStore()

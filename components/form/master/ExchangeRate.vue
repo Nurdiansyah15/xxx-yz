@@ -2,7 +2,10 @@
   <v-form>
     <v-row>
       <v-col cols="12">
-        <y-card title="Exchange Rate Information" class="mt-2">
+        <y-card
+          title="Exchange Rate Information"
+          class="mt-2"
+        >
           <template #content>
             <div class="flex flex-row flex-wrap gap-2">
               <y-autocomplete
@@ -10,20 +13,25 @@
                 label="Currency"
                 :required="true"
                 hide-details
-                :items="['IDR', 'USD']" />
+                :items="['IDR', 'USD']"
+              />
               <y-date-picker
                 v-model="date"
                 label="Date"
                 hide-details
-                :required="true" />
+                :required="true"
+              />
               <y-input
                 v-model="rate"
                 type="number"
                 label="Rate"
-                :required="true" />
-              <y-radio v-model="isActive" :required="true" />
+                :required="true"
+              />
+              <y-radio
+                v-model="isActive"
+                :required="true"
+              />
             </div>
-           
           </template>
         </y-card>
       </v-col>
@@ -32,30 +40,30 @@
 </template>
 
 <script lang="ts" setup>
-import type { ExchangeRatePayload } from "~/types";
+import type { ExchangeRatePayload } from '~/types'
 
-const isActive = ref(true);
-const date = ref('');
-const currency = ref("IDR");
-const rate = ref(0);
+const isActive = ref(true)
+const date = ref('')
+const currency = ref('IDR')
+const rate = ref(0)
 
 const props = defineProps({
   modelValue: {
     type: Object as PropType<Partial<ExchangeRatePayload>>,
   },
-});
+})
 
 watch(
   () => props.modelValue,
   (value) => {
     if (value) {
-      isActive.value = value.is_active ?? true;
-      date.value = value.date ?? '';
-      currency.value = value.currency ?? "IDR";
-      rate.value = value.rate ?? 0;
+      isActive.value = value.is_active ?? true
+      date.value = value.date ?? ''
+      currency.value = value.currency ?? 'IDR'
+      rate.value = value.rate ?? 0
     }
   },
-);
+)
 
 const getFormData = () => {
   return {
@@ -63,10 +71,10 @@ const getFormData = () => {
     date: date.value,
     currency: currency.value,
     rate: rate.value,
-  };
-};
+  }
+}
 
 defineExpose({
   getFormData,
-});
+})
 </script>

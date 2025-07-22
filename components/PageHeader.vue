@@ -30,8 +30,8 @@
             class="rounded-sm"
             :to="action.to"
             :color="action.color || 'primary'"
-            @click="action.click"
             :loading="action.loading"
+            @click="action.click"
           >
             <template
               v-if="action.icon"

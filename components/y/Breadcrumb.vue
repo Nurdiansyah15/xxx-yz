@@ -19,7 +19,7 @@
           elevation="0"
           @click="handleSaveClick"
         >
-          Save
+          {{ id ? 'Update' : 'Save' }}
         </v-btn>
 
         <v-btn
@@ -65,6 +65,7 @@
 
 <script setup lang="ts">
 const route = useRoute()
+const id = Number(route.params?.id || 0)
 const emit = defineEmits<{
   (e: 'onSave' | 'onCancel' | 'onSearch' | 'onClear'): void
 }>()

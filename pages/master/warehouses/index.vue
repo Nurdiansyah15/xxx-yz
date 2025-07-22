@@ -12,11 +12,15 @@
           color: 'primary',
           to: '/master/warehouses/create',
         },
-      ]" />
+      ]"
+    />
 
     <v-row>
       <v-col cols="12">
-        <y-card title="Filter Search" class="mt-2">
+        <y-card
+          title="Filter Search"
+          class="mt-2"
+        >
           <template #content>
             <div class="flex flex-row flex-wrap gap-2">
               <dropdown-common-code
@@ -24,20 +28,23 @@
                 label="Workplace"
                 item-value="id"
                 :hide-details="true"
-                category-code="WORKPLACE" />
+                category-code="WORKPLACE"
+              />
 
               <y-autocomplete
                 v-model="filter.status"
                 label="Status"
                 :items="['Active', 'Inactive']"
                 item-title="text"
-                item-value="value" />
+                item-value="value"
+              />
               <div class="flex justify-start gap-2">
                 <v-btn
                   color="grey-lighten-2"
                   prepend-icon="mdi-magnify"
                   elevation="0"
-                  @click="search">
+                  @click="search"
+                >
                   Search
                 </v-btn>
 
@@ -45,7 +52,8 @@
                   color="grey-darken-1"
                   prepend-icon="mdi-refresh"
                   elevation="0"
-                  @click="clear">
+                  @click="clear"
+                >
                   Clear
                 </v-btn>
               </div>
@@ -54,8 +62,14 @@
         </y-card>
       </v-col>
 
-      <v-col cols="12" class="mt-[-10px]">
-        <y-card title="List Warehouses" :show-eye-icon="false">
+      <v-col
+        cols="12"
+        class="mt-[-10px]"
+      >
+        <y-card
+          title="List Warehouses"
+          :show-eye-icon="false"
+        >
           <template #content>
             <v-data-table-server
               class="mb-2 border border-zinc-300"
@@ -94,29 +108,32 @@
                   pagination.page = 1;
                   getWarehouses();
                 }
-              ">
-              <template #[`item.is_active`]="{item}">
+              "
+            >
+              <template #[`item.is_active`]="{ item }">
                 <div class="text-center">
                   <v-chip
                     size="small"
                     density="comfortable"
                     :color="item.is_active ? 'green' : 'red'"
-                    dark>
+                    dark
+                  >
                     {{ item.is_active ? "Active" : "Inactive" }}
                   </v-chip>
                 </div>
               </template>
-              <template #[`item.useExamReport`]="{item}">
+              <template #[`item.useExamReport`]="{ item }">
                 <span>{{ item.useEximReport ? "Yes" : "No" }}</span>
               </template>
-              <template #[`item.action`]="{item}">
+              <template #[`item.action`]="{ item }">
                 <v-btn
                   prepend-icon="mdi-pencil"
                   size="x-small"
                   color="blue-darken-1"
                   variant="tonal"
                   class="mr-2"
-                  :to="`/master/warehouses/${item.id}/edit`">
+                  :to="`/master/warehouses/${item.id}/edit`"
+                >
                   Edit
                 </v-btn>
               </template>
@@ -129,34 +146,34 @@
 </template>
 
 <script lang="ts" setup>
-import { useWarehouseStore } from "@/stores/master/warehouse.store";
+import { useWarehouseStore } from '@/stores/master/warehouse.store'
 
-const warehouseStore = useWarehouseStore();
-const {warehouses, loading, filter, pagination} = storeToRefs(warehouseStore);
-const getWarehouses = () => warehouseStore.fetchWarehouses();
+const warehouseStore = useWarehouseStore()
+const { warehouses, loading, filter, pagination } = storeToRefs(warehouseStore)
+const getWarehouses = () => warehouseStore.fetchWarehouses()
 
 const headers = ref([
-  {title: "Name", key: "name"},
-  {title: "Workplace", key: "workplace"},
-  {title: "Use Exam Report", key: "useExamReport"},
-  {title: "Status", key: "is_active"},
-  {title: "Action", key: "action", sortable: false},
-]);
+  { title: 'Name', key: 'name' },
+  { title: 'Workplace', key: 'workplace' },
+  { title: 'Use Exam Report', key: 'useExamReport' },
+  { title: 'Status', key: 'is_active' },
+  { title: 'Action', key: 'action', sortable: false },
+])
 
 function search() {
-  pagination.value.page = 1;
-  getWarehouses();
+  pagination.value.page = 1
+  getWarehouses()
 }
 
 function clear() {
-  filter.value.workplace = undefined;
-  filter.value.status = undefined;
-  filter.value.search = "";
-  pagination.value.page = 1;
-  getWarehouses();
+  filter.value.workplace = undefined
+  filter.value.status = undefined
+  filter.value.search = ''
+  pagination.value.page = 1
+  getWarehouses()
 }
 
 onMounted(() => {
-  getWarehouses();
-});
+  getWarehouses()
+})
 </script>

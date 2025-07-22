@@ -12,7 +12,7 @@
           color: 'success',
           click: onSave,
           roles: ['super_admin'],
-          permission: {module: 'master', action: 'create'},
+          permission: { module: 'master', action: 'create' },
         },
         {
           label: 'Cancel',
@@ -20,7 +20,8 @@
           color: 'grey',
           to: '/master/products',
         },
-      ]" />
+      ]"
+    />
 
     <form-master-product />
   </main>
@@ -28,6 +29,6 @@
 
 <script lang="ts" setup>
 const onSave = () => {
-  console.log("save");
-};
+  console.log('save')
+}
 </script>

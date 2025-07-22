@@ -24,82 +24,143 @@
           color: 'primary',
           to: '/master/materials/create',
         },
-      ]" />
-   
+      ]"
+    />
+
     <v-row>
       <v-col cols="12">
         <y-card
           title="Filter Search"
           class="mt-2"
-          @show-content-change="handleFilterShowContentChange">
+          :default-show-content="true"
+          @show-content-change="handleFilterShowContentChange"
+        >
           <template #content>
             <y-row>
               <y-col cols="2">
-                <y-autocomplete
+                <dropdown-common-code
+                  v-model="params.category_id"
+                  :return-object="false"
+                  category-code="CATEGORY"
                   label="Category"
-                  :items="['admin', 'user', 'guest']" />
+                  :hide-details="true"
+                />
               </y-col>
               <y-col cols="2">
-                <y-autocomplete
+                <dropdown-common-code
+                  v-model="params.type_id"
+                  :return-object="false"
+                  category-code="CATEGORY"
+                  label="Type"
+                  :hide-details="true"
+                />
+              </y-col>
+              <y-col cols="2">
+                <dropdown-common-code
+                  v-model="params.group_id"
+                  :return-object="false"
+                  :category-code="'GROUP'"
                   label="Group"
-                  :items="['admin', 'user', 'guest']" />
+                  :hide-details="true"
+                />
               </y-col>
               <y-col cols="2">
-                <y-autocomplete
+                <dropdown-common-code
+                  v-model="params.sub_group_id"
+                  :return-object="false"
+                  :category-code="'SUBGROUP'"
                   label="Subgroup"
-                  :items="['admin', 'user', 'guest']" />
+                  :hide-details="true"
+                />
               </y-col>
               <y-col cols="2">
-                <y-autocomplete
-                  label="HS Code"
-                  :items="['admin', 'user', 'guest']" />
-              </y-col>
-              <y-col cols="2">
-                <y-autocomplete
+                <dropdown-customer
+                  v-model="params.maker_id"
+                  :return-object="false"
                   label="Maker"
-                  :items="['admin', 'user', 'guest']" />
+                  :hide-details="true"
+                />
               </y-col>
               <y-col cols="2">
-                <y-autocomplete
+                <dropdown-common-code
+                  v-model="params.purchase_unit_id"
+                  :return-object="false"
+                  :category-code="'UNIT'"
+                  label="Purchase Unit"
+                  :hide-details="true"
+                />
+              </y-col>
+              <y-col cols="2">
+                <dropdown-common-code
+                  v-model="params.inventory_unit_id"
+                  :return-object="false"
+                  :category-code="'UNIT'"
+                  label="Inventory Unit"
+                  :hide-details="true"
+                />
+              </y-col>
+              <y-col cols="2">
+                <dropdown-common-code
+                  v-model="params.convert_unit_id"
+                  :return-object="false"
+                  :category-code="'UNIT'"
+                  label="Conversion Unit"
+                  :hide-details="true"
+                />
+              </y-col>
+              <y-col cols="2">
+                <dropdown-common-code
+                  v-model="params.currency_id"
+                  :return-object="false"
+                  :category-code="'CURRENCY'"
                   label="Currency"
-                  hide-details
-                  :items="['admin', 'user', 'guest']" />
+                  :hide-details="true"
+                />
               </y-col>
               <y-col cols="2">
-                <y-autocomplete
-                  label="Status"
-                  :items="['admin', 'user', 'guest']" hide-details/>
+                <dropdown-common-code
+                  v-model="params.hs_code_id"
+                  :return-object="false"
+                  :category-code="'HSCODE'"
+                  label="HS Code"
+                  :hide-details="true"
+                />
               </y-col>
               <y-col cols="2">
-                <y-autocomplete
-                  label="Status"
-                  :items="['Active', 'Inactive']" hide-details/>
+                <dropdown-common-code
+                  v-model="params.color_id"
+                  :return-object="false"
+                  :category-code="'UNIT'"
+                  label="Color"
+                  :hide-details="true"
+                />
               </y-col>
               <y-col cols="2">
-                <y-input label="Item Code" hide-details />
-              </y-col>
-              <y-col cols="2">
-                <y-input label="Item Name" hide-details />
-              </y-col>
-              <y-col cols="2">
-                <y-input label="Color" hide-details />
-              </y-col>
-              <y-col cols="2">
-                <y-input label="Search" hide-detail />
+                <y-input
+                  v-model="params.search"
+                  label="Search"
+                  :hide-details="true"
+                />
               </y-col>
               <y-col cols="4">
                 <div class="flex justify-start gap-2">
                   <v-btn
                     color="grey-lighten-2"
                     prepend-icon="mdi-magnify"
-                    elevation="0">
+                    elevation="0"
+                    :loading="loading"
+                    @click="materialStore.getAll"
+                  >
                     Search
                   </v-btn>
 
                   <v-btn
                     color="grey-darken-1"
                     prepend-icon="mdi-refresh"
-                    elevation="0">
+                    elevation="0"
+                    :loading="loading"
+                    @click="materialStore.clear"
+                  >
                     Clear
                   </v-btn>
                 </div>
@@ -109,25 +170,61 @@
         </y-card>
       </v-col>
 
-      <v-col cols="12" class="mt-[-10px]">
-        <y-card title="List Materials" :show-eye-icon="false">
+      <v-col
+        cols="12"
+        class="mt-[-10px]"
+      >
+        <y-card
+          title="List Materials"
+          :show-eye-icon="false"
+        >
           <template #content>
             <v-data-table-server
-              class="mb-3 rounded"
+              class="rounded"
               density="compact"
               :header-props="{
-                class: 'bg-blue-600 !whitespace-nowrap text-zinc-100',
+                class: '!bg-blue-600 !whitespace-nowrap text-zinc-100',
               }"
               :row-props="{
                 class: 'whitespace-nowrap',
               }"
+              fixed-header
               hover
-              :height="showFilterCard ? '44vh' : '59vh'"
+              :loading="loading"
+              :height="showFilterCard ? '37vh' : '54vh'"
               :headers="headers"
               :items-per-page-options="[10, 20, 50, 100]"
-              :items="[]"
-              :items-length="100"
-              item-value="name" />
+              :items="materials.data"
+              :items-length="materials.data.length"
+              @dblclick:row="dbClick"
+              @update:page="
+                (page) => {
+                  params.page = page
+                  materialStore.getAll()
+                }
+              "
+              @update:items-per-page="
+                (n) => {
+                  params.limit = n
+                  params.page = 1
+                  materialStore.getAll()
+                }
+              "
+            >
+              <template #[`item.is_item_active`]="{ item }">
+                <div class="text-center">
+                  <v-chip
+                    density="compact"
+                    size="small"
+                    :color="item.is_item_active ? 'green' : 'red'"
+                    dark
+                    small
+                  >
+                    {{ item.is_item_active ? "Active" : "Inactive" }}
+                  </v-chip>
+                </div>
+              </template>
+            </v-data-table-server>
           </template>
         </y-card>
       </v-col>
@@ -136,31 +233,47 @@
 </template>
 
 <script lang="ts" setup>
-const showFilterCard = ref(false);
+import { useMaterialStore } from '~/stores/master/material.store'
+import type { DbClick } from '~/types/ui/dbclick.types'
+
+const showFilterCard = ref(true)
+const materialStore = useMaterialStore()
+const { materials, params, loading } = storeToRefs(materialStore)
 
 const headers = ref([
-  {title: "Category", key: "photo", sortable: false},
-  {title: "Type", key: "name", sortable: false},
-  {title: "Group", key: "username", sortable: false},
-  {title: "Subgroup", key: "email", sortable: false},
-  {title: "HS Code", key: "email", sortable: false},
-  {title: "Item Code", key: "role", sortable: false},
-  {title: "Item name", key: "email", sortable: false},
-  {title: "Description", key: "email", sortable: false},
-  {title: "Color", key: "email", sortable: false},
-  {title: "Maker", key: "email", sortable: false},
-  {title: "Purchase Unit", key: "email", sortable: false},
-  {title: "Inventory Unit", key: "email", sortable: false},
-  {title: "Conversion Unit", key: "email", sortable: false},
-  {title: "Conversion Qty", key: "email", sortable: false},
-  {title: "Price Buy", key: "email", sortable: false},
-  {title: "Price Sales", key: "email", sortable: false},
-  {title: "Currency", key: "email", sortable: false},
-  {title: "Is Active", key: "is_active", sortable: false},
-]);
+  { title: 'Category', key: 'item_category.common_code_name', sortable: false },
+  { title: 'Type', key: 'item_type.common_code_name', sortable: false },
+  { title: 'Group', key: 'item_group.common_code_name', sortable: false },
+  { title: 'Subgroup', key: 'item_sub_group.common_code_name', sortable: false },
+  { title: 'HS Code', key: 'item_hs_code.common_code_name', sortable: false },
+  { title: 'Item Code', key: 'item_code', sortable: false },
+  { title: 'Item name', key: 'item_name', sortable: false },
+  { title: 'Description', key: 'item_description', sortable: false },
+  { title: 'Color', key: 'item_color.common_code_name', sortable: false },
+  { title: 'Maker', key: 'item_maker.common_code_name', sortable: false },
+  { title: 'Purchase Unit', key: 'item_purchase_unit.common_code_name', sortable: false },
+  { title: 'Inventory Unit', key: 'item_inventory_unit.common_code_name', sortable: false },
+  { title: 'Conversion Unit', key: 'item_convert_unit.common_code_name', sortable: false },
+  { title: 'Conversion Qty', key: 'item_convert_qty', sortable: false },
+  { title: 'Price Buy', key: 'item_price_buy', sortable: false },
+  { title: 'Price Sales', key: 'item_price_sales', sortable: false },
+  { title: 'Currency', key: 'item_currency.common_code_name', sortable: false },
+  { title: 'Is Active', key: 'is_item_active', sortable: false },
+])
 
 const handleFilterShowContentChange = (value: boolean) => {
-  console.log("handleFilterShowContentChange", value);
-  showFilterCard.value = value;
-};
+  showFilterCard.value = value
+}
+
+const dbClick = (_e: MouseEvent, row: DbClick) => {
+  if (row.item?.item_id) {
+    // if (user.can(PERMISSIONS.COLOR.UPDATE)) {
+    navigateTo(`/master/materials/${row.item.item_id}/edit`)
+    // }
+  }
+}
+
+onMounted(async () => {
+  await materialStore.clear()
+})
 </script>
