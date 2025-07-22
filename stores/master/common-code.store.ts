@@ -48,8 +48,8 @@ export const useCommonCodeStore = defineStore('commonCode', () => {
       await api.post(endpoint, { data })
       toast.success('Berhasil', 'Common code berhasil ditambahkan')
     }
-    catch (error) {
-      toast.error('Gagal', 'Gagal menambahkan common code')
+    catch (error: any) {
+      toast.error('Gagal', error.message || 'Gagal menambahkan common code')
       throw error
     }
     finally {

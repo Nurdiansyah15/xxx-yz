@@ -2,12 +2,25 @@
   <main>
     <master-tab />
 
-    <y-breadcrumb
-      title="Register material"
+    <page-header
+      title="Create Material"
       subtitle="Fill all material information data"
-      back-url="/master/materials"
-      @on-save=" materialStore.save()"
-    />
+      :actions="[
+        {
+          label: 'Save',
+          icon: 'mdi-content-save',
+          color: 'success',
+          click: onSave,
+          roles: ['super_admin'],
+          permission: {module: 'master', action: 'create'},
+        },
+        {
+          label: 'Cancel',
+          icon: 'mdi-arrow-left',
+          color: 'grey',
+          to: '/master/materials',
+        },
+      ]" />
 
     <form-master-material />
   </main>

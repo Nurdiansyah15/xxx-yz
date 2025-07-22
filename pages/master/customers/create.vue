@@ -12,8 +12,8 @@
           color: 'success',
           click: onSave,
           roles: ['super_admin'],
-          loading: customerStore.loading,
-          permission: { module: 'master', action: 'create' },
+          loading: loading,
+          permission: {module: 'master', action: 'create'},
         },
         {
           label: 'Cancel',
@@ -21,9 +21,7 @@
           color: 'grey',
           to: '/master/customers',
         },
-      ]"
-    />
-
+      ]" />
     <v-row>
       <v-col cols="12">
         <form-master-customer ref="formRef" />
@@ -37,10 +35,12 @@ import { useCustomerStore } from '~/stores/master/customer.store'
 
 const formRef = ref()
 const customerStore = useCustomerStore()
+const { loading } = storeToRefs(customerStore)
 
 const onSave = async () => {
+ const valid = await formRef.value?.validate?.()
+  if (!valid) return
   const formData = formRef.value.getFormData()
-
   try {
     await customerStore.createCustomer(formData)
     navigateTo('/master/customers')

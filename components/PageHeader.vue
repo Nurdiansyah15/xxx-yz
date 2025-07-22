@@ -1,9 +1,9 @@
 <template>
   <div
-    class="px-2 py-3 flex flex-col gap-2 md:flex-row md:items-center md:justify-between"
+    class="px-1 py-2 flex flex-col gap-2 md:flex-row md:items-center md:justify-between"
   >
     <div>
-      <h1 class="text-xl font-semibold leading-tight">
+      <h1 class="text-lg font-semibold leading-tight">
         {{ title }}
       </h1>
       <p
@@ -27,7 +27,7 @@
           :permission="action.permission"
         >
           <v-btn
-            class="rounded-lg"
+            class="rounded-sm"
             :to="action.to"
             :color="action.color || 'primary'"
             :loading="action.loading"

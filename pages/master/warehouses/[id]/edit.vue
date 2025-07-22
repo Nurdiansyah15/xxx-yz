@@ -1,11 +1,26 @@
 <template>
   <main>
-    <y-breadcrumb
-      title="Edit warehouse"
-      subtitle="Update warehouse information"
-      @on-save="onUpdate"
+  <master-tab />
+    <page-header
+      title="Edit Warehouse"
+      subtitle="Edit warehouse information data"
+      :actions="[
+        {
+          label: 'Save',
+          icon: 'mdi-content-save',
+          color: 'success',
+          click: onUpdate,
+          roles: ['super_admin'],
+          permission: {module: 'master', action: 'update'},
+        },
+        {
+          label: 'Cancel',
+          icon: 'mdi-arrow-left',
+          color: 'grey',
+          to: '/master/warehouses',
+        },
+      ]"
     />
-
     <form-master-warehouse
       ref="formRef"
       :model-value="formData"

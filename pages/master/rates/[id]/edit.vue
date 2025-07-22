@@ -2,11 +2,25 @@
   <main>
     <master-tab />
 
-    <y-breadcrumb
-      title="Edit exchange rate"
-      subtitle="Update the exchange rate information"
-      @on-save="onUpdate"
-      @on-cancel="onCancel"
+    <page-header
+      title="Edit Exchange Rate"
+      subtitle="Edit exchange rate information data"
+      :actions="[
+        {
+          label: 'Save',
+          icon: 'mdi-content-save',
+          color: 'success',
+          click: onUpdate,
+          roles: ['super_admin'],
+          permission: {module: 'master', action: 'update'},
+        },
+        {
+          label: 'Cancel',
+          icon: 'mdi-arrow-left',
+          color: 'grey',
+          to: '/master/rates',
+        },
+      ]"
     />
 
     <form-master-exchange-rate
@@ -17,8 +31,8 @@
 </template>
 
 <script lang="ts" setup>
-import { useExchangeRateStore } from '@/stores/master/exchange-rate.store'
-import type { ExchangeRatePayload } from '@/types' // ganti sesuai path
+import { useExchangeRateStore } from '@/stores/master/exchange-rate.store';
+import type { ExchangeRatePayload } from '@/types'; // ganti sesuai path
 
 const route = useRoute()
 const exchangeRateStore = useExchangeRateStore()
@@ -28,7 +42,10 @@ const id = Number(route.params.id)
 
 onMounted(async () => {
   const data = await exchangeRateStore.getExchangeRateById(id)
-  formData.value = data
+  formData.value = {
+    ...data,
+    date: data.date instanceof Date ? data.date.toISOString().slice(0, 10) : data.date
+  }
 })
 
 const onUpdate = async () => {

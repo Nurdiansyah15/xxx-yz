@@ -13,6 +13,7 @@
           icon: 'mdi-content-save',
           color: 'success',
           click: onSave,
+          loading: loading,
           roles: ['super_admin'],
           permission: { module: 'master', action: 'create' },
         },
@@ -22,9 +23,7 @@
           color: 'grey',
           to: '/master/common',
         },
-      ]"
-    />
-
+      ]" />
     <v-progress-linear
       v-if="loading"
       indeterminate
@@ -42,27 +41,26 @@ import { useCommonCategoryStore } from '@/stores/master/common-category.store'
 import { useCommonCodeStore } from '@/stores/master/common-code.store'
 import { storeToRefs } from 'pinia'
 
-const formRef = ref()
-const loading = ref(false)
+const formRef = ref();
 
 const commonCategoryStore = useCommonCategoryStore()
 const { selectedCategory } = storeToRefs(commonCategoryStore)
 
-const commonCodeStore = useCommonCodeStore()
+const commonCodeStore = useCommonCodeStore();
+const {loading} = storeToRefs(commonCodeStore);
 
 const onSave = async () => {
-  const formData = formRef.value.getFormData()
-  loading.value = true
+  const valid = await formRef.value?.validate();
+
+  if (!valid) return;
+  const formData = formRef.value.getFormData();
 
   try {
-    await commonCodeStore.createCommonCode(formData)
-    navigateTo('/master/common')
-  }
-  catch (error) {
-    console.error('Create Common Code failed:', error)
-  }
-  finally {
-    loading.value = false
+    await commonCodeStore.createCommonCode(formData);
+    navigateTo("/master/common");
+  } catch (error) {
+    console.error("Create Common Code failed:", error);
+  } finally {
   }
 }
 </script>

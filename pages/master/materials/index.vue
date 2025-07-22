@@ -2,32 +2,30 @@
   <main>
     <master-tab />
 
-    <y-breadcrumb
-      title="Material Info"
+    <page-header
+      title="Materials"
       subtitle="List of materials"
-      type="list"
-      create-page="/master/materials/create"
-    >
-      <template #prepend-button>
-        <v-btn
-          prepend-icon="mdi-file-export"
-          color="green-darken-1"
-          elevation="0"
-          variant="tonal"
-        >
-          Export
-        </v-btn>
-        <v-btn
-          prepend-icon="mdi-file-export"
-          color="blue-darken-1"
-          elevation="0"
-          variant="tonal"
-        >
-          Upload
-        </v-btn>
-      </template>
-    </y-breadcrumb>
-
+      :actions="[
+        {
+          icon: 'mdi-file-export',
+          label: 'Export',
+          color: 'success',
+          to: '/master/materials/export',
+        },
+        {
+          icon: 'mdi-file-export',
+          label: 'Upload',
+          color: 'secondary',
+          to: '/master/materials/upload',
+        },
+        {
+          icon: 'mdi-plus',
+          label: 'Create',
+          color: 'primary',
+          to: '/master/materials/create',
+        },
+      ]" />
+   
     <v-row>
       <v-col cols="12">
         <y-card
@@ -171,14 +169,8 @@
         </y-card>
       </v-col>
 
-      <v-col
-        cols="12"
-        class="mt-[-10px]"
-      >
-        <y-card
-          title="List Materials"
-          :show-eye-icon="false"
-        >
+      <v-col cols="12" class="mt-[-10px]">
+        <y-card title="List Materials" :show-eye-icon="false">
           <template #content>
             <v-data-table-server
               class="mb-3 rounded"

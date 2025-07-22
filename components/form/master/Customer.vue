@@ -35,15 +35,11 @@
                   label="Customer Type"
                   item-value="id"
                   category-code="CUSTOMERTYPE"
-                  :return-object="true"
-                />
+                  :rules="customerTypeRules"
+                  :return-object="true" />
               </y-col>
               <y-col cols="3">
-                <y-input
-                  v-model="name"
-                  label="Name"
-                  required
-                />
+                <y-input v-model="name" label="Name" :rules="nameRules"  />
               </y-col>
               <y-col cols="3">
                 <y-input
@@ -52,10 +48,7 @@
                 />
               </y-col>
               <y-col cols="3">
-                <y-input
-                  v-model="companyName"
-                  label="Company Name"
-                />
+                <y-input v-model="companyName" label="Company Name" :rules="companyNameRules" />
               </y-col>
 
               <y-col cols="3">
@@ -86,10 +79,7 @@
               </y-col>
 
               <y-col cols="3">
-                <y-input
-                  v-model="picName"
-                  label="PIC Name"
-                />
+                <y-input v-model="picName" label="PIC Name" :rules="picNameRules" />
               </y-col>
               <y-col cols="3">
                 <y-input
@@ -220,9 +210,14 @@ const props = defineProps({
     type: Object as PropType<Partial<Customer>>,
     default: () => ({}),
   },
-})
-const picEmailRules = [required('PIC Email'), validEmail]
-const emailRules = [required('Email'), validEmail]
+});
+const picEmailRules = [required("PIC Email"), validEmail];
+const nameRules = [required("Name")];
+const companyNameRules = [required("Company Name")];
+const customerTypeRules = [required("Customer Type")];
+const picNameRules = [required("PIC Name")];
+
+const emailRules = [required("Email"), validEmail];
 // Form fields
 const name = ref('')
 const shortName = ref('')
@@ -294,8 +289,8 @@ const getFormData = (): CustomerPayload => ({
   swift: swift.value,
 })
 
-const validate = () => {
-  const { valid } = form.value?.validate()
+const validate = async () => {
+  const { valid } = await form.value?.validate()
   return valid
 }
 

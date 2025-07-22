@@ -8,11 +8,12 @@
     :item-title="itemTitle"
     :item-value="itemValue"
     :clearable="clearable"
-    :hide-details="hideDetails"
+    hide-details="auto"
     :loading="loading"
     density="compact"
     variant="outlined"
     :rules="rules"
+    :return-object="returnObject"
     @update:model-value="$emit('update:modelValue', $event)"
     @click:clear="onClear"
     @update:search="onSearch"
@@ -36,6 +37,10 @@ const props = defineProps({
   itemTitle: {
     type: String,
     default: 'name',
+  },
+  returnObject: {
+    type: Boolean,
+    default: true,
   },
   itemValue: {
     type: String,

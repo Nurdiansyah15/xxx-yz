@@ -14,6 +14,7 @@ export const useExchangeRateStore = defineStore('exchange-rate', () => {
     search: '',
     status: undefined,
   })
+  const endpoint = '/api/v1/master/exchange-rates'
 
   const pagination = reactive<Pagination>({
     page: 1,
@@ -34,7 +35,7 @@ export const useExchangeRateStore = defineStore('exchange-rate', () => {
       }
 
       const res = await api.get<ApiResponse<ExchangeRate[]>>(
-        '/exchange-rates',
+        endpoint,
         params,
       )
 
@@ -53,7 +54,7 @@ export const useExchangeRateStore = defineStore('exchange-rate', () => {
 
   const createExchangeRate = async (payload: ExchangeRatePayload) => {
     try {
-      await api.post('/exchange-rates', { data: payload })
+      await api.post(endpoint, { data: payload })
       toast.success('Berhasil', 'Exchange rate berhasil ditambahkan')
       await fetchExchangeRates()
     }
@@ -65,7 +66,7 @@ export const useExchangeRateStore = defineStore('exchange-rate', () => {
 
   const fetchExchangeRateById = async (id: number): Promise<ExchangeRate> => {
     try {
-      return await api.get(`/exchange-rates/${id}`)
+      return await api.get(`${endpoint}/${id}`)
     }
     catch (err) {
       console.error('Gagal mengambil detail exchange rate:', err)

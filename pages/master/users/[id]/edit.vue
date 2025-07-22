@@ -65,5 +65,6 @@ onMounted(async () => {
 const onSave = async () => {
   const form = formRef.value.getFormData()
   await userStore.updateUser(userId, form) // ← kamu update payload-nya juga ya
+  navigateTo('/master/users')
 }
 </script>

@@ -10,7 +10,7 @@
     :return-object="returnObject"
     :disabled="disabled"
     :model-value="modelValue"
-    :hide-details="false"
+     hide-details="auto"
     :density="'compact'"
     :variant="'outlined'"
     :rules="rules"
@@ -41,7 +41,7 @@ const props = defineProps({
   },
   modelValue: {
     type: null,
-    required: true,
+    required: false,
   },
   returnObject: {
     type: Boolean,

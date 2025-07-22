@@ -165,30 +165,61 @@ export function useApi() {
     }
   }
 
-  const download = async (url: string, params?: Record<string, unknown>) => {
+  const download = async (
+    url: string,
+    params?: Record<string, unknown>,
+    filename?: string, // optional custom filename
+  ) => {
     try {
-      const blob = await $fetch<Blob>(url, {
-        baseURL,
-        method: 'GET',
-        headers: buildHeaders(),
-        params,
-        responseType: 'blob',
-      })
+      const stringParams = params
+        ? Object.fromEntries(
+            Object.entries(params).map(([key, value]) => [key, String(value)]),
+          )
+        : undefined;
+      const response = await fetch(
+        `${baseURL}${url}${
+          stringParams ? "?" + new URLSearchParams(stringParams).toString() : ""
+        }`,
+        {
+          method: "GET",
+          headers: buildHeaders(),
+        },
+      );
 
-      const link = document.createElement('a')
-      link.href = URL.createObjectURL(blob)
-      link.download = 'file'
-      link.click()
+      if (!response.ok)
+        throw new Error(`Failed to download: ${response.statusText}`);
+
+      const blob = await response.blob();
+
+      const disposition = response.headers.get("content-disposition");
+      let inferredFilename = filename ?? "file";
+
+      if (disposition && disposition.includes("filename=")) {
+        const match = disposition.match(/filename="?(.+?)"?($|;)/);
+        if (match) {
+          inferredFilename = decodeURIComponent(match[1]);
+        }
+      }
+
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = inferredFilename;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+    } catch (error) {
+      handleApiError(error, "GET", url);
+      throw error;
     }
-    catch (error) {
-      handleApiError(error, 'GET', url)
-      throw error
-    }
-  }
+  };
+
   function handleApiError(error: any, method: string, url: string) {
     console.error(`[${method}] ${url} failed:`, error)
 
-    if (error?.data?.errors && typeof error.data.errors === 'object') {
+    if (error?.data?.errors && typeof error.data.errors === "string") {
+      throw new Error(error.data.errors);
+    }
+    if (error?.data?.errors && typeof error.data.errors === "object") {
       const messages = Object.entries(error.data.errors)
         .map(([field, msg]) => `${field}: ${msg}`)
         .join('\n')
