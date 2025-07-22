@@ -13,7 +13,7 @@
           click: onSave,
           roles: ['super_admin'],
           loading: loading,
-          permission: {module: 'master', action: 'create'},
+          permission: { module: 'master', action: 'create' },
         },
         {
           label: 'Cancel',
@@ -21,7 +21,8 @@
           color: 'grey',
           to: '/master/customers',
         },
-      ]" />
+      ]"
+    />
     <v-row>
       <v-col cols="12">
         <form-master-customer ref="formRef" />
@@ -38,7 +39,7 @@ const customerStore = useCustomerStore()
 const { loading } = storeToRefs(customerStore)
 
 const onSave = async () => {
- const valid = await formRef.value?.validate?.()
+  const valid = await formRef.value?.validate?.()
   if (!valid) return
   const formData = formRef.value.getFormData()
   try {

@@ -28,12 +28,12 @@ onMounted(async () => {
 const updateValue = (val: string | number | any | null) => {
   if (props.returnObject) {
     emit('update:modelValue', val)
-  } else {
+  }
+  else {
     const value = typeof val === 'object' && val !== null ? val.id : val
     emit('update:modelValue', value)
   }
 }
-
 
 const onSearch = (val: string) => {
   search.value = val

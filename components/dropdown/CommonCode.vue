@@ -10,7 +10,7 @@
     :return-object="returnObject"
     :disabled="disabled"
     :model-value="modelValue"
-     hide-details="auto"
+    hide-details="auto"
     :density="'compact'"
     :variant="'outlined'"
     :rules="rules"

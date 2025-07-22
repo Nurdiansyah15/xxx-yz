@@ -1,6 +1,6 @@
 <template>
   <main>
-  <master-tab />
+    <master-tab />
     <page-header
       title="Edit Warehouse"
       subtitle="Edit warehouse information data"
@@ -11,7 +11,7 @@
           color: 'success',
           click: onUpdate,
           roles: ['super_admin'],
-          permission: {module: 'master', action: 'update'},
+          permission: { module: 'master', action: 'update' },
         },
         {
           label: 'Cancel',

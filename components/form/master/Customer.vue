@@ -36,10 +36,15 @@
                   item-value="id"
                   category-code="CUSTOMERTYPE"
                   :rules="customerTypeRules"
-                  :return-object="true" />
+                  :return-object="true"
+                />
               </y-col>
               <y-col cols="3">
-                <y-input v-model="name" label="Name" :rules="nameRules"  />
+                <y-input
+                  v-model="name"
+                  label="Name"
+                  :rules="nameRules"
+                />
               </y-col>
               <y-col cols="3">
                 <y-input
@@ -48,7 +53,11 @@
                 />
               </y-col>
               <y-col cols="3">
-                <y-input v-model="companyName" label="Company Name" :rules="companyNameRules" />
+                <y-input
+                  v-model="companyName"
+                  label="Company Name"
+                  :rules="companyNameRules"
+                />
               </y-col>
 
               <y-col cols="3">
@@ -79,7 +88,11 @@
               </y-col>
 
               <y-col cols="3">
-                <y-input v-model="picName" label="PIC Name" :rules="picNameRules" />
+                <y-input
+                  v-model="picName"
+                  label="PIC Name"
+                  :rules="picNameRules"
+                />
               </y-col>
               <y-col cols="3">
                 <y-input
@@ -210,14 +223,14 @@ const props = defineProps({
     type: Object as PropType<Partial<Customer>>,
     default: () => ({}),
   },
-});
-const picEmailRules = [required("PIC Email"), validEmail];
-const nameRules = [required("Name")];
-const companyNameRules = [required("Company Name")];
-const customerTypeRules = [required("Customer Type")];
-const picNameRules = [required("PIC Name")];
+})
+const picEmailRules = [required('PIC Email'), validEmail]
+const nameRules = [required('Name')]
+const companyNameRules = [required('Company Name')]
+const customerTypeRules = [required('Customer Type')]
+const picNameRules = [required('PIC Name')]
 
-const emailRules = [required("Email"), validEmail];
+const emailRules = [required('Email'), validEmail]
 // Form fields
 const name = ref('')
 const shortName = ref('')

@@ -3,24 +3,26 @@
     <master-tab />
 
     <page-header
-      title="Create Material"
+      title="Register Material"
       subtitle="Fill all material information data"
       :actions="[
         {
           label: 'Save',
           icon: 'mdi-content-save',
           color: 'success',
-          click: onSave,
+          click: materialStore.save,
           roles: ['super_admin'],
-          permission: {module: 'master', action: 'create'},
+          loading: loading,
+          permission: { module: 'master', action: 'create' },
         },
         {
           label: 'Cancel',
           icon: 'mdi-arrow-left',
           color: 'grey',
-          to: '/master/materials',
+          to: '/master/customers',
         },
-      ]" />
+      ]"
+    />
 
     <form-master-material />
   </main>
@@ -31,7 +33,7 @@ import { useMaterialStore } from '~/stores/master/material.store'
 
 const materialStore = useMaterialStore()
 
-const { payload } = storeToRefs(materialStore)
+const { payload, loading } = storeToRefs(materialStore)
 
 onMounted(async () => {
   payload.value = {

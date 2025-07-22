@@ -24,8 +24,9 @@
           color: 'primary',
           to: '/master/materials/create',
         },
-      ]" />
-   
+      ]"
+    />
+
     <v-row>
       <v-col cols="12">
         <y-card
@@ -169,11 +170,17 @@
         </y-card>
       </v-col>
 
-      <v-col cols="12" class="mt-[-10px]">
-        <y-card title="List Materials" :show-eye-icon="false">
+      <v-col
+        cols="12"
+        class="mt-[-10px]"
+      >
+        <y-card
+          title="List Materials"
+          :show-eye-icon="false"
+        >
           <template #content>
             <v-data-table-server
-              class="mb-3 rounded"
+              class="rounded"
               density="compact"
               :header-props="{
                 class: '!bg-blue-600 !whitespace-nowrap text-zinc-100',
@@ -184,7 +191,7 @@
               fixed-header
               hover
               :loading="loading"
-              :height="showFilterCard ? '38vh' : '55vh'"
+              :height="showFilterCard ? '37vh' : '54vh'"
               :headers="headers"
               :items-per-page-options="[10, 20, 50, 100]"
               :items="materials.data"
