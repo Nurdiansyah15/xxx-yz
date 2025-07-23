@@ -1,12 +1,14 @@
 <template>
   <v-table
-    density="compact"
+    density="comfortable"
     class="rounded"
     hover
     :fixed-header="true"
   >
     <thead>
-      <tr>
+      <tr
+        class="bg-primary text-white whitespace-nowrap border border-zinc-30"
+      >
         <template
           v-for="(th, index) in thead"
           :key="'row1-' + index"
@@ -14,20 +16,22 @@
           <th
             v-if="typeof th === 'string'"
             :rowspan="2"
-            class="border text-nowrap !bg-blue-700 dark:!bg-blue-600 text-zinc-100 dark:text-zinc-200"
+            class="bg-primary text-white whitespace-nowrap border border-zinc-30"
           >
             {{ th }}
           </th>
           <th
             v-else
             :colspan="th.children.length"
-            class="border text-nowrap !bg-blue-700 dark:!bg-blue-600 text-zinc-100 dark:text-zinc-200 text-center"
+            class="bg-primary text-white whitespace-nowrap border border-zinc-30 text-center"
           >
             {{ th.text }}
           </th>
         </template>
       </tr>
-      <tr>
+      <tr
+        class="bg-primary text-white whitespace-nowrap border border-zinc-30"
+      >
         <template
           v-for="(th, index) in thead"
           :key="'row2-' + index"
@@ -36,7 +40,7 @@
             <th
               v-for="(child, cidx) in th.children"
               :key="'child-' + index + '-' + cidx"
-              class="border text-nowrap !bg-blue-700 dark:!bg-blue-600 text-zinc-100 dark:text-zinc-200"
+              class="bg-primary text-white whitespace-nowrap border border-zinc-30"
             >
               {{ child }}
             </th>
@@ -51,7 +55,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Thead } from '~/types/ui/thead-table.types'
+import type { Thead } from '~/types/ui/thead-table.types';
 
 defineProps({
   thead: {

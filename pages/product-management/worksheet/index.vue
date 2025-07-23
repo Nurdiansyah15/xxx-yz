@@ -4,6 +4,13 @@
       title="Worksheet Management"
       subtitle="Manage your production worksheets"
       :actions="[
+        {
+          label: 'Create ',
+          icon: 'mdi-plus',
+          color: 'primary',
+          to: '/product-management/worksheet/create',
+          roles: ['super_admin'],
+        },
 
         {
           label: 'Export Excel',
@@ -74,6 +81,9 @@
           :item-value="'id'"
           :items-per-page-options="[10, 20, 50, 100]"
           :items="[]"
+          @click:row="(item) => {
+            $router.push(`/product-management/worksheet/${item.id}`);
+          }"
           :items-length="0"
           loading-text="Loading... Please wait"
           @update:page="(page) => {}"
@@ -118,7 +128,7 @@
 </template>
 
 <script setup lang="ts">
-const headers = ref([
+const headers = ref<any>([
   {
     title: 'Order Date',
     key: 'orderDate',
