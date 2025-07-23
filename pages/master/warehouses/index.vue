@@ -22,42 +22,49 @@
           class="mt-2"
         >
           <template #content>
-            <div class="flex flex-row flex-wrap gap-2">
-              <dropdown-common-code
-                v-model="filter.workplace"
-                label="Workplace"
-                item-value="id"
-                :hide-details="true"
-                category-code="WORKPLACE"
-              />
+            <y-row>
+              <y-col cols="2">
+                <dropdown-common-code
+                  v-model="params.work_place_id"
+                  label="Workplace"
+                  item-value="id"
+                  :hide-details="true"
+                  category-code="WORKPLACE"
+                />
+              </y-col>
+              <y-col cols="3">
+                <y-input
+                  v-model="params.search"
+                  label="Search"
+                />
+              </y-col>
+              <y-col cols="4">
+                <div class="flex justify-start gap-2">
+                  <y-radio
+                    v-model="params.is_warehouse_exim_report"
+                    label="Exim Report"
+                    class="mx-2"
+                  />
+                  <v-btn
+                    color="grey-lighten-2"
+                    prepend-icon="mdi-magnify"
+                    elevation="0"
+                    @click="warehouseStore.getAll"
+                  >
+                    Search
+                  </v-btn>
 
-              <y-autocomplete
-                v-model="filter.status"
-                label="Status"
-                :items="['Active', 'Inactive']"
-                item-title="text"
-                item-value="value"
-              />
-              <div class="flex justify-start gap-2">
-                <v-btn
-                  color="grey-lighten-2"
-                  prepend-icon="mdi-magnify"
-                  elevation="0"
-                  @click="search"
-                >
-                  Search
-                </v-btn>
-
-                <v-btn
-                  color="grey-darken-1"
-                  prepend-icon="mdi-refresh"
-                  elevation="0"
-                  @click="clear"
-                >
-                  Clear
-                </v-btn>
-              </div>
-            </div>
+                  <v-btn
+                    color="grey-darken-1"
+                    prepend-icon="mdi-refresh"
+                    elevation="0"
+                    @click="warehouseStore.clear"
+                  >
+                    Clear
+                  </v-btn>
+                </div>
+              </y-col>
+            </y-row>
           </template>
         </y-card>
       </v-col>
@@ -72,7 +79,7 @@
         >
           <template #content>
             <v-data-table-server
-              class="mb-2 border border-zinc-300"
+              class="border border-zinc-300"
               density="comfortable"
               :header-props="{
                 class:
@@ -85,57 +92,41 @@
                 class: 'border-x border-zinc-200 px-2 py-2',
               }"
               sticky
+              height="47vh"
               :headers="headers"
-              :items="warehouses"
-              :items-length="warehouses.length"
+              fixed-header
+              :items="warehouses.data"
+              :items-length="warehouses.meta.total"
               :loading="loading"
-              :items-per-page="pagination.perPage"
-              :page="pagination.page"
+              :items-per-page="params.per_page"
+              :page="params.current_page"
               :items-per-page-options="[10, 20, 50, 100]"
-              item-value="id"
+              item-value="warehouse_id"
               loading-text="Loading... Please wait"
               hover
-              height="53vh"
+              @dblclick:row="dbClick"
               @update:page="
                 (page) => {
-                  pagination.page = page;
-                  getWarehouses();
+                  params.current_page = page
+                  warehouseStore.getAll()
                 }
               "
               @update:items-per-page="
                 (n) => {
-                  pagination.perPage = n;
-                  pagination.page = 1;
-                  getWarehouses();
+                  params.per_page = n
+                  params.current_page = 1
+                  warehouseStore.getAll()
                 }
               "
             >
-              <template #[`item.is_active`]="{ item }">
-                <div class="text-center">
-                  <v-chip
-                    size="small"
-                    density="comfortable"
-                    :color="item.is_active ? 'green' : 'red'"
-                    dark
-                  >
-                    {{ item.is_active ? "Active" : "Inactive" }}
-                  </v-chip>
-                </div>
+              <template #[`item.is_warehouse_active`]="{ item }">
+                <y-chip :is-active="item.is_warehouse_active" />
               </template>
-              <template #[`item.useExamReport`]="{ item }">
-                <span>{{ item.useEximReport ? "Yes" : "No" }}</span>
-              </template>
-              <template #[`item.action`]="{ item }">
-                <v-btn
-                  prepend-icon="mdi-pencil"
-                  size="x-small"
-                  color="blue-darken-1"
-                  variant="tonal"
-                  class="mr-2"
-                  :to="`/master/warehouses/${item.id}/edit`"
-                >
-                  Edit
-                </v-btn>
+              <template #[`item.is_warehouse_exim_report`]="{ item }">
+                <y-chip
+                  :is-active="item.is_warehouse_exim_report"
+                  :text="['Yes', 'No']"
+                />
               </template>
             </v-data-table-server>
           </template>
@@ -147,33 +138,26 @@
 
 <script lang="ts" setup>
 import { useWarehouseStore } from '@/stores/master/warehouse.store'
+import type { DbClick } from '~/types/ui/dbclick.types'
 
 const warehouseStore = useWarehouseStore()
-const { warehouses, loading, filter, pagination } = storeToRefs(warehouseStore)
-const getWarehouses = () => warehouseStore.fetchWarehouses()
-
+const { warehouses, params, loading } = storeToRefs(warehouseStore)
 const headers = ref([
-  { title: 'Name', key: 'name' },
-  { title: 'Workplace', key: 'workplace' },
-  { title: 'Use Exam Report', key: 'useExamReport' },
-  { title: 'Status', key: 'is_active' },
-  { title: 'Action', key: 'action', sortable: false },
+  { title: 'Name', key: 'warehouse_name' },
+  { title: 'Workplace', key: 'work_place.workplace_name' },
+  { title: 'Use Exim Report', key: 'is_warehouse_exim_report' },
+  { title: 'Is Active', key: 'is_warehouse_active' },
+  // { title: 'Status', key: 'is_warehouse_active' },
+  // { title: 'Action', key: 'action', sortable: false },
 ])
 
-function search() {
-  pagination.value.page = 1
-  getWarehouses()
+const dbClick = (_e: MouseEvent, row: DbClick) => {
+  if (row.item?.warehouse_id) {
+    navigateTo(`/master/warehouses/${row.item.warehouse_id}/edit`)
+  }
 }
 
-function clear() {
-  filter.value.workplace = undefined
-  filter.value.status = undefined
-  filter.value.search = ''
-  pagination.value.page = 1
-  getWarehouses()
-}
-
-onMounted(() => {
-  getWarehouses()
+onMounted(async () => {
+  await warehouseStore.clear()
 })
 </script>

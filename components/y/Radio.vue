@@ -33,7 +33,7 @@ const props = defineProps({
     default: null,
   },
   modelValue: {
-    type: Boolean as PropType<boolean>,
+    type: [Boolean, null, undefined] as PropType<boolean | null | undefined>,
     default: false,
   },
 })
