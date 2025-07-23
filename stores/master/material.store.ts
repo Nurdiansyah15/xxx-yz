@@ -324,6 +324,7 @@ export const useMaterialStore = defineStore('material', () => {
   return {
     endpoint,
     materials,
+    material,
     payload,
     loading,
     params,

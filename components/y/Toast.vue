@@ -23,7 +23,7 @@
             <!-- <p>
               <v-icon size="16" color="grey-darken-2">mdi-information-outline</v-icon>
             </p> -->
-            <p class="text-sm text-zinc-700 mt-1">
+            <p class="text-sm text-zinc-700 mt-1 font-semibold">
               {{ title }}
             </p>
           </div>
@@ -45,7 +45,7 @@
           'bg-green-600 dark:bg-green-500': type === 'success',
           'bg-red-600 dark:bg-red-500': type === 'error',
           'bg-blue-600 dark:bg-blue-500': type === 'info',
-          'bg-yellow-600 dark:bg-yellow-500': type === 'warning',
+          'bg-yellow-700 dark:bg-yellow-600': type === 'warning',
         }"
       >
         <p

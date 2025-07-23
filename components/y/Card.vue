@@ -24,6 +24,7 @@
     </template>
     <v-card-text
       v-show="showContent"
+      class="!pb-1"
     >
       <slot name="content" />
     </v-card-text>

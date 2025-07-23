@@ -26,6 +26,11 @@ export function useValidationRules() {
   const isUrl = (v: string) =>
     /^(http|https):\/\/[^ "]+$/.test(v) || 'Invalid URL format'
 
+  const minNumber = (min: number, label = 'Field') => (v: unknown) => {
+    const num = Number(v)
+    return num >= min || `${label} must be at least ${min}`
+  }
+
   return {
     required,
     minLength,
@@ -36,5 +41,6 @@ export function useValidationRules() {
     isBoolean,
     isChecked,
     isUrl,
+    minNumber,
   }
 }

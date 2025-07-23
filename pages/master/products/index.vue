@@ -33,7 +33,7 @@
           title="Filter Search"
           class="mt-2"
           :default-show-content="true"
-          @show-content-change="handleFilterShowContentChange"
+          @show-content-change="showFilterCard = !showFilterCard"
         >
           <template #content>
             <y-row>
@@ -112,6 +112,8 @@
                     color="grey-lighten-2"
                     prepend-icon="mdi-magnify"
                     elevation="0"
+                    :loading="loading"
+                    @click="productStore.getAllProducts"
                   >
                     Search
                   </v-btn>
@@ -120,6 +122,8 @@
                     color="grey-darken-1"
                     prepend-icon="mdi-refresh"
                     elevation="0"
+                    :loading="loading"
+                    @click="productStore.clear"
                   >
                     Clear
                   </v-btn>
@@ -135,27 +139,68 @@
         class="mt-[-10px]"
       >
         <y-card
-          title="List Materials"
+          title="List Products"
           :show-eye-icon="false"
         >
           <template #content>
             <v-data-table-server
-              class="mb-3 rounded"
+              class="rounded mb-3"
               density="compact"
               :header-props="{
-                class: 'bg-blue-600 !whitespace-nowrap text-zinc-100',
+                class: '!bg-blue-600 !whitespace-nowrap text-zinc-100',
               }"
               :row-props="{
                 class: 'whitespace-nowrap',
               }"
               hover
-              :height="showFilterCard ? '44vh' : '59vh'"
+              :height="showFilterCard ? '55vh' : '38vh'"
               :headers="headers"
               :items-per-page-options="[10, 20, 50, 100]"
-              :items="[]"
-              :items-length="100"
-              item-value="name"
-            />
+              :items="products.data"
+              :items-length="products.meta.total"
+              item-value="product_id"
+              fixed-header
+              :loading="loading"
+              @dblclick:row="dbClick"
+              @update:page="
+                (page) => {
+                  params.page = page
+                  productStore.getAllProducts()
+                }
+              "
+              @update:items-per-page="
+                (n) => {
+                  params.limit = n
+                  params.page = 1
+                  productStore.getAllProducts()
+                }
+              "
+            >
+              <template #[`item.is_product_active`]="{ item }">
+                <y-chip :is-active="item.is_product_active" />
+              </template>
+              <template #[`item.product_double`]="{ item }">
+                <y-chip
+                  :is-active="item.product_double"
+                  :text="['Yes', 'No']"
+                />
+              </template>
+              <template #[`item.product_zipper`]="{ item }">
+                <y-chip
+                  :is-active="item.product_zipper"
+                  :text="['Yes', 'No']"
+                />
+              </template>
+              <template #[`item.product_seal_tape`]="{ item }">
+                <y-chip
+                  :is-active="item.product_seal_tape"
+                  :text="['Yes', 'No']"
+                />
+              </template>
+              <template #[`item.product_price`]="{ item }">
+                {{ formatNumber(item.product_price) }}
+              </template>
+            </v-data-table-server>
           </template>
         </y-card>
       </v-col>
@@ -164,31 +209,43 @@
 </template>
 
 <script lang="ts" setup>
+import { useProductStore } from '~/stores/master/product.store'
+import type { DbClick } from '~/types/ui/dbclick.types'
+
+const productStore = useProductStore()
+const { products, params, loading } = storeToRefs(productStore)
+
 const showFilterCard = ref(false)
 
 const headers = ref([
-  { title: 'Category', key: 'photo', sortable: false },
-  { title: 'Type', key: 'name', sortable: false },
-  { title: 'Group', key: 'username', sortable: false },
-  { title: 'Subgroup', key: 'email', sortable: false },
-  { title: 'HS Code', key: 'email', sortable: false },
-  { title: 'Product Code', key: 'role', sortable: false },
-  { title: 'Product name', key: 'email', sortable: false },
-  { title: 'Description', key: 'email', sortable: false },
-  { title: 'Unit', key: 'email', sortable: false },
-  { title: 'Currency', key: 'email', sortable: false },
-  { title: 'Basic Price', key: 'email', sortable: false },
-  { title: 'Basic Type', key: 'email', sortable: false },
-  { title: 'Plastic Type Price', key: 'email', sortable: false },
-  { title: 'Tape', key: 'email', sortable: false },
-  { title: 'Tape Price', key: 'email', sortable: false },
-  { title: 'Sheet 1/Double', key: 'email', sortable: false },
-  { title: 'Zipper', key: 'email', sortable: false },
-  { title: 'Is Active', key: 'is_active', sortable: false },
+  { title: 'Category', key: 'product_category.common_code_name', sortable: false },
+  { title: 'Type', key: 'product_type.common_code_name', sortable: false },
+  { title: 'Group', key: 'product_group.common_code_name', sortable: false },
+  { title: 'Subgroup', key: 'product_sub_group.common_code_name', sortable: false },
+  { title: 'HS Code', key: 'product_hs_code.common_code_name', sortable: false },
+  { title: 'Product Code', key: 'product_code', sortable: false },
+  { title: 'Product name', key: 'product_name', sortable: false },
+  { title: 'Description', key: 'product_description', sortable: false },
+  { title: 'Unit', key: 'product_unit.common_code_name', sortable: false },
+  { title: 'Currency', key: 'product_currency.common_code_name', sortable: false },
+  { title: 'Basic Price', key: 'product_price', sortable: false, align: 'end' },
+  { title: 'Basic Type', key: 'product_basic_type', sortable: false },
+  { title: 'Plastic Type', key: 'product_plastic_type.common_code_name', sortable: false },
+  { title: 'Plastic Type Price', key: 'product_plastic_type_price', sortable: false },
+  { title: 'Tape Price', key: 'product_tape_price', sortable: false },
+  { title: 'Tape', key: 'product_seal_tape', sortable: false },
+  { title: 'Sheet 1/Double', key: 'product_double', sortable: false },
+  { title: 'Zipper', key: 'product_zipper', sortable: false },
+  { title: 'Is Active', key: 'is_product_active', sortable: false },
 ])
 
-const handleFilterShowContentChange = (value: boolean) => {
-  console.log('handleFilterShowContentChange', value)
-  showFilterCard.value = value
+const dbClick = (_e: MouseEvent, row: DbClick) => {
+  if (row.item?.product_id) {
+    // if (user.can(PERMISSIONS.COLOR.UPDATE)) {
+    navigateTo(`/master/products/${row.item.product_id}/edit`)
+    // }
+  }
 }
+
+onMounted(async () => await productStore.clear())
 </script>

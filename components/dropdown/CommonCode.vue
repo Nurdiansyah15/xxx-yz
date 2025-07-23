@@ -160,3 +160,9 @@ const compLabel = computed(() => {
   return props.label
 })
 </script>
+
+<style>
+.v-input__details, .v-messages, .v-messages__message {
+  @apply !p-0  !my-[-4px];
+}
+</style>
