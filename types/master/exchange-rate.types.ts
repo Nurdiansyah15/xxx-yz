@@ -1,4 +1,4 @@
-import type { CommonCode, RawCommonCode } from "./common-code.types"
+import type { CommonCode, RawCommonCode } from './common-code.types'
 
 export interface RawExchangeRate {
   exchange_rate_id: number
@@ -8,22 +8,22 @@ export interface RawExchangeRate {
   currency_id: number
   is_active: boolean
 //   created_at
-// : 
+// :
 // "2025-07-22T13:35:18+07:00"
 // currency_id
-// : 
+// :
 // 8
 // exchange_rate_date
-// : 
+// :
 // "2025-07-22T00:00:00+07:00"
 // exchange_rate_exch
-// : 
+// :
 // 10
 // exchange_rate_id
-// : 
+// :
 // 1
 // updated_at
-// : 
+// :
 // "2025-07-22T13:35:18+07:00"
 }
 export interface ExchangeRate {
@@ -49,4 +49,3 @@ export interface ExchangeRatePayload {
   currency: string
   isActive: boolean
 }
-

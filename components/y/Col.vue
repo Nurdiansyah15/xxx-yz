@@ -24,6 +24,6 @@ const mergeClass = computed(() => {
     return props.class
   }
 
-  return 'pb-3 pr-3'
+  return 'pb-3 px-1'
 })
 </script>

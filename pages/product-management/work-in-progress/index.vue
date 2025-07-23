@@ -103,7 +103,6 @@
               </v-chip>
             </div>
           </template>
-
         </v-data-table-server>
       </template>
     </y-card>
@@ -111,7 +110,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from "vue";
+import {ref} from "vue";
 
 const headers = ref<any>([
   {title: "#", key: "no", align: "center"},
@@ -130,11 +129,10 @@ const headers = ref<any>([
   {title: "Action", key: "action", sortable: false, align: "center"},
 ]);
 
-const onDelete = (id: number) => {
-};
+const onDelete = (id: number) => {};
 const goToDetail = (item: any) => {
-  navigateTo(`/product-management/work-in-progress/${item.id}`)
-}
+  navigateTo(`/product-management/work-in-progress/${item.id}`);
+};
 const items = ref([
   {
     id: 1,

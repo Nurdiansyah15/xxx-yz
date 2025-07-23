@@ -11,7 +11,7 @@ import { FormWorkSheet } from '../../../.nuxt/components';
           color: 'success',
           click: onSave,
           roles: ['super_admin'],
-          permission: {module: 'master', action: 'create'},
+          permission: { module: 'master', action: 'create' },
         },
         //export
         {
@@ -25,15 +25,18 @@ import { FormWorkSheet } from '../../../.nuxt/components';
           icon: 'mdi-file-export',
           color: 'secondary',
           to: '/product-management/worksheet',
-        }
-       
-      ]" />
+        },
+
+      ]"
+    />
     <form-work-sheet />
   </main>
 </template>
+
 <script setup lang="ts">
 const onSave = () => {
-  console.log("save");
-};
+  console.log('save')
+}
 </script>
+
 <style></style>

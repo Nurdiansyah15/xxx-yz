@@ -6,7 +6,6 @@
     :fixed-header="true"
   >
     <thead>
-      <!-- Baris pertama -->
       <tr>
         <template
           v-for="(th, index) in thead"
@@ -28,8 +27,6 @@
           </th>
         </template>
       </tr>
-
-      <!-- Baris kedua (jika ada children) -->
       <tr>
         <template
           v-for="(th, index) in thead"

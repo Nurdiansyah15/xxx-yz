@@ -9,7 +9,7 @@ export const useMaterialStore = defineStore('material', () => {
   const defaultParams = {
     category_id: null,
     color_id: null,
-  convert_unit_id: null,
+    convert_unit_id: null,
     currency_id: null,
     group_id: null,
     hs_code_id: null,
@@ -324,6 +324,7 @@ export const useMaterialStore = defineStore('material', () => {
   return {
     endpoint,
     materials,
+    material,
     payload,
     loading,
     params,

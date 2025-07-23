@@ -180,7 +180,7 @@
         >
           <template #content>
             <v-data-table-server
-              class="rounded"
+              class="rounded mb-3"
               density="compact"
               :header-props="{
                 class: '!bg-blue-600 !whitespace-nowrap text-zinc-100',
@@ -191,7 +191,7 @@
               fixed-header
               hover
               :loading="loading"
-              :height="showFilterCard ? '37vh' : '54vh'"
+              :height="showFilterCard ? '38vh' : '55vh'"
               :headers="headers"
               :items-per-page-options="[10, 20, 50, 100]"
               :items="materials.data"
