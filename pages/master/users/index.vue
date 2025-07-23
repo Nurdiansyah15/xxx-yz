@@ -83,7 +83,6 @@
         >
           <template #content>
             <v-data-table-server
-              class="mb-2 border border-zinc-300"
               density="comfortable"
               sticky
               :header-props="{

@@ -123,7 +123,15 @@
             title="Production Management"
             icon="mdi-cog-outline"
           />
-
+          
+  <sidebar-menu
+            to="/packing"
+            icon="mdi-truck-delivery-outline"
+            title="Packing"
+            :active="route.path.includes('/packing')"
+            :exact="false"
+            :active-class="activeClass"
+          />
           <sidebar-divider />
         </v-list>
       </v-navigation-drawer>
