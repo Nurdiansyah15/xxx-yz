@@ -107,6 +107,24 @@
             title="Purchase"
             icon="mdi-calculator"
           />
+          <sidebar-group
+            group="inventories"
+            :hover="hover"
+            :active="'/inventories'"
+            :submenus="inventoriesSubMenus"
+            title="Inventories"
+            icon="mdi-warehouse"
+          />
+          <sidebar-group
+            group="product-management"
+            :hover="hover"
+            :active="'/product-management'"
+            :submenus="productionManagementSubMenus"
+            title="Production Management"
+            icon="mdi-cog-outline"
+          />
+
+          <sidebar-divider />
         </v-list>
       </v-navigation-drawer>
       <!-- 🔵 SCROLLABLE CONTENT AREA -->
@@ -141,6 +159,41 @@ const purchaseSubMenus = ref([
     icon: 'mdi-math-compass',
     title: 'Minimum Stocks',
     active: '/purchases/minimum-stocks',
+  },
+])
+
+const inventoriesSubMenus = ref([
+  {
+    to: '/inventories/material-requests',
+    icon: 'mdi-cube',
+    title: 'Material Request',
+    active: '/inventories/material-requests',
+  },
+  {
+    to: '/inventories/ins',
+    icon: 'mdi-package-variant',
+    title: 'Inventory In',
+    active: '/inventories/ins',
+  },
+  {
+    to: '/inventories/outs',
+    icon: 'mdi-package-variant',
+    title: 'Inventory Out',
+    active: '/inventories/outs',
+  },
+])
+const productionManagementSubMenus = ref([
+  {
+    to: '/product-management/worksheet',
+    icon: 'mdi-shape-outline',
+    title: 'Worksheet',
+    active: '/product-management/worksheet',
+  },
+  {
+    to: '/product-management/work-in-progress',
+    icon: 'mdi-progress-check',
+    title: 'Work In Progress',
+    active: '/product-management/work-in-progress',
   },
 ])
 
@@ -270,10 +323,6 @@ const setNavbarTitleAndSubtitle = computed(() => {
   }
 })
 </script>
-
-<style scoped>
-
-</style>
 
 <style scoped>
 .custom-scroll::-webkit-scrollbar {

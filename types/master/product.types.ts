@@ -60,90 +60,90 @@ export type ProductBOMs = {
 }
 
 export type ProductBOM = {
-    bom_id: number
+  bom_id: number
+  item_id: number
+  bom_item: {
     item_id: number
-    bom_item: {
-      item_id: number
-      category_id: number
-      type_id: number
-      group_id: number
-      sub_group_id: number
-      hs_code_id: number
-      item_code: string
-      item_name: string
-      item_description: string
-      color_id: number
-      maker_id: number
-      purchase_unit_id: number
-      inventory_unit_id: number
-      convert_unit_id: number
-      item_convert_qty: number
-      currency_id: number
-      item_price_buy: number
-      item_price_sales: number
-      is_item_active: boolean
-      item_minimum: number
-      created_at: string
-      updated_at: string
-    }
-    product_id: number
-    bom_product: {
-      product_id: number
-      category_id: number
-      type_id: number
-      group_id: number
-      sub_group_id: number
-      hs_code_id: number
-      product_code: string
-      product_name: string
-      product_description: string
-      unit_id: number
-      currency_id: number
-      product_price: number
-      plastic_type_id: number
-      product_seal_tape: boolean
-      product_zipper: boolean
-      product_double: boolean
-      product_print: string | null
-      is_product_active: boolean
-      created_at: string
-      updated_at: string
-    }
-    bom_percent: number
-    unit_id: number
-    bom_unit: {
-      common_code_id: number
-      common_category_id: number
-      parent_id: string | null
-      common_code_name: string
-      common_code_sort: string | null
-      common_code_desc: string
-      common_code_string_value_1: string
-      common_code_string_value_2: string
-      common_code_string_value_3: string
-      common_code_number_value_1: string | null
-      common_code_number_value_2: string | null
-      common_code_number_value_3: string | null
-      is_common_code_active: boolean
-    }
-    unit_convert_id: number
-    bom_convert_unit: {
-      common_code_id: number
-      common_category_id: number
-      parent_id: string | null
-      common_code_name: string
-      common_code_sort: string | null
-      common_code_desc: string
-      common_code_string_value_1: string
-      common_code_string_value_2: string
-      common_code_string_value_3: string
-      common_code_number_value_1: string | null
-      common_code_number_value_2: string | null
-      common_code_number_value_3: string | null
-      is_common_code_active: boolean
-    }
+    category_id: number
+    type_id: number
+    group_id: number
+    sub_group_id: number
+    hs_code_id: number
+    item_code: string
+    item_name: string
+    item_description: string
+    color_id: number
+    maker_id: number
+    purchase_unit_id: number
+    inventory_unit_id: number
+    convert_unit_id: number
+    item_convert_qty: number
+    currency_id: number
+    item_price_buy: number
+    item_price_sales: number
+    is_item_active: boolean
+    item_minimum: number
     created_at: string
     updated_at: string
+  }
+  product_id: number
+  bom_product: {
+    product_id: number
+    category_id: number
+    type_id: number
+    group_id: number
+    sub_group_id: number
+    hs_code_id: number
+    product_code: string
+    product_name: string
+    product_description: string
+    unit_id: number
+    currency_id: number
+    product_price: number
+    plastic_type_id: number
+    product_seal_tape: boolean
+    product_zipper: boolean
+    product_double: boolean
+    product_print: string | null
+    is_product_active: boolean
+    created_at: string
+    updated_at: string
+  }
+  bom_percent: number
+  unit_id: number
+  bom_unit: {
+    common_code_id: number
+    common_category_id: number
+    parent_id: string | null
+    common_code_name: string
+    common_code_sort: string | null
+    common_code_desc: string
+    common_code_string_value_1: string
+    common_code_string_value_2: string
+    common_code_string_value_3: string
+    common_code_number_value_1: string | null
+    common_code_number_value_2: string | null
+    common_code_number_value_3: string | null
+    is_common_code_active: boolean
+  }
+  unit_convert_id: number
+  bom_convert_unit: {
+    common_code_id: number
+    common_category_id: number
+    parent_id: string | null
+    common_code_name: string
+    common_code_sort: string | null
+    common_code_desc: string
+    common_code_string_value_1: string
+    common_code_string_value_2: string
+    common_code_string_value_3: string
+    common_code_number_value_1: string | null
+    common_code_number_value_2: string | null
+    common_code_number_value_3: string | null
+    is_common_code_active: boolean
+  }
+  created_at: string
+  updated_at: string
 }
 
 export type Product = {

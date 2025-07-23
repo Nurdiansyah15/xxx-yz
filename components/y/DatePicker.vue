@@ -6,7 +6,8 @@
     :label="compLabel"
     variant="outlined"
     :rules="rules"
-    hide-details
+    hide-details="auto"
+    append-inner-icon="mdi-calendar-outline"
   />
 </template>
 
@@ -17,8 +18,8 @@ const props = defineProps({
     default: null,
   },
   rules: {
-    type: Array as PropType<Array<string>>,
-    default: undefined,
+    type: Array as PropType<any[]>,
+    default: () => [],
   },
   required: {
     type: Boolean as PropType<boolean>,

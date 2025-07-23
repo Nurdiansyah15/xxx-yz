@@ -1,7 +1,5 @@
-import type { ApiResponse, ExchangeRate, ExchangeRateFilter, ExchangeRatePayload, ExchangeRateQueryParams, Pagination } from '@/types'
-import {
-  dummyExchangeRates,
-} from '@/types'
+import type { ApiResponse, ExchangeRate, ExchangeRateFilter, ExchangeRatePayload, Pagination, RawExchangeRate } from '@/types'
+import { exchangeRateMapper, toRawPayloadRate } from '~/utils/mappers/exchange-rate-mappers'
 
 export const useExchangeRateStore = defineStore('exchange-rate', () => {
   const api = useApi()
@@ -12,9 +10,8 @@ export const useExchangeRateStore = defineStore('exchange-rate', () => {
 
   const filter = reactive<ExchangeRateFilter>({
     search: '',
-    status: undefined,
   })
-  const endpoint = '/api/v1/master/exchange-rates'
+  const endpoint = 'api/v1/master/exchange-rates'
 
   const pagination = reactive<Pagination>({
     page: 1,
@@ -28,22 +25,22 @@ export const useExchangeRateStore = defineStore('exchange-rate', () => {
   const fetchExchangeRates = async () => {
     loading.value = true
     try {
-      const params: ExchangeRateQueryParams = {
+      const params: Record<string, any> = {
         ...cleanFilter(filter),
         page: pagination.page,
         perPage: pagination.perPage,
       }
 
-      const res = await api.get<ApiResponse<ExchangeRate[]>>(
+      const res = await api.get<ApiResponse<RawExchangeRate[]>>(
         endpoint,
         params,
       )
 
-      exchangeRates.value = res.data
+      exchangeRates.value = res.data.map(exchangeRateMapper)
       Object.assign(pagination, res.meta)
     }
     catch (err) {
-      exchangeRates.value = dummyExchangeRates
+      // exchangeRates.value = dummyExchangeRates
       toast.error('Gagal', 'Gagal memuat data exchange rate')
       console.error(err)
     }
@@ -54,7 +51,7 @@ export const useExchangeRateStore = defineStore('exchange-rate', () => {
 
   const createExchangeRate = async (payload: ExchangeRatePayload) => {
     try {
-      await api.post(endpoint, { data: payload })
+      await api.post(endpoint, { data: toRawPayloadRate(payload) })
       toast.success('Berhasil', 'Exchange rate berhasil ditambahkan')
       await fetchExchangeRates()
     }
@@ -66,7 +63,8 @@ export const useExchangeRateStore = defineStore('exchange-rate', () => {
 
   const fetchExchangeRateById = async (id: number): Promise<ExchangeRate> => {
     try {
-      return await api.get(`${endpoint}/${id}`)
+      const result = await api.get<ApiResponse<RawExchangeRate>>(`${endpoint}/${id}`)
+      return exchangeRateMapper(result.data)
     }
     catch (err) {
       console.error('Gagal mengambil detail exchange rate:', err)
@@ -79,7 +77,7 @@ export const useExchangeRateStore = defineStore('exchange-rate', () => {
     payload: ExchangeRatePayload,
   ) => {
     try {
-      await api.put(`/exchange-rates/${id}`, { data: payload })
+      await api.put(`${endpoint}/${id}`, { data: toRawPayloadRate(payload) })
       toast.success('Berhasil', 'Exchange rate berhasil diperbarui')
       await fetchExchangeRates()
     }
@@ -88,22 +86,10 @@ export const useExchangeRateStore = defineStore('exchange-rate', () => {
       throw err
     }
   }
-  const getExchangeRateById = async (id: number): Promise<ExchangeRate> => {
-    try {
-      const res = await api.get<ApiResponse<ExchangeRate>>(
-        `/exchange-rates/${id}`,
-      )
-      return res.data
-    }
-    catch (err) {
-      console.error('Gagal mengambil detail exchange rate:', err)
-      throw err
-    }
-  }
 
   const deleteExchangeRate = async (id: number) => {
     try {
-      await api.del(`/exchange-rates/${id}`)
+      await api.del(`/${endpoint}/${id}`)
       toast.success('Berhasil', 'Exchange rate berhasil dihapus')
       await fetchExchangeRates()
     }
@@ -123,6 +109,5 @@ export const useExchangeRateStore = defineStore('exchange-rate', () => {
     fetchExchangeRateById,
     updateExchangeRate,
     deleteExchangeRate,
-    getExchangeRateById,
   }
 })

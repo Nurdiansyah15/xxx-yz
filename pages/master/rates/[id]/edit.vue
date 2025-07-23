@@ -18,42 +18,40 @@
           label: 'Cancel',
           icon: 'mdi-arrow-left',
           color: 'grey',
+          click: onCancel,
           to: '/master/rates',
         },
       ]"
     />
-
     <form-master-exchange-rate
       ref="formRef"
-      :model-value="formData"
+      :model-value="exchangeRate"
     />
   </main>
 </template>
 
 <script lang="ts" setup>
 import { useExchangeRateStore } from '@/stores/master/exchange-rate.store'
-import type { ExchangeRatePayload } from '@/types' // ganti sesuai path
+import type { ExchangeRate } from '@/types/master/exchange-rate.types' // ganti sesuai path
 
 const route = useRoute()
 const exchangeRateStore = useExchangeRateStore()
 const formRef = ref()
-const formData = ref<Partial<ExchangeRatePayload>>({})
+const exchangeRate = ref<Partial<ExchangeRate>>({})
 const id = Number(route.params.id)
 
 onMounted(async () => {
-  const data = await exchangeRateStore.getExchangeRateById(id)
-  formData.value = {
-    ...data,
-    date: data.date instanceof Date ? data.date.toISOString().slice(0, 10) : data.date,
-  }
+  const data = await exchangeRateStore.fetchExchangeRateById(id)
+  exchangeRate.value = data
 })
 
 const onUpdate = async () => {
   const payload = formRef.value.getFormData()
   await exchangeRateStore.updateExchangeRate(id, payload)
+  navigateTo('/master/rates')
 }
 
 const onCancel = () => {
-  console.log('cancel')
+  navigateTo('/master/rates')
 }
 </script>
