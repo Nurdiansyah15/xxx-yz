@@ -31,6 +31,7 @@
             :to="action.to"
             :color="action.color || 'primary'"
             :loading="action.loading"
+            :disabled="action.disabled || action.loading"
             @click="action.click"
           >
             <template
@@ -57,6 +58,7 @@ interface PageAction {
   to?: string
   click?: () => void
   loading?: boolean
+  disabled?: boolean
   roles?: string[]
   permission?: {
     module: string

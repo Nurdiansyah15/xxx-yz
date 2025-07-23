@@ -11,6 +11,7 @@
     :hide-details="hideDetails"
     :size="size"
     :clearable="clearable"
+    :placeholder="compPlaceholder"
     @click:clear="setValue(null)"
   />
 </template>
@@ -36,7 +37,7 @@ const props = defineProps({
     default: true,
   },
   hideDetails: {
-    type: Boolean as PropType<boolean>,
+    type: [Boolean, String, undefined] as PropType<boolean | 'auto' | undefined>,
     default: true,
   },
   required: {
@@ -85,12 +86,28 @@ watch(numberValue, (val) => {
 })
 
 const compLabel = computed(() => {
-  if (!props.label && !props.placeholder) return ''
+  if (!props.label && !props.placeholder) return undefined
 
   if (props.required || (props.rules?.length || 0) > 0) {
-    return `*${props.label}`
+    return props.label ? `*${props.label}` : undefined
   }
 
   return props.label
 })
+
+const compPlaceholder = computed(() => {
+  if (!props.placeholder && !props.placeholder) return undefined
+
+  if (props.required || (props.rules?.length || 0) > 0) {
+    return props.placeholder ? `*${props.placeholder}` : undefined
+  }
+
+  return props.placeholder
+})
 </script>
+
+<style>
+.v-input__details, .v-messages, .v-messages__message {
+  @apply !p-0  !my-[-4px];
+}
+</style>

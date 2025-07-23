@@ -31,8 +31,8 @@
 </template>
 
 <script lang="ts" setup>
-import { useExchangeRateStore } from '@/stores/master/exchange-rate.store';
-import type { ExchangeRate } from '@/types/master/exchange-rate.types'; // ganti sesuai path
+import { useExchangeRateStore } from '@/stores/master/exchange-rate.store'
+import type { ExchangeRate } from '@/types/master/exchange-rate.types' // ganti sesuai path
 
 const route = useRoute()
 const exchangeRateStore = useExchangeRateStore()

@@ -86,7 +86,6 @@ export const useExchangeRateStore = defineStore('exchange-rate', () => {
       throw err
     }
   }
- 
 
   const deleteExchangeRate = async (id: number) => {
     try {

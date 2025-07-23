@@ -43,11 +43,11 @@
 <script lang="ts" setup>
 import type { CommonCode } from '~/types/master/common-code.types'
 import type { ExchangeRate } from '~/types/master/exchange-rate.types'
+
 const { required, numeric } = useValidationRules()
 const rateRules = [required('Rate'), numeric('Rate')]
 const dateRules = [required('Date')]
 const currencyRules = [required('Currency')]
-
 
 const form = ref()
 const isActive = ref(true)
@@ -58,7 +58,7 @@ const rate = ref(0)
 const props = defineProps({
   modelValue: {
     type: Object as PropType<Partial<ExchangeRate>>,
-    default:  () => ({}),
+    default: () => ({}),
   },
 })
 
@@ -66,7 +66,7 @@ watch(
   () => props.modelValue,
   (value) => {
     if (value) {
-      isActive.value = value.isActive?? true
+      isActive.value = value.isActive ?? true
       date.value = value.date ?? ''
       currency.value = value.currency ?? null
       rate.value = value.rate ?? 0
@@ -83,7 +83,6 @@ const getFormData = () => {
   }
 }
 const resetForm = () => {
- 
   form.value?.reset()
 }
 const validate = async () => {
@@ -95,7 +94,4 @@ defineExpose({
   resetForm,
   validate,
 })
-
-
-
 </script>

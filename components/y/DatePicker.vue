@@ -7,7 +7,8 @@
     variant="outlined"
     :rules="rules"
     hide-details="auto"
-    append-inner-icon="mdi-calendar-outline" />
+    append-inner-icon="mdi-calendar-outline"
+  />
 </template>
 
 <script setup lang="ts">
@@ -24,13 +25,13 @@ const props = defineProps({
     type: Boolean as PropType<boolean>,
     default: false,
   },
-});
+})
 
 const compLabel = computed(() => {
   if (props.required || (props.rules?.length || 0) > 0) {
-    return `*${props.label}`;
+    return `*${props.label}`
   }
 
-  return props.label;
-});
+  return props.label
+})
 </script>

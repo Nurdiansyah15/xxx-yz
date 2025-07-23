@@ -13,6 +13,7 @@
           click: onSave,
           roles: ['super_admin'],
           permission: { module: 'master', action: 'create' },
+          disabled: !formValid && payloadBOM.length == 0 && !payloadProduct.unit_convert_id,
         },
         {
           label: 'Cancel',
@@ -23,12 +24,64 @@
       ]"
     />
 
-    <form-master-product />
+    <v-form
+      ref="form"
+      v-model="formValid"
+      fast-fail
+      @submit.prevent="onSave"
+    >
+      <form-master-product />
+    </v-form>
   </main>
 </template>
 
 <script lang="ts" setup>
-const onSave = () => {
-  console.log('save')
+import { useProductStore } from '~/stores/master/product.store'
+
+const toast = useToast()
+const formValid = ref(false)
+const form = ref(null)
+const productStore = useProductStore()
+const { payloadBOM, productId, payloadProduct } = storeToRefs(productStore)
+const onSave = async () => {
+  if (payloadBOM.value.length === 0) {
+    toast.warning('Warning', 'Detail Information is required')
+
+    return
+  }
+
+  if (!payloadProduct.value.unit_convert_id) {
+    toast.warning('Warning', 'Unit Conversion is required')
+
+    return
+  }
+
+  await productStore.saveProduct()
 }
+
+onMounted(() => {
+  payloadProduct.value.category_id = null
+  payloadProduct.value.currency_id = null
+  payloadProduct.value.group_id = null
+  payloadProduct.value.hs_code_id = null
+  payloadProduct.value.plastic_type_id = null
+  payloadProduct.value.product_code = null
+  payloadProduct.value.product_description = null
+  payloadProduct.value.product_name = null
+  payloadProduct.value.sub_group_id = null
+  payloadProduct.value.type_id = null
+  payloadProduct.value.unit_id = null
+  payloadProduct.value.unit_convert_id = null
+  payloadProduct.value.product_plastic_type_price = 0
+  payloadProduct.value.product_price = 0
+  payloadProduct.value.product_tape_price = 0
+  payloadProduct.value.product_double = true
+  payloadProduct.value.is_product_active = true
+  payloadProduct.value.product_seal_tape = true
+  payloadProduct.value.product_zipper = true
+
+  payloadBOM.value = []
+  productId.value = 0
+  form.value?.resetValidation()
+})
 </script>
