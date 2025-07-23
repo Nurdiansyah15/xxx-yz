@@ -10,33 +10,39 @@
             <y-row>
               <y-col cols="3">
                 <y-input
-                  v-model="name"
+                  v-model="payload.warehouse_name"
                   label="Name"
                   :required="true"
+                  :rules="[required('Name')]"
                 />
               </y-col>
 
               <y-col cols="3">
-                <y-autocomplete
-                  v-model="workplace"
+                <dropdown-common-code
+                  v-model="payload.work_place_id"
                   label="Work Place"
                   :required="true"
-                  :items="['KBN', 'Curug']"
+                  category-code="WORKPLACE"
+                  :rules="[required('Work Place')]"
+                  :return-object="false"
                 />
               </y-col>
-              <y-col cols="2">
-                <y-radio
-                  v-model="exim"
+              <y-col cols="4">
+                <div class="flex justify-start gap-4">
+                  <y-radio
+                    v-model="payload.is_warehouse_exim_report"
+                    :required="true"
+                    label="Exim Report"
+                    class="ml-1"
+                    :rules="[required('Exim Report')]"
+                  />
 
-                  :required="true"
-                  label="Exim Report"
-                />
-              </y-col>
-              <y-col cols="2">
-                <y-radio
-                  v-model="isActive"
-                  :required="true"
-                />
+                  <y-radio
+                    v-model="payload.is_warehouse_active"
+                    :required="true"
+                    :rules="[required('Active')]"
+                  />
+                </div>
               </y-col>
             </y-row>
           </template>
@@ -47,41 +53,9 @@
 </template>
 
 <script lang="ts" setup>
-import type { WarehousePayload } from '@/types/master/warehouse.types'
+import { useWarehouseStore } from '~/stores/master/warehouse.store'
 
-const props = defineProps({
-  modelValue: {
-    type: Object as PropType<Partial<WarehousePayload>>,
-    default: () => ({}),
-  },
-})
-
-// Field form
-const name = ref('')
-const workplace = ref('')
-const isActive = ref(true)
-const exim = ref(false)
-
-// Prefill saat edit
-watch(
-  () => props.modelValue,
-  (val) => {
-    if (!val) return
-    name.value = val.name || ''
-    workplace.value = val.workplace || ''
-    isActive.value = val.is_active ?? true
-    exim.value = val.useEximReport ?? false
-  },
-  { immediate: true },
-)
-
-// Submit ke parent
-const getFormData = (): WarehousePayload => ({
-  name: name.value,
-  workplace: workplace.value,
-  is_active: isActive.value,
-  useEximReport: exim.value,
-})
-
-defineExpose({ getFormData })
+const { required } = useValidationRules()
+const warehouseStore = useWarehouseStore()
+const { payload } = storeToRefs(warehouseStore)
 </script>

@@ -1,50 +1,32 @@
 <template>
   <main>
     <master-tab />
-    <page-header
-      title="Edit Warehouse"
-      subtitle="Edit warehouse information data"
-      :actions="[
-        {
-          label: 'Save',
-          icon: 'mdi-content-save',
-          color: 'success',
-          click: onUpdate,
-          roles: ['super_admin'],
-          permission: { module: 'master', action: 'update' },
-        },
-        {
-          label: 'Cancel',
-          icon: 'mdi-arrow-left',
-          color: 'grey',
-          to: '/master/warehouses',
-        },
-      ]"
+
+    <y-breadcrumb
+      title="Edit warehouse"
+      subtitle="Fill all warehouse information data"
+      back-url="/master/warehouses"
+      @on-save="onSave"
     />
-    <form-master-warehouse
-      ref="formRef"
-      :model-value="formData"
-    />
+
+    <v-form v-model="formValid">
+      <form-master-warehouse />
+    </v-form>
   </main>
 </template>
 
 <script lang="ts" setup>
-import { useWarehouseStore } from '@/stores/master/warehouse.store'
-import type { WarehousePayload } from '@/types/master/warehouse.types'
+import { useWarehouseStore } from '~/stores/master/warehouse.store'
 
-const formRef = ref()
 const route = useRoute()
-const id = Number(route.params.id)
-const formData = ref<Partial<WarehousePayload>>({})
+const id = Number(route.params?.id || 0)
 const warehouseStore = useWarehouseStore()
+const formValid = ref(false)
+const onSave = async () => {
+  await warehouseStore.save()
+}
 
 onMounted(async () => {
-  const data = await warehouseStore.fetchWarehouseById(id)
-  formData.value = data
+  await warehouseStore.getById(id)
 })
-
-const onUpdate = async () => {
-  const payload = formRef.value.getFormData()
-  await warehouseStore.updateWarehouse(id, payload)
-}
 </script>

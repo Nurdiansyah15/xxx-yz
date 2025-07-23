@@ -8,7 +8,9 @@
       @on-save="onSave"
     />
 
-    <form-master-warehouse ref="formRef" />
+    <v-form v-model="formValid">
+      <form-master-warehouse />
+    </v-form>
   </main>
 </template>
 
@@ -16,13 +18,18 @@
 import { useWarehouseStore } from '~/stores/master/warehouse.store'
 
 const warehouseStore = useWarehouseStore()
-const formRef = ref()
-
+const formValid = ref(false)
+const { payload } = storeToRefs(warehouseStore)
 const onSave = async () => {
-  const payload = formRef.value.getFormData()
-  // console.log('submit payload', payload)
-  await warehouseStore.createWarehouse(payload)
-  // toast.success('Berhasil', 'Data berhasil disimpan.')
-  navigateTo('/master/warehouses')
+  await warehouseStore.save()
 }
+
+onMounted(() => {
+  payload.value = {
+    warehouse_name: null,
+    work_place_id: null,
+    is_warehouse_active: true,
+    is_warehouse_exim_report: true,
+  }
+})
 </script>
