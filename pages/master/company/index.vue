@@ -153,7 +153,7 @@
               <div
                 class="py-2 px-4 w-auto text-zinc-700 dark:text-zinc-200"
                 :class="{
-                  'bg-blue-700 hover:bg-blue-600 dark:bg-blue-600 dark:hover:bg-blue-700 dark:text-zinc-200 text-white rounded-l':
+                  'bg-primary hover:bg-blue-600 dark:bg-blue-600 dark:hover:bg-blue-700 dark:text-zinc-200 text-white rounded-l':
                     tabDetail === 'bank',
                   'hover:bg-gray-300 dark:hover:bg-gray-600':
                     tabDetail !== 'bank',
@@ -169,7 +169,7 @@
               <div
                 class="py-2 px-4 text-zinc-700 dark:text-zinc-200 w-auto"
                 :class="{
-                  'bg-blue-700 hover:bg-blue-600 dark:bg-blue-600 dark:hover:bg-blue-700 dark:text-zinc-200 text-white':
+                  'bg-primary hover:bg-blue-600 dark:bg-blue-600 dark:hover:bg-blue-700 dark:text-zinc-200 text-white':
                     tabDetail === 'branch',
                   'hover:bg-gray-300 dark:hover:bg-gray-600':
                     tabDetail !== 'branch',
@@ -185,7 +185,7 @@
               <div
                 class="py-2 px-4 text-zinc-700 dark:text-zinc-200 w-auto"
                 :class="{
-                  'bg-blue-700 hover:bg-blue-600 dark:bg-blue-600 dark:hover:bg-blue-700 dark:text-zinc-200 text-white rounded-r':
+                  'bg-primary hover:bg-blue-600 dark:bg-blue-600 dark:hover:bg-blue-700 dark:text-zinc-200 text-white rounded-r':
                     tabDetail === 'ceisa',
                   'hover:bg-gray-300 dark:hover:bg-gray-600':
                     tabDetail !== 'ceisa',
@@ -219,6 +219,7 @@
                   </v-btn>
                 </div>
                 <y-table
+
                   height="27vh"
                   class="mt-2"
                   :thead="['#', 'Bank Name', 'Bank Book Number', 'Bank Book Name', 'Currency', 'Swift Code', 'Action']"

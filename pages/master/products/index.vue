@@ -24,8 +24,7 @@
           color: 'primary',
           to: '/master/products/create',
         },
-      ]"
-    />
+      ]" />
 
     <v-row>
       <v-col cols="12">
@@ -33,69 +32,59 @@
           title="Filter Search"
           class="mt-2"
           :default-show-content="true"
-          @show-content-change="showFilterCard = !showFilterCard"
-        >
+          @show-content-change="showFilterCard = !showFilterCard">
           <template #content>
             <y-row>
               <y-col cols="2">
                 <dropdown-common-code
                   label="Category"
                   category-code="CATEGORY"
-                  hide-details
-                />
+                  hide-details />
               </y-col>
               <y-col cols="2">
                 <y-autocomplete
                   label="Type"
-                  :items="['admin', 'user', 'guest']"
-                />
+                  :items="['admin', 'user', 'guest']" />
               </y-col>
               <y-col cols="2">
                 <dropdown-common-code
                   label="Group"
                   category-code="GROUP"
-                  hide-details
-                />
+                  hide-details />
               </y-col>
               <y-col cols="2">
                 <dropdown-common-code
                   label="Subgroup"
                   category-code="SUBGROUP"
-                  hide-details
-                />
+                  hide-details />
               </y-col>
               <y-col cols="2">
                 <dropdown-common-code
                   label="HS Code"
                   category-code="HSCODE"
-                  hide-details
-                />
+                  hide-details />
               </y-col>
               <y-col cols="2">
                 <dropdown-common-code
                   label="Unit"
                   category-code="UNIT"
-                  hide-details
-                />
+                  hide-details />
               </y-col>
               <y-col cols="2">
                 <dropdown-common-code
                   label="Currency"
                   category-code="CURRENCY"
-                  hide-details
-                />
+                  hide-details />
               </y-col>
               <y-col cols="2">
                 <y-autocomplete
                   label="Plastic Type"
-                  :items="['admin', 'user', 'guest']"
-                />
+                  :items="['admin', 'user', 'guest']" />
               </y-col>
               <y-col cols="2">
                 <y-autocomplete
                   label="Status"
-                  :items="['admin', 'user', 'guest']"
-                />
+                  :items="['admin', 'user', 'guest']" />
               </y-col>
               <y-col cols="2">
                 <y-input label="Product Code" />
@@ -113,8 +102,7 @@
                     prepend-icon="mdi-magnify"
                     elevation="0"
                     :loading="loading"
-                    @click="productStore.getAllProducts"
-                  >
+                    @click="productStore.getAllProducts">
                     Search
                   </v-btn>
 
@@ -123,8 +111,7 @@
                     prepend-icon="mdi-refresh"
                     elevation="0"
                     :loading="loading"
-                    @click="productStore.clear"
-                  >
+                    @click="productStore.clear">
                     Clear
                   </v-btn>
                 </div>
@@ -134,25 +121,23 @@
         </y-card>
       </v-col>
 
-      <v-col
-        cols="12"
-        class="mt-[-10px]"
-      >
-        <y-card
-          title="List Products"
-          :show-eye-icon="false"
-        >
+      <v-col cols="12" class="mt-[-10px]">
+        <y-card title="List Products" :show-eye-icon="false">
           <template #content>
             <v-data-table-server
-              class="rounded mb-3"
-              density="compact"
+              class="rounded"
+              density="comfortable"
+              sticky
               :header-props="{
-                class: '!bg-blue-600 !whitespace-nowrap text-zinc-100',
+                class:
+                  'bg-primary text-white whitespace-nowrap border border-zinc-30',
               }"
               :row-props="{
-                class: 'whitespace-nowrap',
+                class: 'whitespace-nowrap border-b border-zinc-200',
               }"
-              hover
+              :cell-props="{
+                class: 'border-x border-zinc-200 px-2 py-2',
+              }"
               :height="showFilterCard ? '55vh' : '38vh'"
               :headers="headers"
               :items-per-page-options="[10, 20, 50, 100]"
@@ -164,40 +149,36 @@
               @dblclick:row="dbClick"
               @update:page="
                 (page) => {
-                  params.page = page
-                  productStore.getAllProducts()
+                  params.page = page;
+                  productStore.getAllProducts();
                 }
               "
               @update:items-per-page="
                 (n) => {
-                  params.limit = n
-                  params.page = 1
-                  productStore.getAllProducts()
+                  params.limit = n;
+                  params.page = 1;
+                  productStore.getAllProducts();
                 }
-              "
-            >
-              <template #[`item.is_product_active`]="{ item }">
+              ">
+              <template #[`item.is_product_active`]="{item}">
                 <y-chip :is-active="item.is_product_active" />
               </template>
-              <template #[`item.product_double`]="{ item }">
+              <template #[`item.product_double`]="{item}">
                 <y-chip
                   :is-active="item.product_double"
-                  :text="['Yes', 'No']"
-                />
+                  :text="['Yes', 'No']" />
               </template>
-              <template #[`item.product_zipper`]="{ item }">
+              <template #[`item.product_zipper`]="{item}">
                 <y-chip
                   :is-active="item.product_zipper"
-                  :text="['Yes', 'No']"
-                />
+                  :text="['Yes', 'No']" />
               </template>
-              <template #[`item.product_seal_tape`]="{ item }">
+              <template #[`item.product_seal_tape`]="{item}">
                 <y-chip
                   :is-active="item.product_seal_tape"
-                  :text="['Yes', 'No']"
-                />
+                  :text="['Yes', 'No']" />
               </template>
-              <template #[`item.product_price`]="{ item }">
+              <template #[`item.product_price`]="{item}">
                 {{ formatNumber(item.product_price) }}
               </template>
             </v-data-table-server>
@@ -209,43 +190,63 @@
 </template>
 
 <script lang="ts" setup>
-import { useProductStore } from '~/stores/master/product.store'
-import type { DbClick } from '~/types/ui/dbclick.types'
+import {useProductStore} from "~/stores/master/product.store";
+import type {DbClick} from "~/types/ui/dbclick.types";
 
-const productStore = useProductStore()
-const { products, params, loading } = storeToRefs(productStore)
+const productStore = useProductStore();
+const {products, params, loading} = storeToRefs(productStore);
 
-const showFilterCard = ref(false)
+const showFilterCard = ref(false);
 
 const headers = ref([
-  { title: 'Category', key: 'product_category.common_code_name', sortable: false },
-  { title: 'Type', key: 'product_type.common_code_name', sortable: false },
-  { title: 'Group', key: 'product_group.common_code_name', sortable: false },
-  { title: 'Subgroup', key: 'product_sub_group.common_code_name', sortable: false },
-  { title: 'HS Code', key: 'product_hs_code.common_code_name', sortable: false },
-  { title: 'Product Code', key: 'product_code', sortable: false },
-  { title: 'Product name', key: 'product_name', sortable: false },
-  { title: 'Description', key: 'product_description', sortable: false },
-  { title: 'Unit', key: 'product_unit.common_code_name', sortable: false },
-  { title: 'Currency', key: 'product_currency.common_code_name', sortable: false },
-  { title: 'Basic Price', key: 'product_price', sortable: false, align: 'end' },
-  { title: 'Basic Type', key: 'product_basic_type', sortable: false },
-  { title: 'Plastic Type', key: 'product_plastic_type.common_code_name', sortable: false },
-  { title: 'Plastic Type Price', key: 'product_plastic_type_price', sortable: false },
-  { title: 'Tape Price', key: 'product_tape_price', sortable: false },
-  { title: 'Tape', key: 'product_seal_tape', sortable: false },
-  { title: 'Sheet 1/Double', key: 'product_double', sortable: false },
-  { title: 'Zipper', key: 'product_zipper', sortable: false },
-  { title: 'Is Active', key: 'is_product_active', sortable: false },
-])
+  {
+    title: "Category",
+    key: "product_category.common_code_name",
+    sortable: false,
+  },
+  {title: "Type", key: "product_type.common_code_name", sortable: false},
+  {title: "Group", key: "product_group.common_code_name", sortable: false},
+  {
+    title: "Subgroup",
+    key: "product_sub_group.common_code_name",
+    sortable: false,
+  },
+  {title: "HS Code", key: "product_hs_code.common_code_name", sortable: false},
+  {title: "Product Code", key: "product_code", sortable: false},
+  {title: "Product name", key: "product_name", sortable: false},
+  {title: "Description", key: "product_description", sortable: false},
+  {title: "Unit", key: "product_unit.common_code_name", sortable: false},
+  {
+    title: "Currency",
+    key: "product_currency.common_code_name",
+    sortable: false,
+  },
+  {title: "Basic Price", key: "product_price", sortable: false, align: "end"},
+  {title: "Basic Type", key: "product_basic_type", sortable: false},
+  {
+    title: "Plastic Type",
+    key: "product_plastic_type.common_code_name",
+    sortable: false,
+  },
+  {
+    title: "Plastic Type Price",
+    key: "product_plastic_type_price",
+    sortable: false,
+  },
+  {title: "Tape Price", key: "product_tape_price", sortable: false},
+  {title: "Tape", key: "product_seal_tape", sortable: false},
+  {title: "Sheet 1/Double", key: "product_double", sortable: false},
+  {title: "Zipper", key: "product_zipper", sortable: false},
+  {title: "Is Active", key: "is_product_active", sortable: false},
+]);
 
 const dbClick = (_e: MouseEvent, row: DbClick) => {
   if (row.item?.product_id) {
     // if (user.can(PERMISSIONS.COLOR.UPDATE)) {
-    navigateTo(`/master/products/${row.item.product_id}/edit`)
+    navigateTo(`/master/products/${row.item.product_id}/edit`);
     // }
   }
-}
+};
 
-onMounted(async () => await productStore.clear())
+onMounted(async () => await productStore.clear());
 </script>
