@@ -4,7 +4,7 @@
     max-width="1000"
     persistent
     transition="dialog-top-transition"
-    class="backdrop-blur dark:backdrop-blur-lg dark:backdrop-brightness-50 dark:backdrop-grayscale-100"
+    class="backdrop-blur dark:backdrop-blur-sm dark:backdrop-brightness-50 dark:backdrop-grayscale-100"
     @keydown.esc="closeModal"
   >
     <v-card :prepend-icon="icon || 'mdi-table'">
