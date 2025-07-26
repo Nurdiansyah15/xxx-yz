@@ -39,15 +39,12 @@
               category-code="SUBGROUP"
               hide-details />
           </y-col>
-         
-          
-          
+
           <y-col cols="2">
             <y-input label="Search" />
           </y-col>
-        
         </y-row>
-          <v-data-table-server
+        <v-data-table-server
           class="rounded"
           density="comfortable"
           sticky
@@ -89,10 +86,11 @@
               hide-details />
           </template>
         </v-data-table-server>
-
+        <div class="flex justify-end mt-2">
+          <v-btn color="primary" @click="closeDialog">ADD</v-btn>
+          <v-btn class="ml-2" @click="closeDialog">CANCEL</v-btn>
+        </div>
       </v-container>
-      
-     
     </v-card>
   </v-dialog>
 </template>

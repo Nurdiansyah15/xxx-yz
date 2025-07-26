@@ -36,6 +36,7 @@ const tabs = ref<Tab[]>([
   { name: 'Warehouse', path: '/master/warehouses' },
   { name: 'Common', path: '/master/common' },
   { name: 'Material', path: '/master/materials' },
+  // { name: 'Bom Type', path: '/master/bom-types' },
   { name: 'Product', path: '/master/products' },
 ])
 </script>
