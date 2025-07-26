@@ -27,6 +27,16 @@
     </y-breadcrumb>
 
     <v-row>
+      <v-col
+        cols="12"
+        class="mt-2 mb-0"
+      >
+        <card-widget
+          :cols="5"
+          :data="summaryData"
+        />
+      </v-col>
+
       <v-col cols="12">
         <y-card
           title="Filter Search"
@@ -123,16 +133,6 @@
       </v-col>
 
       <v-col
-        cols="12"
-        class="mt-[-10px]"
-      >
-        <card-widget
-          :cols="5"
-          :data="cardWidgetData"
-        />
-      </v-col>
-
-      <v-col
         v-if="activeTabName === 'All'"
         cols="12"
         class="mt-[-10px]"
@@ -202,12 +202,40 @@ import type { CardWidget } from '~/types/ui/card-widget.types'
 
 const showFilterCard = ref(false)
 
-const cardWidgetData = ref<CardWidget[]>([
-  { icon: 'mdi-note-text', header: 'Total Sales', title: '56.009', subtitle: '10 Quotations' },
-  { icon: 'mdi-text-box-outline', header: 'Invoiced', title: '56.009', subtitle: '10 Quotations' },
-  { icon: 'mdi-timer-sand', header: 'In Progress', title: '56.009', subtitle: '10 Quotations' },
-  { icon: 'mdi-truck-outline', header: 'Delivered', title: '56.009', subtitle: '10 Quotations' },
-  { icon: 'mdi-check', header: 'Completed', title: '56.009', subtitle: '10 Quotations' },
+const summaryData = ref<Array<CardWidget>>([
+  {
+    icon: 'mdi-note-text',
+    header: 'Total Quotation',
+    title: '56.009',
+    subtitle: '10 Sales',
+    color: 'bg-blue-500 dark:bg-blue-400',
+  },
+  {
+    icon: 'mdi-timer-sand',
+    header: 'In Progress',
+    title: '56.009',
+    subtitle: '10 Sales',
+    color: 'bg-yellow-500 dark:bg-yellow-400',
+  },
+  { icon: 'mdi-check',
+    header: 'Approved',
+    title: '56.009',
+    subtitle: '10 Sales',
+    color: 'bg-green-500 dark:bg-green-500',
+  },
+  {
+    icon: 'mdi-stop',
+    header: 'Hold',
+    title: '56.009',
+    subtitle: '10 Sales',
+  },
+  {
+    icon: 'mdi-close',
+    header: 'Cancelled',
+    title: '56.009',
+    subtitle: '10 Sales',
+    color: 'bg-red-600 dark:bg-red-500',
+  },
 ])
 
 const headers = ref([

@@ -11,7 +11,7 @@
           label: 'Export',
           color: 'success',
           to: '/master/products/export',
-        },  
+        },
         {
           icon: 'mdi-file-export',
           label: 'Upload',
@@ -134,7 +134,6 @@
         </y-card>
       </v-col>
 
-
       <v-col
         cols="12"
         class="mt-[-10px]"
@@ -214,8 +213,6 @@
 </template>
 
 <script lang="ts" setup>
-import { useProductStore } from "~/stores/master/product.store";
-import type { DbClick } from "~/types/ui/dbclick.types";
 import { useProductStore } from '~/stores/master/product.store'
 import type { DbClick } from '~/types/ui/dbclick.types'
 

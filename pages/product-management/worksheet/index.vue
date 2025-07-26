@@ -81,11 +81,21 @@
           :item-value="'id'"
           :items-per-page-options="[10, 20, 50, 100]"
           :items="[]"
+          <<<<<<<
+          HEAD
+          :items-length="0"
+          loading-text="Loading... Please wait"
+          =="====="
           :items-length="0"
           loading-text="Loading... Please wait"
           @click:row="(item) => {
             $router.push(`/product-management/worksheet/${item.id}`);
           }"
+          @click:row="
+            (item) => {
+              $router.push(`/product-management/worksheet/${item.id}`);
+            }
+          "
           @update:page="(page) => {}"
           @update:items-per-page="(n) => {}"
         >

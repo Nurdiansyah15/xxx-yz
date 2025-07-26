@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { storeToRefs } from 'pinia';
-import { onMounted, ref, watch } from 'vue';
-import { useExchangeRateStore } from '~/stores/master/exchange-rate.store';
+import { storeToRefs } from 'pinia'
+import { onMounted, ref, watch } from 'vue'
+import { useExchangeRateStore } from '~/stores/master/exchange-rate.store'
 
 const props = defineProps<{
   modelValue: string | number | any | null
@@ -13,7 +13,7 @@ const emit = defineEmits<{
   (e: 'update:modelValue', value: string | number | null): void
 }>()
 
-    const exchangeRateStore = useExchangeRateStore()
+const exchangeRateStore = useExchangeRateStore()
 const { exchangeRates, loading } = storeToRefs(exchangeRateStore)
 
 const search = ref('')

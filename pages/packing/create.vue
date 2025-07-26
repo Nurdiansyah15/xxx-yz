@@ -57,7 +57,7 @@
           </v-col>
 
           <!-- Workplace Information -->
-          <v-col cols="12" md="3">
+          <v-col cols="12" md="2">
             <dropdown-common-code
               label="Workplace"
               v-model="form.workplace"
@@ -65,23 +65,37 @@
           </v-col>
 
           <!-- Warehouse Information -->
-          <v-col cols="12" md="3">
+          <v-col cols="12" md="2">
             <dropdown-common-code
               label="Warehouse"
               v-model="form.warehouse"
               category-code="WAREHOUSE" />
           </v-col>
 
-          <v-col cols="12" md="3">
+          <v-col cols="12" md="2">
             <dropdown-common-code
               label="Currency"
               v-model="form.currency"
               category-code="CURRENCY" />
           </v-col>
-          <v-col cols="12" md="3">
+          <v-col cols="12" md="2">
             <dropdown-exchange-rate
               label="Exchange Rate"
               v-model="form.exchangeRate" />
+          </v-col>
+          <v-col cols="12" md="2">
+            <v-select
+              :items="[
+                'Invoiced',
+                'In Progress',
+                'Delivered',
+                'Completed',
+                'Cancelled',
+              ]"
+              label="Status"
+              density="compact"
+              variant="outlined"
+              dense />
           </v-col>
         </v-row>
       </template>
@@ -92,11 +106,16 @@
       <template #content>
         <div class="d-flex flex-column gap-2 mb-4">
           <div class="d-flex ga-2">
-            <v-btn variant="outlined" prepend-icon="mdi-file-document"
+            <v-btn
+              variant="outlined"
+              prepend-icon="mdi-file-document"
               @click="toggleModalWIP"
               >WORK IN PROGRESS</v-btn
             >
-            <v-btn variant="outlined" @click="toggleModalProduct"  prepend-icon="mdi-clipboard-text"
+            <v-btn
+              variant="outlined"
+              @click="toggleModalProduct"
+              prepend-icon="mdi-clipboard-text"
               >MASTER PRODUCT</v-btn
             >
           </div>
@@ -294,11 +313,11 @@ const subTotalIDR = ref(0);
 const discountIDR = ref(0);
 const vatIDR = ref(0);
 const grandTotalIDR = ref(0);
-const toggleModalProduct = ()=>{ 
- showProductModal.value = !showProductModal.value
-}
-const toggleModalWIP = ()=>{
-  showWipModal.value = !showWipModal.value
-}
+const toggleModalProduct = () => {
+  showProductModal.value = !showProductModal.value;
+};
+const toggleModalWIP = () => {
+  showWipModal.value = !showWipModal.value;
+};
 </script>
 <style></style>

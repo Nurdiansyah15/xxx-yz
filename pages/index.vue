@@ -25,7 +25,11 @@
             </v-list-item>
             <v-list-item>
               <v-list-item-title>Email</v-list-item-title>
-              <v-list-item-subtitle>{{ user?.user_email }}</v-list-item-subtitle>
+              <v-list-item-subtitle>
+                {{
+                  user?.user_email
+                }}
+              </v-list-item-subtitle>
             </v-list-item>
             <v-list-item>
               <v-list-item-title>Role</v-list-item-title>
@@ -33,7 +37,11 @@
             </v-list-item>
             <v-list-item v-if="user?.user_work_place">
               <v-list-item-title>Work Place</v-list-item-title>
-              <v-list-item-subtitle>{{ user?.user_work_place }}</v-list-item-subtitle>
+              <v-list-item-subtitle>
+                {{
+                  user?.user_work_place
+                }}
+              </v-list-item-subtitle>
             </v-list-item>
           </v-list>
         </v-card>
@@ -81,27 +89,27 @@
                 <td>{{ permission.module }}</td>
                 <td class="text-center">
                   <v-icon :color="permission.create ? 'green' : 'red'">
-                    {{ permission.create ? 'mdi-check' : 'mdi-close' }}
+                    {{ permission.create ? "mdi-check" : "mdi-close" }}
                   </v-icon>
                 </td>
                 <td class="text-center">
                   <v-icon :color="permission.read ? 'green' : 'red'">
-                    {{ permission.read ? 'mdi-check' : 'mdi-close' }}
+                    {{ permission.read ? "mdi-check" : "mdi-close" }}
                   </v-icon>
                 </td>
                 <td class="text-center">
                   <v-icon :color="permission.update ? 'green' : 'red'">
-                    {{ permission.update ? 'mdi-check' : 'mdi-close' }}
+                    {{ permission.update ? "mdi-check" : "mdi-close" }}
                   </v-icon>
                 </td>
                 <td class="text-center">
                   <v-icon :color="permission.delete ? 'green' : 'red'">
-                    {{ permission.delete ? 'mdi-check' : 'mdi-close' }}
+                    {{ permission.delete ? "mdi-check" : "mdi-close" }}
                   </v-icon>
                 </td>
                 <td class="text-center">
                   <v-icon :color="permission.print ? 'green' : 'red'">
-                    {{ permission.print ? 'mdi-check' : 'mdi-close' }}
+                    {{ permission.print ? "mdi-check" : "mdi-close" }}
                   </v-icon>
                 </td>
               </tr>

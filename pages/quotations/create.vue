@@ -29,8 +29,6 @@
       fast-fail
       @submit.prevent
     >
-      <!-- tampilkan status validasi untuk debug -->
-      <pre>{{ formValid }}</pre>
       <form-quotation />
     </v-form>
   </main>
@@ -43,7 +41,7 @@ import { useQuotationStore } from '~/stores/sales/quotation.store'
 const quoStore = useQuotationStore()
 const { payload, loading } = storeToRefs(quoStore)
 
-const formRef = ref<InstanceType<typeof VForm>>() // beri tipe
+const formRef = ref<InstanceType<typeof VForm>>()
 const formValid = ref(false)
 
 const toast = useToast()
