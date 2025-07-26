@@ -58,7 +58,7 @@
               label="Global Search"
               hide-details />
           </y-col>
-          <y-col cols="2">
+          <y-col cols="6">
             <div class="flex justify-start gap-2">
               <v-btn
                 color="grey-lighten-2"
@@ -85,6 +85,16 @@
           class="rounded"
           density="comfortable"
           sticky
+          :header-props="{
+            class:
+              'bg-primary text-white whitespace-nowrap border border-zinc-30',
+          }"
+          :row-props="{
+            class: 'whitespace-nowrap border-b border-zinc-200',
+          }"
+          :cell-props="{
+            class: 'border-x border-zinc-200 px-2 py-2',
+          }"
           :headers="headers"
           :items="products"
           :items-length="totalItems"
@@ -114,6 +124,10 @@
               hide-details />
           </template>
         </v-data-table-server>
+        <div class="flex justify-end mt-2">
+          <v-btn color="primary">ADD</v-btn>
+          <v-btn class="ml-2">CANCEL</v-btn>
+        </div>
       </v-container>
     </v-card>
   </v-dialog>
@@ -157,7 +171,9 @@ const headers = <any>[
 ];
 
 const toggleItem = (item: Product) => {
-  const index = selectedItems.value.findIndex((i) => i.product_id === item.product_id);
+  const index = selectedItems.value.findIndex(
+    (i) => i.product_id === item.product_id,
+  );
   if (index !== -1) selectedItems.value.splice(index, 1);
   else selectedItems.value.push(item);
 };

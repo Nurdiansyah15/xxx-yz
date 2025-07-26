@@ -112,6 +112,13 @@
             :active="route.path.includes('/packing')"
             :exact="false"
             :active-class="activeClass" />
+          <sidebar-menu
+            to="/invoice"
+            icon="mdi-file-document-outline"
+          title="Invoice"
+            :active="route.path.includes('/invoice')"
+            :exact="false"
+            :active-class="activeClass" />
           <sidebar-divider />
         </v-list>
       </v-navigation-drawer>
@@ -299,8 +306,11 @@ const pathMap = new Map<string, {title: string; subtitle: string}>([
   ],
   [
     "packing",
-    {title: "Delivery Management", subtitle: "Packing / Delivery Order • Register"},
-  ]
+    {
+      title: "Delivery Management",
+      subtitle: "Packing / Delivery Order • Register",
+    },
+  ],
 ]);
 
 const setNavbarTitleAndSubtitle = computed(() => {

@@ -144,7 +144,7 @@
                   >
                     Search
                   </v-btn>
-
+ 
                   <v-btn
                     color="grey-darken-1"
                     prepend-icon="mdi-refresh"
@@ -215,7 +215,7 @@
               :header-props="{
                 class: 'bg-blue-700 dark:bg-blue-600 !whitespace-nowrap text-zinc-100',
               }"
-              :row-props="{
+            :row-props="{
                 class: 'whitespace-nowrap',
               }"
               :headers="detailHeaders"
