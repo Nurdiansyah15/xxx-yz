@@ -10,16 +10,14 @@
         elevation="1"
         scroll-behavior="collapse hide elevate"
         height="64"
-        class="z-10"
-      >
+        class="z-10">
         <v-toolbar-title class="!ml-3">
           <v-img
             aspect-ratio="1/1"
             class="rounded-lg float-left ml-[-10px] mr-6"
             :width="50"
             :height="50"
-            src="https://cdn.vuetifyjs.com/images/parallax/material.jpg"
-          />
+            src="https://cdn.vuetifyjs.com/images/parallax/material.jpg" />
           <div class="flex flex-col gap-0">
             <p class="text-lg font-semibold">
               {{ setNavbarTitleAndSubtitle.title }}
@@ -33,8 +31,7 @@
         <v-btn
           icon="mdi-theme-light-dark"
           variant="tonal"
-          @click="toggleTheme"
-        />
+          @click="toggleTheme" />
       </v-app-bar>
 
       <!-- 🔵 Sticky Sidebar -->
@@ -47,24 +44,14 @@
         temporary
         permanent
         @mouseenter="hover = true"
-        @mouseleave="hover = false"
-      >
-        <v-list
-          density="compact"
-          nav
-          color="primary"
-          :lines="false"
-        >
+        @mouseleave="hover = false">
+        <v-list density="compact" nav color="primary" :lines="false">
           <!-- <v-divider
             :thickness="3"
             color="gray"
           /> -->
 
-          <sidebar-menu
-            to="/"
-            icon="mdi-gauge"
-            title="Dashboard"
-          />
+          <sidebar-menu to="/" icon="mdi-gauge" title="Dashboard" />
 
           <sidebar-divider />
 
@@ -74,8 +61,7 @@
             title="Master Data"
             :active="route.path.includes('/master')"
             :exact="false"
-            :active-class="activeClass"
-          />
+            :active-class="activeClass" />
 
           <sidebar-divider />
 
@@ -85,8 +71,7 @@
             title="Quotation"
             :active="route.path.includes('/quotations')"
             :exact="false"
-            :active-class="activeClass"
-          />
+            :active-class="activeClass" />
 
           <sidebar-menu
             to="/sales-orders"
@@ -94,8 +79,7 @@
             title="Sales Order"
             :active="route.path.includes('/sales-orders')"
             :exact="false"
-            :active-class="activeClass"
-          />
+            :active-class="activeClass" />
 
           <sidebar-divider />
 
@@ -105,24 +89,21 @@
             :active="'/purchases'"
             :submenus="purchaseSubMenus"
             title="Purchase"
-            icon="mdi-calculator"
-          />
+            icon="mdi-calculator" />
           <sidebar-group
             group="inventories"
             :hover="hover"
             :active="'/inventories'"
             :submenus="inventoriesSubMenus"
             title="Inventories"
-            icon="mdi-warehouse"
-          />
+            icon="mdi-warehouse" />
           <sidebar-group
             group="product-management"
             :hover="hover"
             :active="'/product-management'"
             :submenus="productionManagementSubMenus"
             title="Production Management"
-            icon="mdi-cog-outline"
-          />
+            icon="mdi-cog-outline" />
 
           <sidebar-menu
             to="/packing"
@@ -130,8 +111,7 @@
             title="Packing"
             :active="route.path.includes('/packing')"
             :exact="false"
-            :active-class="activeClass"
-          />
+            :active-class="activeClass" />
           <sidebar-divider />
         </v-list>
       </v-navigation-drawer>
@@ -144,192 +124,215 @@
 </template>
 
 <script setup lang="ts">
-const route = useRoute()
-const theme = useTheme()
-const hover = ref(false)
-const activeClass = 'v-list-item--active'
+const route = useRoute();
+const theme = useTheme();
+const hover = ref(false);
+const activeClass = "v-list-item--active";
 
 const purchaseSubMenus = ref([
   {
-    to: '/purchases/orders',
-    icon: 'mdi-relation-many-to-one-or-many',
-    title: 'Purchase Order',
-    active: '/purchases/orders',
+    to: "/purchases/orders",
+    icon: "mdi-relation-many-to-one-or-many",
+    title: "Purchase Order",
+    active: "/purchases/orders",
   },
   {
-    to: '/purchases/requisitions',
-    icon: 'mdi-math-compass',
-    title: 'Purchase Requisitions',
-    active: '/purchases/requisitions',
+    to: "/purchases/requisitions",
+    icon: "mdi-math-compass",
+    title: "Purchase Requisitions",
+    active: "/purchases/requisitions",
   },
   {
-    to: '/purchases/minimum-stocks',
-    icon: 'mdi-math-compass',
-    title: 'Minimum Stocks',
-    active: '/purchases/minimum-stocks',
+    to: "/purchases/minimum-stocks",
+    icon: "mdi-math-compass",
+    title: "Minimum Stocks",
+    active: "/purchases/minimum-stocks",
   },
-])
+]);
 
 const inventoriesSubMenus = ref([
   {
-    to: '/inventories/material-requests',
-    icon: 'mdi-cube',
-    title: 'Material Request',
-    active: '/inventories/material-requests',
+    to: "/inventories/material-requests",
+    icon: "mdi-cube",
+    title: "Material Request",
+    active: "/inventories/material-requests",
   },
   {
-    to: '/inventories/ins',
-    icon: 'mdi-package-variant',
-    title: 'Inventory In',
-    active: '/inventories/ins',
+    to: "/inventories/ins",
+    icon: "mdi-package-variant",
+    title: "Inventory In",
+    active: "/inventories/ins",
   },
   {
-    to: '/inventories/outs',
-    icon: 'mdi-package-variant',
-    title: 'Inventory Out',
-    active: '/inventories/outs',
+    to: "/inventories/outs",
+    icon: "mdi-package-variant",
+    title: "Inventory Out",
+    active: "/inventories/outs",
   },
-])
+]);
 const productionManagementSubMenus = ref([
   {
-    to: '/product-management/worksheet',
-    icon: 'mdi-shape-outline',
-    title: 'Worksheet',
-    active: '/product-management/worksheet',
+    to: "/product-management/worksheet",
+    icon: "mdi-shape-outline",
+    title: "Worksheet",
+    active: "/product-management/worksheet",
   },
   {
-    to: '/product-management/work-in-progress',
-    icon: 'mdi-progress-check',
-    title: 'Work In Progress',
-    active: '/product-management/work-in-progress',
+    to: "/product-management/work-in-progress",
+    icon: "mdi-progress-check",
+    title: "Work In Progress",
+    active: "/product-management/work-in-progress",
   },
-])
+]);
 
 function toggleTheme() {
-  const newTheme = theme.global.current.value.dark ? 'light' : 'dark'
-  theme.global.name.value = newTheme
+  const newTheme = theme.global.current.value.dark ? "light" : "dark";
+  theme.global.name.value = newTheme;
 
-  document.documentElement.setAttribute('data-theme', newTheme)
-  localStorage.setItem('theme', newTheme)
+  document.documentElement.setAttribute("data-theme", newTheme);
+  localStorage.setItem("theme", newTheme);
 }
 
 onMounted(() => {
-  const savedTheme = localStorage.getItem('theme')
+  const savedTheme = localStorage.getItem("theme");
 
-  if (savedTheme === 'dark' || savedTheme === 'light') {
-    theme.global.name.value = savedTheme
-    document.documentElement.setAttribute('data-theme', savedTheme)
-  }
-  else {
+  if (savedTheme === "dark" || savedTheme === "light") {
+    theme.global.name.value = savedTheme;
+    document.documentElement.setAttribute("data-theme", savedTheme);
+  } else {
     const prefersDark = window.matchMedia(
-      '(prefers-color-scheme: dark)',
-    ).matches
-    const defaultTheme = prefersDark ? 'dark' : 'light'
+      "(prefers-color-scheme: dark)",
+    ).matches;
+    const defaultTheme = prefersDark ? "dark" : "light";
 
-    theme.global.name.value = defaultTheme
-    document.documentElement.setAttribute('data-theme', defaultTheme)
-    localStorage.setItem('theme', defaultTheme)
+    theme.global.name.value = defaultTheme;
+    document.documentElement.setAttribute("data-theme", defaultTheme);
+    localStorage.setItem("theme", defaultTheme);
   }
-})
+});
 
-const pathMap = new Map<string, { title: string, subtitle: string }>([
-  ['master/company', { title: 'Master Data', subtitle: 'Company Profile' }],
-  ['master/users', { title: 'Master Data', subtitle: 'User' }],
-  ['master/customers', { title: 'Master Data', subtitle: 'Customer' }],
-  ['master/exchange-rates', { title: 'Master Data', subtitle: 'Exchange Rate' }],
-  ['master/rates', { title: 'Master Data', subtitle: 'Exchange Rate' }],
-  ['master/warehouses', { title: 'Master Data', subtitle: 'Warehouse' }],
-  ['master/materials', { title: 'Master Data', subtitle: 'Material' }],
-  ['master/products', { title: 'Master Data', subtitle: 'Products' }],
-  ['master/common', { title: 'Master Data', subtitle: 'Common • Bank' }],
-  ['master/common/banks', { title: 'Master Data', subtitle: 'Common • Bank' }],
+const pathMap = new Map<string, {title: string; subtitle: string}>([
+  ["master/company", {title: "Master Data", subtitle: "Company Profile"}],
+  ["master/users", {title: "Master Data", subtitle: "User"}],
+  ["master/customers", {title: "Master Data", subtitle: "Customer"}],
+  ["master/exchange-rates", {title: "Master Data", subtitle: "Exchange Rate"}],
+  ["master/rates", {title: "Master Data", subtitle: "Exchange Rate"}],
+  ["master/warehouses", {title: "Master Data", subtitle: "Warehouse"}],
+  ["master/materials", {title: "Master Data", subtitle: "Material"}],
+  ["master/products", {title: "Master Data", subtitle: "Products"}],
+  ["master/common", {title: "Master Data", subtitle: "Common • Bank"}],
+  ["master/common/banks", {title: "Master Data", subtitle: "Common • Bank"}],
   [
-    'master/common/currencies',
-    { title: 'Master Data', subtitle: 'Common • Currency' },
+    "master/common/currencies",
+    {title: "Master Data", subtitle: "Common • Currency"},
   ],
   [
-    'master/common/workplaces',
-    { title: 'Master Data', subtitle: 'Common • Workplace' },
+    "master/common/workplaces",
+    {title: "Master Data", subtitle: "Common • Workplace"},
   ],
-  ['master/common/units', { title: 'Master Data', subtitle: 'Common • Unit' }],
+  ["master/common/units", {title: "Master Data", subtitle: "Common • Unit"}],
   [
-    'master/common/term-payments',
-    { title: 'Master Data', subtitle: 'Common • Term of Payment' },
-  ],
-  [
-    'master/common/shipping-to',
-    { title: 'Master Data', subtitle: 'Common • Shipping To' },
+    "master/common/term-payments",
+    {title: "Master Data", subtitle: "Common • Term of Payment"},
   ],
   [
-    'master/common/divisions',
-    { title: 'Master Data', subtitle: 'Common • Division' },
+    "master/common/shipping-to",
+    {title: "Master Data", subtitle: "Common • Shipping To"},
   ],
   [
-    'master/common/categories',
-    { title: 'Master Data', subtitle: 'Common • Category' },
-  ],
-  ['master/common/groups', { title: 'Master Data', subtitle: 'Common • Group' }],
-  [
-    'master/common/sub-groups',
-    { title: 'Master Data', subtitle: 'Common • Sub Group' },
+    "master/common/divisions",
+    {title: "Master Data", subtitle: "Common • Division"},
   ],
   [
-    'master/common/order-types',
-    { title: 'Master Data', subtitle: 'Common • Order Type' },
+    "master/common/categories",
+    {title: "Master Data", subtitle: "Common • Category"},
+  ],
+  ["master/common/groups", {title: "Master Data", subtitle: "Common • Group"}],
+  [
+    "master/common/sub-groups",
+    {title: "Master Data", subtitle: "Common • Sub Group"},
   ],
   [
-    'master/common/io-types',
-    { title: 'Master Data', subtitle: 'Common • I/O Type' },
-  ],
-  ['master/common/vats', { title: 'Master Data', subtitle: 'Common • VAT' }],
-  ['master/common/pph', { title: 'Master Data', subtitle: 'Common • PPH' }],
-  [
-    'master/common/hs-codes',
-    { title: 'Master Data', subtitle: 'Common • HS Code' },
+    "master/common/order-types",
+    {title: "Master Data", subtitle: "Common • Order Type"},
   ],
   [
-    'master/common/customer-types',
-    { title: 'Master Data', subtitle: 'Common • Customer Type' },
+    "master/common/io-types",
+    {title: "Master Data", subtitle: "Common • I/O Type"},
   ],
-  ['quotations', { title: 'Sales', subtitle: 'Quotation' }],
-  ['sales-orders', { title: 'Sales', subtitle: 'Sales Order' }],
-  ['purchases/orders', { title: 'Purchase', subtitle: 'Purchase Order' }],
+  ["master/common/vats", {title: "Master Data", subtitle: "Common • VAT"}],
+  ["master/common/pph", {title: "Master Data", subtitle: "Common • PPH"}],
   [
-    'purchases/requisitions',
-    { title: 'Purchase', subtitle: 'Purchase Requisition' },
+    "master/common/hs-codes",
+    {title: "Master Data", subtitle: "Common • HS Code"},
   ],
-])
+  [
+    "master/common/customer-types",
+    {title: "Master Data", subtitle: "Common • Customer Type"},
+  ],
+  ["quotations", {title: "Sales", subtitle: "Quotation"}],
+  ["sales-orders", {title: "Sales", subtitle: "Sales Order"}],
+  ["purchases/orders", {title: "Purchase", subtitle: "Purchase Order"}],
+  [
+    "purchases/requisitions",
+    {title: "Purchase", subtitle: "Purchase Requisition"},
+  ],
+  [
+    "product-management/work-in-progress",
+    {title: "Product Management", subtitle: "Work In Progress"},
+  ],
+  [
+    "product-management/worksheet",
+    {title: "Product Management", subtitle: "Worksheet"},
+  ],
+  [
+    "product-management/worksheet/create",
+    {title: "Product Management", subtitle: "Worksheet"},
+  ],
+  [
+    "product-management/worksheet/edit",
+    {title: "Product Management", subtitle: "Worksheet"},
+  ],
+  [
+    "product-management/worksheet/edit/:id",
+    {title: "Product Management", subtitle: "Worksheet"},
+  ],
+  [
+    "packing",
+    {title: "Delivery Management", subtitle: "Packing / Delivery Order • Register"},
+  ]
+]);
 
 const setNavbarTitleAndSubtitle = computed(() => {
-  const currentPath = route.path
+  const currentPath = route.path;
 
-  const isCreate = /\/create$/.test(currentPath)
-  const isEdit
-    = /\/edit$/.test(currentPath) || /\/\d+\/edit$/.test(currentPath)
+  const isCreate = /\/create$/.test(currentPath);
+  const isEdit =
+    /\/edit$/.test(currentPath) || /\/\d+\/edit$/.test(currentPath);
 
   const normalizedPath = currentPath
-    .replace(/\/create$/, '')
-    .replace(/\/\d+\/edit$/, '')
-    .replace(/\/edit$/, '')
-    .replace(/\/\d+$/, '')
-    .replace(/^\//, '')
+    .replace(/\/create$/, "")
+    .replace(/\/\d+\/edit$/, "")
+    .replace(/\/edit$/, "")
+    .replace(/\/\d+$/, "")
+    .replace(/^\//, "");
 
-  const suffix = isCreate ? ' • Create' : isEdit ? ' • Edit' : ''
+  const suffix = isCreate ? " • Create" : isEdit ? " • Edit" : "";
 
-  const matched = pathMap.get(normalizedPath)
+  const matched = pathMap.get(normalizedPath);
 
   if (matched) {
     return {
       title: matched.title,
       subtitle: matched.subtitle + suffix,
-    }
+    };
   }
 
   return {
-    title: 'Dashboard',
-    subtitle: (normalizedPath || 'Dashboard') + suffix,
-  }
-})
+    title: "Dashboard",
+    subtitle: (normalizedPath || "Dashboard") + suffix,
+  };
+});
 </script>
 
 <style scoped>
