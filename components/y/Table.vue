@@ -1,6 +1,6 @@
 <template>
   <v-table
-    density="comfortable"
+    density="compact"
     class="rounded"
     hover
     :fixed-header="true"
@@ -55,7 +55,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Thead } from '~/types/ui/thead-table.types';
+import type { Thead } from '~/types/ui/thead-table.types'
 
 defineProps({
   thead: {

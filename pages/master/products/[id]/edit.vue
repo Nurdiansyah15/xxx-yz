@@ -29,13 +29,13 @@ const toast = useToast()
 const formValid = ref(false)
 const form = ref(null)
 const productStore = useProductStore()
-const { payloadBOM, payloadProduct } = storeToRefs(productStore)
+const { payloadProduct } = storeToRefs(productStore)
 const onSave = async () => {
-  if (payloadBOM.value.length === 0) {
-    toast.warning('Warning', 'Detail Information is required')
+  // if (payloadBOM.value.length === 0) {
+  //   toast.warning('Warning', 'Detail Information is required')
 
-    return
-  }
+  //   return
+  // }
 
   if (!payloadProduct.value.unit_convert_id) {
     toast.warning('Warning', 'Unit Conversion is required')

@@ -1,5 +1,5 @@
 <template>
-  <v-form>
+  <div>
     <v-row>
       <v-col cols="12">
         <y-card
@@ -12,13 +12,18 @@
                 cols="2"
                 class="pr-3 pb-2"
               >
-                <p class="text-zinc-700 dark:text-zinc-200">
+                <p class="text-zinc-700 dark:text-zinc-200 mb-1">
                   Customer Information
                 </p>
                 <y-autocomplete
+                  v-model="payload.buyer_id"
                   label="Customer"
-                  :items="[]"
+                  :items="customers"
+                  item-title="companyName"
+                  item-value="id"
+                  :loading="loadingCustomer"
                   :required="true"
+                  :rules="[required('Customer')]"
                 />
               </y-col>
               <y-col
@@ -26,22 +31,27 @@
                 class="pr-3 pb-2"
               >
                 <y-autocomplete
+                  v-model="payload.brand_id"
                   label="Brand"
-                  :items="[]"
                   :required="true"
-                  class="mt-5"
+                  class="mt-6"
+                  :items="customers"
+                  item-title="companyName"
+                  item-value="id"
+                  :loading="loadingCustomer"
+                  :rules="[required('Brand')]"
                 />
               </y-col>
               <y-col
                 cols="2"
                 class="pr-3 pb-2"
               >
-                <p class="text-zinc-700 dark:text-zinc-200">
+                <p class="text-zinc-700 dark:text-zinc-200 mb-1">
                   Quotation Information
                 </p>
                 <y-input
+                  v-model="payload.quo_no"
                   label="Quotation No."
-                  :required="true"
                 />
               </y-col>
               <y-col
@@ -49,9 +59,11 @@
                 class="pr-3 pb-2"
               >
                 <y-date-picker
+                  v-model="payload.quo_date"
                   label="Quotation Date"
                   :required="true"
-                  class="mt-5"
+                  class="mt-6"
+                  :rules="[required('Quotation Date')]"
                 />
               </y-col>
               <y-col
@@ -59,46 +71,88 @@
                 class="pr-3 pb-2"
               >
                 <y-date-picker
+                  v-model="payload.quo_expired"
                   label="Expired Date"
                   :required="true"
-                  class="mt-5"
+                  class="mt-6"
+                  :rules="[required('Expired Date')]"
                 />
               </y-col>
               <y-col
                 cols="2"
                 class="pr-3 pb-2"
               >
-                <p class="text-zinc-700 dark:text-zinc-300">
-                  TAX Information
-                </p>
-                <y-radio
-                  v-model="isActive"
+                <y-autocomplete
+                  label="Status"
+                  :items="['IN PROGRESS', 'APPROVED', 'CANCELLED']"
                   :required="true"
-                  label="Use VAT"
+                  class="mt-6"
+                  :rules="[required('Status')]"
                 />
               </y-col>
               <y-col
                 cols="2"
-                class="pr-3 pb-2"
+                class="pr-3"
               >
-                <p class="text-zinc-700 dark:text-zinc-300">
+                <p class="text-zinc-700 dark:text-zinc-300 mb-1">
                   Currency Information
                 </p>
-                <y-autocomplete
+                <!-- <y-autocomplete
+                  v-model="payload.currency_id"
                   label="Currency"
                   :items="['IDR', 'USD']"
                   :required="true"
+                  :rules="[required('Currency')]"
+                /> -->
+                <dropdown-common-code
+                  v-model="payload.currency_id"
+                  :category-code="'CURRENCY'"
+                  label="Currency"
+                  :rules="[required('Currency')]"
+                  :return-object="false"
                 />
               </y-col>
               <y-col
                 cols="2"
-                class="pr-3 pb-2"
+                class="pr-3"
               >
                 <y-autocomplete
+                  v-model="payload.quo_rate"
                   label="Exchange Rate"
-                  :items="[]"
+                  :items="exchangeRates"
                   :required="true"
-                  class="mt-5"
+                  :rules="[required('Exchange Rate')]"
+                  item-title="rate"
+                  item-value="id"
+                  class="mt-6"
+                />
+              </y-col>
+              <y-col
+                cols="2"
+                class="pr-3"
+              >
+                <!-- <y-radio
+                  v-model="payload.quo_use_vat"
+                  :required="true"
+                  label="Use VAT"
+                  class="mt-6"
+                /> -->
+                <dropdown-common-code
+                  v-model="payload.vat_id"
+                  :category-code="'VAT'"
+                  label="VAT"
+                  :return-object="false"
+                  class="mt-6"
+                />
+              </y-col>
+              <y-col
+                cols="2"
+                class="pr-3"
+              >
+                <y-input
+                  v-model="payload.quo_remarks"
+                  label="Remark"
+                  class="mt-6"
                 />
               </y-col>
             </y-row>
@@ -128,154 +182,14 @@
                 </div>
               </y-col>
               <y-col cols="12">
-                <y-table
-                  :thead="thead"
-                  height="31vh"
-                >
-                  <template #tbody>
-                    <tr
-                      v-for="i in 10"
-                      :key="i"
-                    >
-                      <td
-                        v-for="j in thead.length"
-                        :key="j"
-                      >
-                        {{ i }}
-                      </td>
-                    </tr>
-                  </template>
-                </y-table>
+                <form-quotation-table />
               </y-col>
             </y-row>
           </template>
         </y-card>
       </v-col>
 
-      <v-col cols="12">
-        <y-card
-          title="Summary Information"
-          class="mt-[-10px]"
-        >
-          <template #content>
-            <y-row>
-              <y-col cols="12">
-                <div
-                  v-for="(d, i) in ['USD', 'IDR']"
-                  :key="i"
-                  class="grid grid-cols-5 gap-3"
-                  :class="{ 'mb-2': i !== 2 }"
-                >
-                  <card-summary
-                    :title="`Total Qty (${d})`"
-                    value="10"
-                  />
-                  <card-summary
-                    :title="`Subtotal (${d})`"
-                    value="10"
-                  />
-                  <card-summary
-                    :title="`Disc. (${d})`"
-                    value="10"
-                  />
-                  <card-summary
-                    :title="`VAT (${d})`"
-                    value="10"
-                  />
-                  <card-summary
-                    :title="`Grandtotal (${d})`"
-                    value="101232"
-                    variant="primary"
-                  />
-                </div>
-                <!-- <div class="flex justify-end gap-3">
-                  <div class="flex flex-col">
-                    <div class="bg-zinc-100 dark:bg-zinc-600 p-1 rounded-t flex justify-between w-72 py-2 px-3">
-                      <div>
-                        <p class="font-semibold text-sm mb-1 text-zinc-700 dark:text-zinc-300">
-                          Total Qty
-                        </p>
-                        <p class="font-semibold text-sm mb-1 text-zinc-700 dark:text-zinc-200">
-                          Subtotal (USD)
-                        </p>
-                        <p class="font-semibold text-sm mb-1 text-zinc-700 dark:text-zinc-200">
-                          Discount (USD)
-                        </p>
-                        <p class="font-semibold text-sm text-zinc-700 dark:text-zinc-200">
-                          VAT (USD)
-                        </p>
-                      </div>
-                      <div>
-                        <p class="text-right mb-1 text-zinc-700 dark:text-zinc-200">
-                          20
-                        </p>
-                        <p class="text-right mb-1 text-zinc-700 dark:text-zinc-200">
-                          11.509
-                        </p>
-                        <p class="text-right mb-1 text-zinc-700 dark:text-zinc-200">
-                          8.00
-                        </p>
-                        <p class="text-right text-zinc-700 dark:text-zinc-200">
-                          1.256.99
-                        </p>
-                      </div>
-                    </div>
-                    <div class="bg-blue-600 dark:bg-blue-500 rounded-b py-2 px-3 text-zinc-100 font-semibold">
-                      <div class="flex justify-between">
-                        <p>Grandtotal (USD)</p>
-                        <p class="text-right">
-                          1.256.99
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div class="flex flex-col">
-                    <div class="bg-zinc-100 dark:bg-zinc-600 p-1 rounded-t flex justify-between w-72 py-2 px-3">
-                      <div>
-                        <p class="font-semibold text-sm mb-1 text-zinc-700 dark:text-zinc-200">
-                          Total Qty
-                        </p>
-                        <p class="font-semibold text-sm mb-1 text-zinc-700 dark:text-zinc-200">
-                          Subtotal (IDR)
-                        </p>
-                        <p class="font-semibold text-sm mb-1 text-zinc-700 dark:text-zinc-200">
-                          Discount (IDR)
-                        </p>
-                        <p class="font-semibold text-sm text-zinc-700 dark:text-zinc-200">
-                          VAT (IDR)
-                        </p>
-                      </div>
-                      <div>
-                        <p class="text-right mb-1 text-zinc-700 dark:text-zinc-200">
-                          20
-                        </p>
-                        <p class="text-right mb-1 text-zinc-700 dark:text-zinc-200">
-                          11.509
-                        </p>
-                        <p class="text-right mb-1 text-zinc-700 dark:text-zinc-200">
-                          8.00
-                        </p>
-                        <p class="text-right text-zinc-700 dark:text-zinc-200">
-                          1.256.99
-                        </p>
-                      </div>
-                    </div>
-                    <div class="bg-blue-600 dark:bg-blue-500 rounded-b py-2 px-3 text-zinc-100 font-semibold">
-                      <div class="flex justify-between">
-                        <p>Grandtotal (IDR)</p>
-                        <p class="text-right">
-                          1.256.99
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                </div> -->
-              </y-col>
-            </y-row>
-          </template>
-        </y-card>
-      </v-col>
+      <form-quotation-summary />
     </v-row>
 
     <y-modal
@@ -285,27 +199,93 @@
       @close-modal="productModal = false"
     >
       <template #content>
-        <modal-product />
+        <modal-product
+          :prop-selected-product="payload.quotation_details.map((m: { product_id: number }) => m.product_id)"
+          @add-selected-product="addSelected"
+        />
       </template>
     </y-modal>
-  </v-form>
+  </div>
 </template>
 
 <script lang="ts" setup>
-const isActive = ref(true)
-const theme = useTheme()
-const productModal = ref(false)
+import { useCustomerStore } from '~/stores/master/customer.store'
+import { useExchangeRateStore } from '~/stores/master/exchange-rate.store'
+import { useProductStore } from '~/stores/master/product.store'
+import { useQuotationStore } from '~/stores/sales/quotation.store'
 
-const thead = [
-  '#', 'Buyer Code', 'Product Code', 'Product Name', 'Unit', 'Print Info', 'Plastic Type',
-  {
-    text: 'Spec.',
-    children: ['Thick', 'Width', 'Gusset', 'Length', 'Flap', 'Under Gusset', 'Tape', 'Print'],
-  }, 'Consumption/KG',
-  {
-    text: 'Consumption/Modal',
-    children: ['Basic Price/KG', 'Price Tape', 'Price Print', 'Additional Price'],
-  },
-  'Price Modal', 'Margin', 'Unit Price', 'Disc.', 'Subtotal', 'Qty', 'Total Price', 'Remark',
-]
+const theme = useTheme()
+const customerStore = useCustomerStore()
+const excRateStore = useExchangeRateStore()
+const productStore = useProductStore()
+const productModal = ref(false)
+const quoStore = useQuotationStore()
+const { payload } = storeToRefs(quoStore)
+const { exchangeRates } = storeToRefs(excRateStore)
+const { customers, loading: loadingCustomer } = storeToRefs(customerStore)
+const { required } = useValidationRules()
+// const { payloadProduct } = storeToRefs(productStore)
+
+const addSelected = async (ids: number[]) => {
+  ids.forEach(async (id) => {
+    if (!payload.value.quotation_details.some((d: { product_id: number }) => d.product_id === id)) {
+      const res = await productStore.getProductByIdData(id)
+
+      await nextTick()
+
+      payload.value.quotation_details.push({
+        key: randomString(),
+        product_code: res.data.product_code || '',
+        product_name: res.data.product_name || '',
+        product_unit: res.data?.product_unit?.common_code_name,
+        product_plastic_type: res.data?.product_plastic_type?.common_code_name,
+        product_plastic_type_price: res.data?.product_plastic_type_price || res.data?.product_plastic_type?.common_code_number_value_1 || 0,
+        product_sheet_double: res.data?.product_double || false,
+        product_seal_tape: res.data.product_seal_tape || false,
+        product_id: id,
+        quo_detail_id: null,
+        quo_detail_additional_price: 0,
+        quo_detail_buyer_style: null,
+        quo_detail_discount_amount: 0,
+        quo_detail_discount_percent: 0,
+        quo_detail_flap: 0,
+        quo_detail_gusset: 0,
+        quo_detail_length: 0,
+        quo_detail_margin_percent: 0,
+        quo_detail_price: res.data.product_price || 0,
+        quo_detail_price_basic: res.data.product_price || 0,
+        quo_detail_price_modal: res.data.product_price || 0,
+        quo_detail_price_unit: res.data.product_price || 0,
+        quo_detail_price_print: 0,
+        quo_detail_price_tape: 0,
+        quo_detail_print: parseInt((res.data.product_print || '0')?.toString()),
+        quo_detail_qty: 0,
+        quo_detail_remark: null,
+        quo_detail_sort: 0,
+        quo_detail_thick: 0,
+        quo_detail_under_gusset: 0,
+        quo_detail_width: 0,
+      })
+    }
+  })
+
+  await nextTick()
+
+  productModal.value = false
+}
+
+onMounted(async () => {
+  customerStore.filter.search = ''
+  customerStore.filter.page = 1
+  customerStore.filter.limit = 1000
+
+  excRateStore.filter.search = ''
+  excRateStore.pagination.page = 1
+  excRateStore.pagination.perPage = 1000
+
+  await Promise.all([
+    customerStore.getCustomers(),
+    excRateStore.fetchExchangeRates(),
+  ])
+})
 </script>

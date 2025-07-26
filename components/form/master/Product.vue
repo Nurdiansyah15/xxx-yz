@@ -135,7 +135,7 @@
                 <dropdown-common-code
                   v-model="payloadProduct.plastic_type_id"
                   :return-object="false"
-                  category-code="TYPE"
+                  category-code="PLASTICTYPE"
                   :required="true"
                   label="Plastic Type"
                   :rules="[required('Plastic Type')]"
@@ -331,6 +331,7 @@
 
     <y-modal
       :show-modal="materialDialog"
+      :width="1200"
       title="Material"
       icon="mdi-package"
       @close-modal="materialDialog = false"

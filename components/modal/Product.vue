@@ -1,9 +1,266 @@
 <template>
-  <div>
-    product modal
-  </div>
+  <v-row>
+    <v-col cols="12">
+      <y-card
+        title="Filter Search"
+        class="mb-0"
+        :default-show-content="true"
+        @show-content-change="showFilterCard = !showFilterCard"
+      >
+        <template #content>
+          <y-row>
+            <y-col cols="2">
+              <dropdown-common-code
+                label="Category"
+                category-code="CATEGORY"
+                hide-details
+              />
+            </y-col>
+            <!-- <y-col cols="2">
+              <y-autocomplete
+                label="Type"
+                :items="['admin', 'user', 'guest']"
+              />
+            </y-col> -->
+            <y-col cols="2">
+              <dropdown-common-code
+                label="Group"
+                category-code="GROUP"
+                hide-details
+              />
+            </y-col>
+            <y-col cols="2">
+              <dropdown-common-code
+                label="Subgroup"
+                category-code="SUBGROUP"
+                hide-details
+              />
+            </y-col>
+            <y-col cols="2">
+              <dropdown-common-code
+                label="HS Code"
+                category-code="HSCODE"
+                hide-details
+              />
+            </y-col>
+            <!-- <y-col cols="2">
+              <dropdown-common-code
+                label="Unit"
+                category-code="UNIT"
+                hide-details
+              />
+            </y-col>
+            <y-col cols="2">
+              <dropdown-common-code
+                label="Currency"
+                category-code="CURRENCY"
+                hide-details
+              />
+            </y-col>
+            <y-col cols="2">
+              <y-autocomplete
+                label="Plastic Type"
+                :items="['admin', 'user', 'guest']"
+              />
+            </y-col>
+            <y-col cols="2">
+              <y-autocomplete
+                label="Status"
+                :items="['admin', 'user', 'guest']"
+              />
+            </y-col> -->
+            <!-- <y-col cols="2">
+              <y-input label="Product Code" />
+            </y-col>
+            <y-col cols="2">
+              <y-input label="Product Name" />
+            </y-col> -->
+            <y-col cols="4">
+              <y-input label="Search" />
+            </y-col>
+            <y-col
+              cols="4"
+              class="pb-0"
+            >
+              <div class="flex justify-start gap-2 mb-0">
+                <v-btn
+                  color="grey-lighten-2"
+                  prepend-icon="mdi-magnify"
+                  elevation="0"
+                  :loading="loading"
+                  @click="productStore.getAllProducts"
+                >
+                  Search
+                </v-btn>
+
+                <v-btn
+                  color="grey-darken-1"
+                  prepend-icon="mdi-refresh"
+                  elevation="0"
+                  :loading="loading"
+                  @click="productStore.clear"
+                >
+                  Clear
+                </v-btn>
+
+                <v-btn
+                  color="green-darken-1"
+                  prepend-icon="mdi-plus"
+                  elevation="0"
+                  :loading="loading"
+                  :disabled="selected.length === 0"
+                  @click="addSelectedProduct"
+                >
+                  Add Selected
+                </v-btn>
+              </div>
+            </y-col>
+          </y-row>
+        </template>
+      </y-card>
+    </v-col>
+
+    <v-col
+      cols="12"
+      class="mt-[-10px]"
+    >
+      <y-card
+        title="List Products"
+        :show-eye-icon="false"
+      >
+        <template #content>
+          <v-data-table-server
+            v-model="selected"
+            class="rounded mb-0"
+            density="comfortable"
+            sticky
+            :header-props="{
+              class:
+                'bg-primary text-white whitespace-nowrap border',
+            }"
+            :row-props="{
+              class: 'whitespace-nowrap',
+            }"
+            show-select
+            :height="showFilterCard ? '55vh' : '38vh'"
+            :headers="headers"
+            :items-per-page-options="[10, 20, 50, 100]"
+            :items="products.data"
+            :items-length="products.meta.total"
+            item-value="product_id"
+            fixed-header
+            :loading="loading"
+            @update:page="
+              (page) => {
+                params.page = page
+                productStore.getAllProducts()
+              }
+            "
+            @update:items-per-page="
+              (n) => {
+                params.limit = n
+                params.page = 1
+                productStore.getAllProducts()
+              }
+            "
+          >
+            <template #[`item.is_product_active`]="{ item }">
+              <y-chip :is-active="item.is_product_active" />
+            </template>
+            <template #[`item.product_double`]="{ item }">
+              <y-chip
+                :is-active="item.product_double"
+                :text="['Yes', 'No']"
+              />
+            </template>
+            <template #[`item.product_zipper`]="{ item }">
+              <y-chip
+                :is-active="item.product_zipper"
+                :text="['Yes', 'No']"
+              />
+            </template>
+            <template #[`item.product_seal_tape`]="{ item }">
+              <y-chip
+                :is-active="item.product_seal_tape"
+                :text="['Yes', 'No']"
+              />
+            </template>
+            <template #[`item.product_price`]="{ item }">
+              {{ formatNumber(item.product_price) }}
+            </template>
+          </v-data-table-server>
+        </template>
+      </y-card>
+    </v-col>
+  </v-row>
 </template>
 
 <script lang="ts" setup>
+import { useProductStore } from '~/stores/master/product.store'
 
+const props = defineProps({
+  propSelectedProduct: {
+    type: Array as PropType<number[]>,
+    default: () => [],
+  },
+})
+
+const emits = defineEmits(['addSelectedProduct'])
+
+const showFilterCard = ref(false)
+const productStore = useProductStore()
+const { products, loading, params } = storeToRefs(productStore)
+const selected = ref<number[]>([])
+
+const addSelectedProduct = () => {
+  emits('addSelectedProduct', selected.value)
+}
+
+const headers = ref([
+  {
+    title: 'Category',
+    key: 'product_category.common_code_name',
+    sortable: false,
+  },
+  { title: 'Type', key: 'product_type.common_code_name', sortable: false },
+  { title: 'Group', key: 'product_group.common_code_name', sortable: false },
+  {
+    title: 'Subgroup',
+    key: 'product_sub_group.common_code_name',
+    sortable: false,
+  },
+  { title: 'HS Code', key: 'product_hs_code.common_code_name', sortable: false },
+  { title: 'Product Code', key: 'product_code', sortable: false },
+  { title: 'Product name', key: 'product_name', sortable: false },
+  { title: 'Description', key: 'product_description', sortable: false },
+  { title: 'Unit', key: 'product_unit.common_code_name', sortable: false },
+  {
+    title: 'Currency',
+    key: 'product_currency.common_code_name',
+    sortable: false,
+  },
+  { title: 'Basic Price', key: 'product_price', sortable: false, align: 'end' },
+  { title: 'Basic Type', key: 'product_basic_type', sortable: false },
+  {
+    title: 'Plastic Type',
+    key: 'product_plastic_type.common_code_name',
+    sortable: false,
+  },
+  {
+    title: 'Plastic Type Price',
+    key: 'product_plastic_type_price',
+    sortable: false,
+  },
+  { title: 'Tape Price', key: 'product_tape_price', sortable: false },
+  { title: 'Tape', key: 'product_seal_tape', sortable: false },
+  { title: 'Sheet 1/Double', key: 'product_double', sortable: false },
+  { title: 'Zipper', key: 'product_zipper', sortable: false },
+  { title: 'Is Active', key: 'is_product_active', sortable: false },
+])
+
+onMounted(async () => {
+  await productStore.clear()
+  await nextTick()
+  selected.value = props.propSelectedProduct
+})
 </script>

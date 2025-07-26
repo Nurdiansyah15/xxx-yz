@@ -17,6 +17,7 @@
           color="green-darken-2"
           prepend-icon="mdi-content-save"
           elevation="0"
+          :disabled="disabled"
           @click="handleSaveClick"
         >
           {{ id ? 'Update' : 'Save' }}
@@ -51,6 +52,7 @@
           prepend-icon="mdi-plus"
           elevation="0"
           :to="createPage"
+          :disabled="disabled"
         >
           Create
         </v-btn>
@@ -90,6 +92,10 @@ defineProps({
   backUrl: {
     type: String as PropType<string>,
     default: '',
+  },
+  disabled: {
+    type: Boolean as PropType<boolean>,
+    default: false,
   },
 })
 

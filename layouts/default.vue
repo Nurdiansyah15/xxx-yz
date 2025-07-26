@@ -123,8 +123,8 @@
             title="Production Management"
             icon="mdi-cog-outline"
           />
-          
-  <sidebar-menu
+
+          <sidebar-menu
             to="/packing"
             icon="mdi-truck-delivery-outline"
             title="Packing"

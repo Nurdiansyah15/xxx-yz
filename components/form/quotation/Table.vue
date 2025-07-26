@@ -1,0 +1,299 @@
+<template>
+  <y-table
+    :thead="thead"
+    height="25vh"
+    class="mb-[-10px]"
+  >
+    <template #tbody>
+      <template v-if="payload.quotation_details.length > 0">
+        <template
+          v-for="(d, i) in payload.quotation_details"
+          :key="d.key"
+        >
+          <tr>
+            <td>{{ i + 1 }}</td>
+            <td width="200">
+              <y-input
+                v-model="d.quo_detail_buyer_style"
+                width="200"
+                placeholder="Buyer Style"
+                :required="true"
+                :rules="[required('Buyer Style')]"
+                :hide-details="true"
+                class="my-1"
+              />
+            </td>
+            <td>{{ d.product_code }}</td>
+            <td>{{ d.product_name }}</td>
+            <td>{{ d.product_unit }}</td>
+            <td>{{ d.quo_detail_print }}</td>
+            <td>{{ d.product_plastic_type }}</td>
+            <td width="90">
+              <y-currency
+                v-model="d.quo_detail_thick"
+                width="90"
+                placeholder="Thick"
+                :required="true"
+                :rules="[required('Thick')]"
+                class="my-1"
+                :hide-details="true"
+                :clearable="false"
+              />
+            </td>
+            <td width="90">
+              <y-currency
+                v-model="d.quo_detail_width"
+                width="90"
+                placeholder="Width"
+                :required="true"
+                :rules="[required('Width')]"
+                class="my-1"
+                :hide-details="true"
+                :clearable="false"
+              />
+            </td>
+            <td width="90">
+              <y-currency
+                v-model="d.quo_detail_gusset"
+                width="90"
+                placeholder="Gusset"
+                :required="true"
+                :rules="[required('Gusset')]"
+                class="my-1"
+                :hide-details="true"
+                :clearable="false"
+              />
+            </td>
+            <td width="90">
+              <y-currency
+                v-model="d.quo_detail_length"
+                width="90"
+                placeholder="Length"
+                :required="true"
+                :rules="[required('Length')]"
+                class="my-1"
+                :hide-details="true"
+                :clearable="false"
+              />
+            </td>
+            <td width="90">
+              <y-currency
+                v-model="d.quo_detail_flap"
+                width="90"
+                placeholder="Flap"
+                :required="true"
+                :rules="[required('Flap')]"
+                class="my-1"
+                :hide-details="true"
+                :clearable="false"
+              />
+            </td>
+            <td width="90">
+              <y-currency
+                v-model="d.quo_detail_under_gusset"
+                width="90"
+                placeholder="Under Gusset"
+                :required="true"
+                :rules="[required('Under Gusset')]"
+                class="my-1"
+                :hide-details="true"
+                :clearable="false"
+              />
+            </td>
+            <td width="90">
+              <p>{{ d.product_seal_tape ? 'Y' : 'N' }}</p>
+            </td>
+            <td width="90">
+              <y-currency
+                v-model="d.quo_detail_print"
+                width="90"
+                placeholder="Print"
+                :required="true"
+                :rules="[required('Print')]"
+                class="my-1"
+                :hide-details="true"
+                :clearable="false"
+              />
+            </td>
+            <td>{{ formatNumber(quoStore.countConKG(d)) }}</td>
+            <td width="90">
+              <y-currency
+                v-model="d.quo_detail_price_basic"
+                width="90"
+                placeholder="Basic Price"
+                :required="true"
+                :rules="[required('Basic Price')]"
+                class="my-1"
+                :hide-details="true"
+                :clearable="false"
+              />
+            </td>
+            <td width="90">
+              <y-currency
+                v-model="d.quo_detail_price_tape"
+                width="90"
+                placeholder="Tape Price"
+                :required="true"
+                :rules="[required('Tape Price')]"
+                class="my-1"
+                :hide-details="true"
+                :clearable="false"
+              />
+            </td>
+            <td width="90">
+              <y-currency
+                v-model="d.quo_detail_price_print"
+                width="90"
+                placeholder="Print Price"
+                :required="true"
+                :rules="[required('Print Price')]"
+                class="my-1"
+                :hide-details="true"
+                :clearable="false"
+              />
+            </td>
+            <td width="90">
+              <y-currency
+                v-model="d.quo_detail_additional_price"
+                width="90"
+                placeholder="Add. Price"
+                class="my-1"
+                :hide-details="true"
+                :clearable="false"
+              />
+            </td>
+            <td>
+              <p>{{ formatNumber(quoStore.countPriceModal(d)) }}</p>
+            </td>
+            <td width="90">
+              <y-currency
+                v-model="d.quo_detail_margin_percent"
+                width="90"
+                placeholder="Margin"
+                :required="true"
+                class="my-1"
+                :hide-details="true"
+                :clearable="false"
+                :min="0"
+                :max="100"
+              />
+            </td>
+            <td width="90">
+              <y-currency
+                v-model="d.quo_detail_price_unit"
+                width="90"
+                placeholder="Unit Price"
+                :required="true"
+                :rules="[required('Unit Price')]"
+                class="my-1"
+                :hide-details="true"
+                :clearable="false"
+              />
+            </td>
+            <td width="90">
+              <y-currency
+                v-model="d.quo_detail_discount_amount"
+                width="90"
+                placeholder="Discount"
+                class="my-1"
+                :hide-details="true"
+                :clearable="false"
+              />
+            </td>
+            <td>
+              <p>{{ formatNumber(quoStore.countSubtotal(d)) }}</p>
+            </td>
+            <td width="90">
+              <y-currency
+                v-model="d.quo_detail_qty"
+                width="90"
+                placeholder="Qty"
+                :required="true"
+                :rules="[required('Qty')]"
+                class="my-1"
+                :hide-details="true"
+                :clearable="false"
+              />
+            </td>
+            <td>
+              <p>{{ formatNumber(quoStore.countTotalPrice(d)) }}</p>
+            </td>
+            <td width="90">
+              <y-input
+                v-model="d.quo_detail_remark"
+                width="90"
+                placeholder="Remark"
+                class="my-1"
+                :hide-details="true"
+                :clearable="false"
+              />
+            </td>
+            <td>
+              <div class="flex justify-between gap-3">
+                <v-btn
+                  icon="mdi-close"
+                  density="compact"
+                  elevation="0"
+                  @click="removeDetail(i)"
+                />
+                <v-btn
+                  icon="mdi-content-copy"
+                  density="compact"
+                  elevation="0"
+                  @click="duplicateDetail(i)"
+                />
+                <v-btn
+                  icon="mdi-pencil"
+                  density="compact"
+                  elevation="0"
+                />
+              </div>
+            </td>
+          </tr>
+        </template>
+      </template>
+      <template v-else>
+        <tr>
+          <td
+            colspan="32"
+            class="text-center"
+          >
+            No Data.
+          </td>
+        </tr>
+      </template>
+    </template>
+  </y-table>
+</template>
+
+<script lang="ts" setup>
+import { useQuotationStore } from '~/stores/sales/quotation.store'
+import type { PayloadDetail } from '~/types/sales/quotation.types'
+
+const quoStore = useQuotationStore()
+const { payload } = storeToRefs(quoStore)
+const { required } = useValidationRules()
+
+const thead = [
+  '#', 'Buyer Style',
+  {
+    text: 'Product Information',
+    children: ['Product Code', 'Product Name', 'Unit'],
+  }, 'Print Info', 'Plastic Mass',
+  {
+    text: 'Spec.',
+    children: ['Thick', 'Width', 'Gusset', 'Length', 'Flap', 'Under Gusset', 'Tape', 'Print'],
+  }, 'Con/KG',
+  {
+    text: 'Consumption/Modal',
+    children: ['Basic Price/KG', 'Price Tape', 'Price Print', 'Additional Price'],
+  },
+  'Price Modal', 'Margin', 'Unit Price', 'Disc.', 'Subtotal', 'Qty', 'Total Price', 'Remark', 'Action',
+]
+
+const removeDetail = (i: number) => {
+  payload.value.quotation_details.splice(i, 1)
+}
+
+const duplicateDetail = (i: number) => payload.value.quotation_details.splice(i + 1, 0, { ...payload.value.quotation_details[i], key: randomString(), quo_detail_id: null })
+</script>

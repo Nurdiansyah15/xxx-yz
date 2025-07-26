@@ -15,4 +15,14 @@ function formatNumber(
     : formattedInt
 }
 
-export { formatNumber }
+function randomString(length = 10): string {
+  let result = ''
+  const characters = 'abcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*()_+-=[]{}|;:,.<>?/\\'
+  const charactersLength = characters.length
+  for (let i = 0; i < length; i += 1) {
+    result += characters.charAt(Math.floor(Math.random() * charactersLength))
+  }
+  return result
+}
+
+export { formatNumber, randomString }

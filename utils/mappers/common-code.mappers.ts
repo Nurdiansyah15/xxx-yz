@@ -34,8 +34,8 @@ export const toCommonCodePayload = (form: CommonCodePayload): Record<string, any
   common_code_string_value_1: form.stringValue1,
   common_code_string_value_2: form.stringValue2,
   common_code_string_value_3: form.stringValue3,
-  common_code_number_value_1: form.numberValue1,
-  common_code_number_value_2: form.numberValue2,
-  common_code_number_value_3: form.numberValue3,
+  common_code_number_value_1: Number(form.numberValue1),
+  common_code_number_value_2: Number(form.numberValue2),
+  common_code_number_value_3: Number(form.numberValue3),
   common_code_sort: form.sortOrder,
 })

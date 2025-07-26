@@ -1,12 +1,13 @@
 <template>
   <v-autocomplete
     density="compact"
-    :hide-details="true"
+    hide-details="auto"
     variant="outlined"
     :label="compLabel"
     :placeholder="placeholder"
     :items="items"
     :rules="rules"
+    :clearable="clearable"
   />
 </template>
 
@@ -35,6 +36,10 @@ const props = defineProps({
   rules: {
     type: Array as PropType<string[]>,
     default: () => [],
+  },
+  clearable: {
+    type: Boolean as PropType<boolean>,
+    default: true,
   },
 })
 

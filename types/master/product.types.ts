@@ -18,6 +18,9 @@ export type ProductPayload = {
   is_product_active: boolean
   product_seal_tape: boolean
   product_zipper: boolean
+  product_unit?: string
+  product_plastic_type?: string
+  product_print?: string | number
 }
 
 export type ProductBOMPayload = {

@@ -1,7 +1,7 @@
 <template>
   <v-dialog
     v-model="internalShowModal"
-    max-width="1000"
+    :max-width="width"
     persistent
     transition="dialog-top-transition"
     class="backdrop-blur dark:backdrop-blur-lg dark:backdrop-brightness-50 dark:backdrop-grayscale-100"
@@ -43,6 +43,10 @@ const props = defineProps({
   icon: {
     type: String as PropType<string>,
     default: '',
+  },
+  width: {
+    type: [String, Number] as PropType<string | number>,
+    default: '1000',
   },
 })
 
