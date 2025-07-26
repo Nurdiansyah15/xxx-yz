@@ -10,12 +10,13 @@
             <y-row>
               <y-col
                 cols="2"
-                class="pr-3 pb-2"
+                class="pr-3 pb-0"
               >
                 <p class="text-zinc-700 dark:text-zinc-200 mb-1">
                   Customer Information
                 </p>
                 <y-autocomplete
+                  v-model="payload.buyer_id"
                   label="Customer"
                   :items="customers"
                   :required="true"
@@ -26,9 +27,10 @@
               </y-col>
               <y-col
                 cols="2"
-                class="pr-3 pb-2"
+                class="pr-3 pb-0"
               >
                 <y-autocomplete
+                  v-model="payload.brand_id"
                   label="Brand"
                   :items="customers"
                   :required="true"
@@ -40,9 +42,10 @@
               </y-col>
               <y-col
                 cols="2"
-                class="pr-3 pb-2"
+                class="pr-3 pb-0"
               >
                 <y-input
+                  v-model="payload.sales_order_customer_po_number"
                   label="Customer PO No."
                   :required="true"
                   class="mt-6"
@@ -51,9 +54,10 @@
               </y-col>
               <y-col
                 cols="4"
-                class="pr-3 pb-2"
+                class="pr-3 pb-0"
               >
                 <y-input
+                  v-model="payload.sales_order_ship_to"
                   label="Ship To"
                   :required="true"
                   class="mt-6"
@@ -62,12 +66,13 @@
               </y-col>
               <y-col
                 cols="2"
-                class="pr-3 pb-2"
+                class="pr-3 pb-0"
               >
                 <p class="text-zinc-700 dark:text-zinc-200 mb-1">
                   Workplace Information
                 </p>
                 <dropdown-common-code
+                  v-model="payload.work_place_id"
                   category-code="WORKPLACE"
                   label="Workplace"
                   :required="true"
@@ -76,7 +81,7 @@
               </y-col>
               <y-col
                 cols="2"
-                class="pr-3 pb-2"
+                class="pr-3 pb-0"
               >
                 <p class="text-zinc-700 dark:text-zinc-200 mb-1">
                   Order Information
@@ -88,9 +93,10 @@
               </y-col>
               <y-col
                 cols="2"
-                class="pr-3 pb-2"
+                class="pr-3 pb-0"
               >
-                <y-date-picker
+                <y-date-picker 
+                  v-model="payload.sales_order_date"
                   label="Order Date"
                   :required="true"
                   class="mt-6"
@@ -99,9 +105,10 @@
               </y-col>
               <y-col
                 cols="2"
-                class="pr-3 pb-2"
+                class="pr-3 pb-0"
               >
                 <y-date-picker
+                  v-model="payload.sales_order_delivery_date"
                   label="Delivery Date"
                   :required="true"
                   class="mt-6"
@@ -110,7 +117,7 @@
               </y-col>
               <y-col
                 cols="2"
-                class="pr-3 pb-2"
+                class="pr-3 pb-0"
               >
                 <y-autocomplete
                   label="Order Type"
@@ -122,7 +129,7 @@
               </y-col>
               <y-col
                 cols="2"
-                class="pr-3 pb-2"
+                class="pr-3 pb-0"
               >
                 <y-autocomplete
                   label="Status"
@@ -134,7 +141,7 @@
               </y-col>
               <y-col
                 cols="2"
-                class="pr-3 pb-2"
+                class="pr-3 pb-0"
               >
                 <p class="text-zinc-700 dark:text-zinc-300 mb-1">
                   TAX Information
@@ -147,22 +154,25 @@
               </y-col>
               <y-col
                 cols="2"
-                class="pr-3 pb-2"
+                class="pr-3 pb-0"
               >
                 <p class="text-zinc-700 dark:text-zinc-300 mb-1">
                   Currency Information
                 </p>
                 <dropdown-common-code
+                  v-model="payload.currency_id"
                   :category-code="'CURRENCY'"
                   :required="true"
                   :rules="[required('Currency')]"
+                  label="Currency"
                 />
               </y-col>
               <y-col
                 cols="2"
-                class="pr-3 pb-2"
+                class="pr-3 pb-0"
               >
                 <dropdown-common-code
+                  v-model="payload.currency_sales_id"
                   :category-code="'CURRENCY'"
                   label="Currency Sales"
                   :required="true"
@@ -172,9 +182,10 @@
               </y-col>
               <y-col
                 cols="2"
-                class="pr-3 pb-2"
+                class="pr-3 pb-0"
               >
                 <y-autocomplete
+                  v-model="payload.sales_order_exchange_rate"
                   :items="exchangeRates"
                   label="Exchange Rate"
                   :required="true"
@@ -186,9 +197,10 @@
               </y-col>
               <y-col
                 cols="4"
-                class="pr-3 pb-2"
+                class="pr-3 pb-0"
               >
                 <y-input
+                  v-model="payload.sales_order_remarks"
                   label="Remark"
                   class="mt-6"
                 />
@@ -238,15 +250,11 @@
                 >
                   <template #tbody>
                     <tr
-                      v-for="i in 10"
+                      v-for="(d, i) in payload.sales_order_details"
                       :key="i"
                     >
-                      <td
-                        v-for="j in thead.length"
-                        :key="j"
-                      >
-                        {{ i }}
-                      </td>
+                      <td>{{ i + 1 }}</td>
+                      <td>PRODUCT</td>
                     </tr>
                   </template>
                 </y-table>
@@ -265,29 +273,34 @@
             <y-row>
               <y-col cols="12">
                 <div
-                  v-for="(d, i) in ['USD', 'IDR']"
+                  v-for="(d, i) in commonCodes"
                   :key="i"
                   class="grid grid-cols-5 gap-3"
                   :class="{ 'mb-2': i !== 2 }"
                 >
+                  <template v-if="i === 0">
+                    <card-summary
+                      title="Total Qty"
+                      :value="0"
+                    />
+                  </template>
+                  <template v-else>
+                    <div />
+                  </template>
                   <card-summary
-                    :title="`Total Qty (${d})`"
+                    :title="`Subtotal (${d.name})`"
                     value="10"
                   />
                   <card-summary
-                    :title="`Subtotal (${d})`"
+                    :title="`Disc. (${d.name})`"
                     value="10"
                   />
                   <card-summary
-                    :title="`Disc. (${d})`"
+                    :title="`VAT (${d.name})`"
                     value="10"
                   />
                   <card-summary
-                    :title="`VAT (${d})`"
-                    value="10"
-                  />
-                  <card-summary
-                    :title="`Grandtotal (${d})`"
+                    :title="`Grandtotal (${d.name})`"
                     value="101232"
                     variant="primary"
                   />
@@ -318,7 +331,7 @@
     >
       <template #content>
         <modal-product
-          :prop-selected-product="[]"
+          :prop-selected-product="payload.sales_order_details.map((m: { product_id: number }) => m.product_id)"
           @add-selected-product="addSelected"
         />
       </template>
@@ -330,6 +343,8 @@
 import { useProductStore } from '~/stores/master/product.store'
 import { useCustomerStore } from '~/stores/master/customer.store'
 import { useExchangeRateStore } from '~/stores/master/exchange-rate.store'
+import { useCommonCodeStore } from '~/stores/master/common-code.store'
+import { useSalesStore } from '~/stores/sales/sales.store'
 
 const { required } = useValidationRules()
 const isActive = ref(true)
@@ -339,9 +354,12 @@ const quotationModal = ref(false)
 const productStore = useProductStore()
 const customerStore = useCustomerStore()
 const excRateStore = useExchangeRateStore()
-
+const commonCodeStore = useCommonCodeStore()
+const salesStore = useSalesStore()
 const { customers } = storeToRefs(customerStore)
 const { exchangeRates } = storeToRefs(excRateStore)
+const { codes: commonCodes } = storeToRefs(commonCodeStore)
+const { payload } = storeToRefs(salesStore)
 
 const thead = [
   '#', 'Reference', 'Buyer Style',
@@ -362,47 +380,49 @@ const thead = [
 
 const addSelected = async (ids: number[]) => {
   ids.forEach(async (id) => {
-    // if (!payload.value.quotation_details.some((d: { product_id: number }) => d.product_id === id)) {
-    const res = await productStore.getProductByIdData(id)
+    if (!payload.value.sales_order_details.some((d: { product_id: number }) => d.product_id === id)) {
+      const res = await productStore.getProductByIdData(id)
 
-    await nextTick()
+      await nextTick()
 
-    console.log('res', res)
+      console.log('res', res)
 
-    // payload.value.quotation_details.push({
-    //   key: randomString(),
-    //   product_code: res.data.product_code || '',
-    //   product_name: res.data.product_name || '',
-    //   product_unit: res.data?.product_unit?.common_code_name,
-    //   product_plastic_type: res.data?.product_plastic_type?.common_code_name,
-    //   product_plastic_type_price: res.data?.product_plastic_type_price || res.data?.product_plastic_type?.common_code_number_value_1 || 0,
-    //   product_sheet_double: res.data?.product_double || false,
-    //   product_seal_tape: res.data.product_seal_tape || false,
-    //   product_id: id,
-    //   quo_detail_id: null,
-    //   quo_detail_additional_price: 0,
-    //   quo_detail_buyer_style: null,
-    //   quo_detail_discount_amount: 0,
-    //   quo_detail_discount_percent: 0,
-    //   quo_detail_flap: 0,
-    //   quo_detail_gusset: 0,
-    //   quo_detail_length: 0,
-    //   quo_detail_margin_percent: 0,
-    //   quo_detail_price: res.data.product_price || 0,
-    //   quo_detail_price_basic: res.data.product_price || 0,
-    //   quo_detail_price_modal: res.data.product_price || 0,
-    //   quo_detail_price_unit: res.data.product_price || 0,
-    //   quo_detail_price_print: 0,
-    //   quo_detail_price_tape: 0,
-    //   quo_detail_print: parseInt((res.data.product_print || '0')?.toString()),
-    //   quo_detail_qty: 0,
-    //   quo_detail_remark: null,
-    //   quo_detail_sort: 0,
-    //   quo_detail_thick: 0,
-    //   quo_detail_under_gusset: 0,
-    //   quo_detail_width: 0,
-    // })
-    // }
+      payload.value.sales_order_details.push({
+        key: randomString(),
+        so_detail_id: null,
+        plastic_type_id: res.data.plastic_type_id,
+        product_id: res.data.product_id,
+        quo_detail_id: null,
+        so_detail_additional_price: 0,
+        so_detail_discount_amount: 0,
+        so_detail_discount_percent: 0,
+        so_detail_flap: 0,
+        so_detail_gusset: 0,
+        so_detail_length: 0,
+        so_detail_price: 0,
+        so_detail_price_basic: 0,
+        so_detail_price_print: 0,
+        so_detail_price_tape: 0,
+        so_detail_print: 0,
+        so_detail_qty: 0,
+        so_detail_remark: null,
+        so_detail_sort: 0,
+        so_detail_thick: 0,
+        so_detail_under_gusset: 0,
+        so_detail_width: 0,
+        unit_id: 0,
+        product_plastic_type: '',
+        product_plastic_type_price: 0,
+        product_unit: '',
+        product_name: '',
+        product_code: '',
+        product_sheet_double: res.data.product_double,
+        product_seal_tape: res.data.product_seal_tape,
+        so_detail_buyer_style: '',
+        so_detail_print_price: 0,
+        so_detail_tape: 0,
+      })
+    }
   })
 
   await nextTick()
@@ -411,10 +431,15 @@ const addSelected = async (ids: number[]) => {
 }
 
 onMounted(async () => {
+  commonCodeStore.filter.common_category_code = 'CURRENCY'
+  commonCodeStore.filter.page = 1
+  commonCodeStore.filter.limit = 100
+
   await Promise.all([
     // commonCodeStore.getCommonCodes(),
     customerStore.getCustomers(),
     excRateStore.fetchExchangeRates(),
+    commonCodeStore.getCommonCodes(),
   ])
 })
 </script>
