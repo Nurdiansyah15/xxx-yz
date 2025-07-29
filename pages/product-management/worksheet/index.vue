@@ -76,7 +76,7 @@
           :loading="false"
           :item-value="'id'"
           :items-per-page-options="[10, 20, 50, 100]"
-          :items="[]"
+          :items="workSheets"
           @click:row="
             (item) => {
               $router.push(`/product-management/worksheet/${item.id}`);
@@ -86,35 +86,7 @@
           loading-text="Loading... Please wait"
           @update:page="(page) => {}"
           @update:items-per-page="(n) => {}">
-          <template #item.isActive="{item}">
-            <div class="text-center">
-              <v-chip
-                density="comfortable"
-                size="small"
-                :color="item.isActive ? 'green' : 'red'"
-                dark
-                small>
-                {{ item.isActive ? "Active" : "Inactive" }}
-              </v-chip>
-            </div>
-          </template>
-          <template #item.action="{item}">
-            <div class="flex items-center justify-center gap-2">
-              <v-btn
-                prepend-icon="mdi-pencil"
-                size="x-small"
-                color="blue-darken-1"
-                variant="tonal"
-                class="mr-2"
-                :to="`/master/customers/${item.id}/edit`">
-                Edit
-              </v-btn>
-              <button-delete-icon
-                title="Delete Common Code"
-                :description="`Do you want to delete ${item.name} ?`"
-                @confirm-delete="onDelete(item.id)" />
-            </div>
-          </template>
+        
         </v-data-table-server>
       </template>
     </y-card>
@@ -160,9 +132,12 @@ const headers = ref<any>([
     key: "shift",
   },
 ]);
-const onDelete = (id: number) => {
-  //   commonCodeStore.deleteCommonCode(id);
-};
+import { useWorksheetStore } from '@/stores/worksheet.store';
+const worksheetStore = useWorksheetStore();
+const {workSheets }= storeToRefs(worksheetStore)
+onMounted(async () => {
+  await worksheetStore.getWorksheets();
+})
 </script>
 
 <style></style>

@@ -42,8 +42,7 @@
         </v-btn> -->
 
       <access-control
-        :roles="['super_admin']"
-        :permission="{ module: 'master', action: 'create' }"
+
       >
         <v-btn
           v-if="createPage"

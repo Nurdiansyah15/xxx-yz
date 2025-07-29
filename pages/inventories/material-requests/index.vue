@@ -8,7 +8,26 @@
       :active-name="activeTabName"
     />
 
-    <y-breadcrumb
+
+    <page-header
+      title="Material Request List"
+      subtitle="List of material requests"
+      :actions="[
+        {
+          icon: 'mdi-file-export',
+          color: 'green-lighten-2',
+          label: 'Export',
+        },
+        {
+          label: 'Create',
+          color: 'primary',
+          icon: 'mdi-plus',
+          to: '/inventories/material-requests/create',
+        },
+      ]"
+    />
+
+    <!-- <y-breadcrumb
       title="Material Requests List"
       subtitle="List of material requests"
       type="list"
@@ -24,7 +43,7 @@
           Export
         </v-btn>
       </template>
-    </y-breadcrumb>
+    </y-breadcrumb> -->
 
     <v-row>
       <v-col cols="12">
