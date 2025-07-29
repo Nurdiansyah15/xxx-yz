@@ -14,7 +14,6 @@
     <y-card title="Filter Search">
       <template #content>
         <div class="grid grid-cols-12 gap-4">
-          <!-- Baris 1 -->
           <y-autocomplete
             label="Date Type"
             clear
@@ -30,7 +29,6 @@
           <y-input label="Customer PO No." class="col-span-3" />
           <y-input label="Customer Name" class="col-span-3" />
 
-          <!-- Baris 2 -->
           <y-input label="Product Code" class="col-span-2" />
           <y-input label="Product Name" class="col-span-2" />
           <y-autocomplete

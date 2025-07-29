@@ -7,8 +7,26 @@
       ]"
       :active-name="activeTabName"
     />
+    <page-header
+     title="Inventory Out List"
+      subtitle="List of inventory Out"
+      :actions="[
+      
+        {
+          label: 'Create',
+          color: 'primary',
+          icon: 'mdi-plus',
+          to: '/inventories/outs/create',
+        },
+        {
+          label: 'Export',
+          icon: 'mdi-file-export',
+          color: 'green-lighten-2',
+        }
+      ]"
+    />
 
-    <y-breadcrumb
+    <!-- <y-breadcrumb
       title="Inventory Out List"
       subtitle="List of inventory out"
       type="list"
@@ -24,7 +42,7 @@
           Export
         </v-btn>
       </template>
-    </y-breadcrumb>
+    </y-breadcrumb> -->
 
     <v-row>
       <v-col cols="12">

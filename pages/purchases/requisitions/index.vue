@@ -7,8 +7,24 @@
       ]"
       :active-name="activeTabName"
     />
+    <page-header
+      title="Purchase Requisition List"
+      subtitle="List of purchase requisitions"
+      :actions="[
+        {
+        icon: 'mdi-file-export',
+          color: 'green-lighten-2',
+          label: 'Export',
+        },
+        {
+          label: 'Create',
+          color: 'primary',
+          icon: 'mdi-plus',
+          to: '/purchases/requisitions/create',
+        },
+      ]" />
 
-    <y-breadcrumb
+    <!-- <y-breadcrumb
       title="Purchase Requisition List"
       subtitle="List of purchase requisitions"
       type="list"
@@ -24,7 +40,7 @@
           Export
         </v-btn>
       </template>
-    </y-breadcrumb>
+    </y-breadcrumb> -->
 
     <v-row>
       <v-col cols="12">
