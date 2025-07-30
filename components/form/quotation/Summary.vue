@@ -2,19 +2,19 @@
   <v-col cols="12">
     <y-card
       title="Summary Information"
-      class="mt-[-10px]"
+      class="mt-[-10px] !mb-[-50px]"
     >
       <template #content>
-        <y-row>
+        <y-row class="!pb-0">
           <y-col
             cols="12"
-            class="pb-0"
+            class="!pb-0"
           >
             <template v-if="!loading">
               <div
                 v-for="(d, i) in commonCodes"
                 :key="i"
-                class="grid grid-cols-5 gap-2"
+                class="grid grid-cols-4 gap-2"
                 :class="{ 'mb-2': i !== 2 }"
               >
                 <template v-if="i === 0">
@@ -35,10 +35,10 @@
                   :title="`Disc. (${d.name})`"
                   :value="formatNumber(totalDiscount)"
                 />
-                <card-summary
+                <!-- <card-summary
                   :title="`VAT (${d.name})`"
                   :value="formatNumber(countTotalVAT())"
-                />
+                /> -->
                 <card-summary
                   :title="`Grandtotal (${d.name})`"
                   :value="formatNumber(countGrandTotal(d.id))"
@@ -64,29 +64,31 @@
 
 <script lang="ts" setup>
 import { useCommonCodeStore } from '~/stores/master/common-code.store'
-import { useExchangeRateStore } from '~/stores/master/exchange-rate.store'
+// import { useExchangeRateStore } from '~/stores/master/exchange-rate.store'
 import { useQuotationStore } from '~/stores/sales/quotation.store'
-import type { ExchangeRate } from '~/types'
-import type { CommonCode } from '~/types/master/common-code.types'
+// import type { ExchangeRate } from '~/types'
+// import type { CommonCode } from '~/types/master/common-code.types'
 
 const quoStore = useQuotationStore()
 const commonCodeStore = useCommonCodeStore()
-const excRateStore = useExchangeRateStore()
+// const excRateStore = useExchangeRateStore()
 const { payload } = storeToRefs(quoStore)
 const { codes: commonCodes, loading, filter } = storeToRefs(commonCodeStore)
-const selectedRate = ref<ExchangeRate>({
-  id: 0,
-  rate: 1,
-  date: '',
-})
-const selectedVAT = ref<CommonCode>({
-  id: 0,
-  name: '',
-  numberValue1: 0,
-})
+// const selectedRate = ref<ExchangeRate>({
+//   id: 0,
+//   rate: 1,
+//   date: '',
+// })
+// const selectedVAT = ref<CommonCode>({
+//   id: 0,
+//   name: '',
+//   numberValue1: 0,
+// })
+
 const totalQty = computed(() => {
   return Number(payload.value.quotation_details.reduce((acc, cur) => acc + cur.quo_detail_qty, 0)?.toFixed(2))
 })
+
 const totalDiscount = computed(() => {
   // let res = 0
 
@@ -126,66 +128,69 @@ const countSubtotal = computed(() => {
 //   return Number(res?.toFixed(2))
 // })\
 
-watch(() => payload.value.quo_rate, async (newVal) => {
-  if (!newVal) {
-    selectedRate.value = {
-      id: 0,
-      rate: 1,
-      date: '',
-    }
-    return
-  }
+// watch(() => payload.value.quo_rate, async (newVal) => {
+//   if (!newVal) {
+//     selectedRate.value = {
+//       id: 0,
+//       rate: 1,
+//       date: '',
+//     }
+//     return
+//   }
 
-  selectedRate.value = await excRateStore.fetchExchangeRateById(newVal)
-  // await nextTick()
-  // console.log('selectedRate', selectedRate.value)
-})
+//   selectedRate.value = await excRateStore.fetchExchangeRateById(newVal)
+//   // await nextTick()
+//   // console.log('selectedRate', selectedRate.value)
+// })
 
-watch(() => payload.value.vat_id, async (newVal) => {
-  if (!newVal) {
-    selectedVAT.value = {
-      id: 0,
-      name: '',
-      numberValue1: 0,
-    }
-    return
-  }
+// watch(() => payload.value.vat_id, async (newVal) => {
+//   if (!newVal) {
+//     selectedVAT.value = {
+//       id: 0,
+//       name: '',
+//       numberValue1: 0,
+//     }
+//     return
+//   }
 
-  selectedVAT.value = await commonCodeStore.getCommonCodeById(newVal)
-  // await nextTick()
-  // console.log('selectedVAT', selectedVAT.value)
-})
+//   selectedVAT.value = await commonCodeStore.getCommonCodeById(newVal)
+//   // await nextTick()
+//   // console.log('selectedVAT', selectedVAT.value)
+// })
 
-const countTotalVAT = () => {
-  let res = 0
-  const RATE = selectedRate.value.rate
+// const countTotalVAT = () => {
+//   let res = 0
+//   const RATE = selectedRate.value.rate
 
-  payload.value.quotation_details.forEach((d) => {
-    res += Number(quoStore.countTotalPrice(d))
-  })
+//   payload.value.quotation_details.forEach((d) => {
+//     res += Number(quoStore.countTotalPrice(d))
+//   })
 
-  const VAT = res * RATE * ((selectedVAT.value?.numberValue1 || 1) / 100)
+//   const VAT = res * RATE * ((selectedVAT.value?.numberValue1 || 1) / 100)
 
-  return Number(VAT?.toFixed(2))
-}
+//   return Number(VAT?.toFixed(2))
+// }
 
 const countGrandTotal = (currencyId: number) => {
   let res = 0
   const selectedCurrencyId = payload.value.currency_id
-  const RATE = selectedRate.value.rate
+  // const RATE = selectedRate.value.rate
   // console.log('VAT', [selectedVAT.value?.numberValue1, VAT])
+  const RATE = payload.value.quo_exchange_rate || 1
 
   payload.value.quotation_details.forEach((d) => {
     res += Number(quoStore.countTotalPrice(d))
   })
 
-  const VAT = countTotalVAT()
+  // const VAT = countTotalVAT()
+  const VAT = 0
 
-  if (selectedCurrencyId == currencyId) {
-    return Number(res + RATE + VAT)?.toFixed(2)
+  if (selectedCurrencyId != currencyId) {
+    return Number(res * RATE + VAT)?.toFixed(2)
   }
 
-  return Number(res * VAT)?.toFixed(2)
+  // return Number(res * VAT)?.toFixed(2)
+  return Number(res)?.toFixed(2)
 }
 
 onMounted(async () => {

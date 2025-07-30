@@ -26,10 +26,10 @@
       </template>
     </y-breadcrumb> -->
     <page-header
-     title="Inventory In List"
+      title="Inventory In List"
       subtitle="List of inventory in"
       :actions="[
-      
+
         {
           label: 'Create',
           color: 'primary',
@@ -40,7 +40,7 @@
           label: 'Export',
           icon: 'mdi-file-export',
           color: 'green-lighten-2',
-        }
+        },
       ]"
     />
 

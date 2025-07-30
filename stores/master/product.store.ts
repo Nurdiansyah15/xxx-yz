@@ -300,7 +300,9 @@ export const useProductStore = defineStore('product', () => {
 
     const res = await api.get<ApiResponse<Product>>(`${endpoint}/${id}`)
 
-    return res
+    await nextTick()
+
+    return res.data
   }
 
   return {

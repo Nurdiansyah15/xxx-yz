@@ -18,10 +18,6 @@ import { computed, useAttrs } from 'vue'
 type RuleFn = (v: unknown) => boolean | string
 
 const props = defineProps({
-  modelValue: {
-    type: [String, Number, Object, null] as PropType<unknown>,
-    default: null,
-  },
   label: String,
   placeholder: String,
   items: {

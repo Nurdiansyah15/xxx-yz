@@ -1,7 +1,7 @@
 <template>
   <y-table
     :thead="thead"
-    height="25vh"
+    height="30vh"
     class="mb-[-10px]"
   >
     <template #tbody>
@@ -25,7 +25,19 @@
             </td>
             <td>{{ d.product_code }}</td>
             <td>{{ d.product_name }}</td>
-            <td>{{ d.product_unit }}</td>
+            <td width="140">
+              <dropdown-common-code
+                v-model="d.unit_id"
+                category-code="UNIT"
+                placeholder="Unit"
+                :required="true"
+                :rules="[required('Unit')]"
+                width="140"
+                class="my-1"
+                :return-object="false"
+                :hide-details="true"
+              />
+            </td>
             <td>{{ d.quo_detail_print }}</td>
             <td>{{ d.product_plastic_type }}</td>
             <td width="90">
@@ -105,7 +117,7 @@
             </td>
             <td width="90">
               <y-currency
-                v-model="d.quo_detail_print"
+                v-model="d.quo_detail_price_print"
                 width="90"
                 placeholder="Print"
                 :required="true"

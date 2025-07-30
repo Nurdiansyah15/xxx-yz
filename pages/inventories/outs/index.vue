@@ -8,10 +8,10 @@
       :active-name="activeTabName"
     />
     <page-header
-     title="Inventory Out List"
+      title="Inventory Out List"
       subtitle="List of inventory Out"
       :actions="[
-      
+
         {
           label: 'Create',
           color: 'primary',
@@ -22,7 +22,7 @@
           label: 'Export',
           icon: 'mdi-file-export',
           color: 'green-lighten-2',
-        }
+        },
       ]"
     />
 

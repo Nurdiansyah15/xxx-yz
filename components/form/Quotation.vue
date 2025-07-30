@@ -19,7 +19,7 @@
                   v-model="payload.buyer_id"
                   label="Customer"
                   :items="customers"
-                  item-title="companyName"
+                  item-title="name"
                   item-value="id"
                   :loading="loadingCustomer"
                   :required="true"
@@ -36,7 +36,7 @@
                   :required="true"
                   class="mt-6"
                   :items="customers"
-                  item-title="companyName"
+                  item-title="name"
                   item-value="id"
                   :loading="loadingCustomer"
                   :rules="[required('Brand')]"
@@ -83,6 +83,7 @@
                 class="pr-3 pb-2"
               >
                 <y-autocomplete
+                  v-model="payload.quo_status"
                   label="Status"
                   :items="['IN PROGRESS', 'APPROVED', 'CANCELLED']"
                   :required="true"
@@ -112,11 +113,29 @@
                   :return-object="false"
                 />
               </y-col>
+              <!-- <y-col
+                cols="2"
+                class="pr-3"
+              >
+                <y-radio
+                  v-model="payload.quo_use_vat"
+                  :required="true"
+                  label="Use VAT"
+                  class="mt-6"
+                />
+                <dropdown-common-code
+                  v-model="payload.vat_id"
+                  :category-code="'VAT'"
+                  label="VAT"
+                  :return-object="false"
+                  class="mt-6"
+                />
+              </y-col> -->
               <y-col
                 cols="2"
                 class="pr-3"
               >
-                <y-autocomplete
+                <!-- <y-autocomplete
                   v-model="payload.quo_rate"
                   label="Exchange Rate"
                   :items="exchangeRates"
@@ -125,28 +144,18 @@
                   item-title="rate"
                   item-value="id"
                   class="mt-6"
-                />
-              </y-col>
-              <y-col
-                cols="2"
-                class="pr-3"
-              >
-                <!-- <y-radio
-                  v-model="payload.quo_use_vat"
-                  :required="true"
-                  label="Use VAT"
-                  class="mt-6"
                 /> -->
-                <dropdown-common-code
-                  v-model="payload.vat_id"
-                  :category-code="'VAT'"
-                  label="VAT"
-                  :return-object="false"
+                <y-currency
+                  v-model="payload.quo_exchange_rate"
+                  label="Exchange Rate"
+                  :required="true"
+                  :rules="[required('Exchange Rate')]"
+                  hide-details="auto"
                   class="mt-6"
                 />
               </y-col>
               <y-col
-                cols="2"
+                cols="4"
                 class="pr-3"
               >
                 <y-input
@@ -200,7 +209,7 @@
     >
       <template #content>
         <modal-product
-          :prop-selected-product="payload.quotation_details.map((m: { product_id: number }) => m.product_id)"
+          :selected-product="payload.quotation_details.map((m: { product_id: number }) => m.product_id)"
           @add-selected-product="addSelected"
         />
       </template>
@@ -221,7 +230,6 @@ const productStore = useProductStore()
 const productModal = ref(false)
 const quoStore = useQuotationStore()
 const { payload } = storeToRefs(quoStore)
-const { exchangeRates } = storeToRefs(excRateStore)
 const { customers, loading: loadingCustomer } = storeToRefs(customerStore)
 const { required } = useValidationRules()
 // const { payloadProduct } = storeToRefs(productStore)
@@ -235,13 +243,14 @@ const addSelected = async (ids: number[]) => {
 
       payload.value.quotation_details.push({
         key: randomString(),
-        product_code: res.data.product_code || '',
-        product_name: res.data.product_name || '',
-        product_unit: res.data?.product_unit?.common_code_name,
-        product_plastic_type: res.data?.product_plastic_type?.common_code_name,
-        product_plastic_type_price: res.data?.product_plastic_type_price || res.data?.product_plastic_type?.common_code_number_value_1 || 0,
-        product_sheet_double: res.data?.product_double || false,
-        product_seal_tape: res.data.product_seal_tape || false,
+        product_code: res.product_code || '',
+        product_name: res.product_name || '',
+        product_unit: res?.unit?.common_code_name,
+        unit_id: res.unit_id,
+        product_plastic_type: res?.plastic_type?.common_code_name,
+        product_plastic_type_price: res?.product_plastic_type_price || res?.plastic_type?.common_code_number_value_1 || 0,
+        product_sheet_double: res?.product_double || false,
+        product_seal_tape: res.product_seal_tape || false,
         product_id: id,
         quo_detail_id: null,
         quo_detail_additional_price: 0,
@@ -252,16 +261,18 @@ const addSelected = async (ids: number[]) => {
         quo_detail_gusset: 0,
         quo_detail_length: 0,
         quo_detail_margin_percent: 0,
-        quo_detail_price: res.data.product_price || 0,
-        quo_detail_price_basic: res.data.product_price || 0,
-        quo_detail_price_modal: res.data.product_price || 0,
-        quo_detail_price_unit: res.data.product_price || 0,
+        quo_detail_price: res.product_price || 0,
+        quo_detail_price_basic: res.product_price || 0,
+        quo_detail_price_modal: res.product_price || 0,
+        quo_detail_price_unit: res.product_price || 0,
         quo_detail_price_print: 0,
         quo_detail_price_tape: 0,
-        quo_detail_print: parseInt((res.data.product_print || '0')?.toString()),
+        quo_detail_print: res.product_price,
         quo_detail_qty: 0,
+        quo_detail_plastic_mass: Math.PI,
+        quo_detail_unit_price: res.product_price || 0,
         quo_detail_remark: null,
-        quo_detail_sort: 0,
+        quo_detail_sort: 1,
         quo_detail_thick: 0,
         quo_detail_under_gusset: 0,
         quo_detail_width: 0,
@@ -285,7 +296,7 @@ onMounted(async () => {
 
   await Promise.all([
     customerStore.getCustomers(),
-    excRateStore.fetchExchangeRates(),
+    // excRateStore.fetchExchangeRates(),
   ])
 })
 </script>

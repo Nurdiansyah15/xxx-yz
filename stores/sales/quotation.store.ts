@@ -28,12 +28,12 @@ export const useQuotationStore = defineStore('quotations', () => {
     quo_buyer_style: null,
     quo_date: null,
     quo_expired: null,
-    quo_markup_percent: 0,
-    quo_rate: null,
+    quo_markup_percent: 1,
+    quo_exchange_rate: null,
     quo_remarks: null,
-    quotation_details: [],
     vat_id: null,
     quo_use_vat: false,
+    quotation_details: [],
   })
   const params = ref<Params>({
     brand_id: null,
@@ -54,7 +54,9 @@ export const useQuotationStore = defineStore('quotations', () => {
 
   const getAll = async () => {
     loading.value = true
-    await api.get<Quotations>(endpoint, params.value)
+    params.value.quo_no = (params.value.quo_no?.length || 0) >= 3 ? params.value.quo_no : null
+
+    await api.get<Quotations>(endpoint, cleanFilter(params.value))
       .then(res => quotations.value = res)
       .catch(err => toast.error('Error', err?.message || err?.response?.data?.message || 'Something went wrong'))
       .finally(() => loading.value = false)
@@ -63,42 +65,51 @@ export const useQuotationStore = defineStore('quotations', () => {
   const getById = async (id: number) => {
     loading.value = true
     await api.get<ApiResponse<Quotation>>(`${endpoint}/${id}`)
-      .then((res) => {
-        const details = res.data?.quotation_details?.map(async (d: QuotationDetail) => {
-          const product = await productStore.getProductByIdData(d.product_id)
+      .then(async (res) => {
+        const details = await Promise.all(
+          res.data?.quotation_details?.map(async (d) => {
+            const product = await productStore.getProductByIdData(d.product_id)
 
-          return {
-            key: randomString(),
-            product_code: product.data.product_code || '',
-            product_name: product.data.product_name || '',
-            product_unit: product.data?.product_unit?.common_code_name,
-            product_plastic_type: product.data?.product_plastic_type?.common_code_name,
-            product_seal_tape: product.data.product_seal_tape || false,
-            product_id: id,
-            quo_detail_id: d.quo_detail_id,
-            quo_detail_additional_price: d.quo_detail_additional_price,
-            quo_detail_buyer_style: d.quo_detail_buyer_style,
-            quo_detail_discount_amount: d.quo_detail_discount_amount,
-            quo_detail_discount_percent: d.quo_detail_discount_percent,
-            quo_detail_flap: d.quo_detail_flap,
-            quo_detail_gusset: d.quo_detail_gusset,
-            quo_detail_length: d.quo_detail_length,
-            quo_detail_margin_percent: d.quo_detail_margin_percent,
-            quo_detail_price: d.quo_detail_price,
-            quo_detail_price_basic: d.quo_detail_price_basic,
-            quo_detail_price_modal: d?.quo_detail_price_modal || 0,
-            quo_detail_price_unit: d?.quo_detail_price_unit || d.quo_detail_price_basic,
-            quo_detail_price_print: d.quo_detail_price_print,
-            quo_detail_price_tape: d.quo_detail_price_tape,
-            quo_detail_print: d.quo_detail_print,
-            quo_detail_qty: d.quo_detail_qty,
-            quo_detail_remark: d.quo_detail_remark,
-            quo_detail_sort: d.quo_detail_sort,
-            quo_detail_thick: d.quo_detail_thick,
-            quo_detail_under_gusset: d.quo_detail_under_gusset,
-            quo_detail_width: d.quo_detail_width,
-          }
-        })
+            await nextTick()
+
+            return {
+              key: randomString(),
+              quo_detail_id: d.quo_detail_id,
+              product_id: d.product_id,
+              quo_detail_additional_price: d.quo_detail_additional_price,
+              quo_detail_buyer_style: d.quo_detail_buyer_style,
+              quo_detail_discount_amount: d.quo_detail_discount_amount,
+              quo_detail_discount_percent: d.quo_detail_discount_percent,
+              quo_detail_flap: d.quo_detail_flap,
+              quo_detail_gusset: d.quo_detail_gusset,
+              quo_detail_length: d.quo_detail_length,
+              quo_detail_margin_percent: d.quo_detail_margin_percent,
+              quo_detail_price: d.quo_detail_price_basic,
+              quo_detail_price_basic: d.quo_detail_price_basic,
+              quo_detail_price_print: d.quo_detail_price_print,
+              quo_detail_price_unit: d.quo_detail_unit_price,
+              quo_detail_price_tape: d.quo_detail_price_tape,
+              quo_detail_print: d.quo_detail_print,
+              quo_detail_qty: d.quo_detail_qty,
+              quo_detail_remark: d.quo_detail_remark,
+              quo_detail_sort: d.quo_detail_sort,
+              quo_detail_thick: d.quo_detail_thick,
+              quo_detail_under_gusset: d.quo_detail_under_gusset,
+              quo_detail_width: d.quo_detail_width,
+              product_name: product.product_name || null,
+              product_code: product.product_code || null,
+              product_unit: product?.unit?.common_code_name,
+              product_plastic_type: product?.plastic_type?.common_code_name,
+              product_plastic_type_price: product?.plastic_type?.common_code_number_value_1 || 0,
+              quo_detail_price_modal: d.quo_detail_price_con_modal,
+              product_seal_tape: product.product_seal_tape || false,
+              product_sheet_double: product?.product_double || false,
+              quo_detail_plastic_mass: d.quo_detail_plastic_mass,
+              quo_detail_unit_price: d.quo_detail_unit_price,
+              unit_id: d.unit_id,
+            }
+          }) ?? [],
+        )
 
         payload.value = {
           brand_id: res.data.brand_id,
@@ -106,12 +117,15 @@ export const useQuotationStore = defineStore('quotations', () => {
           currency_id: res.data.currency_id,
           quo_buyer_style: res.data.quo_buyer_style,
           quo_date: res.data.quo_date,
-          quo_expired: res.data.quo_expired,
-          quo_markup_percent: res.data.quo_markup_percent,
-          quo_rate: res.data.quo_rate,
-          quo_remarks: res.data.quo_remarks,
-          quotation_details: details,
+          quo_no: res.data.quo_no,
+          quo_exchange_rate: res.data.quo_exchange_rate,
+          quo_expired: res.data.quo_expired || null,
+          quo_remarks: res.data.quo_remarks || null,
+          quo_use_vat: false,
           vat_id: res.data.vat_id,
+          quo_markup_percent: res.data.quo_markup_percent,
+          quo_status: res.data?.quo_status || 'IN PROGRESS',
+          quotation_details: details,
         }
       })
       .catch(err => toast.error('Error', err?.message || err?.response?.data?.message || 'Something went wrong'))
@@ -136,7 +150,7 @@ export const useQuotationStore = defineStore('quotations', () => {
     await api.put<ApiResponse<null>>(`${endpoint}/${id}`, { data: payload.value })
       .then((res) => {
         toast.success('Success', res?.message || 'Quotation updated successfully')
-        navigateTo('/sales/quotations')
+        navigateTo('/quotations')
       })
       .catch(err => toast.error('Error', err?.message || err?.response?.data?.message || 'Something went wrong'))
       .finally(() => loading.value = false)
@@ -159,6 +173,7 @@ export const useQuotationStore = defineStore('quotations', () => {
       sort_by: null,
       sort_type: null,
       vat_id: null,
+      date_type: null,
     }
     await api.get<Quotations>(endpoint)
       .then(res => quotations.value = res)
@@ -173,8 +188,10 @@ export const useQuotationStore = defineStore('quotations', () => {
 
     // delete object key in payload.value.quotation_details
     payload.value.quotation_details = payload.value.quotation_details.map((d: PayloadDetail) => {
-      const { key, product_code, product_name, product_plastic_type, product_seal_tape, product_unit, ...rest } = d
-      return rest
+      // const { key, product_code, product_name, product_plastic_type, product_seal_tape, product_unit, ...rest } = d
+      d.quo_detail_print = d.quo_detail_print ? d.quo_detail_print : d.quo_detail_price_print
+
+      return d
     })
   }
 

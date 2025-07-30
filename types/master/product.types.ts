@@ -152,7 +152,7 @@ export type ProductBOM = {
 export type Product = {
   product_id: number
   category_id: number
-  product_category: {
+  category: {
     common_code_id: number
     common_category_id: number
     parent_id: number | null
@@ -168,7 +168,7 @@ export type Product = {
     is_common_code_active: boolean
   }
   type_id: number
-  product_type: {
+  type: {
     common_code_id: number
     common_category_id: number
     parent_id: number | null
@@ -184,7 +184,7 @@ export type Product = {
     is_common_code_active: boolean
   }
   group_id: number
-  product_group: {
+  group: {
     common_code_id: number
     common_category_id: number
     parent_id: number | null
@@ -200,7 +200,7 @@ export type Product = {
     is_common_code_active: boolean
   }
   sub_group_id: number
-  product_sub_group: {
+  sub_group: {
     common_code_id: number
     common_category_id: number
     parent_id: number | null
@@ -216,7 +216,7 @@ export type Product = {
     is_common_code_active: boolean
   }
   hs_code_id: number
-  product_hs_code: {
+  hs_code: {
     common_code_id: number
     common_category_id: number
     parent_id: number | null
@@ -235,7 +235,7 @@ export type Product = {
   product_name: string
   product_description: string
   unit_id: number
-  product_unit: {
+  unit: {
     common_code_id: number
     common_category_id: number
     parent_id: number | null
@@ -251,7 +251,7 @@ export type Product = {
     is_common_code_active: boolean
   }
   currency_id: number
-  product_currency: {
+  currency: {
     common_code_id: number
     common_category_id: number
     parent_id: number | null
@@ -268,7 +268,7 @@ export type Product = {
   }
   product_price: number
   plastic_type_id: number
-  product_plastic_type: {
+  plastic_type: {
     common_code_id: number
     common_category_id: number
     parent_id: number | null
@@ -286,7 +286,7 @@ export type Product = {
   product_seal_tape: boolean
   product_zipper: boolean
   product_double: boolean
-  product_print: number | null
+  product_print: number | null | boolean
   product_plastic_type_price?: number | null
   product_tape_price?: number | null
   is_product_active: boolean

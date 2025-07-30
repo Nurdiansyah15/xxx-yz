@@ -8,7 +8,6 @@
       :active-name="activeTabName"
     />
 
-
     <page-header
       title="Material Request List"
       subtitle="List of material requests"

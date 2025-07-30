@@ -20,13 +20,14 @@
           icon: 'mdi-plus',
           to: '/inventories/ins',
         },
-      ]" />
+      ]"
+    />
     <form-inventory-in />
   </main>
 </template>
 
 <script lang="ts" setup>
 const onSave = () => {
-  console.log("save");
-};
+  console.log('save')
+}
 </script>

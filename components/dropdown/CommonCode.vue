@@ -15,6 +15,7 @@
     :variant="'outlined'"
     :rules="rules"
     aria-autocomplete="none"
+    :placeholder="placeholder"
     autocomplete="off"
     :required="required"
     @update:search="onSearch"
@@ -33,7 +34,7 @@ type RuleFn = (value: unknown) => true | string
 const props = defineProps({
   label: {
     type: String,
-    default: 'Select option',
+    default: undefined,
   },
   categoryCode: {
     type: String,
@@ -74,6 +75,10 @@ const props = defineProps({
   required: {
     type: Boolean,
     default: false,
+  },
+  placeholder: {
+    type: String,
+    default: undefined,
   },
 })
 

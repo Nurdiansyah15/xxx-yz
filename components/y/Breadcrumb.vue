@@ -42,9 +42,7 @@
           Clear
         </v-btn> -->
 
-      <access-control
-
-      >
+      <access-control>
         <v-btn
           v-if="createPage"
           color="primary"

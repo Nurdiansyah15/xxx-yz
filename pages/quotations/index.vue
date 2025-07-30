@@ -1,28 +1,23 @@
 <template>
   <main>
-    <y-tab
-      :tabs="[
-        {name: 'All', onClick: () => setActive('All')},
-        {name: 'Detail', onClick: () => setActive('Detail')},
+    <page-header
+      title="Quotation List"
+      subtitle="List of quotations"
+      :actions="[
+        {
+          icon: 'mdi-file-export',
+          color: 'green-lighten-2',
+          label: 'Export',
+        },
+        {
+          label: 'Create',
+          color: 'primary',
+          icon: 'mdi-plus',
+          to: '/quotations/create',
+        },
+
       ]"
-      :active-name="activeTabName" />
-
-    <page-header title="Quotation List" subtitle="List of quotations"
-     :actions="[
-      {
-        icon: 'mdi-file-export',
-        color: 'green-lighten-2',
-        label: 'Export'
-      },
-      {
-        label: 'Create',
-        color: 'primary',
-        icon: 'mdi-plus',
-        to: '/quotations/create'
-      }
-
-     ]"
-     />
+    />
     <!-- <y-breadcrumb
       title="Quotation List"
       subtitle="List of quotations"
@@ -64,9 +59,9 @@
               <y-col cols="2">
                 <y-autocomplete
                   v-model="params.buyer_id"
-                  label="Customer"
+                  label="Buyer"
                   :items="customers"
-                  item-title="companyName"
+                  item-title="name"
                   item-value="id"
                   :loading="loadingCustomer"
                 />
@@ -76,28 +71,43 @@
                   v-model="params.brand_id"
                   label="Brand"
                   :items="customers"
-                  item-title="companyName"
+                  item-title="name"
                   item-value="id"
                   :loading="loadingCustomer"
                 />
               </y-col>
               <y-col cols="2">
-                <y-autocomplete
+                <!-- <y-autocomplete
                   v-model="params.currency_id"
                   label="Currency"
                   :items="[]"
+                /> -->
+                <dropdown-common-code
+                  v-model="params.currency_id"
+                  :return-object="false"
+                  category-code="CURRENCY"
+                  label="Currency"
                 />
               </y-col>
-              <y-col cols="2">
-                <y-autocomplete label="Exchange Rate" :items="[]" />
+              <!-- <y-col cols="2">
+                <y-autocomplete
+                  label="Exchange Rate"
+                  :items="[]"
+                />
               </y-col>
               <y-col cols="2">
                 <y-autocomplete
                   label="Exchange Rate"
                   :items="[]"
                 />
+              </y-col> -->
+              <y-col cols="2">
+                <y-autocomplete
+                  v-model="params.date_type"
+                  label="Date Type"
+                  :items="['ORDER DATA', 'EXPIRED DATE']"
+                />
               </y-col>
-
               <y-col cols="2">
                 <y-date-picker
                   v-model="params.start_date"
@@ -114,6 +124,8 @@
                 <y-input
                   v-model="params.quo_no"
                   label="Quotation No."
+                  :min="3"
+                  minlength="3"
                 />
               </y-col>
               <y-col cols="4">
@@ -217,16 +229,19 @@
                 {{ formatDate(item?.quo_expired) }}
               </template>
               <template #[`item.quo_total`]="{ item }">
-                {{ formatNumber(item?.quo_total) }}
+                {{ formatNumber(item?.quo_sub_total_price) }}
               </template>
-              <template #[`item.quo_vat`]="{ item }">
+              <template #[`item.quo_rate`]="{ item }">
+                {{ formatNumber(item?.quo_exchange_rate) }}
+              </template>
+              <!-- <template #[`item.quo_vat`]="{ item }">
                 {{ formatNumber(item?.quo_vat) }}
-              </template>
+              </template> -->
               <template #[`item.quo_discount`]="{ item }">
                 {{ formatNumber(item?.quo_discount) }}
               </template>
               <template #[`item.quo_grand_total`]="{ item }">
-                {{ formatNumber(item?.quo_grand_total) }}
+                {{ formatNumber(item?.quo_total_price) }}
               </template>
             </v-data-table-server>
           </template>
@@ -286,16 +301,16 @@
                 {{ formatDate(item?.quo_expired) }}
               </template>
               <template #[`item.quo_total`]="{ item }">
-                {{ formatNumber(item?.quo_total) }}
+                {{ formatNumber(item?.quo_sub_total_price) }}
               </template>
-              <template #[`item.quo_vat`]="{ item }">
+              <!-- <template #[`item.quo_vat`]="{ item }">
                 {{ formatNumber(item?.quo_vat) }}
-              </template>
+              </template> -->
               <template #[`item.quo_discount`]="{ item }">
                 {{ formatNumber(item?.quo_discount) }}
               </template>
               <template #[`item.quo_grand_total`]="{ item }">
-                {{ formatNumber(item?.quo_grand_total) }}
+                {{ formatNumber(item?.quo_total_price) }}
               </template>
               <template #[`item.product_code`]="{ item }">
                 <ul>
@@ -390,11 +405,11 @@ const headers = ref([
   { title: 'Brand', key: 'brand.customer_name', sortable: false },
   { title: 'Quo. Date', key: 'quo_date', sortable: false },
   { title: 'Exp. Date', key: 'quo_expired', sortable: false },
-  { title: 'Currency', key: 'currency_id', sortable: false },
+  { title: 'Currency', key: 'currency.common_code_name', sortable: false },
   { title: 'Exc. Rate', key: 'quo_rate', sortable: false, align: 'end' },
   { title: 'Subtotal', key: 'quo_total', sortable: false, align: 'end' },
   { title: 'Disc.', key: 'quo_discount', sortable: false, align: 'end' },
-  { title: 'VAT', key: 'quo_vat', sortable: false, align: 'end' },
+  // { title: 'VAT', key: 'quo_vat', sortable: false, align: 'end' },
   { title: 'Grand Total', key: 'quo_grand_total', sortable: false, align: 'end' },
 ])
 

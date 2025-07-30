@@ -19,7 +19,8 @@
           icon: 'mdi-plus',
           to: '/purchases/orders',
         },
-      ]" />
+      ]"
+    />
 
     <form-purchase-order />
   </main>
@@ -27,6 +28,6 @@
 
 <script lang="ts" setup>
 const onSave = () => {
-  console.log("save");
-};
+  console.log('save')
+}
 </script>

@@ -12,7 +12,7 @@
       subtitle="List of purchase requisitions"
       :actions="[
         {
-        icon: 'mdi-file-export',
+          icon: 'mdi-file-export',
           color: 'green-lighten-2',
           label: 'Export',
         },
@@ -22,7 +22,8 @@
           icon: 'mdi-plus',
           to: '/purchases/requisitions/create',
         },
-      ]" />
+      ]"
+    />
 
     <!-- <y-breadcrumb
       title="Purchase Requisition List"

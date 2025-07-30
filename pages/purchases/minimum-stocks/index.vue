@@ -6,9 +6,10 @@
           name: 'Minimum Stock',
           onClick: () => (activeTabName = 'Minimum Stock'),
         },
-        {name: 'Global Need', onClick: () => (activeTabName = 'Global Need')},
+        { name: 'Global Need', onClick: () => (activeTabName = 'Global Need') },
       ]"
-      :active-name="activeTabName" />
+      :active-name="activeTabName"
+    />
     <page-header
       title="Stock List"
       subtitle="List of stocks"
@@ -18,7 +19,8 @@
           color: 'green-lighten-2',
           label: 'Export',
         },
-      ]" />
+      ]"
+    />
 
     <!-- <y-breadcrumb
       title="Stock List"
@@ -42,7 +44,8 @@
           title="Filter Search"
           class="mt-2"
           :default-show-content="true"
-          @show-content-change="handleFilterShowContentChange">
+          @show-content-change="handleFilterShowContentChange"
+        >
           <template #content>
             <y-row>
               <y-col cols="2">
@@ -65,14 +68,16 @@
                   <v-btn
                     color="grey-lighten-2"
                     prepend-icon="mdi-magnify"
-                    elevation="0">
+                    elevation="0"
+                  >
                     Search
                   </v-btn>
 
                   <v-btn
                     color="grey-darken-1"
                     prepend-icon="mdi-refresh"
-                    elevation="0">
+                    elevation="0"
+                  >
                     Clear
                   </v-btn>
                 </div>
@@ -85,10 +90,12 @@
       <v-col
         v-if="activeTabName === 'Minimum Stock'"
         cols="12"
-        class="mt-[-10px]">
+        class="mt-[-10px]"
+      >
         <y-card
           :title="`Stock Date: ${new Date().toDateString()}`"
-          :show-eye-icon="false">
+          :show-eye-icon="false"
+        >
           <template #content>
             <v-data-table-server
               v-model="selectedStock"
@@ -107,15 +114,21 @@
               :items-per-page-options="[10, 20, 50, 100]"
               :items="[]"
               :items-length="100"
-              class="mb-2 rounded" />
+              class="mb-2 rounded"
+            />
           </template>
         </y-card>
       </v-col>
 
-      <v-col v-else cols="12" class="mt-[-10px]">
+      <v-col
+        v-else
+        cols="12"
+        class="mt-[-10px]"
+      >
         <y-card
           :title="`Stock Date: ${new Date().toDateString()}`"
-          :show-eye-icon="false">
+          :show-eye-icon="false"
+        >
           <template #content>
             <v-data-table-server
               density="compact"
@@ -132,7 +145,8 @@
               :items-per-page-options="[10, 20, 50, 100]"
               :items="[]"
               :items-length="100"
-              class="mb-2 rounded" />
+              class="mb-2 rounded"
+            />
           </template>
         </y-card>
       </v-col>
@@ -141,41 +155,41 @@
 </template>
 
 <script lang="ts" setup>
-const showFilterCard = ref(false);
-const selectedStock = ref([]);
-const activeTabName = ref<"Minimum Stock" | "Global Need">("Minimum Stock");
+const showFilterCard = ref(false)
+const selectedStock = ref([])
+const activeTabName = ref<'Minimum Stock' | 'Global Need'>('Minimum Stock')
 
 const headers = ref([
   {
-    title: "Material",
-    align: "center",
+    title: 'Material',
+    align: 'center',
     children: [
-      {title: "Item Code", key: "customer", sortable: false},
-      {title: "Item Name", key: "customer", sortable: false},
-      {title: "Unit", key: "customer", sortable: false},
+      { title: 'Item Code', key: 'customer', sortable: false },
+      { title: 'Item Name', key: 'customer', sortable: false },
+      { title: 'Unit', key: 'customer', sortable: false },
     ],
   },
-  {title: "Minimum Stock", key: "customer", sortable: false},
-  {title: "WH Stock Qty", key: "customer", sortable: false},
-  {title: "Balance Qty", key: "customer", sortable: false},
-]);
+  { title: 'Minimum Stock', key: 'customer', sortable: false },
+  { title: 'WH Stock Qty', key: 'customer', sortable: false },
+  { title: 'Balance Qty', key: 'customer', sortable: false },
+])
 
 const detailHeaders = ref([
-  {title: "Item", key: "customer", sortable: false},
-  {title: "Item", key: "customer", sortable: false},
-  {title: "Item", key: "customer", sortable: false},
-  {title: "Item", key: "customer", sortable: false},
-  {title: "Item", key: "customer", sortable: false},
-  {title: "Item", key: "customer", sortable: false},
-  {title: "Item", key: "customer", sortable: false},
-  {title: "Item", key: "customer", sortable: false},
-  {title: "Item", key: "customer", sortable: false},
-  {title: "Item", key: "customer", sortable: false},
-  {title: "Item", key: "customer", sortable: false},
-  {title: "Item", key: "customer", sortable: false},
-]);
+  { title: 'Item', key: 'customer', sortable: false },
+  { title: 'Item', key: 'customer', sortable: false },
+  { title: 'Item', key: 'customer', sortable: false },
+  { title: 'Item', key: 'customer', sortable: false },
+  { title: 'Item', key: 'customer', sortable: false },
+  { title: 'Item', key: 'customer', sortable: false },
+  { title: 'Item', key: 'customer', sortable: false },
+  { title: 'Item', key: 'customer', sortable: false },
+  { title: 'Item', key: 'customer', sortable: false },
+  { title: 'Item', key: 'customer', sortable: false },
+  { title: 'Item', key: 'customer', sortable: false },
+  { title: 'Item', key: 'customer', sortable: false },
+])
 
 const handleFilterShowContentChange = (value: boolean) => {
-  showFilterCard.value = value;
-};
+  showFilterCard.value = value
+}
 </script>

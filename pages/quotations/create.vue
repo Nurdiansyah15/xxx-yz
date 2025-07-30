@@ -26,7 +26,6 @@
     <v-form
       ref="formRef"
       v-model="formValid"
-      fast-fail
       @submit.prevent
     >
       <form-quotation />
@@ -50,8 +49,6 @@ const onSave = async () => {
   const result = await formRef.value?.validate()
 
   if (result?.valid) {
-    alert('Form is valid')
-
     const detailLength = payload.value.quotation_details.length
     const hasQty = payload.value.quotation_details.every(d => d.quo_detail_qty > 0)
 
@@ -73,6 +70,8 @@ const onSave = async () => {
 }
 
 onMounted(() => {
+  formRef.value?.resetValidation()
+
   payload.value = {
     quo_no: null,
     brand_id: null,
@@ -81,8 +80,8 @@ onMounted(() => {
     quo_buyer_style: null,
     quo_date: null,
     quo_expired: null,
-    quo_markup_percent: 0,
-    quo_rate: null,
+    quo_markup_percent: 1,
+    quo_exchange_rate: 0,
     quo_remarks: null,
     quotation_details: [],
     vat_id: null,
