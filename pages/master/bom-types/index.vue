@@ -6,55 +6,40 @@
       subtitle="Fill all bom type information data"
       :actions="[
         {
-          label: 'Save',
-          icon: 'mdi-content-save',
+          label: 'Search',
+          icon: 'mdi-magnify',
           color: 'success',
-          to: '/master/bom-types/create',
         },
         {
           label: 'Clear',
           icon: 'mdi-refresh',
-          color: 'info',
+          color: 'gray',
         },
         {
-          label: 'Upload',
-          icon: 'mdi-file-excel',
+          label: 'Register',
+          icon: 'mdi-plus',
           color: 'secondary',
-          to: '/master/bom-types/upload',
+          to: '/master/bom-types/create',
         },
       ]" />
-    <y-card title="BOM TYPE INFORMATION">
+    <y-card title="FILTER SEARCH">
       <template #content>
         <y-row>
-          <y-col cols="12" sm="3">
+          <y-col cols="12" sm="4">
             <y-input label="BOM Type ID" />
           </y-col>
-          <y-col cols="12" sm="3">
+          <y-col cols="12" sm="4">
             <y-input label="BOM Type Name" />
           </y-col>
-          <y-col cols="12" sm="3">
-            <y-input label="Description" />
-          </y-col>
-          <y-col cols="12" sm="3">
-            <v-radio-group inline label="Use" density="compact">
-              <v-radio label="Yes" value="yes"></v-radio>
-              <v-radio label="No" value="no"></v-radio>
-            </v-radio-group>
+          
+          <y-col cols="12" sm="4">
+            <y-autocomplete label="Status" :items="['Active', 'Inactive']" />
           </y-col>
         </y-row>
       </template>
     </y-card>
-      <y-card title="Product Information" class="mt-4">
+    <y-card title="Product Information" class="mt-4">
       <template #content>
-        <div class="d-flex flex-column gap-2 mb-4">
-          <div class="d-flex ga-2">
-            <v-btn
-              variant="outlined"
-              prepend-icon="mdi-file-document"
-              >ADD MATERIA</v-btn
-            >
-          </div>
-        </div>
         <v-data-table-server
           class="mb-2 border border-zinc-300"
           density="comfortable"
@@ -86,30 +71,26 @@
 </template>
 <script setup lang="ts">
 const headers = <any>[
-    {
-      title: "Item Code",
-      key: "item_code",
-    },
-    {
-      title: "Item Name",
-      key: "item_name",
-    },
-    {
-      title: "Description",
-      key: "description",
-    },
-     {
-      title: "Unit",
-      key: "unit",
-    },
-    {
-      title: "Price Buy",
-      key: "price_buy",
-    },
-    {
-      title: "Action",
-      key: "action",
-    }
-]
+  {
+    title: "BOM Type ID",
+    key: "bom_type_id",
+  },
+  {
+    title: "BOM Type Name",
+    key: "bom_type_name",
+  },
+  {
+    title: "Description",
+    key: "description",
+  },
+  {
+    title: "use",
+    key: "use",
+  },
+  {
+    title: "Action",
+    key: "action",
+  },
+];
 </script>
 <style lang=""></style>

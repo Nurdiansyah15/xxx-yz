@@ -1,22 +1,43 @@
 <template>
   <main>
-    <y-breadcrumb
+    <y-tab
+      :tabs="[
+        {name: 'All', onClick: () => setActive('All')},
+        {name: 'Detail', onClick: () => setActive('Detail')},
+      ]"
+      :active-name="activeTabName" />
+
+    <page-header title="Quotation List" subtitle="List of quotations"
+     :actions="[
+      {
+        icon: 'mdi-file-export',
+        color: 'green-lighten-2',
+        label: 'Export'
+      },
+      {
+        label: 'Create',
+        color: 'primary',
+        icon: 'mdi-plus',
+        to: '/quotations/create'
+      }
+
+     ]"
+     />
+    <!-- <y-breadcrumb
       title="Quotation List"
       subtitle="List of quotations"
       type="list"
-      create-page="/quotations/create"
-    >
+      create-page="/quotations/create">
       <template #prepend-button>
         <v-btn
           prepend-icon="mdi-file-export"
           color="green-darken-2"
           elevation="0"
-          variant="tonal"
-        >
+          variant="tonal">
           Export
         </v-btn>
       </template>
-    </y-breadcrumb>
+    </y-breadcrumb> -->
 
     <v-row>
       <v-col
@@ -68,17 +89,15 @@
                 />
               </y-col>
               <y-col cols="2">
+                <y-autocomplete label="Exchange Rate" :items="[]" />
+              </y-col>
+              <y-col cols="2">
                 <y-autocomplete
                   label="Exchange Rate"
                   :items="[]"
                 />
               </y-col>
-              <y-col cols="2">
-                <y-autocomplete
-                  label="Date Type"
-                  :items="['Quo. Date', 'Quo. Exp. Date']"
-                />
-              </y-col>
+
               <y-col cols="2">
                 <y-date-picker
                   v-model="params.start_date"

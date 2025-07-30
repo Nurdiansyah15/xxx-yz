@@ -15,7 +15,6 @@
     <y-card title="Filter Search">
       <template #content>
         <div class="grid grid-cols-12 gap-4">
-          <!-- Baris 1 -->
           <y-autocomplete
             label="Date Type"
             clear
