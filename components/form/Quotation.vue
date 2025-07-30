@@ -232,7 +232,6 @@ const quoStore = useQuotationStore()
 const { payload } = storeToRefs(quoStore)
 const { customers, loading: loadingCustomer } = storeToRefs(customerStore)
 const { required } = useValidationRules()
-// const { payloadProduct } = storeToRefs(productStore)
 
 const addSelected = async (ids: number[]) => {
   ids.forEach(async (id) => {

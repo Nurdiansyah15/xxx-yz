@@ -1,6 +1,7 @@
 import type { ApiResponse } from '~/types'
-import type { Params, Payload, PayloadDetail, Quotation, QuotationDetail, Quotations } from '~/types/sales/quotation.types'
+import type { Params, Payload, PayloadDetail, Quotation, Quotations } from '~/types/sales/quotation.types'
 import { useProductStore } from '../master/product.store'
+import type { Unit } from '~/types/sales/sales.types'
 
 export const useQuotationStore = defineStore('quotations', () => {
   const productStore = useProductStore()
@@ -50,6 +51,7 @@ export const useQuotationStore = defineStore('quotations', () => {
     sort_by: null,
     sort_type: null,
     vat_id: null,
+    date_type: null,
   })
 
   const getAll = async () => {
@@ -195,62 +197,139 @@ export const useQuotationStore = defineStore('quotations', () => {
     })
   }
 
-  const countConKG = (p: PayloadDetail) => {
-    const A = Number(p.quo_detail_thick) * Number(p.quo_detail_width) * Number(p.product_plastic_type_price)
-    const B = Number(p.quo_detail_length) * Number(p.quo_detail_flap) * Number(p.quo_detail_under_gusset)
-    const C = Number(p.product_sheet_double ? 2 : 1)
-    const res = (A * B) * C / 10_000
+  const countConKG = (p: PayloadDetail, unit: Unit) => {
+    console.log('countConKG', unit)
+    switch (unit) {
+      case 'kg':
+      case 'pcs': {
+        const A = Number(p.quo_detail_thick) * Number(p.quo_detail_width) * Number(p.product_plastic_type_price)
+        const B = Number(p.quo_detail_length) * Number(p.quo_detail_flap) * Number(p.quo_detail_under_gusset)
+        const C = Number(p.product_sheet_double ? 2 : 1)
+        const res = (A * B) * C / 10_000
 
-    if (res < 0) {
-      return 0
+        if (isNotNumber(res)) {
+          return 0
+        }
+
+        return Number(res?.toFixed(2))
+      }
+      case 'roll':
+      case 'm':
+      case 'meter': {
+        const A = Number(p.quo_detail_thick) * Number(p.quo_detail_width) * Number(p.product_plastic_type_price)
+        const B = Number(p.quo_detail_length) * 100
+        const C = Number(p.quo_detail_flap) + Number(p.quo_detail_under_gusset)
+        const D = Number(p.product_sheet_double ? 2 : 1)
+        const res = (A * B) + (C * D) / 10_000
+
+        if (isNotNumber(res)) {
+          return 0
+        }
+
+        return Number(res?.toFixed(2))
+      }
+      case 'cm': {
+        const A = Number(p.quo_detail_thick) * Number(p.quo_detail_width) * Number(p.product_plastic_type_price)
+        const B = Number(p.quo_detail_length) / 100
+        const C = Number(p.quo_detail_flap) + Number(p.quo_detail_under_gusset)
+        const D = Number(p.product_sheet_double ? 2 : 1)
+        const res = (A * B) + (C * D) / 10_000
+
+        if (isNotNumber(res)) {
+          return 0
+        }
+
+        return Number(res?.toFixed(2))
+      }
+      default:
+        return 0
     }
-
-    return Number(res?.toFixed(2))
   }
 
-  const countPriceModal = (p: PayloadDetail) => {
-    const D = countConKG(p)
-    const E = D * Number(p.quo_detail_price_basic)
-    const F = Number(p.quo_detail_width) * Number(p.quo_detail_price_tape)
-    const G = Number(p.quo_detail_print) * Number(p.quo_detail_price_print)
-    const H = Number(p.quo_detail_additional_price)
-    const res = E + F + G + H
+  const countPriceModal = (p: PayloadDetail, unit: Unit) => {
+    switch (unit) {
+      case 'pcs': {
+        const D = countConKG(p, unit)
+        const E = D * Number(p.quo_detail_price_basic)
+        const F = Number(p.quo_detail_width) * Number(p.quo_detail_price_tape)
+        const G = Number(p.quo_detail_print) * Number(p.quo_detail_price_print)
+        const H = Number(p.quo_detail_additional_price)
+        const res = E + F + G + H
 
-    if (res < 0) {
-      return 0
+        if (isNotNumber(res)) {
+          return 0
+        }
+
+        return Number(res?.toFixed(2))
+      }
+      case 'kg': {
+        const E = 1 * Number(p.quo_detail_price_basic)
+        const F = Number(p.quo_detail_width) * Number(p.quo_detail_price_tape)
+        const G = Number(p.quo_detail_print) * Number(p.quo_detail_price_print)
+        const H = Number(p.quo_detail_additional_price)
+        const res = E + F + G + H
+
+        if (isNotNumber(res)) {
+          return 0
+        }
+
+        return Number(res?.toFixed(2))
+      }
+      case 'm':
+      case 'meter':
+      case 'cm': {
+        const A = Number(p.quo_detail_thick) * Number(p.quo_detail_width) * Number(p.product_plastic_type_price)
+        const E = countConKG(p, 'm')
+        const D = Number(p.product_sheet_double ? 2 : 1)
+        const F = A * 100 * D / 10_000
+        const G = Number(p.quo_detail_additional_price)
+
+        const res = E * F + G
+
+        if (isNotNumber(res)) {
+          return 0
+        }
+
+        return Number(res?.toFixed(2))
+      }
+      case 'roll': {
+        const E = countConKG(p, 'roll')
+        const F = E * Number(p.quo_detail_price_basic)
+        const G = Number(p.quo_detail_additional_price)
+
+        const res = E * F + G
+
+        if (isNotNumber(res)) {
+          return 0
+        }
+
+        return Number(res?.toFixed(2))
+      }
+      default:
+        return 0
     }
-
-    return Number(res?.toFixed(2))
   }
 
-  const countSubtotal = (p: PayloadDetail) => {
+  const countSubtotal = (p: PayloadDetail, unit: Unit) => {
     const margin = Number(p.quo_detail_margin_percent) / 100
     const discount = Number(p.quo_detail_discount_amount)
     const unitPrice = Number(p.quo_detail_price)
-    // const result = Number(countPriceModal(p) + unitPrice * (1 + margin) * (1 - discount))
 
-    const result = Number(countPriceModal(p) + unitPrice * (1 + margin) - discount)
+    const res = Number(countPriceModal(p, unit) + unitPrice * (1 + margin) - discount)
 
-    // console.log('countSubtotal', {
-    //   margin,
-    //   discount,
-    //   unitPrice,
-    //   result,
-    // })
-
-    if (result < 0) {
+    if (isNotNumber(res)) {
       return 0
     }
 
-    return Number(result?.toFixed(2))
+    return Number(res?.toFixed(2))
   }
 
-  const countTotalPrice = (p: PayloadDetail) => {
-    const subtotal = countSubtotal(p)
+  const countTotalPrice = (p: PayloadDetail, unit: Unit) => {
+    const subtotal = countSubtotal(p, unit)
     const qty = Number(p.quo_detail_qty)
     const res = Number(subtotal) * Number(qty)
 
-    if (res < 0) {
+    if (isNotNumber(res)) {
       return 0
     }
 

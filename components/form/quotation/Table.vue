@@ -26,7 +26,7 @@
             <td>{{ d.product_code }}</td>
             <td>{{ d.product_name }}</td>
             <td width="140">
-              <dropdown-common-code
+              <!-- <dropdown-common-code
                 v-model="d.unit_id"
                 category-code="UNIT"
                 placeholder="Unit"
@@ -36,6 +36,19 @@
                 class="my-1"
                 :return-object="false"
                 :hide-details="true"
+              /> -->
+              <y-autocomplete
+                v-model="d.unit_id"
+                :items="units"
+                item-value="id"
+                item-title="name"
+                placeholder="Unit"
+                :required="true"
+                :rules="[required('Unit')]"
+                width="140"
+                class="my-1"
+                :hide-details="true"
+                :clearable="false"
               />
             </td>
             <td>{{ d.quo_detail_print }}</td>
@@ -127,7 +140,7 @@
                 :clearable="false"
               />
             </td>
-            <td>{{ formatNumber(quoStore.countConKG(d)) }}</td>
+            <td>{{ formatNumber(quoStore.countConKG(d, setUnitNameById(d.unit_id) as Unit)) }}</td>
             <td width="90">
               <y-currency
                 v-model="d.quo_detail_price_basic"
@@ -175,7 +188,7 @@
               />
             </td>
             <td>
-              <p>{{ formatNumber(quoStore.countPriceModal(d)) }}</p>
+              <p>{{ formatNumber(quoStore.countPriceModal(d, setUnitNameById(d.unit_id) as Unit)) }}</p>
             </td>
             <td width="90">
               <y-currency
@@ -213,7 +226,7 @@
               />
             </td>
             <td>
-              <p>{{ formatNumber(quoStore.countSubtotal(d)) }}</p>
+              <p>{{ formatNumber(quoStore.countSubtotal(d, setUnitNameById(d.unit_id) as Unit)) }}</p>
             </td>
             <td width="90">
               <y-currency
@@ -228,7 +241,7 @@
               />
             </td>
             <td>
-              <p>{{ formatNumber(quoStore.countTotalPrice(d)) }}</p>
+              <p>{{ formatNumber(quoStore.countTotalPrice(d, setUnitNameById(d.unit_id) as Unit)) }}</p>
             </td>
             <td width="90">
               <y-input
@@ -279,12 +292,16 @@
 </template>
 
 <script lang="ts" setup>
+import { useCommonCodeStore } from '~/stores/master/common-code.store'
 import { useQuotationStore } from '~/stores/sales/quotation.store'
-import type { PayloadDetail } from '~/types/sales/quotation.types'
+import type { Unit } from '~/types/sales/sales.types'
 
+const commonCodeStore = useCommonCodeStore()
 const quoStore = useQuotationStore()
 const { payload } = storeToRefs(quoStore)
 const { required } = useValidationRules()
+const units = ref<Array<{ id: number, name: string }>>([])
+// const currencies = ref<Array<{ id: number, name: string }>>([])
 
 const thead = [
   '#', 'Buyer Style',
@@ -308,4 +325,20 @@ const removeDetail = (i: number) => {
 }
 
 const duplicateDetail = (i: number) => payload.value.quotation_details.splice(i + 1, 0, { ...payload.value.quotation_details[i], key: randomString(), quo_detail_id: null })
+
+const setUnitNameById = (id: number) => {
+  // if (!id) return 'pcs'
+
+  return units.value.find(d => d.id === id)?.name.toLocaleLowerCase()
+}
+
+onMounted(async () => {
+  const resUnits = await commonCodeStore.getCommonCodeByName('UNIT')
+  // const resCurrencies = await commonCodeStore.getCommonCodeByName('CURRENCY')
+
+  await nextTick()
+
+  // currencies.value = resCurrencies.map(d => ({ id: d.common_code_id, name: d.common_code_name }))
+  units.value = resUnits.map(d => ({ id: d.common_code_id, name: d.common_code_name }))
+})
 </script>

@@ -10,9 +10,9 @@
             cols="12"
             class="!pb-0"
           >
-            <template v-if="!loading">
+            <template v-if="currencies.length > 0">
               <div
-                v-for="(d, i) in commonCodes"
+                v-for="(d, i) in currencies"
                 :key="i"
                 class="grid grid-cols-4 gap-2"
                 :class="{ 'mb-2': i !== 2 }"
@@ -66,6 +66,7 @@
 import { useCommonCodeStore } from '~/stores/master/common-code.store'
 // import { useExchangeRateStore } from '~/stores/master/exchange-rate.store'
 import { useQuotationStore } from '~/stores/sales/quotation.store'
+import type { Unit } from '~/types/sales/sales.types'
 // import type { ExchangeRate } from '~/types'
 // import type { CommonCode } from '~/types/master/common-code.types'
 
@@ -73,7 +74,8 @@ const quoStore = useQuotationStore()
 const commonCodeStore = useCommonCodeStore()
 // const excRateStore = useExchangeRateStore()
 const { payload } = storeToRefs(quoStore)
-const { codes: commonCodes, loading, filter } = storeToRefs(commonCodeStore)
+const units = ref<Array<{ id: number, name: string }>>([])
+const currencies = ref<Array<{ id: number, name: string }>>([])
 // const selectedRate = ref<ExchangeRate>({
 //   id: 0,
 //   rate: 1,
@@ -109,7 +111,7 @@ const totalDiscount = computed(() => {
 const countSubtotal = computed(() => {
   let res = 0
   payload.value.quotation_details.forEach((d) => {
-    res += Number(quoStore.countSubtotal(d))
+    res += Number(quoStore.countSubtotal(d, setUnitNameById(d.unit_id) as Unit))
   })
 
   if (res > 0) {
@@ -179,7 +181,7 @@ const countGrandTotal = (currencyId: number) => {
   const RATE = payload.value.quo_exchange_rate || 1
 
   payload.value.quotation_details.forEach((d) => {
-    res += Number(quoStore.countTotalPrice(d))
+    res += Number(quoStore.countTotalPrice(d, setUnitNameById(d.unit_id) as Unit))
   })
 
   // const VAT = countTotalVAT()
@@ -193,11 +195,23 @@ const countGrandTotal = (currencyId: number) => {
   return Number(res)?.toFixed(2)
 }
 
-onMounted(async () => {
-  filter.value.common_category_code = 'CURRENCY'
-  filter.value.page = 1
-  filter.value.limit = 100
+const setUnitNameById = (id: number) => {
+  return units.value.find(d => d.id === id)?.name.toLocaleLowerCase()
+}
 
-  await commonCodeStore.getCommonCodes()
+onMounted(async () => {
+  // filter.value.common_category_code = 'CURRENCY'
+  // filter.value.page = 1
+  // filter.value.limit = 100
+
+  // await commonCodeStore.getCommonCodes()
+
+  const resUnits = await commonCodeStore.getCommonCodeByName('UNIT')
+  const resCurrencies = await commonCodeStore.getCommonCodeByName('CURRENCY')
+
+  await nextTick()
+
+  currencies.value = resCurrencies.map(d => ({ id: d.common_code_id, name: d.common_code_name }))
+  units.value = resUnits.map(d => ({ id: d.common_code_id, name: d.common_code_name }))
 })
 </script>

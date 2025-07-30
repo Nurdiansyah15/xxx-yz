@@ -11,7 +11,6 @@
           click: onSave,
           roles: ['super_admin'],
           permission: { module: 'master', action: 'create' },
-          disabled: !formValid,
           loading: loading,
         },
         {

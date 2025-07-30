@@ -62,4 +62,4 @@ export type PayloadDetail = {
   product_print_info?: string
 }
 
-export type Unit = 'kg' | 'pcs' | 'm' | 'cm' | 'roll'
+export type Unit = 'kg' | 'pcs' | 'm' | 'cm' | 'roll' | 'meter'

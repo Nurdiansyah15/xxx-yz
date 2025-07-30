@@ -81,6 +81,18 @@ export const useCommonCodeStore = defineStore('commonCode', () => {
     }
   }
 
+  const getCommonCodeByName = async (name: string) => {
+    loading.value = true
+
+    const res = await api.get<ApiResponse<any[]>>(endpoint, {
+      common_category_code: name,
+      limit: 100,
+      page: 1,
+    })
+
+    return res.data
+  }
+
   const resetStore = () => {
     codes.value = []
     loading.value = false
@@ -97,5 +109,6 @@ export const useCommonCodeStore = defineStore('commonCode', () => {
     updateCommonCode,
     deleteCommonCode,
     resetStore,
+    getCommonCodeByName,
   }
 })
