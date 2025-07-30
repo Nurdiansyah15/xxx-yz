@@ -105,8 +105,21 @@
         </y-card>
       </v-col>
 
-      <v-col cols="12" class="mt-[-10px]">
+      <!-- <v-col cols="12" class="mt-[-10px]">
         <card-widget :cols="6" :data="cardWidgetData" />
+      </v-col> -->
+      <v-col cols="12" class="mt-[-10px]">
+        <div
+          class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4">
+          <div v-for="card in cardWidgetData">
+            <stat-card
+              :icon="card.icon"
+              :title="card.header"
+              :value="card.title"
+              :subtext="card.subtitle"
+              :color="card.color" />
+          </div>
+        </div>
       </v-col>
 
       <v-col v-if="activeTabName === 'All'" cols="12" class="mt-[-10px]">
@@ -168,36 +181,42 @@ const cardWidgetData = ref<CardWidget[]>([
   {
     icon: "mdi-note-text",
     header: "Total Sales",
+    color: "bg-blue-500",
     title: "56.009",
     subtitle: "10 Purchase Orders",
   },
   {
     icon: "mdi-text-box-outline",
     header: "Invoiced",
+    color: "bg-blue-700",
     title: "56.009",
     subtitle: "10 Purchase Orders",
   },
   {
     icon: "mdi-timer-sand",
     header: "In Progress",
+    color: "bg-yellow-400",
     title: "56.009",
     subtitle: "10 Purchase Orders",
   },
   {
     icon: "mdi-truck-outline",
     header: "Delivered",
+    color: "bg-purple-600",
     title: "56.009",
     subtitle: "10 Purchase Orders",
   },
   {
     icon: "mdi-check",
     header: "Completed",
+    color: "bg-green-500",
     title: "56.009",
     subtitle: "10 Purchase Orders",
   },
   {
     icon: "mdi-close",
     header: "Cancelled",
+    color: "bg-red-500",
     title: "56.009",
     subtitle: "10 Purchase Orders",
   },

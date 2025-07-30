@@ -37,10 +37,17 @@
     </y-breadcrumb> -->
 
     <v-row>
+      <y-col cols="12" class="px-3">
+       <stat-card
+        title="Total Minimum Stock"
+        value="20"
+        icon="mdi-file-document-outline"
+        color="bg-blue-500"
+ />
+      </y-col>
       <v-col cols="12">
         <y-card
           title="Filter Search"
-          class="mt-2"
           :default-show-content="true"
           @show-content-change="handleFilterShowContentChange">
           <template #content>
