@@ -1,4 +1,4 @@
-import type { Payload } from '~/types/sales/sales.types'
+import type { Payload, PayloadDetail, Unit } from '~/types/sales/sales.types'
 import { useProductStore } from '../master/product.store'
 import type { ApiResponse } from '~/types'
 
@@ -7,6 +7,7 @@ export const useSalesStore = defineStore('sales', () => {
   const endpoint = '/api/v1/order/sales-orders'
   const loading = ref(false)
   const toast = useToast()
+  const deletedDetailIds = ref<number[]>([])
   const api = useApi()
   const payload = ref<Payload>({
     brand_id: null,
@@ -25,18 +26,242 @@ export const useSalesStore = defineStore('sales', () => {
     status_id: null,
     vat_id: null,
     work_place_id: null,
+    pph_id: null,
+    is_sales_order_use_vat: false,
     sales_order_details: [],
   })
 
+  const getAll = async () => {
+    loading.value = true
+    await api.get<ApiResponse<Payload>>(endpoint)
+      .then(res => payload.value = res)
+      .catch(err => toast.error('Error', err?.message || err?.response?.data?.message || 'Something went wrong'))
+      .finally(() => loading.value = false)
+  }
+
+  const getById = async (id: number) => {
+    loading.value = true
+    await api.get<ApiResponse<Payload>>(`${endpoint}/${id}`)
+      .then(res => payload.value = res)
+      .catch(err => toast.error('Error', err?.message || err?.response?.data?.message || 'Something went wrong'))
+      .finally(() => loading.value = false)
+  }
+
   const save = async () => {
     loading.value = true
-    await api.post<ApiResponse<null>>(endpoint, { data: payload.value })
+    console.log('payload', mapPayload())
+    await api.post<ApiResponse<null>>(endpoint, { data: mapPayload() })
       .then((res) => {
         toast.success('Success', res?.message || 'Sales Order created successfully')
         navigateTo('/sales-orders')
       })
       .catch(err => toast.error('Error', err?.message || err?.response?.data?.message || 'Something went wrong'))
       .finally(() => loading.value = false)
+  }
+
+  const update = async (id: number) => {
+    loading.value = true
+    await api.put<ApiResponse<null>>(`${endpoint}/${id}`, { data: mapPayload() })
+      .then((res) => {
+        toast.success('Success', res?.message || 'Sales Order updated successfully')
+        navigateTo('/sales-orders')
+      })
+      .catch(err => toast.error('Error', err?.message || err?.response?.data?.message || 'Something went wrong'))
+      .finally(() => loading.value = false)
+  }
+
+  const mapPayload = () => {
+    return {
+      quo_id: payload.value?.quo_id || null,
+      bom_type_id: null,
+      brand_id: payload.value.brand_id,
+      buyer_id: payload.value.buyer_id,
+      currency_consumption_id: payload.value.currency_consumption_id,
+      currency_id: payload.value.currency_id,
+      is_sales_order_use_vat: payload.value.is_sales_order_use_vat,
+      order_type_id: payload.value.order_type_id,
+      pph_id: payload.value.pph_id,
+      sales_order_customer_po_number: payload.value.sales_order_customer_po_number,
+      sales_order_date: payload.value.sales_order_date,
+      sales_order_delivery_date: payload.value.sales_order_delivery_date,
+      sales_order_exchange_rate: payload.value.sales_order_exchange_rate,
+      sales_order_remarks: payload.value.sales_order_remarks,
+      sales_order_ship_to: payload.value.sales_order_ship_to,
+      status_id: payload.value.status_id,
+      work_place_id: payload.value.work_place_id,
+      sales_order_details: payload.value.sales_order_details.map((d) => {
+        return {
+          quo_detail_id: d?.quo_detail_id || null,
+          so_detail_id: d?.so_detail_id || null,
+          product_id: d.product_id,
+          so_detail_additional_price: d.so_detail_additional_price,
+          so_detail_attachment: d.so_detail_attachment,
+          so_detail_buyer_style: d.so_detail_buyer_style,
+          so_detail_discount_amount: d.so_detail_discount_amount,
+          so_detail_discount_percent: d.so_detail_discount_percent,
+          so_detail_flap: d.so_detail_flap,
+          so_detail_gusset: d.so_detail_gusset,
+          so_detail_length: d.so_detail_length,
+          so_detail_plastic_mass: d.so_detail_plastic_mass,
+          so_detail_price_basic: d.so_detail_price_basic,
+          so_detail_price_print: d.so_detail_price_print,
+          so_detail_price_tape: d.so_detail_price_tape,
+          so_detail_print: d.so_detail_print,
+          so_detail_qty: d.so_detail_qty,
+          so_detail_qty_actual: d.so_detail_qty_actual,
+          so_detail_remark: d.so_detail_remark,
+          so_detail_sort: d.so_detail_sort,
+          so_detail_thick: d.so_detail_thick,
+          so_detail_under_gusset: d.so_detail_under_gusset,
+          so_detail_unit_price: d.so_detail_unit_price,
+          so_detail_width: d.so_detail_width,
+          unit_id: d.unit_id,
+        }
+      }),
+    }
+  }
+
+  const countConKG = (p: PayloadDetail, unit: Unit = 'pcs') => {
+    switch (unit) {
+      case 'kg':
+      case 'pcs': {
+        const A = Number(p.so_detail_thick) * Number(p.so_detail_width) * Number(p.product_plastic_type_price)
+        const B = Number(p.so_detail_length) * Number(p.so_detail_flap) * Number(p.so_detail_under_gusset)
+        const C = Number(p.product_sheet_double ? 2 : 1)
+        const res = (A * B) * C / 10_000
+
+        if (isNotNumber(res)) {
+          return 0
+        }
+
+        return Number(res?.toFixed(2))
+      }
+      case 'roll':
+      case 'm': {
+        const A = Number(p.so_detail_thick) * Number(p.so_detail_width) * Number(p.product_plastic_type_price)
+        const B = Number(p.so_detail_length) * 100
+        const C = Number(p.so_detail_flap) + Number(p.so_detail_under_gusset)
+        const D = Number(p.product_sheet_double ? 2 : 1)
+        const res = (A * B) + (C * D) / 10_000
+
+        if (isNotNumber(res)) {
+          return 0
+        }
+
+        return Number(res?.toFixed(2))
+      }
+      case 'cm': {
+        const A = Number(p.so_detail_thick) * Number(p.so_detail_width) * Number(p.product_plastic_type_price)
+        const B = Number(p.so_detail_length) / 100
+        const C = Number(p.so_detail_flap) + Number(p.so_detail_under_gusset)
+        const D = Number(p.product_sheet_double ? 2 : 1)
+        const res = (A * B) + (C * D) / 10_000
+
+        if (isNotNumber(res)) {
+          return 0
+        }
+
+        return Number(res?.toFixed(2))
+      }
+      default:
+        return 0
+    }
+  }
+
+  const countPriceModal = (p: PayloadDetail, unit: Unit = 'pcs') => {
+    switch (unit) {
+      case 'pcs': {
+        const D = countConKG(p)
+        const E = D * Number(p.so_detail_price_basic)
+        const F = Number(p.so_detail_width) * Number(p.so_detail_price_tape)
+        const G = Number(p.so_detail_print) * Number(p.so_detail_price_print)
+        const H = Number(p.so_detail_additional_price)
+        const res = E + F + G + H
+
+        if (isNotNumber(res)) {
+          return 0
+        }
+
+        return Number(res?.toFixed(2))
+      }
+      case 'kg': {
+        const E = 1 * Number(p.so_detail_price_basic)
+        const F = Number(p.so_detail_width) * Number(p.so_detail_price_tape)
+        const G = Number(p.so_detail_print) * Number(p.so_detail_price_print)
+        const H = Number(p.so_detail_additional_price)
+        const res = E + F + G + H
+
+        if (isNotNumber(res)) {
+          return 0
+        }
+
+        return Number(res?.toFixed(2))
+      }
+      case 'm':
+      case 'cm': {
+        const A = Number(p.so_detail_thick) * Number(p.so_detail_width) * Number(p.product_plastic_type_price)
+        const E = countConKG(p, 'm')
+        const D = Number(p.product_sheet_double ? 2 : 1)
+        const F = A * 100 * D / 10_000
+        const G = Number(p.so_detail_additional_price)
+
+        const res = E * F + G
+
+        if (isNotNumber(res)) {
+          return 0
+        }
+
+        return Number(res?.toFixed(2))
+      }
+      case 'roll': {
+        const E = countConKG(p, 'roll')
+        const F = E * Number(p.so_detail_price_basic)
+        const G = Number(p.so_detail_additional_price)
+
+        const res = E * F + G
+
+        if (isNotNumber(res)) {
+          return 0
+        }
+
+        return Number(res?.toFixed(2))
+      }
+      default:
+        return 0
+    }
+  }
+
+  const countSubtotal = (p: PayloadDetail) => {
+    const margin = Number(p.so_detail_margin) / 100
+    const discount = Number(p.so_detail_discount_amount)
+    const unitPrice = Number(p.so_detail_price)
+
+    const res = Number(countPriceModal(p) + unitPrice * (1 + margin) - discount)
+
+    if (res < 0 || isNaN(res) || res == Infinity) {
+      return 0
+    }
+
+    return Number(res?.toFixed(2))
+  }
+
+  const countTotalPrice = (p: PayloadDetail, unit: Unit = 'pcs') => {
+    switch (unit) {
+      case 'kg':
+      case 'pcs': {
+        const subtotal = countSubtotal(p)
+        const qty = Number(p.so_detail_qty)
+        const res = Number(subtotal) * Number(qty)
+
+        if (res < 0 || isNaN(res) || res == Infinity) {
+          return 0
+        }
+
+        return Number(res?.toFixed(2))
+      }
+      default:
+        return 0
+    }
   }
 
   return {
@@ -47,6 +272,15 @@ export const useSalesStore = defineStore('sales', () => {
     productStore,
     payload,
     save,
+    update,
+    getById,
+    getAll,
+    mapPayload,
+    deletedDetailIds,
+    countConKG,
+    countPriceModal,
+    countSubtotal,
+    countTotalPrice,
   }
 })
 

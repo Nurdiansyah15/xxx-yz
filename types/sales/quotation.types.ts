@@ -166,16 +166,15 @@ export type PayloadDetail = {
 }
 
 export type Payload = {
-  quo_no: string | null
-  brand_id: number | null
-  buyer_id: number | null
-  currency_id: number | null
-  quo_buyer_style: string | null
-  quo_date: string | null
-  quo_expired: string | null
+  brand_id: number
+  buyer_id: number
+  currency_id: number
+  quo_buyer_style: string
+  quo_date: string
+  quo_exchange_rate: number
+  quo_expired: string
   quo_markup_percent: number
-  quo_rate: number | null
-  quo_remarks: string | null
+  quo_remarks: string
   quotation_details: Array<PayloadDetail>
   quo_use_vat: boolean
   vat_id: number | null

@@ -48,7 +48,7 @@
       >
         <v-btn
           v-if="createPage"
-          color="blue-darken-3"
+          color="primary"
           prepend-icon="mdi-plus"
           elevation="0"
           :to="createPage"

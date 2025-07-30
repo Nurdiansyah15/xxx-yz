@@ -45,8 +45,8 @@ const props = defineProps({
     default: false,
   },
   rules: {
-    type: Array as PropType<string[]>,
-    default: undefined,
+    type: Array as PropType<(string | ((v: unknown) => string | boolean))[]>,
+    default: () => [],
   },
   size: {
     type: String as PropType<string>,

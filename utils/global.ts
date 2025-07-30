@@ -25,4 +25,16 @@ function randomString(length = 10): string {
   return result
 }
 
-export { formatNumber, randomString }
+const isNotNumber = (value: number | string) => {
+  const num = Number(value)
+
+  if (isNaN(num)) return isNaN(num)
+
+  if (num < 0) return true
+
+  if (num == Infinity) return true
+
+  return false
+}
+
+export { formatNumber, randomString, isNotNumber }

@@ -1,53 +1,69 @@
 <template>
   <v-autocomplete
-    density="compact"
-    hide-details="auto"
-    variant="outlined"
-    :label="compLabel"
-    :placeholder="placeholder"
+    v-bind="attrs"
     :items="items"
-    :rules="rules"
+    :rules="computedRules"
+    :label="computedLabel"
+    :placeholder="computedPlaceholder"
     :clearable="clearable"
+    :hide-details="hideDetailsComputed"
+    density="compact"
+    variant="outlined"
   />
 </template>
 
 <script lang="ts" setup>
+import { computed, useAttrs } from 'vue'
+
+type RuleFn = (v: unknown) => boolean | string
+
 const props = defineProps({
-  label: {
-    type: String as PropType<string>,
+  modelValue: {
+    type: [String, Number, Object, null] as PropType<unknown>,
     default: null,
   },
-  placeholder: {
-    type: String as PropType<string>,
-    default: null,
-  },
+  label: String,
+  placeholder: String,
   items: {
-    type: Array as PropType<Record<string, unknown>[] | string[] | number[]>,
+    type: Array as PropType<(string | number | Record<string, unknown>)[]>,
     default: () => [],
   },
-  hideDetails: {
-    type: Boolean as PropType<boolean>,
-    default: true,
-  },
   required: {
-    type: Boolean as PropType<boolean>,
+    type: Boolean,
     default: false,
   },
   rules: {
-    type: Array as PropType<string[]>,
+    type: Array as PropType<(string | RuleFn)[]>,
     default: () => [],
   },
   clearable: {
-    type: Boolean as PropType<boolean>,
+    type: Boolean,
     default: true,
+  },
+  hideDetails: {
+    type: [Boolean, String] as PropType<boolean | 'auto'>,
+    default: 'auto',
   },
 })
 
-const compLabel = computed(() => {
-  if (props.required || (props.rules?.length || 0) > 0) {
-    return `*${props.label}`
-  }
+const attrs = useAttrs()
 
-  return props.label
+const requiredRule: RuleFn = (v: unknown) => !!v || `${props.label || 'This field'} is required`
+
+const computedRules = computed(() => {
+  return props.required ? [requiredRule, ...props.rules] : props.rules
+})
+
+const computedLabel = computed(() => {
+  return props.required && props.label ? `*${props.label}` : props.label
+})
+
+const computedPlaceholder = computed(() => {
+  return props.required && props.placeholder ? `*${props.placeholder}` : props.placeholder
+})
+
+const hideDetailsComputed = computed(() => {
+  if (typeof props.hideDetails === 'boolean') return props.hideDetails
+  return props.hideDetails ?? 'auto'
 })
 </script>

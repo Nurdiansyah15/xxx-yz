@@ -29,7 +29,7 @@
     <v-row>
       <v-col
         cols="12"
-        class="mt-2 mb-0"
+        class="mt-2 mb-[-10px]"
       >
         <card-widget
           :cols="5"
@@ -40,7 +40,6 @@
       <v-col cols="12">
         <y-card
           title="Filter Search"
-          class="mt-2"
           :default-show-content="true"
           @show-content-change="handleFilterShowContentChange"
         >

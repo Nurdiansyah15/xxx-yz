@@ -3,7 +3,7 @@
     density="compact"
     class="rounded"
     hover
-    :fixed-header="true"
+    fixed-header
   >
     <thead>
       <tr

@@ -9,13 +9,15 @@ export type Payload = {
   sales_order_customer_po_number: string | null
   sales_order_date: string | null
   sales_order_delivery_date: string | null
-  sales_order_details: Array<PayloadDetail>
   sales_order_exchange_rate: number
   sales_order_remarks: string | null
   sales_order_ship_to: string | null
+  is_sales_order_use_vat: boolean
   status_id: number | null
   vat_id: number | null
+  pph_id: number | null
   work_place_id: number | null
+  sales_order_details: Array<PayloadDetail>
 }
 
 export type PayloadDetail = {
@@ -52,4 +54,12 @@ export type PayloadDetail = {
   so_detail_buyer_style?: string | null
   so_detail_print_price?: number
   so_detail_tape?: number
+  so_detail_attachment?: null | File
+  so_detail_plastic_mass?: number
+  so_detail_qty_actual?: number
+  so_detail_unit_price?: number
+  so_detail_margin?: number
+  product_print_info?: string
 }
+
+export type Unit = 'kg' | 'pcs' | 'm' | 'cm' | 'roll'
