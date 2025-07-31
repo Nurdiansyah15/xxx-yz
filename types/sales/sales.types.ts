@@ -55,6 +55,7 @@ export type PayloadDetail = {
   so_detail_print_price?: number
   so_detail_tape?: number
   so_detail_attachment?: null | File
+  so_detail_attach_file_name?: string
   so_detail_plastic_mass?: number
   so_detail_qty_actual?: number
   so_detail_unit_price?: number
@@ -77,196 +78,195 @@ export type SalesOrders = {
   }
 }
 
-
 export type SalesOrder = {
+  sales_order_id: number
+  quo_id: number | null
+  buyer_id: number
+  buyer: {
+    customer_id?: number
+    customer_type_id?: number
+    bank_id?: number | null
+    currency_id?: number | null
+    customer_name: string
+    customer_company_name?: string
+    customer_address?: string | null
+    customer_city?: string | null
+    customer_phone?: string | null
+    customer_phone2?: string | null
+    customer_email?: string | null
+    customer_npwp?: string | null
+    customer_pic_name?: string | null
+    customer_pic_phone?: string | null
+    customer_pic_email?: string | null
+    customer_bank_no?: string | null
+    customer_bank_name?: string | null
+    customer_swift?: string | null
+    is_customer_active?: boolean
+    created_at?: string
+    updated_at?: string
+  }
+  brand_id: number
+  brand: {
+    customer_id?: number
+    customer_type_id?: number
+    bank_id?: number | null
+    currency_id?: number | null
+    customer_name: string
+    customer_company_name?: string
+    customer_address?: string | null
+    customer_city?: string | null
+    customer_phone?: string | null
+    customer_phone2?: string | null
+    customer_email?: string | null
+    customer_npwp?: string | null
+    customer_pic_name?: string | null
+    customer_pic_phone?: string | null
+    customer_pic_email?: string | null
+    customer_bank_no?: string | null
+    customer_bank_name?: string | null
+    customer_swift?: string | null
+    is_customer_active?: boolean
+    created_at?: string
+    updated_at?: string
+  }
+  currency_consumption_id: number
+  currency_consumption: {
+    common_code_id: number
+    common_category_id?: number
+    parent_id?: number | null
+    common_code_name: string
+    common_code_sort?: number
+    common_code_desc?: string | null
+    common_code_string_value_1: string | null
+    common_code_string_value_2?: string | null
+    common_code_string_value_3?: string | null
+    common_code_number_value_1: string | null
+    common_code_number_value_2?: string | null
+    common_code_number_value_3?: string | null
+    is_common_code_active?: boolean
+  }
+  currency_id: number
+  currency: {
+    common_code_id: number
+    common_category_id?: number
+    parent_id?: number | null
+    common_code_name: string
+    common_code_sort?: number
+    common_code_desc?: string | null
+    common_code_string_value_1: string | null
+    common_code_string_value_2?: string | null
+    common_code_string_value_3?: string | null
+    common_code_number_value_1: string | null
+    common_code_number_value_2?: string | null
+    common_code_number_value_3?: string | null
+    is_common_code_active?: boolean
+  }
+  work_place_id: number
+  work_place: {
+    common_code_id: number
+    common_category_id?: number
+    parent_id?: number | null
+    common_code_name: string
+    common_code_sort?: number
+    common_code_desc?: string | null
+    common_code_string_value_1: string | null
+    common_code_string_value_2?: string | null
+    common_code_string_value_3?: string | null
+    common_code_number_value_1: string | null
+    common_code_number_value_2?: string | null
+    common_code_number_value_3?: string | null
+    is_common_code_active?: boolean
+  }
+  order_type_id?: number
+  order_type?: {
+    common_code_id: number
+    common_category_id?: number
+    parent_id?: number | null
+    common_code_name: string
+    common_code_sort?: number
+    common_code_desc?: string | null
+    common_code_string_value_1: string | null
+    common_code_string_value_2?: string | null
+    common_code_string_value_3?: string | null
+    common_code_number_value_1: string | null
+    common_code_number_value_2?: string | null
+    common_code_number_value_3?: string | null
+    is_common_code_active?: boolean
+  }
+  pph_id?: number
+  bom_type_id?: number
+  status_id?: number
+  status?: {
+    common_code_id: number
+    common_category_id?: number
+    parent_id?: number | null
+    common_code_name: string
+    common_code_sort?: number
+    common_code_desc?: string | null
+    common_code_string_value_1: string | null
+    common_code_string_value_2?: string | null
+    common_code_string_value_3?: string | null
+    common_code_number_value_1: string | null
+    common_code_number_value_2?: string | null
+    common_code_number_value_3?: string | null
+    is_common_code_active?: boolean
+  }
+  is_sales_order_use_vat: boolean
+  sales_order_number: string
+  sales_order_date: string
+  sales_order_delivery_date: string
+  sales_order_exchange_rate: number
+  sales_order_customer_po_number: string
+  sales_order_ship_to: string
+  sales_order_total_qty: number
+  sales_order_sub_total_price: number
+  sales_order_discount: number
+  sales_order_vat_percent: number
+  sales_order_vat_total: number
+  sales_order_pph_percent: number
+  sales_order_pph_total: number
+  sales_order_total_price: number
+  sales_order_remarks?: string
+  sales_order_details: Array<{
+    so_detail_id: number
     sales_order_id: number
-    quo_id: number | null
-    buyer_id: number
-    buyer: {
-      customer_id?: number
-      customer_type_id?: number
-      bank_id?: number | null
-      currency_id?: number | null
-      customer_name: string
-      customer_company_name?: string
-      customer_address?: string | null
-      customer_city?: string | null
-      customer_phone?: string | null
-      customer_phone2?: string | null
-      customer_email?: string | null
-      customer_npwp?: string | null
-      customer_pic_name?: string | null
-      customer_pic_phone?: string | null
-      customer_pic_email?: string | null
-      customer_bank_no?: string | null
-      customer_bank_name?: string | null
-      customer_swift?: string | null
-      is_customer_active?: boolean
-      created_at?: string
-      updated_at?: string
-    }
-    brand_id: number
-    brand: {
-      customer_id?: number
-      customer_type_id?: number
-      bank_id?: number | null
-      currency_id?: number | null
-      customer_name: string
-      customer_company_name?: string
-      customer_address?: string | null
-      customer_city?: string | null
-      customer_phone?: string | null
-      customer_phone2?: string | null
-      customer_email?: string | null
-      customer_npwp?: string | null
-      customer_pic_name?: string | null
-      customer_pic_phone?: string | null
-      customer_pic_email?: string | null
-      customer_bank_no?: string | null
-      customer_bank_name?: string | null
-      customer_swift?: string | null
-      is_customer_active?: boolean
-      created_at?: string
-      updated_at?: string
-    }
-    currency_consumption_id: number
-    currency_consumption: {
-      common_code_id: number
-      common_category_id?: number
-      parent_id?: number | null
-      common_code_name: string
-      common_code_sort?: number
-      common_code_desc?: string | null
-      common_code_string_value_1: string | null
-      common_code_string_value_2?: string | null
-      common_code_string_value_3?: string | null
-      common_code_number_value_1: string | null
-      common_code_number_value_2?: string | null
-      common_code_number_value_3?: string | null
-      is_common_code_active?: boolean
-    }
-    currency_id: number
-    currency: {
-      common_code_id: number
-      common_category_id?: number
-      parent_id?: number | null
-      common_code_name: string
-      common_code_sort?: number
-      common_code_desc?: string | null
-      common_code_string_value_1: string | null
-      common_code_string_value_2?: string | null
-      common_code_string_value_3?: string | null
-      common_code_number_value_1: string | null
-      common_code_number_value_2?: string | null
-      common_code_number_value_3?: string | null
-      is_common_code_active?: boolean
-    }
-    work_place_id: number
-    work_place: {
-      common_code_id: number
-      common_category_id?: number
-      parent_id?: number | null
-      common_code_name: string
-      common_code_sort?: number
-      common_code_desc?: string | null
-      common_code_string_value_1: string | null
-      common_code_string_value_2?: string | null
-      common_code_string_value_3?: string | null
-      common_code_number_value_1: string | null
-      common_code_number_value_2?: string | null
-      common_code_number_value_3?: string | null
-      is_common_code_active?: boolean
-    }
-    order_type_id?: number
-    order_type?: {
-      common_code_id: number
-      common_category_id?: number
-      parent_id?: number | null
-      common_code_name: string
-      common_code_sort?: number
-      common_code_desc?: string | null
-      common_code_string_value_1: string | null
-      common_code_string_value_2?: string | null
-      common_code_string_value_3?: string | null
-      common_code_number_value_1: string | null
-      common_code_number_value_2?: string | null
-      common_code_number_value_3?: string | null
-      is_common_code_active?: boolean
-    }
-    pph_id?: number
-    bom_type_id?: number
-    status_id?: number
-    status?: {
-      common_code_id: number
-      common_category_id?: number
-      parent_id?: number | null
-      common_code_name: string
-      common_code_sort?: number
-      common_code_desc?: string | null
-      common_code_string_value_1: string | null
-      common_code_string_value_2?: string | null
-      common_code_string_value_3?: string | null
-      common_code_number_value_1: string | null
-      common_code_number_value_2?: string | null
-      common_code_number_value_3?: string | null
-      is_common_code_active?: boolean
-    }
-    is_sales_order_use_vat: boolean
-    sales_order_number: string
-    sales_order_date: string
-    sales_order_delivery_date: string
-    sales_order_exchange_rate: number
-    sales_order_customer_po_number: string
-    sales_order_ship_to: string
-    sales_order_total_qty: number
-    sales_order_sub_total_price: number
-    sales_order_discount: number
-    sales_order_vat_percent: number
-    sales_order_vat_total: number
-    sales_order_pph_percent: number
-    sales_order_pph_total: number
-    sales_order_total_price: number
-    sales_order_remarks?: string
-    sales_order_details: Array<{
-      so_detail_id: number
-      sales_order_id: number
-      product_id: number
-      unit_id: number
-      plastic_type_id: number
-      so_detail_sort: number
-      so_detail_buyer_style: string
-      so_detail_print_info: boolean
-      so_detail_plastic_mass: number
-      so_detail_thick: number
-      so_detail_width: number
-      so_detail_gusset: number
-      so_detail_length: number
-      so_detail_flap: number
-      so_detail_under_gusset: number
-      so_detail_seal_tape: boolean
-      so_detail_print: number
-      so_detail_con_kg: number
-      so_detail_price_basic: number
-      so_detail_price_tape: number
-      so_detail_price_print: number
-      so_detail_additional_price: number
-      so_detail_total_con: number
-      so_detail_price_con_modal: number
-      so_detail_discount_amount: number
-      so_detail_discount_percent: number
-      so_detail_price_sales: number
-      so_detail_unit_price: number
-      so_detail_qty: number
-      so_detail_qty_actual: number
-      so_detail_total_price: number
-      so_detail_remark: string
-      so_detail_attachment: string
-      created_at: string
-      updated_at: string
-    }>
+    product_id: number
+    unit_id: number
+    plastic_type_id: number
+    so_detail_sort: number
+    so_detail_buyer_style: string
+    so_detail_print_info: boolean
+    so_detail_plastic_mass: number
+    so_detail_thick: number
+    so_detail_width: number
+    so_detail_gusset: number
+    so_detail_length: number
+    so_detail_flap: number
+    so_detail_under_gusset: number
+    so_detail_seal_tape: boolean
+    so_detail_print: number
+    so_detail_con_kg: number
+    so_detail_price_basic: number
+    so_detail_price_tape: number
+    so_detail_price_print: number
+    so_detail_additional_price: number
+    so_detail_total_con: number
+    so_detail_price_con_modal: number
+    so_detail_discount_amount: number
+    so_detail_discount_percent: number
+    so_detail_price_sales: number
+    so_detail_unit_price: number
+    so_detail_qty: number
+    so_detail_qty_actual: number
+    so_detail_total_price: number
+    so_detail_remark: string
+    so_detail_attachment: string
     created_at: string
     updated_at: string
-  }
+  }>
+  created_at: string
+  updated_at: string
+}
 
 export type Params = {
   buyer_id: number | null

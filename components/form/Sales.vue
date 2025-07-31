@@ -144,11 +144,14 @@
                 class="pr-3 pb-0"
               >
                 <y-autocomplete
+                  v-model="payload.status_id"
                   label="Status"
-                  :items="['IN PROGRESS', 'COMPLETED', 'CANCELLED']"
+                  :items="orderStatus"
                   :required="true"
                   class="mt-7"
                   :rules="[required('Status')]"
+                  item-title="name"
+                  item-value="id"
                 />
               </y-col>
               <y-col
@@ -255,6 +258,7 @@
                     <v-btn
                       prepend-icon="mdi-cart"
                       density="compact"
+                      :disabled="!!payload.quo_id"
                       :color="theme.global.current.value.dark ? 'grey-darken-2' : 'grey-lighten-2'"
                       elevation="0"
                       @click="productModal = true"
@@ -300,6 +304,19 @@
         />
       </template>
     </y-modal>
+
+    <y-modal
+      :show-modal="quotationModal"
+      title="Quotation List"
+      icon="mdi-package"
+      @close-modal="quotationModal = false"
+    >
+      <template #content>
+        <modal-quotation
+          @select-quotation="selectQuotation"
+        />
+      </template>
+    </y-modal>
   </div>
 </template>
 
@@ -310,6 +327,7 @@ import { useExchangeRateStore } from '~/stores/master/exchange-rate.store'
 import { useSalesStore } from '~/stores/sales/sales.store'
 import { useCommonCodeStore } from '~/stores/master/common-code.store'
 import type { CommonCodeAutocomplete } from '~/types/master/common-code.types'
+import { useQuotationStore } from '~/stores/sales/quotation.store'
 
 const theme = useTheme()
 const productModal = ref(false)
@@ -325,15 +343,71 @@ const units = ref<Array<CommonCodeAutocomplete>>([])
 const currencies = ref<Array<CommonCodeAutocomplete>>([])
 const workplaces = ref<Array<CommonCodeAutocomplete>>([])
 const orderTypes = ref<Array<CommonCodeAutocomplete>>([])
+const orderStatus = ref<Array<CommonCodeAutocomplete>>([])
 const commonCodeStore = useCommonCodeStore()
+const quoStore = useQuotationStore()
 
 watch(() => payload.value.buyer_id, async (newVal) => {
   if (newVal) {
     const customer = await customerStore.fetchCustomerById(newVal)
 
+    console.log('customer', customer)
+
     payload.value.sales_order_ship_to = customer?.address || null
   }
 })
+
+const selectQuotation = async (id: number) => {
+  await quoStore.getById(id)
+
+  await nextTick()
+
+  payload.value.sales_order_details = []
+
+  quoStore.payload.quotation_details.forEach((d) => {
+    payload.value.sales_order_details.push({
+      key: randomString(),
+      so_detail_id: null,
+      plastic_type_id: Number(d?.product_plastic_type || 0),
+      product_id: d.product_id,
+      quo_detail_id: d?.quo_detail_id || null,
+      so_detail_additional_price: d.quo_detail_additional_price,
+      so_detail_discount_amount: d.quo_detail_discount_amount,
+      so_detail_discount_percent: d.quo_detail_discount_percent,
+      so_detail_flap: d.quo_detail_flap,
+      so_detail_gusset: d.quo_detail_gusset,
+      so_detail_length: d.quo_detail_length,
+      so_detail_price: d.quo_detail_price,
+      so_detail_price_basic: d.quo_detail_price_basic,
+      so_detail_price_print: d.quo_detail_price_print,
+      so_detail_price_tape: d.quo_detail_price_tape,
+      so_detail_print: Number(d.quo_detail_print),
+      so_detail_qty: d.quo_detail_qty,
+      so_detail_remark: d.quo_detail_remark,
+      so_detail_sort: d.quo_detail_sort,
+      so_detail_thick: d.quo_detail_thick,
+      so_detail_margin: d.quo_detail_margin_percent,
+      so_detail_under_gusset: d.quo_detail_under_gusset,
+      so_detail_width: d.quo_detail_width,
+      unit_id: d.unit_id,
+      product_plastic_type: d?.product_plastic_type || '',
+      product_plastic_type_price: Number(d?.product_plastic_type_price || 0),
+      product_unit: '',
+      product_name: d?.product_name || '',
+      product_code: d?.product_code || '',
+      product_sheet_double: d.product_sheet_double,
+      product_seal_tape: d.product_seal_tape,
+      product_print_info: `-`,
+      so_detail_buyer_style: d.quo_detail_buyer_style,
+      so_detail_print_price: d.quo_detail_price_print,
+      so_detail_tape: d.quo_detail_price_tape,
+    })
+  })
+
+  payload.value.quo_id = id
+
+  quotationModal.value = false
+}
 
 const addSelected = async (ids: number[]) => {
   ids.forEach(async (id) => {
@@ -341,8 +415,6 @@ const addSelected = async (ids: number[]) => {
       const product = await productStore.getProductByIdData(id)
 
       await nextTick()
-
-      console.log('product', product)
 
       payload.value.sales_order_details.push({
         key: randomString(),
@@ -400,15 +472,15 @@ onMounted(async () => {
     commonCodeStore.getCommonCodeByName('UNIT'),
     commonCodeStore.getCommonCodeByName('CURRENCY'),
     commonCodeStore.getCommonCodeByName('ORDERTYPE'),
+    commonCodeStore.getCommonCodeByName('STATUSORDER'),
   ])
 
   await nextTick()
-
-  console.log('onMounted res', res)
 
   workplaces.value = res[2].map(d => ({ id: d.common_code_id, name: d.common_code_name }))
   units.value = res[3].map(d => ({ id: d.common_code_id, name: d.common_code_name }))
   currencies.value = res[4].map(d => ({ id: d.common_code_id, name: d.common_code_name }))
   orderTypes.value = res[5].map(d => ({ id: d.common_code_id, name: d.common_code_name }))
+  orderStatus.value = res[6].map(d => ({ id: d.common_code_id, name: d.common_code_name }))
 })
 </script>

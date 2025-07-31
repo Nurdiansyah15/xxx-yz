@@ -17,6 +17,7 @@ export type Quotation = {
     is_common_code_active: boolean
   }
   buyer_id: number
+  status_id: number
   buyer: {
     customer_id: number
     customer_type_id: number
@@ -218,6 +219,7 @@ export type Payload = {
   vat_id: number | null
   quo_markup_percent: number
   quo_status?: string
+  status_id: number | null
   quotation_details: Array<PayloadDetail>
 }
 
@@ -237,4 +239,22 @@ export type Params = {
   sort_type: string | null
   vat_id: number | null
   date_type: string | null
+}
+
+export type Widget = {
+  status?: string
+  status_code?: number
+  message?: string
+  data: {
+    total_quotation: number
+    total_price_quotation: number
+    total_in_progress: number
+    total_price_in_progress: number
+    total_approved: number
+    total_price_approved: number
+    total_on_hold: number
+    total_price_on_hold: number
+    total_cancelled: number
+    total_price_cancelled: number
+  }
 }

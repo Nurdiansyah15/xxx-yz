@@ -26,13 +26,20 @@ const toast = useToast()
 const { payload } = storeToRefs(salesStore)
 
 const onSave = async () => {
+  const valid = await formRef.value?.validate()
+
+  if (!valid) {
+    toast.error('Validation', 'Please fill all required fields')
+    return
+  }
+
   if (payload.value.sales_order_details.length == 0) {
-    toast.error('Error', 'Please add at least one product')
+    toast.error('Validation', 'Please add at least one product')
     return
   }
 
   if (payload.value.sales_order_details.every(d => d.so_detail_qty <= 0)) {
-    toast.error('Error', 'Please add at least one quantity')
+    toast.error('Validation', 'Please add at least one quantity')
     return
   }
 
@@ -43,6 +50,7 @@ onMounted(() => {
   formRef.value?.resetValidation()
 
   formRef.value?.reset()
+  payload.value.quo_id = null
   payload.value.sales_order_exchange_rate = 0
   payload.value.sales_order_details = []
 

@@ -351,6 +351,7 @@
 </template>
 
 <script lang="ts" setup>
+import CardSummary from '~/components/CardSummary.vue'
 import { useCustomerStore } from '~/stores/master/customer.store'
 import { useQuotationStore } from '~/stores/sales/quotation.store'
 import type { CardWidget } from '~/types/ui/card-widget.types'
@@ -362,50 +363,16 @@ const { quotations, params, loading } = storeToRefs(quoStore)
 const { customers, loading: loadingCustomer } = storeToRefs(customerStore)
 const showFilterCard = ref(false)
 
-const summaryData = ref<Array<CardWidget>>([
-  {
-    icon: 'mdi-note-text',
-    header: 'Total Quotation',
-    title: '56.009',
-    subtitle: '10 Quotations',
-    color: 'bg-blue-400 dark:bg-blue-500',
-  },
-  {
-    icon: 'mdi-timer-sand',
-    header: 'In Progress',
-    title: '56.009',
-    subtitle: '10 Quotations',
-    color: 'bg-yellow-500 dark:bg-yellow-400',
-  },
-  { icon: 'mdi-check',
-    header: 'Approved',
-    title: '56.009',
-    subtitle: '10 Quotations',
-    color: 'bg-green-500 dark:bg-green-500',
-  },
-  {
-    icon: 'mdi-stop',
-    header: 'Hold',
-    title: '56.009',
-    subtitle: '10 Quotations',
-  },
-  {
-    icon: 'mdi-close',
-    header: 'Cancelled',
-    title: '56.009',
-    subtitle: '10 Quotations',
-    color: 'bg-red-600 dark:bg-red-500',
-  },
-])
+const summaryData = ref<Array<CardWidget>>([])
 
 const headers = ref([
   { title: 'Status', key: 'quo_status', sortable: false },
   { title: 'Quo. No.', key: 'quo_no', sortable: false },
-  { title: 'Buyer', key: 'buyer.customer_name', sortable: false },
-  { title: 'Brand', key: 'brand.customer_name', sortable: false },
+  { title: 'Buyer', key: 'quo_customer_name', sortable: false },
+  { title: 'Brand', key: 'quo_customer_brand', sortable: false },
   { title: 'Quo. Date', key: 'quo_date', sortable: false },
   { title: 'Exp. Date', key: 'quo_expired', sortable: false },
-  { title: 'Currency', key: 'currency.common_code_name', sortable: false },
+  { title: 'Currency', key: 'quo_currency', sortable: false },
   { title: 'Exc. Rate', key: 'quo_rate', sortable: false, align: 'end' },
   { title: 'Subtotal', key: 'quo_total', sortable: false, align: 'end' },
   { title: 'Disc.', key: 'quo_discount', sortable: false, align: 'end' },
@@ -483,7 +450,44 @@ onMounted(async () => {
 
   await Promise.all([
     quoStore.clear(),
+    quoStore.getWidget(),
     customerStore.getCustomers(),
   ])
+
+  await nextTick()
+
+  summaryData.value = [{
+    icon: 'mdi-note-text',
+    header: 'Total Quotation',
+    title: formatNumber(quoStore.widget?.data?.total_price_quotation),
+    subtitle: `${formatNumber(quoStore.widget?.data?.total_quotation)} Quotations`,
+    color: 'bg-blue-400 dark:bg-blue-500',
+  },
+  {
+    icon: 'mdi-timer-sand',
+    header: 'In Progress',
+    title: formatNumber(quoStore.widget?.data?.total_price_in_progress),
+    subtitle: `${formatNumber(quoStore.widget?.data?.total_in_progress)} Quotations`,
+    color: 'bg-yellow-500 dark:bg-yellow-400',
+  },
+  { icon: 'mdi-check',
+    header: 'Approved',
+    title: formatNumber(quoStore.widget?.data?.total_price_approved),
+    subtitle: `${formatNumber(quoStore.widget?.data?.total_approved)} Quotations`,
+    color: 'bg-green-500 dark:bg-green-500',
+  },
+  {
+    icon: 'mdi-stop',
+    header: 'Hold',
+    title: formatNumber(quoStore.widget?.data?.total_price_on_hold),
+    subtitle: `${formatNumber(quoStore.widget?.data?.total_on_hold)} Quotations`,
+  },
+  {
+    icon: 'mdi-close',
+    header: 'Cancelled',
+    title: formatNumber(quoStore.widget?.data?.total_price_cancelled),
+    subtitle: `${formatNumber(quoStore.widget?.data?.total_cancelled)} Quotations`,
+    color: 'bg-red-600 dark:bg-red-500',
+  }]
 })
 </script>

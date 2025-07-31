@@ -104,6 +104,7 @@
                 </v-btn>
 
                 <v-btn
+                  v-if="showSelect"
                   color="green-darken-1"
                   prepend-icon="mdi-plus"
                   elevation="0"
@@ -141,7 +142,7 @@
             :row-props="{
               class: 'whitespace-nowrap',
             }"
-            show-select
+            :show-select="showSelect"
             :height="showFilterCard ? '55vh' : '38vh'"
             :headers="headers"
             :items-per-page-options="[10, 20, 50, 100]"
@@ -150,6 +151,7 @@
             item-value="product_id"
             fixed-header
             :loading="loading"
+            @dblclick:row="dbClick"
             @update:page="
               (page) => {
                 params.page = page
@@ -197,15 +199,20 @@
 
 <script lang="ts" setup>
 import { useProductStore } from '~/stores/master/product.store'
+import type { Product } from '~/types/master/product.types'
 
 const props = defineProps({
   selectedProduct: {
     type: Array as PropType<number[]>,
     default: () => [],
   },
+  showSelect: {
+    type: Boolean as PropType<boolean>,
+    default: true,
+  },
 })
 
-const emits = defineEmits(['addSelectedProduct'])
+const emits = defineEmits(['addSelectedProduct', 'dbClick'])
 
 const showFilterCard = ref(false)
 const productStore = useProductStore()
@@ -214,6 +221,13 @@ const selected = ref<number[]>([])
 
 const addSelectedProduct = () => {
   emits('addSelectedProduct', selected.value)
+}
+
+const dbClick = (e: MouseEvent, product: { item: Product }) => {
+  if (!props.showSelect) {
+    console.log('emits dbClick', product.item)
+    emits('dbClick', e, product.item)
+  }
 }
 
 const headers = ref([

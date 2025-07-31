@@ -114,19 +114,34 @@
                 />
               </y-col>
               <y-col cols="2">
-                <y-date-picker v-model="params.sales_order_date_from" label="Start Date" />
+                <y-date-picker
+                  v-model="params.sales_order_date_from"
+                  label="Start Date"
+                />
               </y-col>
               <y-col cols="2">
-                <y-date-picker v-model="params.sales_order_date_to" label="End Date" />
+                <y-date-picker
+                  v-model="params.sales_order_date_to"
+                  label="End Date"
+                />
               </y-col>
               <y-col cols="2">
-                <y-input v-model="params.sales_order_no" label="Sales Order No." />
+                <y-input
+                  v-model="params.sales_order_no"
+                  label="Sales Order No."
+                />
               </y-col>
               <y-col cols="2">
-                <y-input v-model="params.customer_po_no" label="Customer PO No." />
+                <y-input
+                  v-model="params.customer_po_no"
+                  label="Customer PO No."
+                />
               </y-col>
               <y-col cols="2">
-                <y-input v-model="params.search" label="Search" />
+                <y-input
+                  v-model="params.search"
+                  label="Search"
+                />
               </y-col>
               <y-col cols="3">
                 <div class="flex justify-start gap-2">
@@ -156,7 +171,10 @@
         </y-card>
       </v-col>
 
-      <v-col cols="12" class="mt-[-10px]">
+      <v-col
+        cols="12"
+        class="mt-[-10px]"
+      >
         <y-tab
           :tabs="[
             { name: 'All', onClick: () => setActive('All') },
@@ -180,7 +198,7 @@
               density="compact"
               :header-props="{
                 class:
-                  'bg-blue-700 dark:bg-blue-600 !whitespace-nowrap text-zinc-100',
+                  'bg-primary !whitespace-nowrap text-zinc-100',
               }"
               :row-props="{
                 class: 'whitespace-nowrap',
@@ -329,7 +347,7 @@ const summaryData = ref<Array<CardWidget>>([
 
 const headers = ref([
   { title: 'Status', key: 'sales_order_status', sortable: false },
-  { title: 'Customer', key: 'buyer.customer_name', sortable: false },
+  { title: 'Buyer', key: 'buyer.customer_name', sortable: false },
   { title: 'Brand', key: 'buyer.customer_name', sortable: false },
   { title: 'Customer PO No.', key: 'sales_order_customer_po_number', sortable: false },
   { title: 'Order. No.', key: 'sales_order_number', sortable: false },
@@ -374,8 +392,9 @@ const setActive = (name: ActiveTab) => {
 }
 
 const dbClick = (_e: MouseEvent, row: DbClick) => {
-  if (row.item?.quo_id) {
-    navigateTo(`/sales-orders/${row.item.sales_order_id}/edit`)
+  if (row.item?.sales_order_id) {
+    // navigateTo(`/sales-orders/${row.item.sales_order_id}/edit`)
+    salesStore.getById(row.item.sales_order_id)
   }
 }
 

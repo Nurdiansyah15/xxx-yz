@@ -1,5 +1,5 @@
 import type { ApiResponse } from '~/types'
-import type { Params, Payload, PayloadDetail, Quotation, Quotations } from '~/types/sales/quotation.types'
+import type { Params, Payload, PayloadDetail, Quotation, Quotations, Widget } from '~/types/sales/quotation.types'
 import { useProductStore } from '../master/product.store'
 import type { Unit } from '~/types/sales/sales.types'
 
@@ -34,7 +34,22 @@ export const useQuotationStore = defineStore('quotations', () => {
     quo_remarks: null,
     vat_id: null,
     quo_use_vat: false,
+    status_id: null,
     quotation_details: [],
+  })
+  const widget = ref<Widget>({
+    data: {
+      total_quotation: 0,
+      total_price_quotation: 0,
+      total_in_progress: 0,
+      total_price_in_progress: 0,
+      total_approved: 0,
+      total_price_approved: 0,
+      total_on_hold: 0,
+      total_price_on_hold: 0,
+      total_cancelled: 0,
+      total_price_cancelled: 0,
+    },
   })
   const params = ref<Params>({
     brand_id: null,
@@ -60,6 +75,16 @@ export const useQuotationStore = defineStore('quotations', () => {
 
     await api.get<Quotations>(endpoint, cleanFilter(params.value))
       .then(res => quotations.value = res)
+      .catch(err => toast.error('Error', err?.message || err?.response?.data?.message || 'Something went wrong'))
+      .finally(() => loading.value = false)
+  }
+
+  const getWidget = async () => {
+    loading.value = true
+    params.value.quo_no = (params.value.quo_no?.length || 0) >= 3 ? params.value.quo_no : null
+
+    await api.get<Widget>(endpoint + '/widgets')
+      .then(res => widget.value = res)
       .catch(err => toast.error('Error', err?.message || err?.response?.data?.message || 'Something went wrong'))
       .finally(() => loading.value = false)
   }
@@ -127,6 +152,7 @@ export const useQuotationStore = defineStore('quotations', () => {
           vat_id: res.data.vat_id,
           quo_markup_percent: res.data.quo_markup_percent,
           quo_status: res.data?.quo_status || 'IN PROGRESS',
+          status_id: res.data?.status_id,
           quotation_details: details,
         }
       })
@@ -353,6 +379,8 @@ export const useQuotationStore = defineStore('quotations', () => {
     countPriceModal,
     countSubtotal,
     countTotalPrice,
+    widget,
+    getWidget,
   }
 })
 

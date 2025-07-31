@@ -80,7 +80,7 @@ export const useSalesStore = defineStore('sales', () => {
     loading.value = true
     await api.get<SalesOrder>(`${endpoint}/${id}`)
       .then((res) => {
-        // 
+        console.log('getById', res)
       })
       .catch(err => toast.error('Error', err?.message || err?.response?.data?.message || 'Something went wrong'))
       .finally(() => loading.value = false)
@@ -88,8 +88,7 @@ export const useSalesStore = defineStore('sales', () => {
 
   const save = async () => {
     loading.value = true
-    console.log('payload', mapPayload())
-    await api.post<ApiResponse<null>>(endpoint, { data: mapPayload() })
+    await api.post<ApiResponse<null>>(endpoint, { data: await mapPayload() })
       .then((res) => {
         toast.success('Success', res?.message || 'Sales Order created successfully')
         navigateTo('/sales-orders')
@@ -109,7 +108,19 @@ export const useSalesStore = defineStore('sales', () => {
       .finally(() => loading.value = false)
   }
 
-  const mapPayload = () => {
+  const toBase64 = (file: File | Blob): Promise<string> => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader()
+      reader.onload = () => {
+        // const base64 = (reader.result as string).split(',')[1] // remove 'data:*/*;base64,'
+        resolve(reader.result as string)
+      }
+      reader.onerror = reject
+      reader.readAsDataURL(file)
+    })
+  }
+
+  const mapPayload = async () => {
     return {
       quo_id: payload.value?.quo_id || null,
       bom_type_id: null,
@@ -128,35 +139,48 @@ export const useSalesStore = defineStore('sales', () => {
       sales_order_ship_to: payload.value.sales_order_ship_to,
       status_id: payload.value.status_id,
       work_place_id: payload.value.work_place_id,
-      sales_order_details: payload.value.sales_order_details.map((d) => {
-        return {
-          quo_detail_id: d?.quo_detail_id || null,
-          so_detail_id: d?.so_detail_id || null,
-          product_id: d.product_id,
-          so_detail_additional_price: d.so_detail_additional_price,
-          so_detail_attachment: d.so_detail_attachment,
-          so_detail_buyer_style: d.so_detail_buyer_style,
-          so_detail_discount_amount: d.so_detail_discount_amount,
-          so_detail_discount_percent: d.so_detail_discount_percent,
-          so_detail_flap: d.so_detail_flap,
-          so_detail_gusset: d.so_detail_gusset,
-          so_detail_length: d.so_detail_length,
-          so_detail_plastic_mass: d.so_detail_plastic_mass,
-          so_detail_price_basic: d.so_detail_price_basic,
-          so_detail_price_print: d.so_detail_price_print,
-          so_detail_price_tape: d.so_detail_price_tape,
-          so_detail_print: d.so_detail_print,
-          so_detail_qty: d.so_detail_qty,
-          so_detail_qty_actual: d.so_detail_qty_actual,
-          so_detail_remark: d.so_detail_remark,
-          so_detail_sort: d.so_detail_sort,
-          so_detail_thick: d.so_detail_thick,
-          so_detail_under_gusset: d.so_detail_under_gusset,
-          so_detail_unit_price: d.so_detail_unit_price,
-          so_detail_width: d.so_detail_width,
-          unit_id: d.unit_id,
-        }
-      }),
+      sales_order_details: await Promise.all(
+        payload.value.sales_order_details.map(async (d) => {
+          let attachmentBase64: string | null = null
+          let fileName = ''
+          // let fileExt = ''
+
+          if (d.so_detail_attachment) {
+            attachmentBase64 = await toBase64(d.so_detail_attachment)
+            fileName = d.so_detail_attachment.name
+            // fileExt = fileName.split('.').pop() || ''
+          }
+
+          return {
+            quo_detail_id: d?.quo_detail_id || null,
+            so_detail_id: d?.so_detail_id || null,
+            product_id: d.product_id,
+            so_detail_additional_price: d.so_detail_additional_price,
+            so_detail_buyer_style: d.so_detail_buyer_style,
+            so_detail_discount_amount: d.so_detail_discount_amount,
+            so_detail_discount_percent: d.so_detail_discount_percent,
+            so_detail_flap: d.so_detail_flap,
+            so_detail_gusset: d.so_detail_gusset,
+            so_detail_length: d.so_detail_length,
+            so_detail_plastic_mass: d.so_detail_plastic_mass,
+            so_detail_price_basic: d.so_detail_price_basic,
+            so_detail_price_print: d.so_detail_price_print,
+            so_detail_price_tape: d.so_detail_price_tape,
+            so_detail_print: d.so_detail_print,
+            so_detail_qty: d.so_detail_qty,
+            so_detail_qty_actual: d.so_detail_qty_actual,
+            so_detail_remark: d.so_detail_remark,
+            so_detail_sort: d.so_detail_sort,
+            so_detail_thick: d.so_detail_thick,
+            so_detail_under_gusset: d.so_detail_under_gusset,
+            so_detail_unit_price: d.so_detail_unit_price,
+            so_detail_width: d.so_detail_width,
+            unit_id: d.unit_id,
+            so_detail_attachment: attachmentBase64,
+            so_detail_attach_file_name: fileName,
+          }
+        }),
+      ),
     }
   }
 

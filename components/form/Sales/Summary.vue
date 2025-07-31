@@ -181,7 +181,7 @@ const countGrandTotal = (currencyId: number) => {
     currencyId,
   })
 
-  return Number(res * VAT)?.toFixed(2)
+  return Number(res * (VAT > 0 ? VAT : 1))?.toFixed(2)
 }
 
 const setUnitNameById = (id: number) => {

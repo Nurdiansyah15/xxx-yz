@@ -82,13 +82,21 @@
                 cols="2"
                 class="pr-3 pb-2"
               >
-                <y-autocomplete
-                  v-model="payload.quo_status"
+                <!-- <y-autocomplete
+                  v-model="payload.status_id"
                   label="Status"
                   :items="['IN PROGRESS', 'APPROVED', 'CANCELLED']"
                   :required="true"
                   class="mt-6"
                   :rules="[required('Status')]"
+                /> -->
+                <dropdown-common-code
+                  v-model="payload.status_id"
+                  category-code="STATUSORDER"
+                  :rules="[required('Status')]"
+                  label="Status"
+                  class="mt-6"
+                  :return-object="false"
                 />
               </y-col>
               <y-col
@@ -219,13 +227,13 @@
 
 <script lang="ts" setup>
 import { useCustomerStore } from '~/stores/master/customer.store'
-import { useExchangeRateStore } from '~/stores/master/exchange-rate.store'
+// import { useExchangeRateStore } from '~/stores/master/exchange-rate.store'
 import { useProductStore } from '~/stores/master/product.store'
 import { useQuotationStore } from '~/stores/sales/quotation.store'
 
 const theme = useTheme()
 const customerStore = useCustomerStore()
-const excRateStore = useExchangeRateStore()
+// const excRateStore = useExchangeRateStore()
 const productStore = useProductStore()
 const productModal = ref(false)
 const quoStore = useQuotationStore()
@@ -289,9 +297,9 @@ onMounted(async () => {
   customerStore.filter.page = 1
   customerStore.filter.limit = 1000
 
-  excRateStore.filter.search = ''
-  excRateStore.pagination.page = 1
-  excRateStore.pagination.perPage = 1000
+  // excRateStore.filter.search = ''
+  // excRateStore.pagination.page = 1
+  // excRateStore.pagination.perPage = 1000
 
   await Promise.all([
     customerStore.getCustomers(),
