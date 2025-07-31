@@ -3,4 +3,5 @@ export type CardWidget = {
   header: string
   title: string
   subtitle?: string
+  color?: string
 }

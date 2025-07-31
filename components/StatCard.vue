@@ -16,7 +16,7 @@ defineProps<{
   icon: string
   title: string
   value: string
-  subtext: string
-  color: string
+  subtext?: string
+  color?: string
 }>()
 </script>
