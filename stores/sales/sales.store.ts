@@ -1,14 +1,30 @@
-import type { Payload, PayloadDetail, Unit } from '~/types/sales/sales.types'
-import { useProductStore } from '../master/product.store'
+import type { Params, Payload, PayloadDetail, SalesOrder, SalesOrders, Unit } from '~/types/sales/sales.types'
 import type { ApiResponse } from '~/types'
 
 export const useSalesStore = defineStore('sales', () => {
-  const productStore = useProductStore()
   const endpoint = '/api/v1/order/sales-orders'
   const loading = ref(false)
   const toast = useToast()
   const deletedDetailIds = ref<number[]>([])
   const api = useApi()
+  const defaultFilter = {
+    buyer_id: null,
+    brand_id: null,
+    order_type_id: null,
+    currency_id: null,
+    work_place_id: null,
+    status: null,
+    sales_order_date_from: null,
+    sales_order_date_to: null,
+    sales_order_delivery_date_from: null,
+    sales_order_delivery_date_to: null,
+    sales_order_number: null,
+    sales_order_customer_po_number: null,
+    page: 1,
+    limit: 10,
+    search: null,
+  }
+  const params = ref<Params>(defaultFilter)
   const payload = ref<Payload>({
     brand_id: null,
     buyer_id: null,
@@ -30,19 +46,42 @@ export const useSalesStore = defineStore('sales', () => {
     is_sales_order_use_vat: false,
     sales_order_details: [],
   })
+  const salesOrders = ref<SalesOrders>({
+    status: 'success',
+    status_code: 200,
+    message: 'success',
+    data: [],
+    meta: {
+      current_page: 1,
+      per_page: 10,
+      total: 0,
+      total_pages: 0,
+    },
+  })
 
   const getAll = async () => {
     loading.value = true
-    await api.get<ApiResponse<Payload>>(endpoint)
-      .then(res => payload.value = res)
+    await api.get<SalesOrders>(endpoint, cleanFilter(params.value))
+      .then(res => salesOrders.value = res)
+      .catch(err => toast.error('Error', err?.message || err?.response?.data?.message || 'Something went wrong'))
+      .finally(() => loading.value = false)
+  }
+
+  const clearFilter = async () => {
+    loading.value = true
+    params.value = defaultFilter
+    await api.get<SalesOrders>(endpoint)
+      .then(res => salesOrders.value = res)
       .catch(err => toast.error('Error', err?.message || err?.response?.data?.message || 'Something went wrong'))
       .finally(() => loading.value = false)
   }
 
   const getById = async (id: number) => {
     loading.value = true
-    await api.get<ApiResponse<Payload>>(`${endpoint}/${id}`)
-      .then(res => payload.value = res)
+    await api.get<SalesOrder>(`${endpoint}/${id}`)
+      .then((res) => {
+        // 
+      })
       .catch(err => toast.error('Error', err?.message || err?.response?.data?.message || 'Something went wrong'))
       .finally(() => loading.value = false)
   }
@@ -82,8 +121,8 @@ export const useSalesStore = defineStore('sales', () => {
       order_type_id: payload.value.order_type_id,
       pph_id: payload.value.pph_id,
       sales_order_customer_po_number: payload.value.sales_order_customer_po_number,
-      sales_order_date: payload.value.sales_order_date,
-      sales_order_delivery_date: payload.value.sales_order_delivery_date,
+      sales_order_date: formatDate(payload.value.sales_order_date),
+      sales_order_delivery_date: formatDate(payload.value.sales_order_delivery_date),
       sales_order_exchange_rate: payload.value.sales_order_exchange_rate,
       sales_order_remarks: payload.value.sales_order_remarks,
       sales_order_ship_to: payload.value.sales_order_ship_to,
@@ -121,7 +160,7 @@ export const useSalesStore = defineStore('sales', () => {
     }
   }
 
-  const countConKG = (p: PayloadDetail, unit: Unit = 'pcs') => {
+  const countConKG = (p: PayloadDetail, unit: Unit) => {
     switch (unit) {
       case 'kg':
       case 'pcs': {
@@ -137,7 +176,8 @@ export const useSalesStore = defineStore('sales', () => {
         return Number(res?.toFixed(2))
       }
       case 'roll':
-      case 'm': {
+      case 'm':
+      case 'meter': {
         const A = Number(p.so_detail_thick) * Number(p.so_detail_width) * Number(p.product_plastic_type_price)
         const B = Number(p.so_detail_length) * 100
         const C = Number(p.so_detail_flap) + Number(p.so_detail_under_gusset)
@@ -168,10 +208,10 @@ export const useSalesStore = defineStore('sales', () => {
     }
   }
 
-  const countPriceModal = (p: PayloadDetail, unit: Unit = 'pcs') => {
+  const countPriceModal = (p: PayloadDetail, unit: Unit) => {
     switch (unit) {
       case 'pcs': {
-        const D = countConKG(p)
+        const D = countConKG(p, unit)
         const E = D * Number(p.so_detail_price_basic)
         const F = Number(p.so_detail_width) * Number(p.so_detail_price_tape)
         const G = Number(p.so_detail_print) * Number(p.so_detail_price_print)
@@ -198,9 +238,10 @@ export const useSalesStore = defineStore('sales', () => {
         return Number(res?.toFixed(2))
       }
       case 'm':
+      case 'meter':
       case 'cm': {
         const A = Number(p.so_detail_thick) * Number(p.so_detail_width) * Number(p.product_plastic_type_price)
-        const E = countConKG(p, 'm')
+        const E = countConKG(p, unit)
         const D = Number(p.product_sheet_double ? 2 : 1)
         const F = A * 100 * D / 10_000
         const G = Number(p.so_detail_additional_price)
@@ -214,7 +255,7 @@ export const useSalesStore = defineStore('sales', () => {
         return Number(res?.toFixed(2))
       }
       case 'roll': {
-        const E = countConKG(p, 'roll')
+        const E = countConKG(p, unit)
         const F = E * Number(p.so_detail_price_basic)
         const G = Number(p.so_detail_additional_price)
 
@@ -231,12 +272,12 @@ export const useSalesStore = defineStore('sales', () => {
     }
   }
 
-  const countSubtotal = (p: PayloadDetail) => {
+  const countSubtotal = (p: PayloadDetail, unit: Unit) => {
     const margin = Number(p.so_detail_margin) / 100
     const discount = Number(p.so_detail_discount_amount)
     const unitPrice = Number(p.so_detail_price)
 
-    const res = Number(countPriceModal(p) + unitPrice * (1 + margin) - discount)
+    const res = Number(countPriceModal(p, unit) + unitPrice * (1 + margin) - discount)
 
     if (res < 0 || isNaN(res) || res == Infinity) {
       return 0
@@ -245,23 +286,16 @@ export const useSalesStore = defineStore('sales', () => {
     return Number(res?.toFixed(2))
   }
 
-  const countTotalPrice = (p: PayloadDetail, unit: Unit = 'pcs') => {
-    switch (unit) {
-      case 'kg':
-      case 'pcs': {
-        const subtotal = countSubtotal(p)
-        const qty = Number(p.so_detail_qty)
-        const res = Number(subtotal) * Number(qty)
+  const countTotalPrice = (p: PayloadDetail, unit: Unit) => {
+    const subtotal = countSubtotal(p, unit)
+    const qty = Number(p.so_detail_qty)
+    const res = Number(subtotal) * Number(qty)
 
-        if (res < 0 || isNaN(res) || res == Infinity) {
-          return 0
-        }
-
-        return Number(res?.toFixed(2))
-      }
-      default:
-        return 0
+    if (res < 0 || isNaN(res) || res == Infinity) {
+      return 0
     }
+
+    return Number(res?.toFixed(2))
   }
 
   return {
@@ -269,7 +303,6 @@ export const useSalesStore = defineStore('sales', () => {
     loading,
     toast,
     api,
-    productStore,
     payload,
     save,
     update,
@@ -281,6 +314,9 @@ export const useSalesStore = defineStore('sales', () => {
     countPriceModal,
     countSubtotal,
     countTotalPrice,
+    salesOrders,
+    params,
+    clearFilter,
   }
 })
 

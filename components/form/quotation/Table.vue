@@ -267,11 +267,11 @@
                   elevation="0"
                   @click="duplicateDetail(i)"
                 />
-                <v-btn
+                <!-- <v-btn
                   icon="mdi-pencil"
                   density="compact"
                   elevation="0"
-                />
+                /> -->
               </div>
             </td>
           </tr>

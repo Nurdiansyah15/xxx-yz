@@ -29,7 +29,9 @@
             <y-autocomplete
               v-model="d.unit_id"
               width="140"
-              :items="['pcs', 'kg', 'm', 'cm', 'roll']"
+              :items="units"
+              item-value="id"
+              item-title="name"
               placeholder="Unit"
               :required="true"
               :rules="[required('Unit')]"
@@ -148,7 +150,7 @@
             />
           </td>
           <td>
-            {{ formatNumber(salesStore.countConKG(d, d.unit_id)) }}
+            {{ formatNumber(salesStore.countConKG(d, setUnitNameById(d.unit_id))) }}
           </td>
           <td width="90">
             <y-currency
@@ -209,7 +211,7 @@
               :hide-details="true"
               :clearable="false"
             /> -->
-            {{ formatNumber(salesStore.countPriceModal(d, d.unit_id)) }}
+            {{ formatNumber(salesStore.countPriceModal(d, setUnitNameById(d.unit_id))) }}
           </td>
           <td width="90">
             <y-currency
@@ -250,7 +252,7 @@
             />
           </td>
           <td width="90">
-            {{ formatNumber(salesStore.countSubtotal(d)) }}
+            {{ formatNumber(salesStore.countSubtotal(d, setUnitNameById(d.unit_id))) }}
           </td>
           <td width="90">
             <y-currency
@@ -265,7 +267,7 @@
             />
           </td>
           <td>
-            {{ formatNumber(salesStore.countTotalPrice(d, 'pcs')) }}
+            {{ formatNumber(salesStore.countTotalPrice(d, setUnitNameById(d.unit_id))) }}
           </td>
           <td width="120">
             <y-input
@@ -305,11 +307,11 @@
                 elevation="0"
                 @click="duplicateDetail(i)"
               />
-              <v-btn
+              <!-- <v-btn
                 icon="mdi-pencil"
                 density="compact"
                 elevation="0"
-              />
+              /> -->
             </div>
           </td>
         </tr>
@@ -330,10 +332,18 @@
 
 <script lang="ts" setup>
 import { useSalesStore } from '~/stores/sales/sales.store'
+import type { Unit } from '~/types/sales/sales.types'
 
 const salesStore = useSalesStore()
 const { payload, deletedDetailIds } = storeToRefs(salesStore)
 const { required } = useValidationRules()
+
+const props = defineProps({
+  units: {
+    type: Array as PropType<Array<{ id: number, name: string }>>,
+    default: () => [],
+  },
+})
 
 const thead = [
   '#', 'Reference', 'Buyer Style',
@@ -357,6 +367,10 @@ const removeDetail = (i: number) => {
     deletedDetailIds.value.push(payload.value.sales_order_details[i]?.so_detail_id)
   }
   payload.value.sales_order_details.splice(i, 1)
+}
+
+const setUnitNameById = (id: number) => {
+  return props.units.find(d => d.id === id)?.name?.toLocaleLowerCase() as Unit
 }
 
 const duplicateDetail = (i: number) => payload.value.sales_order_details.splice(i + 1, 0, { ...payload.value.sales_order_details[i], key: randomString(), so_detail_id: null })

@@ -10,9 +10,9 @@
             cols="12"
             class="pb-0"
           >
-            <template v-if="!loading">
+            <template v-if="currencies.length > 0">
               <div
-                v-for="(d, i) in [{ id: 1, name: 'USD' }, { id: 2, name: 'IDR' }]"
+                v-for="(d, i) in currencies"
                 :key="i"
                 class="grid grid-cols-5 gap-2"
                 :class="{ 'mb-2': i !== 2 }"
@@ -64,25 +64,36 @@
 
 <script lang="ts" setup>
 import { useCommonCodeStore } from '~/stores/master/common-code.store'
-import { useExchangeRateStore } from '~/stores/master/exchange-rate.store'
+// import { useExchangeRateStore } from '~/stores/master/exchange-rate.store'
 import { useSalesStore } from '~/stores/sales/sales.store'
-import type { ExchangeRate } from '~/types'
+// import type { ExchangeRate } from '~/types'
 import type { CommonCode } from '~/types/master/common-code.types'
+import type { Unit } from '~/types/sales/sales.types'
 
 const salesStore = useSalesStore()
 const commonCodeStore = useCommonCodeStore()
-const excRateStore = useExchangeRateStore()
+// const excRateStore = useExchangeRateStore()
 const { payload } = storeToRefs(salesStore)
-const { codes: commonCodes, loading, filter } = storeToRefs(commonCodeStore)
-const selectedRate = ref<ExchangeRate>({
-  id: 0,
-  rate: 1,
-  date: '',
-})
+// const selectedRate = ref<ExchangeRate>({
+//   id: 0,
+//   rate: 1,
+//   date: '',
+// })
 const selectedVAT = ref<CommonCode>({
   id: 0,
   name: '',
   numberValue1: 0,
+})
+
+const props = defineProps({
+  currencies: {
+    type: Array as PropType<Array<{ id: number, name: string }>>,
+    default: () => [],
+  },
+  units: {
+    type: Array as PropType<Array<{ id: number, name: string }>>,
+    default: () => [],
+  },
 })
 
 const totalQty = computed(() => {
@@ -96,7 +107,7 @@ const totalDiscount = computed(() => {
 const countSubtotal = computed(() => {
   let res = 0
   payload.value.sales_order_details.forEach((d) => {
-    res += Number(salesStore.countSubtotal(d))
+    res += Number(salesStore.countSubtotal(d, setUnitNameById(d.unit_id)))
   })
 
   if (res > 0) {
@@ -106,18 +117,18 @@ const countSubtotal = computed(() => {
   return 0
 })
 
-watch(() => payload.value.sales_order_date, async (newVal) => {
-  if (!newVal) {
-    selectedRate.value = {
-      id: 0,
-      rate: 1,
-      date: '',
-    }
-    return
-  }
+// watch(() => payload.value.sales_order_date, async (newVal) => {
+//   if (!newVal) {
+//     selectedRate.value = {
+//       id: 0,
+//       rate: 1,
+//       date: '',
+//     }
+//     return
+//   }
 
-  selectedRate.value = await excRateStore.fetchExchangeRateById(Number(newVal))
-})
+//   selectedRate.value = await excRateStore.fetchExchangeRateById(Number(newVal))
+// })
 
 watch(() => payload.value.vat_id, async (newVal) => {
   if (!newVal) {
@@ -134,13 +145,14 @@ watch(() => payload.value.vat_id, async (newVal) => {
 
 const countTotalVAT = () => {
   let res = 0
-  const RATE = selectedRate.value.rate
+  const RATE = Number(payload.value?.sales_order_exchange_rate || 1)
 
   payload.value.sales_order_details.forEach((d) => {
-    res += Number(salesStore.countTotalPrice(d))
+    res += Number(salesStore.countTotalPrice(d, setUnitNameById(d.unit_id)))
   })
 
-  const VAT = res * RATE * ((selectedVAT.value?.numberValue1 || 1) / 100)
+  // const VAT = res * RATE * ((selectedVAT.value?.numberValue1 || 1) / 100)
+  const VAT = payload.value.is_sales_order_use_vat ? res * RATE * (11 / 100) : 0
 
   return Number(VAT?.toFixed(2))
 }
@@ -148,26 +160,31 @@ const countTotalVAT = () => {
 const countGrandTotal = (currencyId: number) => {
   let res = 0
   const selectedCurrencyId = payload.value.currency_id
-  const RATE = selectedRate.value.rate
+  // const RATE = selectedRate.value.rate
+  const RATE = Number(payload.value?.sales_order_exchange_rate || 0)
 
   payload.value.sales_order_details.forEach((d) => {
-    res += Number(salesStore.countTotalPrice(d))
+    res += Number(salesStore.countTotalPrice(d, setUnitNameById(d.unit_id)))
   })
 
   const VAT = countTotalVAT()
 
-  if (selectedCurrencyId == currencyId) {
+  if (selectedCurrencyId != currencyId) {
     return Number(res + RATE + VAT)?.toFixed(2)
   }
+
+  console.log('countGrandTotal', {
+    res,
+    RATE,
+    VAT,
+    selectedCurrencyId,
+    currencyId,
+  })
 
   return Number(res * VAT)?.toFixed(2)
 }
 
-onMounted(async () => {
-  filter.value.common_category_code = 'CURRENCY'
-  filter.value.page = 1
-  filter.value.limit = 100
-
-  await commonCodeStore.getCommonCodes()
-})
+const setUnitNameById = (id: number) => {
+  return props.units.find(d => d.id === id)?.name?.toLocaleLowerCase() as Unit
+}
 </script>
