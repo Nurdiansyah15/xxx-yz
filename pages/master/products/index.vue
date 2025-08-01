@@ -110,13 +110,22 @@
                 />
               </y-col>
               <y-col cols="2">
-                <y-input v-model="params.product_code" label="Product Code" />
+                <y-input
+                  v-model="params.product_code"
+                  label="Product Code"
+                />
               </y-col>
               <y-col cols="2">
-                <y-input v-model="params.product_name" label="Product Name" />
+                <y-input
+                  v-model="params.product_name"
+                  label="Product Name"
+                />
               </y-col>
               <y-col cols="4">
-                <y-input v-model="params.search" label="Search" />
+                <y-input
+                  v-model="params.search"
+                  label="Search"
+                />
               </y-col>
               <y-col cols="4">
                 <div class="flex justify-start gap-2">

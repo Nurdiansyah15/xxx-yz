@@ -5,10 +5,10 @@ export default defineNuxtRouteMiddleware((to) => {
   const publicPages = ['/auth']
 
   if (!isLoggedIn && !publicPages.includes(to.path)) {
-    // return navigateTo('/auth')
+    return navigateTo('/auth')
   }
 
   if (isLoggedIn && to.path === '/auth') {
-    // return navigateTo('/')
+    return navigateTo('/')
   }
 })

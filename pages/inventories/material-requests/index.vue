@@ -2,8 +2,8 @@
   <main>
     <y-tab
       :tabs="[
-        { name: 'All', onClick: () => activeTabName = 'All' },
-        { name: 'Detail', onClick: () => activeTabName = 'Detail' },
+        { name: 'All', onClick: () => (activeTabName = 'All') },
+        { name: 'Detail', onClick: () => (activeTabName = 'Detail') },
       ]"
       :active-name="activeTabName"
     />
@@ -61,29 +61,19 @@
                 />
               </y-col>
               <y-col cols="2">
-                <y-date-picker
-                  label="Start Date"
-                />
+                <y-date-picker label="Start Date" />
               </y-col>
               <y-col cols="2">
-                <y-date-picker
-                  label="End Date"
-                />
+                <y-date-picker label="End Date" />
               </y-col>
               <y-col cols="2">
-                <y-input
-                  label="Request Staff"
-                />
+                <y-input label="Request Staff" />
               </y-col>
               <y-col cols="2">
-                <y-input
-                  label="Request To"
-                />
+                <y-input label="Request To" />
               </y-col>
               <y-col cols="2">
-                <y-input
-                  label="Search"
-                />
+                <y-input label="Search" />
               </y-col>
               <y-col cols="3">
                 <div class="flex justify-start gap-2">
@@ -113,12 +103,20 @@
         cols="12"
         class="mt-[-10px]"
       >
-        <card-widget
-          :cols="5"
-          :data="cardWidgetData"
-        />
+        <div
+          class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4"
+        >
+          <div v-for="card in cardWidgetData">
+            <stat-card
+              :icon="card.icon"
+              :title="card.header"
+              :value="card.title"
+              :subtext="card.subtitle"
+              :color="card.color"
+            />
+          </div>
+        </div>
       </v-col>
-
       <v-col
         v-if="activeTabName === 'All'"
         cols="12"
@@ -139,7 +137,6 @@
               }"
               hover
               :height="!showFilterCard ? '49vh' : '38vh'"
-
               :headers="headers"
               :items-per-page-options="[10, 20, 50, 100]"
               :items="[]"
@@ -218,7 +215,39 @@ const detailHeaders = ref([
   },
 ])
 
-const cardWidgetData = ref<CardWidget[]>([{ icon: 'mdi-cube', header: 'Total Material Request', title: '56.009', subtitle: '10 Request' }])
+const cardWidgetData = ref<CardWidget[]>([
+  {
+    icon: 'mdi-note-text',
+    header: 'Total Material Request',
+    color: 'bg-blue-500',
+    title: '56.009',
+  },
+  {
+    icon: 'mdi-text-box-outline',
+    header: 'IN PROGRESS',
+    color: 'bg-yellow-400',
+    title: '56.009',
+  },
+  {
+    icon: 'mdi-timer-sand',
+    header: 'APPROVED',
+    color: 'bg-green-500',
+    title: '56',
+  },
+  {
+    icon: 'mdi-truck-outline',
+    header: 'HOLD',
+    color: 'bg-gray-500',
+    title: '56.009',
+  },
+  {
+    icon: 'mdi-close',
+    header: 'Cancelled',
+    color: 'bg-red-500',
+    title: '56.009',
+    subtitle: '10 Purchase Orders',
+  },
+])
 
 const activeTabName = ref<ActiveTab>('All')
 

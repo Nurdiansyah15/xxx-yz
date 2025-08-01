@@ -269,7 +269,10 @@
               "
             >
               <template #[`item.so_status`]="{ item }">
-                <div :class="setStatusColor(item?.so_status)" class="px-1 rounded text-zinc-900 text-xs font-mono font-semibold">
+                <div
+                  :class="setStatusColor(item?.so_status)"
+                  class="px-1 rounded text-zinc-900 text-xs font-mono font-semibold"
+                >
                   {{ item?.so_status || 'IN PROGRESS' }}
                 </div>
               </template>
