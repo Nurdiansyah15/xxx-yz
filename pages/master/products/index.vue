@@ -39,72 +39,84 @@
             <y-row>
               <y-col cols="2">
                 <dropdown-common-code
+                  v-model="params.category_id"
                   label="Category"
                   category-code="CATEGORY"
                   hide-details
-                />
-              </y-col>
-              <y-col cols="2">
-                <y-autocomplete
-                  label="Type"
-                  :items="['admin', 'user', 'guest']"
+                  :return-object="false"
                 />
               </y-col>
               <y-col cols="2">
                 <dropdown-common-code
+                  v-model="params.type_id"
+                  label="Type"
+                  category-code="TYPE"
+                  hide-details
+                  :return-object="false"
+                />
+              </y-col>
+              <y-col cols="2">
+                <dropdown-common-code
+                  v-model="params.group_id"
                   label="Group"
                   category-code="GROUP"
                   hide-details
+                  :return-object="false"
                 />
               </y-col>
               <y-col cols="2">
                 <dropdown-common-code
+                  v-model="params.sub_group_id"
                   label="Subgroup"
                   category-code="SUBGROUP"
                   hide-details
+                  :return-object="false"
                 />
               </y-col>
               <y-col cols="2">
                 <dropdown-common-code
+                  v-model="params.hs_code_id"
                   label="HS Code"
                   category-code="HSCODE"
                   hide-details
+                  :return-object="false"
                 />
               </y-col>
               <y-col cols="2">
                 <dropdown-common-code
+                  v-model="params.unit_id"
                   label="Unit"
                   category-code="UNIT"
                   hide-details
+                  :return-object="false"
                 />
               </y-col>
               <y-col cols="2">
                 <dropdown-common-code
+                  v-model="params.currency_id"
                   label="Currency"
                   category-code="CURRENCY"
                   hide-details
+                  :return-object="false"
                 />
               </y-col>
               <y-col cols="2">
-                <y-autocomplete
+                <dropdown-common-code
+                  v-model="params.plastic_type_id"
                   label="Plastic Type"
-                  :items="['admin', 'user', 'guest']"
+                  category-code="TYPE"
+                  hide-details
+                  :return-object="false"
                 />
               </y-col>
               <y-col cols="2">
-                <y-autocomplete
-                  label="Status"
-                  :items="['admin', 'user', 'guest']"
-                />
+                <y-input v-model="params.product_code" label="Product Code" />
               </y-col>
               <y-col cols="2">
-                <y-input label="Product Code" />
+                <y-input v-model="params.product_name" label="Product Name" />
               </y-col>
-              <y-col cols="2">
-                <y-input label="Product Name" />
-              </y-col>
-              <y-col cols="2">
-                <y-input label="Search" />
+              <y-col cols="4">
+                <y-input v-model="params.search" label="Search" />
               </y-col>
               <y-col cols="4">
                 <div class="flex justify-start gap-2">
@@ -152,10 +164,7 @@
                   'bg-primary text-white whitespace-nowrap border border-zinc-30',
               }"
               :row-props="{
-                class: 'whitespace-nowrap border-b border-zinc-200',
-              }"
-              :cell-props="{
-                class: 'border-x border-zinc-200 px-2 py-2',
+                class: 'whitespace-nowrap',
               }"
               :height="showFilterCard ? '55vh' : '38vh'"
               :headers="headers"
@@ -168,15 +177,15 @@
               @dblclick:row="dbClick"
               @update:page="
                 (page) => {
-                  params.page = page;
-                  productStore.getAllProducts();
+                  params.page = page
+                  productStore.getAllProducts()
                 }
               "
               @update:items-per-page="
                 (n) => {
-                  params.limit = n;
-                  params.page = 1;
-                  productStore.getAllProducts();
+                  params.limit = n
+                  params.page = 1
+                  productStore.getAllProducts()
                 }
               "
             >

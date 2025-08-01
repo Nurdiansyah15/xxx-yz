@@ -132,7 +132,7 @@
             <v-data-table-server
               density="compact"
               :header-props="{
-                class: 'bg-blue-700 dark:bg-blue-600 !whitespace-nowrap text-zinc-100',
+                class: 'bg-primary !whitespace-nowrap text-zinc-100',
               }"
               :row-props="{
                 class: 'whitespace-nowrap',
@@ -163,7 +163,7 @@
             <v-data-table-server
               density="compact"
               :header-props="{
-                class: 'bg-blue-700 dark:bg-blue-600 !whitespace-nowrap text-zinc-100',
+                class: 'bg-primary !whitespace-nowrap text-zinc-100',
               }"
               :row-props="{
                 class: 'whitespace-nowrap',

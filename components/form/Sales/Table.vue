@@ -216,20 +216,6 @@
             </td>
             <td width="90">
               <y-currency
-                v-model="d.so_detail_margin"
-                width="90"
-                placeholder="Margin"
-                :required="true"
-                :rules="[required('Margin')]"
-                class="my-1"
-                :hide-details="true"
-                :clearable="false"
-                :min="1"
-                :max="100"
-              />
-            </td>
-            <td width="90">
-              <y-currency
                 v-model="d.so_detail_unit_price"
                 width="90"
                 placeholder="Unit Price"
@@ -374,8 +360,6 @@ const showEditProductModal = (i: number) => {
 }
 
 const dbClick = async (_e: MouseEvent, product: Product) => {
-  console.log('dbClick', product)
-
   await productStore.getProductById(product.product_id)
   const i = editedIdxProduct.value
   const detail = payload.value.sales_order_details[i]
@@ -407,7 +391,7 @@ const thead = [
     text: 'Consumption/Modal',
     children: ['Basic Price/KG', 'Price Tape', 'Price Print', 'Additional Price'],
   },
-  'Price Modal', 'Margin', 'Unit Price', 'Disc.', 'Subtotal', 'Qty', 'Total Price', 'Remark', 'Attachment', 'Action',
+  'Price Modal', 'Unit Price', 'Disc.', 'Subtotal', 'Qty', 'Total Price', 'Remark', 'Attachment', 'Action',
 ]
 
 const removeDetail = (i: number) => {

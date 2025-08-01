@@ -7,7 +7,7 @@
       >
         <div
           :class="[
-            'border-b p-2 w-full text-center',
+            'border-b p-1 w-full text-center',
             isActive(t)
               ? 'bg-primary hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600 text-white font-semibold dark:!text-zinc-200'
               : 'hover:bg-gray-200 text-zinc-700 dark:text-zinc-200 dark:hover:bg-gray-600',

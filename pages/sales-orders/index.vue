@@ -6,7 +6,7 @@
       :actions="[
         {
           icon: 'mdi-file-export',
-          color: 'green-lighten-2',
+          color: 'teal',
           label: 'Export',
         },
         {
@@ -99,7 +99,7 @@
               </y-col>
               <y-col cols="2">
                 <y-autocomplete
-                  v-model="params.workplace_id"
+                  v-model="params.work_place_id"
                   label="Workplace"
                   :items="workplaces"
                   item-title="name"
@@ -108,9 +108,9 @@
               </y-col>
               <y-col cols="2">
                 <y-autocomplete
-                  v-model="params.status"
+                  v-model="params.status_id"
                   label="Status"
-                  :items="['IN PROGRESS', 'COMPLETED', 'CANCELLED']"
+                  :items="orderStatus"
                 />
               </y-col>
               <y-col cols="2">
@@ -127,13 +127,13 @@
               </y-col>
               <y-col cols="2">
                 <y-input
-                  v-model="params.sales_order_no"
+                  v-model="params.sales_order_number"
                   label="Sales Order No."
                 />
               </y-col>
               <y-col cols="2">
                 <y-input
-                  v-model="params.customer_po_no"
+                  v-model="params.sales_order_customer_po_number"
                   label="Customer PO No."
                 />
               </y-col>
@@ -175,14 +175,53 @@
         cols="12"
         class="mt-[-10px]"
       >
-        <y-tab
-          :tabs="[
-            { name: 'All', onClick: () => setActive('All') },
-            { name: 'Detail', onClick: () => setActive('Detail') },
-          ]"
-          :active-name="activeTabName"
-        />
+        <v-row no-gutters>
+          <v-col cols="8">
+            <y-tab
+              :tabs="[
+                { name: 'All', onClick: () => setActive('All') },
+                { name: 'Detail', onClick: () => setActive('Detail') },
+              ]"
+              :active-name="activeTabName"
+            />
+          </v-col>
+          <v-col cols="4">
+            <div class="flex justify-start gap-2">
+              <v-btn
+                class="ml-2"
+                :disabled="!selectedSales.length"
+                elevation="0"
+              >
+                Approve
+              </v-btn>
+              <v-btn
+                color="primary"
+                :disabled="!selectedSales.length"
+                elevation="0"
+                @click="handleProcess"
+              >
+                ({{ selectedSales.length }}) Process
+              </v-btn>
+              <v-btn
+                color="red"
+                variant="outlined"
+                elevation="0"
+                :disabled="!selectedSales.length"
+                @click="selectedSales = []"
+              >
+                Cancel
+              </v-btn>
+            </div>
+          </v-col>
+        </v-row>
       </v-col>
+
+      <!-- <v-col
+        cols="3"
+        class="mt-[-10px]"
+      >
+        <v-btn>Approve</v-btn>
+      </v-col> -->
 
       <v-col
         v-if="activeTabName === 'All'"
@@ -195,6 +234,8 @@
         >
           <template #content>
             <v-data-table-server
+              v-model="selectedSales"
+              item-value="so_id"
               density="compact"
               :header-props="{
                 class:
@@ -211,6 +252,7 @@
               :items-length="salesOrders.meta.total"
               :loading="loading"
               class="mb-2 rounded"
+              show-select
               @dblclick:row="dbClick"
               @update:page="
                 (page) => {
@@ -226,12 +268,12 @@
                 }
               "
             >
-              <template #[`item.sales_order_status`]="{ item }">
-                <div class="bg-yellow-400 px-1 rounded text-zinc-700 text-xs font-mono dark:bg-yellow-500">
-                  {{ item?.sales_order_status || 'IN PROGRESS' }}
+              <template #[`item.so_status`]="{ item }">
+                <div :class="setStatusColor(item?.so_status)" class="px-1 rounded text-zinc-900 text-xs font-mono font-semibold">
+                  {{ item?.so_status || 'IN PROGRESS' }}
                 </div>
               </template>
-              <template #[`item.sales_order_date`]="{ item }">
+              <!-- <template #[`item.sales_order_date`]="{ item }">
                 {{ formatDate(item?.sales_order_date) }}
               </template>
               <template #[`item.sales_order_delivery_date`]="{ item }">
@@ -239,19 +281,19 @@
               </template>
               <template #[`item.sales_order_sub_total_price`]="{ item }">
                 {{ formatNumber(item?.sales_order_sub_total_price) }}
+              </template> -->
+              <template #[`item.so_exchange_rate`]="{ item }">
+                {{ formatNumber(item?.so_exchange_rate) }}
               </template>
-              <template #[`item.sales_order_exchange_rate`]="{ item }">
-                {{ formatNumber(item?.sales_order_exchange_rate) }}
-              </template>
-              <template #[`item.sales_order_discount`]="{ item }">
+              <!-- <template #[`item.sales_order_discount`]="{ item }">
                 {{ formatNumber(item?.sales_order_discount) }}
+              </template> -->
+              <template #[`item.so_total_price`]="{ item }">
+                {{ formatNumber(item?.so_total_price) }}
               </template>
-              <template #[`item.sales_order_total_price`]="{ item }">
-                {{ formatNumber(item?.sales_order_total_price) }}
-              </template>
-              <template #[`item.is_sales_order_use_vat`]="{ item }">
+              <!-- <template #[`item.is_sales_order_use_vat`]="{ item }">
                 <v-icon>{{ item?.is_sales_order_use_vat ? 'mdi-check' : 'mdi-close' }}</v-icon>
-              </template>
+              </template> -->
             </v-data-table-server>
           </template>
         </y-card>
@@ -271,7 +313,7 @@
               density="compact"
               :header-props="{
                 class:
-                  'bg-blue-700 dark:bg-blue-600 !whitespace-nowrap text-zinc-100',
+                  'bg-primary !whitespace-nowrap text-zinc-100',
               }"
               :row-props="{
                 class: 'whitespace-nowrap',
@@ -302,66 +344,38 @@ import type { DbClick } from '~/types/ui/dbclick.types'
 
 const showFilterCard = ref(false)
 const salesStore = useSalesStore()
-const { salesOrders, loading, params } = storeToRefs(salesStore)
+const { salesOrders, loading, params, widget } = storeToRefs(salesStore)
 const currencies = ref<Array<CommonCodeAutocomplete>>([])
 const workplaces = ref<Array<CommonCodeAutocomplete>>([])
 const orderTypes = ref<Array<CommonCodeAutocomplete>>([])
+const orderStatus = ref<Array<CommonCodeAutocomplete>>([])
 const commonCodeStore = useCommonCodeStore()
 const customerStore = useCustomerStore()
 const { customers } = storeToRefs(customerStore)
-const summaryData = ref<Array<CardWidget>>([
-  {
-    icon: 'mdi-note-text',
-    header: 'Total Sales Order',
-    title: '56.009',
-    subtitle: '10 Sales',
-    color: 'bg-blue-500 dark:bg-blue-400',
-  },
-  {
-    icon: 'mdi-timer-sand',
-    header: 'In Progress',
-    title: '56.009',
-    subtitle: '10 Sales',
-    color: 'bg-yellow-500 dark:bg-yellow-400',
-  },
-  { icon: 'mdi-check',
-    header: 'Approved',
-    title: '56.009',
-    subtitle: '10 Sales',
-    color: 'bg-green-500 dark:bg-green-500',
-  },
-  {
-    icon: 'mdi-stop',
-    header: 'Hold',
-    title: '56.009',
-    subtitle: '10 Sales',
-  },
-  {
-    icon: 'mdi-close',
-    header: 'Cancelled',
-    title: '56.009',
-    subtitle: '10 Sales',
-    color: 'bg-red-600 dark:bg-red-500',
-  },
-])
+const summaryData = ref<Array<CardWidget>>([])
+const selectedSales = ref<Array<number>>([])
+
+const handleProcess = () => {
+  console.log('handleProcess', selectedSales.value)
+}
 
 const headers = ref([
-  { title: 'Status', key: 'sales_order_status', sortable: false },
-  { title: 'Buyer', key: 'buyer.customer_name', sortable: false },
-  { title: 'Brand', key: 'buyer.customer_name', sortable: false },
-  { title: 'Customer PO No.', key: 'sales_order_customer_po_number', sortable: false },
-  { title: 'Order. No.', key: 'sales_order_number', sortable: false },
-  { title: 'Order. Date', key: 'sales_order_date', sortable: false },
-  { title: 'Delivery Date', key: 'sales_order_delivery_date', sortable: false },
-  { title: 'Order Type', key: 'order_type.common_code_name', sortable: false },
-  { title: 'Workplace', key: 'work_place.common_code_name', sortable: false },
-  { title: 'Ship To', key: 'sales_order_ship_to', sortable: false },
-  { title: 'Currency', key: 'currency.common_code_name', sortable: false },
-  { title: 'Exc. Rate', key: 'sales_order_exchange_rate', sortable: false },
-  { title: 'Subtotal', key: 'sales_order_sub_total_price', sortable: false },
-  { title: 'Disc.', key: 'sales_order_discount', sortable: false },
-  { title: 'VAT', key: 'is_sales_order_use_vat', sortable: false },
-  { title: 'Total', key: 'sales_order_total_price', sortable: false },
+  { title: 'Status', key: 'so_status', sortable: false },
+  { title: 'Buyer', key: 'so_customer_name', sortable: false },
+  { title: 'Brand', key: 'so_brand_name', sortable: false },
+  { title: 'Customer PO No.', key: 'so_customer_po_number', sortable: false },
+  { title: 'Order. No.', key: 'so_number', sortable: false },
+  { title: 'Order. Date', key: 'so_order_date', sortable: false },
+  { title: 'Delivery Date', key: 'so_delivery_date', sortable: false },
+  { title: 'Order Type', key: 'so_order_type', sortable: false },
+  { title: 'Workplace', key: 'so_work_place', sortable: false },
+  { title: 'Ship To', key: 'so_ship_to', sortable: false },
+  { title: 'Currency', key: 'so_currency', sortable: false },
+  { title: 'Exc. Rate', key: 'so_exchange_rate', sortable: false },
+  // { title: 'Subtotal', key: 'so_order_sub_total_price', sortable: false },
+  // { title: 'Disc.', key: 'so_order_discount', sortable: false },
+  // { title: 'VAT', key: 'is_sales_order_use_vat', sortable: false },
+  { title: 'Total', key: 'so_total_price', sortable: false },
 ])
 
 const detailHeaders = ref([
@@ -392,9 +406,8 @@ const setActive = (name: ActiveTab) => {
 }
 
 const dbClick = (_e: MouseEvent, row: DbClick) => {
-  if (row.item?.sales_order_id) {
-    // navigateTo(`/sales-orders/${row.item.sales_order_id}/edit`)
-    salesStore.getById(row.item.sales_order_id)
+  if (row.item?.so_id) {
+    navigateTo(`/sales-orders/${row.item.so_id}/edit`)
   }
 }
 
@@ -409,11 +422,50 @@ onMounted(async () => {
     commonCodeStore.getCommonCodeByName('WORKPLACE'),
     commonCodeStore.getCommonCodeByName('CURRENCY'),
     commonCodeStore.getCommonCodeByName('ORDERTYPE'),
+    commonCodeStore.getCommonCodeByName('ORDERSTATUS'),
     customerStore.getCustomers(),
+    salesStore.getWidgets(),
   ])
+
+  await nextTick()
 
   workplaces.value = res[1].map(d => ({ id: d.common_code_id, name: d.common_code_name }))
   currencies.value = res[2].map(d => ({ id: d.common_code_id, name: d.common_code_name }))
   orderTypes.value = res[3].map(d => ({ id: d.common_code_id, name: d.common_code_name }))
+  orderStatus.value = res[3].map(d => ({ id: d.common_code_id, name: d.common_code_name }))
+
+  summaryData.value = [{
+    icon: 'mdi-note-text',
+    header: 'Total Sales Order',
+    title: formatNumber(widget.value.total_price_sales_order),
+    subtitle: `${formatNumber(widget.value.total_sales_order)} Sales`,
+    color: 'bg-blue-500 dark:bg-blue-400',
+  },
+  {
+    icon: 'mdi-timer-sand',
+    header: 'In Progress',
+    title: formatNumber(widget.value.total_price_in_progress),
+    subtitle: `${formatNumber(widget.value.total_in_progress)} Sales`,
+    color: 'bg-yellow-500 dark:bg-yellow-400',
+  },
+  { icon: 'mdi-check',
+    header: 'Approved',
+    title: formatNumber(widget.value.total_price_approved),
+    subtitle: `${formatNumber(widget.value.total_approved)} Sales`,
+    color: 'bg-green-500 dark:bg-green-400',
+  },
+  {
+    icon: 'mdi-stop',
+    header: 'Hold',
+    title: formatNumber(widget.value.total_price_on_hold),
+    subtitle: `${formatNumber(widget.value.total_on_hold)} Sales`,
+  },
+  {
+    icon: 'mdi-close',
+    header: 'Cancelled',
+    title: formatNumber(widget.value.total_price_cancelled),
+    subtitle: `${formatNumber(widget.value.total_cancelled)} Sales`,
+    color: 'bg-red-600 dark:bg-red-500',
+  }]
 })
 </script>

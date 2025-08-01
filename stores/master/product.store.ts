@@ -66,12 +66,12 @@ export const useProductStore = defineStore('product', () => {
   const params = ref<ProductParam>(defaultParams)
 
   const getAllProducts = async () => {
-    // loading.value = true
+    loading.value = true
 
-    // await api.get<Products>(endpoint, cleanFilter(params.value))
-    //   .then(res => products.value = res)
-    //   .catch(err => toast.error('Error', err?.message || err?.response?.data?.message || 'Something went wrong'))
-    //   .finally(() => loading.value = false)
+    await api.get<Products>(endpoint, cleanFilter(params.value))
+      .then(res => products.value = res)
+      .catch(err => toast.error('Error', err?.message || err?.response?.data?.message || 'Something went wrong'))
+      .finally(() => loading.value = false)
   }
 
   const getAllProductBOMs = async (id: number) => {

@@ -135,7 +135,7 @@
                 <dropdown-common-code
                   v-model="payloadProduct.plastic_type_id"
                   :return-object="false"
-                  category-code="PLASTICTYPE"
+                  category-code="TYPE"
                   :required="true"
                   label="Plastic Type"
                   :rules="[required('Plastic Type')]"

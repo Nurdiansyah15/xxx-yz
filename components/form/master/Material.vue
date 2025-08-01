@@ -16,15 +16,15 @@
                   label="Category"
                   :required="true"
                   :hide-details="true"
+                  :rules="[required('Category')]"
                 />
               </y-col>
               <y-col cols="2">
                 <dropdown-common-code
                   v-model="payload.type_id"
                   :return-object="false"
-                  category-code="CATEGORY"
+                  category-code="TYPE"
                   label="Type"
-                  :required="true"
                   :hide-details="true"
                 />
               </y-col>
@@ -34,7 +34,6 @@
                   :return-object="false"
                   :category-code="'GROUP'"
                   label="Group"
-                  :required="true"
                   :hide-details="true"
                 />
               </y-col>
@@ -44,7 +43,6 @@
                   :return-object="false"
                   :category-code="'SUBGROUP'"
                   label="Subgroup"
-                  :required="true"
                   :hide-details="true"
                 />
               </y-col>
@@ -53,7 +51,6 @@
                   v-model="payload.maker_id"
                   :return-object="false"
                   label="Maker"
-                  :required="true"
                   :hide-details="true"
                 />
               </y-col>
@@ -65,6 +62,7 @@
                   label="Purchase Unit"
                   :required="true"
                   :hide-details="true"
+                  :rules="[required('Unit')]"
                 />
               </y-col>
               <y-col cols="2">
@@ -75,6 +73,7 @@
                   label="Inventory Unit"
                   :required="true"
                   :hide-details="true"
+                  :rules="[required('Inventory Unit')]"
                 />
               </y-col>
               <y-col cols="2">
@@ -83,7 +82,6 @@
                   :return-object="false"
                   :category-code="'UNIT'"
                   label="Conversion Unit"
-                  :required="true"
                   :hide-details="true"
                 />
               </y-col>
@@ -105,6 +103,7 @@
                   label="HS Code"
                   :required="true"
                   :hide-details="true"
+                  :rules="[required('HS Code')]"
                 />
               </y-col>
               <y-col cols="2">
@@ -113,6 +112,7 @@
                   label="Item Code"
                   :required="true"
                   :hide-details="true"
+                  :rules="[required('Item Code')]"
                 />
               </y-col>
               <y-col cols="2">
@@ -121,16 +121,21 @@
                   label="Item Name"
                   :required="true"
                   :hide-details="true"
+                  :rules="[required('Item Name')]"
                 />
               </y-col>
               <y-col cols="2">
-                <dropdown-common-code
+                <!-- <dropdown-common-code
                   v-model="payload.color_id"
                   :return-object="false"
                   :category-code="'UNIT'"
                   label="Color"
                   :required="true"
                   :hide-details="true"
+                /> -->
+                <y-input
+                  v-model="payload.color" 
+                  label="Color"
                 />
               </y-col>
               <y-col cols="2">
@@ -138,7 +143,6 @@
                   v-model="payload.item_convert_qty"
                   label="Conversion Qty"
                   :min="1"
-                  :required="true"
                 />
               </y-col>
               <y-col cols="2">
@@ -146,7 +150,6 @@
                   v-model="payload.item_price_buy"
                   label="Price Buy"
                   :min="0"
-                  :required="true"
                 />
               </y-col>
               <y-col cols="2">
@@ -154,7 +157,6 @@
                   v-model="payload.item_price_sales"
                   label="Price Sales"
                   :min="0"
-                  :required="true"
                 />
               </y-col>
               <y-col cols="2">
@@ -162,7 +164,6 @@
                   v-model="payload.item_minimum"
                   label="Minimum Stock"
                   :min="0"
-                  :required="true"
                 />
               </y-col>
               <y-col cols="2">
@@ -193,6 +194,7 @@ import { useMaterialStore } from '~/stores/master/material.store'
 const materialStore = useMaterialStore()
 const customerStore = useCustomerStore()
 const { payload } = storeToRefs(materialStore)
+const { required } = useValidationRules()
 
 onMounted(() => {
   customerStore.filter.search = ''

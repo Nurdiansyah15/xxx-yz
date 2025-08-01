@@ -1,9 +1,27 @@
 <template>
   <main>
-    <y-breadcrumb
-      title="Register sales"
+    <page-header
+      title="Register Sales"
       subtitle="Fill all sales information data"
-      @on-save="onSave"
+      :actions="[
+        {
+          label: 'Save',
+          icon: 'mdi-content-save',
+          color: 'success',
+          click: onSave,
+          roles: ['super_admin'],
+          permission: { module: 'master', action: 'create' },
+          disabled: !formValid,
+          loading: loading,
+          type: 'submit',
+        },
+        {
+          label: 'Cancel',
+          icon: 'mdi-arrow-left',
+          color: 'grey',
+          to: '/sales-orders',
+        },
+      ]"
     />
 
     <v-form
@@ -23,7 +41,7 @@ const formValid = ref(false)
 const formRef = ref<InstanceType<typeof VForm>>()
 const salesStore = useSalesStore()
 const toast = useToast()
-const { payload } = storeToRefs(salesStore)
+const { payload, loading } = storeToRefs(salesStore)
 
 const onSave = async () => {
   const valid = await formRef.value?.validate()

@@ -79,7 +79,7 @@
 
           <sidebar-divider />
 
-          <sidebar-menu
+          <!-- <sidebar-menu
             to="/quotations"
             icon="mdi-quora"
             title="Quotation"
@@ -95,6 +95,15 @@
             :active="route.path.includes('/sales-orders')"
             :exact="false"
             :active-class="activeClass"
+          /> -->
+
+          <sidebar-group
+            group="order"
+            :hover="hover"
+            :active="'/orders'"
+            :submenus="orderSubMenus"
+            title="Order Management"
+            icon="mdi-basket"
           />
 
           <sidebar-divider />
@@ -156,6 +165,21 @@ const route = useRoute()
 const theme = useTheme()
 const hover = ref(false)
 const activeClass = 'v-list-item--active'
+
+const orderSubMenus = ref([
+  {
+    to: '/quotations',
+    icon: 'mdi-quora',
+    title: 'Quotation',
+    active: '/quotations',
+  },
+  {
+    to: '/sales-orders',
+    icon: 'mdi-cart',
+    title: 'Sales Order',
+    active: '/sales-orders',
+  },
+])
 
 const purchaseSubMenus = ref([
   {

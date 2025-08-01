@@ -1,7 +1,9 @@
-import type { Params, Payload, PayloadDetail, SalesOrder, SalesOrders, Unit } from '~/types/sales/sales.types'
+import type { Params, Payload, PayloadDetail, SalesOrder, SalesOrders, Unit, Widget } from '~/types/sales/sales.types'
 import type { ApiResponse } from '~/types'
+import { useProductStore } from '../master/product.store'
 
 export const useSalesStore = defineStore('sales', () => {
+  const productStore = useProductStore()
   const endpoint = '/api/v1/order/sales-orders'
   const loading = ref(false)
   const toast = useToast()
@@ -14,6 +16,7 @@ export const useSalesStore = defineStore('sales', () => {
     currency_id: null,
     work_place_id: null,
     status: null,
+    status_id: null,
     sales_order_date_from: null,
     sales_order_date_to: null,
     sales_order_delivery_date_from: null,
@@ -58,11 +61,31 @@ export const useSalesStore = defineStore('sales', () => {
       total_pages: 0,
     },
   })
+  const widget = ref<Widget>({
+    total_sales_order: 0,
+    total_in_progress: 0,
+    total_approved: 0,
+    total_on_hold: 0,
+    total_cancelled: 0,
+    total_price_sales_order: 0,
+    total_price_in_progress: 0,
+    total_price_approved: 0,
+    total_price_on_hold: 0,
+    total_price_cancelled: 0,
+  })
 
   const getAll = async () => {
     loading.value = true
     await api.get<SalesOrders>(endpoint, cleanFilter(params.value))
       .then(res => salesOrders.value = res)
+      .catch(err => toast.error('Error', err?.message || err?.response?.data?.message || 'Something went wrong'))
+      .finally(() => loading.value = false)
+  }
+
+  const getWidgets = async () => {
+    loading.value = true
+    await api.get<{ data: Widget }>(endpoint + '/widgets')
+      .then(res => widget.value = res.data)
       .catch(err => toast.error('Error', err?.message || err?.response?.data?.message || 'Something went wrong'))
       .finally(() => loading.value = false)
   }
@@ -78,9 +101,80 @@ export const useSalesStore = defineStore('sales', () => {
 
   const getById = async (id: number) => {
     loading.value = true
-    await api.get<SalesOrder>(`${endpoint}/${id}`)
-      .then((res) => {
+    await api.get<{ data: SalesOrder }>(`${endpoint}/${id}`)
+      .then(async (res) => {
         console.log('getById', res)
+
+        const details = await Promise.all(res.data.sales_order_details.map(async (d) => {
+          const product = await productStore.getProductByIdData(d.product_id)
+
+          await nextTick()
+
+          return {
+            key: randomString(),
+            so_detail_id: d.so_detail_id,
+            plastic_type_id: d.plastic_type_id,
+            product_id: d.product_id,
+            quo_detail_id: d?.quo_detail_id || null,
+            so_detail_additional_price: d.so_detail_additional_price,
+            so_detail_discount_amount: d.so_detail_discount_amount,
+            so_detail_discount_percent: d.so_detail_discount_percent,
+            so_detail_flap: d.so_detail_flap,
+            so_detail_gusset: d.so_detail_gusset,
+            so_detail_length: d.so_detail_length,
+            so_detail_price: d.so_detail_price_basic,
+            so_detail_price_basic: d.so_detail_price_basic,
+            so_detail_price_print: d.so_detail_price_print,
+            so_detail_price_tape: d.so_detail_price_tape,
+            so_detail_print: d.so_detail_print,
+            so_detail_qty: d.so_detail_qty,
+            so_detail_remark: d?.so_detail_remark || null,
+            so_detail_sort: d?.so_detail_sort || 1,
+            so_detail_thick: d.so_detail_thick,
+            so_detail_under_gusset: d.so_detail_under_gusset,
+            so_detail_width: d.so_detail_width,
+            unit_id: d.unit_id,
+            product_plastic_type: product?.plastic_type?.common_code_name || null,
+            product_plastic_type_price: product?.plastic_type?.common_code_number_value_1 || d.so_detail_price_basic,
+            product_unit: product?.unit?.common_code_name || '-',
+            product_name: product.product_name,
+            product_code: product.product_code,
+            product_sheet_double: product?.product_double,
+            product_seal_tape: product?.product_seal_tape,
+            so_detail_buyer_style: d.so_detail_buyer_style,
+            so_detail_print_price: d?.so_detail_price_print,
+            so_detail_tape: product.product_seal_tape,
+            so_detail_attachment: null,
+            so_detail_attach_file_name: null,
+            so_detail_plastic_mass: d.so_detail_plastic_mass,
+            so_detail_qty_actual: d.so_detail_qty_actual,
+            so_detail_unit_price: d.so_detail_unit_price,
+            so_detail_margin: 1,
+            product_print_info: '-',
+          }
+        }))
+
+        payload.value = {
+          brand_id: res.data.brand_id,
+          buyer_id: res.data.buyer_id,
+          currency_consumption_id: res.data.currency_consumption_id,
+          currency_id: res.data.currency_id,
+          order_type_id: res.data?.order_type_id || null,
+          quo_id: res.data.quo_id || null,
+          sales_order_attachment: null,
+          sales_order_customer_po_number: res.data.sales_order_customer_po_number,
+          sales_order_date: res.data.sales_order_date,
+          sales_order_delivery_date: res.data.sales_order_delivery_date,
+          sales_order_exchange_rate: res.data.sales_order_exchange_rate,
+          sales_order_remarks: res.data?.sales_order_remarks || null,
+          sales_order_ship_to: res.data.sales_order_ship_to,
+          status_id: res.data?.status_id || null,
+          vat_id: res.data?.vat_id || null,
+          work_place_id: res.data.work_place_id,
+          pph_id: res.data?.pph_id || null,
+          is_sales_order_use_vat: res.data.is_sales_order_use_vat,
+          sales_order_details: details,
+        }
       })
       .catch(err => toast.error('Error', err?.message || err?.response?.data?.message || 'Something went wrong'))
       .finally(() => loading.value = false)
@@ -99,7 +193,7 @@ export const useSalesStore = defineStore('sales', () => {
 
   const update = async (id: number) => {
     loading.value = true
-    await api.put<ApiResponse<null>>(`${endpoint}/${id}`, { data: mapPayload() })
+    await api.put<ApiResponse<null>>(`${endpoint}/${id}`, { data: await mapPayload() })
       .then((res) => {
         toast.success('Success', res?.message || 'Sales Order updated successfully')
         navigateTo('/sales-orders')
@@ -297,11 +391,11 @@ export const useSalesStore = defineStore('sales', () => {
   }
 
   const countSubtotal = (p: PayloadDetail, unit: Unit) => {
-    const margin = Number(p.so_detail_margin) / 100
+    // const margin = Number(p.so_detail_margin) / 100
     const discount = Number(p.so_detail_discount_amount)
-    const unitPrice = Number(p.so_detail_price)
+    const unitPrice = Number(p.so_detail_unit_price)
 
-    const res = Number(countPriceModal(p, unit) + unitPrice * (1 + margin) - discount)
+    const res = Number(countPriceModal(p, unit) + unitPrice - discount)
 
     if (res < 0 || isNaN(res) || res == Infinity) {
       return 0
@@ -341,6 +435,8 @@ export const useSalesStore = defineStore('sales', () => {
     salesOrders,
     params,
     clearFilter,
+    widget,
+    getWidgets,
   }
 })
 

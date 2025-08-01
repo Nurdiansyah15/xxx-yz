@@ -44,7 +44,7 @@ export type PayloadDetail = {
   so_detail_under_gusset: number
   so_detail_width: number
   unit_id: number
-  product_plastic_type?: string
+  product_plastic_type?: string | null | number
   product_plastic_type_price?: number
   product_unit?: string
   product_name?: string
@@ -69,7 +69,22 @@ export type SalesOrders = {
   status: string
   status_code: number
   message: string
-  data: Array<SalesOrder>
+  data: Array<{
+    so_id: number
+    so_status: string
+    so_number: string
+    so_customer_name: string
+    so_brand_name: string
+    so_customer_po_number: string
+    so_work_place: string
+    so_order_type: string
+    so_order_date: string
+    so_delivery_date: string
+    so_total_qty: number
+    so_currency: string
+    so_exchange_rate: number
+    so_total_price: number
+  }>
   meta: {
     current_page: number
     per_page: number
@@ -82,6 +97,8 @@ export type SalesOrder = {
   sales_order_id: number
   quo_id: number | null
   buyer_id: number
+  vat_id: number
+  quo_detail_id?: number | null
   buyer: {
     customer_id?: number
     customer_type_id?: number
@@ -229,6 +246,7 @@ export type SalesOrder = {
   sales_order_remarks?: string
   sales_order_details: Array<{
     so_detail_id: number
+    quo_detail_id: number | null
     sales_order_id: number
     product_id: number
     unit_id: number
@@ -261,8 +279,8 @@ export type SalesOrder = {
     so_detail_total_price: number
     so_detail_remark: string
     so_detail_attachment: string
-    created_at: string
-    updated_at: string
+    created_at?: string
+    updated_at?: string
   }>
   created_at: string
   updated_at: string
@@ -284,4 +302,19 @@ export type Params = {
   page: number
   limit: number
   search: string | null
+  status_id: number | null
+  date_type: string | null
+}
+
+export type Widget = {
+  total_sales_order: number
+  total_in_progress: number
+  total_approved: number
+  total_on_hold: number
+  total_cancelled: number
+  total_price_sales_order: number
+  total_price_in_progress: number
+  total_price_approved: number
+  total_price_on_hold: number
+  total_price_cancelled: number
 }

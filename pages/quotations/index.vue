@@ -190,7 +190,7 @@
               density="compact"
               :loading="loading"
               :header-props="{
-                class: 'bg-blue-700 dark:bg-blue-600 !whitespace-nowrap text-zinc-100 border',
+                class: 'bg-primary !whitespace-nowrap text-zinc-100 border',
               }"
               :row-props="{
                 class: 'whitespace-nowrap',
@@ -262,7 +262,7 @@
               density="compact"
               :loading="loading"
               :header-props="{
-                class: 'bg-blue-700 dark:bg-blue-600 !whitespace-nowrap text-zinc-100 border',
+                class: 'bg-primary !whitespace-nowrap text-zinc-100 border',
               }"
               :row-props="{
                 class: 'whitespace-nowrap',

@@ -347,15 +347,15 @@ const orderStatus = ref<Array<CommonCodeAutocomplete>>([])
 const commonCodeStore = useCommonCodeStore()
 const quoStore = useQuotationStore()
 
-watch(() => payload.value.buyer_id, async (newVal) => {
-  if (newVal) {
-    const customer = await customerStore.fetchCustomerById(newVal)
+// watch(() => payload.value.buyer_id, async (newVal) => {
+//   if (newVal) {
+//     const customer = await customerStore.fetchCustomerById(newVal)
 
-    console.log('customer', customer)
+//     console.log('customer', customer)
 
-    payload.value.sales_order_ship_to = customer?.address || null
-  }
-})
+//     payload.value.sales_order_ship_to = customer?.address || null
+//   }
+// })
 
 const selectQuotation = async (id: number) => {
   await quoStore.getById(id)

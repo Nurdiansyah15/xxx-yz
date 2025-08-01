@@ -103,7 +103,7 @@
               density="compact"
               :header-props="{
                 class:
-                  'bg-blue-700 dark:bg-blue-600 !whitespace-nowrap text-zinc-100',
+                  'bg-primary !whitespace-nowrap text-zinc-100',
               }"
               :row-props="{
                 class: 'whitespace-nowrap ',
@@ -134,7 +134,7 @@
               density="compact"
               :header-props="{
                 class:
-                  ' bg-blue-700 dark:bg-blue-600 !whitespace-nowrap text-zinc-100',
+                  ' bg-primary !whitespace-nowrap text-zinc-100',
               }"
               :row-props="{
                 class: 'whitespace-nowrap ',

@@ -31,13 +31,13 @@ const route = useRoute()
 const tabs = ref<Tab[]>([
   { name: 'Company Profile', path: '/master/company' },
   { name: 'User', path: '/master/users' },
+  { name: 'Material', path: '/master/materials' },
+  { name: 'Product', path: '/master/products' },
   { name: 'Customer', path: '/master/customers' },
   { name: 'Exchange Rate', path: '/master/rates' },
   { name: 'Warehouse', path: '/master/warehouses' },
-  { name: 'Common', path: '/master/common' },
-  { name: 'Material', path: '/master/materials' },
   { name: 'Bom Type', path: '/master/bom-types' },
-  { name: 'Product', path: '/master/products' },
+  { name: 'Common', path: '/master/common' },
 ])
 </script>
 

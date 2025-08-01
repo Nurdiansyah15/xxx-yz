@@ -37,4 +37,21 @@ const isNotNumber = (value: number | string) => {
   return false
 }
 
-export { formatNumber, randomString, isNotNumber }
+const setStatusColor = (status: string) => {
+  switch (status?.toLocaleLowerCase()) {
+    case 'in progress':
+      return 'bg-yellow-500 dark:bg-yellow-400'
+    case 'approved':
+      return 'bg-green-500 dark:bg-green-400'
+    case 'on hold':
+      return 'bg-zinc-500 dark:bg-zinc-400'
+    case 'cancelled':
+      return 'bg-red-500 dark:bg-red-400'
+    case 'invoice':
+      return 'bg-blue-500 dark:bg-blue-400'
+    default:
+      return 'bg-blue-500 dark:bg-blue-400'
+  }
+}
+
+export { formatNumber, randomString, isNotNumber, setStatusColor }

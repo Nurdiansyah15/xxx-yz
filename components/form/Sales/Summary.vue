@@ -130,29 +130,29 @@ const countSubtotal = computed(() => {
 //   selectedRate.value = await excRateStore.fetchExchangeRateById(Number(newVal))
 // })
 
-watch(() => payload.value.vat_id, async (newVal) => {
-  if (!newVal) {
-    selectedVAT.value = {
-      id: 0,
-      name: '',
-      numberValue1: 0,
-    }
-    return
-  }
+// watch(() => payload.value.vat_id, async (newVal) => {
+//   if (!newVal) {
+//     selectedVAT.value = {
+//       id: 0,
+//       name: '',
+//       numberValue1: 0,
+//     }
+//     return
+//   }
 
-  selectedVAT.value = await commonCodeStore.getCommonCodeById(newVal)
-})
+//   selectedVAT.value = await commonCodeStore.getCommonCodeById(newVal)
+// })
 
 const countTotalVAT = () => {
   let res = 0
-  const RATE = Number(payload.value?.sales_order_exchange_rate || 1)
+  // const RATE = Number(payload.value?.sales_order_exchange_rate || 1)
 
   payload.value.sales_order_details.forEach((d) => {
     res += Number(salesStore.countTotalPrice(d, setUnitNameById(d.unit_id)))
   })
 
   // const VAT = res * RATE * ((selectedVAT.value?.numberValue1 || 1) / 100)
-  const VAT = payload.value.is_sales_order_use_vat ? res * RATE * (11 / 100) : 0
+  const VAT = payload.value.is_sales_order_use_vat ? res * (11 / 100) : 0
 
   return Number(VAT?.toFixed(2))
 }
