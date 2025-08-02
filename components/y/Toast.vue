@@ -23,7 +23,7 @@
             <!-- <p>
               <v-icon size="16" color="grey-darken-2">mdi-information-outline</v-icon>
             </p> -->
-            <p class="text-sm text-zinc-700 mt-1 font-semibold">
+            <p class="text-base text-zinc-600 mt-1 font-semibold">
               {{ title }}
             </p>
           </div>
@@ -50,14 +50,14 @@
       >
         <p
           v-if="variant === 'text'"
-          class="text-sm text-white"
+          class="text-base text-white"
         >
           {{ message }}
         </p>
         <!-- eslint-disable vue/no-v-html -->
         <div
           v-else
-          class="text-sm text-white"
+          class="text-base text-white"
           v-html="message"
         />
         <!-- eslint-enable -->

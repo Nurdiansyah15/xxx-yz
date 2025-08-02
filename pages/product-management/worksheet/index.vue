@@ -17,7 +17,8 @@
           icon: 'mdi-file-export',
           color: 'secondary',
         },
-      ]" />
+      ]"
+    />
 
     <y-card title="Filter Search">
       <template #content>
@@ -30,7 +31,8 @@
               'Delivery Date',
               'Schedule Start Date',
               'Schedule End Date',
-            ]" />
+            ]"
+          />
           <y-date-picker label="Start Date" />
           <y-date-picker label="End Date" />
           <y-input label="Customer PO No" />
@@ -40,14 +42,16 @@
             <v-btn
               color="grey-lighten-2"
               prepend-icon="mdi-magnify"
-              elevation="0">
+              elevation="0"
+            >
               Search
             </v-btn>
 
             <v-btn
               color="grey-darken-1"
               prepend-icon="mdi-refresh"
-              elevation="0">
+              elevation="0"
+            >
               Clear
             </v-btn>
           </div>
@@ -58,7 +62,7 @@
       <template #content>
         <v-data-table-server
           class="mb-2 border-none"
-          density="comfortable"
+          density="compact"
           :header-props="{
             class:
               'bg-primary text-white whitespace-nowrap border border-zinc-30',
@@ -76,17 +80,47 @@
           :loading="false"
           :item-value="'id'"
           :items-per-page-options="[10, 20, 50, 100]"
-          :items="workSheets"
-          @click:row="
-            (item) => {
-              $router.push(`/product-management/worksheet/${item.id}`);
-            }
-          "
+          :items="[]"
           :items-length="0"
           loading-text="Loading... Please wait"
+          @click:row="(item) => {
+            $router.push(`/product-management/worksheet/${item.id}`);
+          }"
           @update:page="(page) => {}"
-          @update:items-per-page="(n) => {}">
-        
+          @update:items-per-page="(n) => {}"
+        >
+          <template #[`item.isActive`]="{ item }">
+            <div class="text-center">
+              <v-chip
+                density="compact"
+                size="small"
+                :color="item.isActive ? 'green' : 'red'"
+                dark
+                small
+              >
+                {{ item.isActive ? "Active" : "Inactive" }}
+              </v-chip>
+            </div>
+          </template>
+          <template #[`item.action`]="{ item }">
+            <div class="flex items-center justify-center gap-2">
+              <v-btn
+                prepend-icon="mdi-pencil"
+                size="x-small"
+                color="blue-darken-1"
+                variant="tonal"
+                class="mr-2"
+                :to="`/master/customers/${item.id}/edit`"
+              >
+                Edit
+              </v-btn>
+              <button-delete-icon
+                title="Delete Common Code"
+                :description="`Do you want to delete ${item.name} ?`"
+                @confirm-delete="onDelete(item.id)"
+              />
+            </div>
+          </template>
         </v-data-table-server>
       </template>
     </y-card>
@@ -94,50 +128,48 @@
 </template>
 
 <script setup lang="ts">
-const headers = ref<any>([
+const headers = ref([
   {
-    title: "Order Date",
-    key: "orderDate",
+    title: 'Order Date',
+    key: 'orderDate',
   },
   {
-    title: "Delivery Date",
-    key: "deliveryDate",
+    title: 'Delivery Date',
+    key: 'deliveryDate',
   },
   {
-    title: "Customer PO No.",
-    key: "customerPONo",
+    title: 'Customer PO No.',
+    key: 'customerPONo',
   },
   {
-    title: "Customer Name",
-    key: "customerName",
+    title: 'Customer Name',
+    key: 'customerName',
   },
   {
-    title: "QTY Orders",
-    key: "qtyOrders",
+    title: 'QTY Orders',
+    key: 'qtyOrders',
   },
   {
-    title: "Schedule Start Date",
-    key: "scheduleStartDate",
+    title: 'Schedule Start Date',
+    key: 'scheduleStartDate',
   },
   {
-    title: "Schedule End Date",
-    key: "scheduleEndDate",
+    title: 'Schedule End Date',
+    key: 'scheduleEndDate',
   },
   {
-    title: "Machine No",
-    key: "machineNo",
+    title: 'Machine No',
+    key: 'machineNo',
   },
   {
-    title: "Shift",
-    key: "shift",
+    title: 'Shift',
+    key: 'shift',
   },
-]);
-import { useWorksheetStore } from '@/stores/worksheet.store';
-const worksheetStore = useWorksheetStore();
-const {workSheets }= storeToRefs(worksheetStore)
-onMounted(async () => {
-  await worksheetStore.getWorksheets();
-})
+])
+const onDelete = (id: number) => {
+  //   commonCodeStore.deleteCommonCode(id);
+  console.log(id)
+}
 </script>
 
 <style></style>

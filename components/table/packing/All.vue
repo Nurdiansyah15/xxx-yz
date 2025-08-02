@@ -1,7 +1,7 @@
 <template>
   <v-data-table-server
     class="mb-2 border border-zinc-300"
-    density="comfortable"
+    density="compact"
     sticky
     :header-props="{
       class: 'bg-primary text-white whitespace-nowrap border border-zinc-300',
@@ -21,65 +21,67 @@
     :items-per-page-options="[10, 20, 50, 100]"
     loading-text="Loading... Please wait"
     @update:page="(page) => {}"
-    @update:items-per-page="(n) => {}">
-  </v-data-table-server>
+    @update:items-per-page="(n) => {}"
+  />
 </template>
+
 <script setup lang="ts">
-const headers = <any>[
+const headers = [
   {
-    title: "Status",
-    key: "status",
-    align: "center",
+    title: 'Status',
+    key: 'status',
+    align: 'center',
   },
-  //Packing NO, Customer, Brand, Packing Date, workplace, warehouse, currency, exc Rate, Vat, subtotal, Discount,PPhm Acttion
+  // Packing NO, Customer, Brand, Packing Date, workplace, warehouse, currency, exc Rate, Vat, subtotal, Discount,PPhm Acttion
   {
-    title: "Packing No.",
-    key: "packingNo",
-  },
-  {
-    title: "Customer",
-    key: "customer",
+    title: 'Packing No.',
+    key: 'packingNo',
   },
   {
-    title: "Brand",
-    key: "brand",
+    title: 'Customer',
+    key: 'customer',
   },
   {
-    title: "Packing Date",
-    key: "packingDate",
+    title: 'Brand',
+    key: 'brand',
   },
   {
-    title: "Workplace",
-    key: "workplace",
+    title: 'Packing Date',
+    key: 'packingDate',
   },
   {
-    title: "Warehouse",
-    key: "warehouse",
+    title: 'Workplace',
+    key: 'workplace',
   },
   {
-    title: "Currency",
-    key: "currency",
+    title: 'Warehouse',
+    key: 'warehouse',
   },
   {
-    title: "Exc. Rate",
-    key: "exchangeRate",
+    title: 'Currency',
+    key: 'currency',
   },
   {
-    title: "Vat",
-    key: "vat",
+    title: 'Exc. Rate',
+    key: 'exchangeRate',
   },
   {
-    title: "Subtotal",
-    key: "subtotal",
+    title: 'Vat',
+    key: 'vat',
   },
   {
-    title: "Discount",
-    key: "discount",
+    title: 'Subtotal',
+    key: 'subtotal',
   },
   {
-    title: "Action",
-    key: "action",
+    title: 'Discount',
+    key: 'discount',
   },
-];
+  {
+    title: 'Action',
+    key: 'action',
+  },
+]
 </script>
+
 <style></style>

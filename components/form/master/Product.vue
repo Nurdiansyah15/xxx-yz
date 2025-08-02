@@ -143,7 +143,7 @@
               </y-col>
               <y-col cols="2">
                 <y-currency
-                  v-model="payloadProduct.product_plastic_type_price"
+                  v-model="payloadProduct.product_plastic"
                   label="Plastic Type Price"
                   :required="true"
                   :min="0"
@@ -331,6 +331,7 @@
 
     <y-modal
       :show-modal="materialDialog"
+      :width="1200"
       title="Material"
       icon="mdi-package"
       @close-modal="materialDialog = false"

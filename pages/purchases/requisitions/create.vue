@@ -19,13 +19,14 @@
           icon: 'mdi-plus',
           to: '/purchases/requisitions',
         },
-      ]" />
+      ]"
+    />
     <form-purchase-requisition />
   </main>
 </template>
 
 <script lang="ts" setup>
-const onSave = () => {
-  console.log("save");
-};
+// const onSave = () => {
+//   console.log('save')
+// }
 </script>

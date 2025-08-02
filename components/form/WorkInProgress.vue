@@ -1,70 +1,147 @@
 import { useWorkInProgressStore } from '../../stores/work-in-progress.store';
 <template>
   <main>
-    <v-form ref="form" lazy-validation>
-      <y-card title="WORK IN PROGRESS INFORMATION" class="mb-6">
+    <v-form
+      ref="form"
+      lazy-validation
+    >
+      <y-card
+        title="WORK IN PROGRESS INFORMATION"
+        class="mb-6"
+      >
         <template #content>
           <v-row dense>
             <!-- 🟦 WIP INFORMATION -->
-            <v-col cols="12" md="3">
-              <y-input label="WIP No." v-model="form.woNo" readonly />
+            <v-col
+              cols="12"
+              md="3"
+            >
+              <y-input
+                v-model="form.woNo"
+                label="WIP No."
+                readonly
+              />
             </v-col>
-            <v-col cols="12" md="3">
-              <y-date-picker label="WIP Date" v-model="form.woDate" />
+            <v-col
+              cols="12"
+              md="3"
+            >
+              <y-date-picker
+                v-model="form.woDate"
+                label="WIP Date"
+              />
             </v-col>
 
             <!-- 🟩 CUSTOMER INFORMATION -->
-            <v-col cols="12" md="3">
-              <y-input label="Customer Name" v-model="form.customerName" />
+            <v-col
+              cols="12"
+              md="3"
+            >
+              <y-input
+                v-model="form.customerName"
+                label="Customer Name"
+              />
             </v-col>
-            <v-col cols="12" md="3">
-              <y-input label="Brand Name" v-model="form.brandName" />
+            <v-col
+              cols="12"
+              md="3"
+            >
+              <y-input
+                v-model="form.brandName"
+                label="Brand Name"
+              />
             </v-col>
-            <v-col cols="12" md="3">
-              <y-input label="Customer PO No." v-model="form.customerPONo" />
+            <v-col
+              cols="12"
+              md="3"
+            >
+              <y-input
+                v-model="form.customerPONo"
+                label="Customer PO No."
+              />
             </v-col>
 
             <!-- 🟨 WORKPLACE INFORMATION -->
-            <v-col cols="12" md="3">
+            <v-col
+              cols="12"
+              md="3"
+            >
               <dropdown-common-code
-                label="Workplace"
                 v-model="form.workplace"
-                category-code="WORKPLACE" />
+                label="Workplace"
+                category-code="WORKPLACE"
+              />
             </v-col>
 
             <!-- 🟥 ORDER INFORMATION -->
-            <v-col cols="12" md="3">
-              <y-date-picker label="Order Date" v-model="form.orderDate" />
-            </v-col>
-            <v-col cols="12" md="3">
+            <v-col
+              cols="12"
+              md="3"
+            >
               <y-date-picker
-                label="Delivery Date"
-                v-model="form.deliveryDate" />
+                v-model="form.orderDate"
+                label="Order Date"
+              />
             </v-col>
-            <v-col cols="12" md="3">
-              <y-input label="Order Type" v-model="form.orderType" />
+            <v-col
+              cols="12"
+              md="3"
+            >
+              <y-date-picker
+                v-model="form.deliveryDate"
+                label="Delivery Date"
+              />
+            </v-col>
+            <v-col
+              cols="12"
+              md="3"
+            >
+              <y-input
+                v-model="form.orderType"
+                label="Order Type"
+              />
             </v-col>
 
             <!-- 🟫 SCHEDULE INFORMATION -->
-            <v-col cols="12" md="3">
+            <v-col
+              cols="12"
+              md="3"
+            >
               <y-date-picker
+                v-model="form.scheduleStart"
                 label="Schedule Start Date"
-                v-model="form.scheduleStart" />
+              />
             </v-col>
-            <v-col cols="12" md="3">
+            <v-col
+              cols="12"
+              md="3"
+            >
               <y-date-picker
+                v-model="form.scheduleEnd"
                 label="Schedule End Date"
-                v-model="form.scheduleEnd" />
+              />
             </v-col>
 
             <!-- 🟪 MACHINE INFORMATION -->
-            <v-col cols="12" md="3">
-              <y-input label="Machine No." v-model="form.machineNo" />
+            <v-col
+              cols="12"
+              md="3"
+            >
+              <y-input
+                v-model="form.machineNo"
+                label="Machine No."
+              />
             </v-col>
 
             <!-- ⬜ SHIFT INFORMATION -->
-            <v-col cols="12" md="3">
-              <y-input label="Shift" v-model="form.shift" />
+            <v-col
+              cols="12"
+              md="3"
+            >
+              <y-input
+                v-model="form.shift"
+                label="Shift"
+              />
             </v-col>
           </v-row>
         </template>
@@ -74,7 +151,7 @@ import { useWorkInProgressStore } from '../../stores/work-in-progress.store';
         <template #content>
           <v-data-table-server
             class="mb-2 border border-zinc-300"
-            density="comfortable"
+            density="compact"
             sticky
             :header-props="{
               class:
@@ -88,9 +165,13 @@ import { useWorkInProgressStore } from '../../stores/work-in-progress.store';
             }"
             fixed-header
             :headers="productHeaders"
-            :items="[]">
-            <template #item.action="{item}">
-              <v-btn icon @click="removeItem(item)">
+            :items="[]"
+          >
+            <template #[`item.action`]="{ item }">
+              <v-btn
+                icon
+                @click="removeItem(item)"
+              >
                 <v-icon>mdi-close</v-icon>
               </v-btn>
             </template>
@@ -98,21 +179,30 @@ import { useWorkInProgressStore } from '../../stores/work-in-progress.store';
         </template>
       </y-card>
 
-      <y-card title="WIP Process" class="mt-4">
+      <y-card
+        title="WIP Process"
+        class="mt-4"
+      >
         <template #content>
-          <div class="text-sm text-gray-500 mb-2">WIP PROCESS INFORMATION</div>
+          <div class="text-sm text-gray-500 mb-2">
+            WIP PROCESS INFORMATION
+          </div>
           <div
-            class="flex justify-between items-center border p-2 rounded mb-2 bg-gray-50">
+            class="flex justify-between items-center border p-2 rounded mb-2 bg-gray-50"
+          >
             <div class="text-base font-semibold flex items-center gap-2">
-              <v-icon @click="addWIPProcess" color="primary"
-                >mdi-plus-box</v-icon
+              <v-icon
+                color="primary"
+                @click="addWIPProcess"
               >
+                mdi-plus-box
+              </v-icon>
               ADD WIP PROCESS
             </div>
           </div>
           <v-data-table-server
             class="mb-2 border border-zinc-300"
-            density="comfortable"
+            density="compact"
             sticky
             :header-props="{
               class:
@@ -128,31 +218,44 @@ import { useWorkInProgressStore } from '../../stores/work-in-progress.store';
             :headers="wipProcessHeaders"
             :items-length="wipProcessList.length"
             :items="wipProcessList"
-            :items-per-page="10">
-            <template #item.no="{item, index}">
+            :items-per-page="10"
+          >
+            <template #[`item.no`]="{ index }">
               {{ index + 1 }}
             </template>
-            <template #item.date="{item}">
+            <template #[`item.date`]="{ item }">
               <y-date-picker v-model="item.date" />
             </template>
-            <template #item.productionType="{item}">
+            <template #[`item.productionType`]="{ item }">
               <dropdown-common-code
                 v-model="item.productionType"
                 category-code="IOTYPE"
-                label="Production Type" />
+                label="Production Type"
+              />
             </template>
-            <template #item.qty="{item}">
-              <y-input v-model="item.qty" type="number" />
+            <template #[`item.qty`]="{ item }">
+              <y-input
+                v-model="item.qty"
+                type="number"
+              />
             </template>
-            <template #item.unit="{item}">
+            <template #[`item.unit`]="{ item }">
               <dropdown-common-code
                 v-model="item.unit"
                 category-code="UNIT"
-                label="Unit" />
+                label="Unit"
+              />
             </template>
-            <template #item.action="{item, index}">
-              <v-btn density="comfortable" size="x-small" icon @click="removeWIPProcess(index)">
-                <v-icon color="red">mdi-close</v-icon>
+            <template #[`item.action`]="{ index }">
+              <v-btn
+                density="compact"
+                size="x-small"
+                icon
+                @click="removeWIPProcess(index)"
+              >
+                <v-icon color="red">
+                  mdi-close
+                </v-icon>
               </v-btn>
             </template>
           </v-data-table-server>
@@ -161,79 +264,82 @@ import { useWorkInProgressStore } from '../../stores/work-in-progress.store';
     </v-form>
   </main>
 </template>
+
 <script setup>
-import { useWorkInProgressStore } from "@/stores/work-in-progress.store";
-const workInProgressStore = useWorkInProgressStore();
-const {wipProcessList} = storeToRefs(workInProgressStore);
+import { useWorkInProgressStore } from '@/stores/work-in-progress.store'
+
+const workInProgressStore = useWorkInProgressStore()
+const { wipProcessList } = storeToRefs(workInProgressStore)
 const addWIPProcess = () => {
-  workInProgressStore.addWIPProcess();
-};
+  workInProgressStore.addWIPProcess()
+}
 const removeWIPProcess = (index) => {
-  workInProgressStore.removeWIPProcess(index);
-};
+  workInProgressStore.removeWIPProcess(index)
+}
 const form = ref({
-  customerName: "",
-  brandName: "",
-  customerPONo: "",
-  orderDate: "",
-  deliveryDate: "",
-  orderType: "",
-  woNo: "",
-  woDate: "",
-  workplace: "",
-  machineNo: "",
-  scheduleStart: "",
-  scheduleEnd: "",
-  shift: "",
-});
+  customerName: '',
+  brandName: '',
+  customerPONo: '',
+  orderDate: '',
+  deliveryDate: '',
+  orderType: '',
+  woNo: '',
+  woDate: '',
+  workplace: '',
+  machineNo: '',
+  scheduleStart: '',
+  scheduleEnd: '',
+  shift: '',
+})
 const wipProcessHeaders = ref([
-  {title: "No.", key: "no", align: "center", width: "50px"},
-  {title: "WIP Date", key: "date"},
-  {title: "Production Type", key: "productionType"},
-  {title: "Qty", key: "qty"},
-  {title: "Unit", key: "unit"},
-  {title: "Action", key: "action", align: "center"},
-]);
+  { title: 'No.', key: 'no', align: 'center', width: '50px' },
+  { title: 'WIP Date', key: 'date' },
+  { title: 'Production Type', key: 'productionType' },
+  { title: 'Qty', key: 'qty' },
+  { title: 'Unit', key: 'unit' },
+  { title: 'Action', key: 'action', align: 'center' },
+])
 const productHeaders = ref([
-  {title: "No.", key: "no", align: "center", width: "50px"},
-  {title: "Buyer Style", key: "buyerStyle"},
+  { title: 'No.', key: 'no', align: 'center', width: '50px' },
+  { title: 'Buyer Style', key: 'buyerStyle' },
 
   {
-    title: "Product Information",
-    align: "center",
+    title: 'Product Information',
+    align: 'center',
     children: [
-      {title: "Product Code", key: "productCode"},
-      {title: "Product Name", key: "productName"},
-      {title: "Unit", key: "unit"},
+      { title: 'Product Code', key: 'productCode' },
+      { title: 'Product Name', key: 'productName' },
+      { title: 'Unit', key: 'unit' },
     ],
   },
 
-  {title: "Print Info", key: "printInfo"},
-  {title: "Plastic Type", key: "plasticType"},
+  { title: 'Print Info', key: 'printInfo' },
+  { title: 'Plastic Type', key: 'plasticType' },
 
   {
-    title: "Specification",
-    align: "center",
+    title: 'Specification',
+    align: 'center',
     children: [
-      {title: "Thick", key: "thick"},
-      {title: "Width", key: "width"},
-      {title: "Gusset", key: "gusset"},
-      {title: "Length", key: "length"},
-      {title: "Flap", key: "flap"},
-      {title: "Under Gusset", key: "underGusset"},
-      {title: "Tape", key: "tape"},
-      {title: "Print", key: "specPrint"}, // beda dari Print Info
+      { title: 'Thick', key: 'thick' },
+      { title: 'Width', key: 'width' },
+      { title: 'Gusset', key: 'gusset' },
+      { title: 'Length', key: 'length' },
+      { title: 'Flap', key: 'flap' },
+      { title: 'Under Gusset', key: 'underGusset' },
+      { title: 'Tape', key: 'tape' },
+      { title: 'Print', key: 'specPrint' }, // beda dari Print Info
     ],
   },
 
-  {title: "Con / Kg", key: "conPerKg"},
-  {title: "Qty Order", key: "qtyOrder"},
-  {title: "Upload Attachment", key: "attachment"},
-  {title: "Remark", key: "remark"},
-  {title: "Action", key: "action", align: "center", sortable: false},
-]);
+  { title: 'Con / Kg', key: 'conPerKg' },
+  { title: 'Qty Order', key: 'qtyOrder' },
+  { title: 'Upload Attachment', key: 'attachment' },
+  { title: 'Remark', key: 'remark' },
+  { title: 'Action', key: 'action', align: 'center', sortable: false },
+])
 const removeItem = (item) => {
-  console.log("Remove item:", item);
-};
+  console.log('Remove item:', item)
+}
 </script>
+
 <style></style>

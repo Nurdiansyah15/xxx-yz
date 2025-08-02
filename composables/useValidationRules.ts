@@ -1,6 +1,5 @@
 export function useValidationRules() {
-  const required = (label: string) => (v: unknown) =>
-    !!v || `${label} is required`
+  const required = (label: string) => (v: unknown) => !!v || `${label} is required`
 
   const minLength = (min: number, label = 'Field') => (v: string) =>
     (v?.length ?? 0) >= min || `${label} must be at least ${min} characters`

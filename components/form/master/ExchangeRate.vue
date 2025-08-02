@@ -41,6 +41,7 @@
 </template>
 
 <script lang="ts" setup>
+import { VForm } from 'vuetify/components'
 import type { CommonCode } from '~/types/master/common-code.types'
 import type { ExchangeRate } from '~/types/master/exchange-rate.types'
 
@@ -49,7 +50,7 @@ const rateRules = [required('Rate'), numeric('Rate')]
 const dateRules = [required('Date')]
 const currencyRules = [required('Currency')]
 
-const form = ref()
+const form = ref<InstanceType<typeof VForm>>()
 const isActive = ref(true)
 const date = ref('')
 const currency = ref<CommonCode | null>(null)
@@ -86,7 +87,9 @@ const resetForm = () => {
   form.value?.reset()
 }
 const validate = async () => {
-  const { valid } = await form.value?.validate()
+  const valid = await form.value?.validate()
+  if (!valid) return
+
   return valid
 }
 defineExpose({

@@ -1,0 +1,477 @@
+<template>
+  <main>
+    <page-header
+      title="Sales Order List"
+      subtitle="List of sales orders"
+      :actions="[
+        {
+          icon: 'mdi-file-export',
+          color: 'teal',
+          label: 'Export',
+        },
+        {
+          label: 'Create',
+          color: 'primary',
+          icon: 'mdi-plus',
+          to: '/sales/orders/create',
+        },
+      ]"
+    />
+    <!-- <y-breadcrumb
+      title="Sales Order List"
+      subtitle="List of sales orders"
+      type="list"
+      create-page="/sales-orders/create"
+    >
+      <template #prepend-button>
+        <v-btn
+          prepend-icon="mdi-file-export"
+          color="green-darken-2"
+          elevation="0"
+          variant="tonal"
+        >
+          Export
+        </v-btn>
+      </template>
+    </y-breadcrumb> -->
+
+    <v-row>
+      <v-col
+        cols="12"
+        class="mt-2 mb-[-10px]"
+      >
+        <card-widget
+          :cols="5"
+          :data="summaryData"
+        />
+      </v-col>
+
+      <v-col cols="12">
+        <y-card
+          title="Filter Search"
+          :default-show-content="true"
+          @show-content-change="handleFilterShowContentChange"
+        >
+          <template #content>
+            <y-row>
+              <y-col cols="2">
+                <y-autocomplete
+                  v-model="params.buyer_id"
+                  label="Buyer"
+                  :items="customers"
+                  item-title="name"
+                  item-value="id"
+                />
+              </y-col>
+              <y-col cols="2">
+                <y-autocomplete
+                  v-model="params.brand_id"
+                  label="Brand"
+                  :items="customers"
+                  item-title="name"
+                  item-value="id"
+                />
+              </y-col>
+              <y-col cols="2">
+                <y-autocomplete
+                  v-model="params.order_type_id"
+                  label="Order Type"
+                  :items="orderTypes"
+                  item-title="name"
+                  item-value="id"
+                />
+              </y-col>
+              <y-col cols="2">
+                <y-autocomplete
+                  v-model="params.date_type"
+                  label="Date Type"
+                  :items="[]"
+                />
+              </y-col>
+              <y-col cols="2">
+                <y-autocomplete
+                  v-model="params.currency_id"
+                  label="Currency"
+                  :items="currencies"
+                  item-title="name"
+                  item-value="id"
+                />
+              </y-col>
+              <y-col cols="2">
+                <y-autocomplete
+                  v-model="params.work_place_id"
+                  label="Workplace"
+                  :items="workplaces"
+                  item-title="name"
+                  item-value="id"
+                />
+              </y-col>
+              <y-col cols="2">
+                <y-autocomplete
+                  v-model="params.status_id"
+                  label="Status"
+                  :items="orderStatus"
+                />
+              </y-col>
+              <y-col cols="2">
+                <y-date-picker
+                  v-model="params.sales_order_date_from"
+                  label="Start Date"
+                />
+              </y-col>
+              <y-col cols="2">
+                <y-date-picker
+                  v-model="params.sales_order_date_to"
+                  label="End Date"
+                />
+              </y-col>
+              <y-col cols="2">
+                <y-input
+                  v-model="params.sales_order_number"
+                  label="Sales Order No."
+                />
+              </y-col>
+              <y-col cols="2">
+                <y-input
+                  v-model="params.sales_order_customer_po_number"
+                  label="Customer PO No."
+                />
+              </y-col>
+              <y-col cols="2">
+                <y-input
+                  v-model="params.search"
+                  label="Search"
+                />
+              </y-col>
+              <y-col
+                cols="4"
+                class="pr-2 pb-0"
+              >
+                <div class="flex justify-start gap-2">
+                  <v-btn
+                    color="grey-lighten-2"
+                    prepend-icon="mdi-magnify"
+                    elevation="0"
+                    :loading="loading"
+                    @click="salesStore.getAll()"
+                  >
+                    Search
+                  </v-btn>
+
+                  <v-btn
+                    color="grey-darken-1"
+                    prepend-icon="mdi-refresh"
+                    elevation="0"
+                    :loading="loading"
+                    @click="salesStore.clearFilter()"
+                  >
+                    Clear
+                  </v-btn>
+                </div>
+              </y-col>
+            </y-row>
+          </template>
+        </y-card>
+      </v-col>
+
+      <v-col
+        cols="12"
+        class="mt-[-10px]"
+      >
+        <v-row no-gutters>
+          <v-col cols="8">
+            <y-tab
+              :tabs="[
+                { name: 'All', onClick: () => setActive('All') },
+                { name: 'Detail', onClick: () => setActive('Detail') },
+              ]"
+              :active-name="activeTabName"
+            />
+          </v-col>
+          <v-col cols="4">
+            <div class="flex justify-start gap-2">
+              <v-btn
+                class="ml-2"
+                :disabled="!selectedSales.length"
+                elevation="0"
+              >
+                Approve
+              </v-btn>
+              <v-btn
+                color="primary"
+                :disabled="!selectedSales.length"
+                elevation="0"
+                @click="handleProcess"
+              >
+                ({{ selectedSales.length }}) Process
+              </v-btn>
+              <v-btn
+                color="red"
+                variant="outlined"
+                elevation="0"
+                :disabled="!selectedSales.length"
+                @click="selectedSales = []"
+              >
+                Cancel
+              </v-btn>
+            </div>
+          </v-col>
+        </v-row>
+      </v-col>
+
+      <!-- <v-col
+        cols="3"
+        class="mt-[-10px]"
+      >
+        <v-btn>Approve</v-btn>
+      </v-col> -->
+
+      <v-col
+        v-if="activeTabName === 'All'"
+        cols="12"
+        class="mt-[-15px]"
+      >
+        <y-card
+          title="List sales order"
+          :show-eye-icon="false"
+        >
+          <template #content>
+            <v-data-table-server
+              v-model="selectedSales"
+              item-value="so_id"
+              density="compact"
+              :header-props="{
+                class:
+                  'bg-primary !whitespace-nowrap text-zinc-100',
+              }"
+              :row-props="{
+                class: 'whitespace-nowrap',
+              }"
+              hover
+              :height="showFilterCard ? '32vh' : '49vh'"
+              :headers="headers"
+              :items-per-page-options="[10, 20, 50, 100]"
+              :items="salesOrders.data"
+              :items-length="salesOrders.meta.total"
+              :loading="loading"
+              class="mb-2 rounded"
+              show-select
+              @dblclick:row="dbClick"
+              @update:page="
+                (page) => {
+                  params.page = page
+                  salesStore.getAll()
+                }
+              "
+              @update:items-per-page="
+                (n) => {
+                  params.limit = n
+                  params.page = 1
+                  salesStore.getAll()
+                }
+              "
+            >
+              <template #[`item.so_status`]="{ item }">
+                <div
+                  :class="setStatusColor(item?.so_status)"
+                  class="px-1 rounded text-zinc-900 text-xs font-mono font-semibold"
+                >
+                  {{ item?.so_status || 'IN PROGRESS' }}
+                </div>
+              </template>
+              <!-- <template #[`item.sales_order_date`]="{ item }">
+                {{ formatDate(item?.sales_order_date) }}
+              </template>
+              <template #[`item.sales_order_delivery_date`]="{ item }">
+                {{ formatDate(item?.sales_order_delivery_date) }}
+              </template>
+              <template #[`item.sales_order_sub_total_price`]="{ item }">
+                {{ formatNumber(item?.sales_order_sub_total_price) }}
+              </template> -->
+              <template #[`item.so_exchange_rate`]="{ item }">
+                {{ formatNumber(item?.so_exchange_rate) }}
+              </template>
+              <!-- <template #[`item.sales_order_discount`]="{ item }">
+                {{ formatNumber(item?.sales_order_discount) }}
+              </template> -->
+              <template #[`item.so_total_price`]="{ item }">
+                {{ formatNumber(item?.so_total_price) }}
+              </template>
+              <!-- <template #[`item.is_sales_order_use_vat`]="{ item }">
+                <v-icon>{{ item?.is_sales_order_use_vat ? 'mdi-check' : 'mdi-close' }}</v-icon>
+              </template> -->
+            </v-data-table-server>
+          </template>
+        </y-card>
+      </v-col>
+
+      <v-col
+        v-if="activeTabName === 'Detail'"
+        cols="12"
+        class="mt-[-10px]"
+      >
+        <y-card
+          title="List sales order"
+          :show-eye-icon="false"
+        >
+          <template #content>
+            <v-data-table-server
+              density="compact"
+              :header-props="{
+                class:
+                  'bg-primary !whitespace-nowrap text-zinc-100',
+              }"
+              :row-props="{
+                class: 'whitespace-nowrap',
+              }"
+              hover
+              :height="!showFilterCard ? '49vh' : '38vh'"
+              :headers="detailHeaders"
+              :items-per-page-options="[10, 20, 50, 100]"
+              :items="[]"
+              :items-length="100"
+              class="mb-2 rounded"
+            />
+          </template>
+        </y-card>
+      </v-col>
+    </v-row>
+  </main>
+</template>
+
+<script lang="ts" setup>
+import { useCommonCodeStore } from '~/stores/master/common-code.store'
+import { useCustomerStore } from '~/stores/master/customer.store'
+import { useSalesStore } from '~/stores/sales/sales.store'
+import type { CommonCodeAutocomplete } from '~/types/master/common-code.types'
+import type { ActiveTab } from '~/types/ui/active-tab.types'
+import type { CardWidget } from '~/types/ui/card-widget.types'
+import type { DbClick } from '~/types/ui/dbclick.types'
+
+const showFilterCard = ref(false)
+const salesStore = useSalesStore()
+const { salesOrders, loading, params, widget } = storeToRefs(salesStore)
+const currencies = ref<Array<CommonCodeAutocomplete>>([])
+const workplaces = ref<Array<CommonCodeAutocomplete>>([])
+const orderTypes = ref<Array<CommonCodeAutocomplete>>([])
+const orderStatus = ref<Array<CommonCodeAutocomplete>>([])
+const commonCodeStore = useCommonCodeStore()
+const customerStore = useCustomerStore()
+const { customers } = storeToRefs(customerStore)
+const summaryData = ref<Array<CardWidget>>([])
+const selectedSales = ref<Array<number>>([])
+
+const handleProcess = () => {
+  console.log('handleProcess', selectedSales.value)
+}
+
+const headers = ref([
+  { title: 'Status', key: 'so_status', sortable: false },
+  { title: 'Buyer', key: 'so_customer_name', sortable: false },
+  { title: 'Brand', key: 'so_brand_name', sortable: false },
+  { title: 'Customer PO No.', key: 'so_customer_po_number', sortable: false },
+  { title: 'Order. No.', key: 'so_number', sortable: false },
+  { title: 'Order. Date', key: 'so_order_date', sortable: false },
+  { title: 'Delivery Date', key: 'so_delivery_date', sortable: false },
+  { title: 'Order Type', key: 'so_order_type', sortable: false },
+  { title: 'Workplace', key: 'so_work_place', sortable: false },
+  { title: 'Ship To', key: 'so_ship_to', sortable: false },
+  { title: 'Currency', key: 'so_currency', sortable: false },
+  { title: 'Exc. Rate', key: 'so_exchange_rate', sortable: false },
+  // { title: 'Subtotal', key: 'so_order_sub_total_price', sortable: false },
+  // { title: 'Disc.', key: 'so_order_discount', sortable: false },
+  // { title: 'VAT', key: 'is_sales_order_use_vat', sortable: false },
+  { title: 'Total', key: 'so_total_price', sortable: false },
+])
+
+const detailHeaders = ref([
+  { title: 'Customer', key: 'customer', sortable: false },
+  { title: 'Brand', key: 'Brand', sortable: false },
+  { title: 'Quo. No.', key: 'Brand', sortable: false },
+  { title: 'Quo. Date', key: 'Brand', sortable: false },
+  { title: 'Buyer Style', key: 'Brand', sortable: false },
+  { title: 'Product Code', key: 'Brand', sortable: false },
+  { title: 'Product Name', key: 'Brand', sortable: false },
+  { title: 'Unit', key: 'Brand', sortable: false },
+  { title: 'Print Info', key: 'Brand', sortable: false },
+  { title: 'Plastic Type', key: 'Brand', sortable: false },
+  { title: 'Spec.', key: 'Brand', sortable: false },
+  { title: 'Exp. Date', key: 'Brand', sortable: false },
+  { title: 'Currency', key: 'Brand', sortable: false },
+  { title: 'Exc. Rate', key: 'Brand', sortable: false },
+  { title: 'Subtotal', key: 'Brand', sortable: false },
+  { title: 'Disc.', key: 'Brand', sortable: false },
+  { title: 'VAT', key: 'Brand', sortable: false },
+  { title: 'Total', key: 'Brand', sortable: false },
+])
+
+const activeTabName = ref<ActiveTab>('All')
+
+const setActive = (name: ActiveTab) => {
+  activeTabName.value = name
+}
+
+const dbClick = (_e: MouseEvent, row: DbClick) => {
+  if (row.item?.so_id) {
+    navigateTo(`/sales/orders/${row.item.so_id}/edit`)
+  }
+}
+
+const handleFilterShowContentChange = (value: boolean) => {
+  console.log('handleFilterShowContentChange', value)
+  showFilterCard.value = value
+}
+
+onMounted(async () => {
+  const res = await Promise.all([
+    salesStore.getAll(),
+    commonCodeStore.getCommonCodeByName('WORKPLACE'),
+    commonCodeStore.getCommonCodeByName('CURRENCY'),
+    commonCodeStore.getCommonCodeByName('ORDERTYPE'),
+    commonCodeStore.getCommonCodeByName('ORDERSTATUS'),
+    customerStore.getCustomers(),
+    salesStore.getWidgets(),
+  ])
+
+  await nextTick()
+
+  workplaces.value = res[1].map(d => ({ id: d.common_code_id, name: d.common_code_name }))
+  currencies.value = res[2].map(d => ({ id: d.common_code_id, name: d.common_code_name }))
+  orderTypes.value = res[3].map(d => ({ id: d.common_code_id, name: d.common_code_name }))
+  orderStatus.value = res[3].map(d => ({ id: d.common_code_id, name: d.common_code_name }))
+
+  summaryData.value = [{
+    icon: 'mdi-note-text',
+    header: 'Total Sales Order',
+    title: formatNumber(widget.value.total_price_sales_order),
+    subtitle: `${formatNumber(widget.value.total_sales_order)} Sales`,
+    color: 'bg-blue-500 dark:bg-blue-400',
+  },
+  {
+    icon: 'mdi-timer-sand',
+    header: 'In Progress',
+    title: formatNumber(widget.value.total_price_in_progress),
+    subtitle: `${formatNumber(widget.value.total_in_progress)} Sales`,
+    color: 'bg-yellow-500 dark:bg-yellow-400',
+  },
+  { icon: 'mdi-check',
+    header: 'Approved',
+    title: formatNumber(widget.value.total_price_approved),
+    subtitle: `${formatNumber(widget.value.total_approved)} Sales`,
+    color: 'bg-green-500 dark:bg-green-400',
+  },
+  {
+    icon: 'mdi-stop',
+    header: 'Hold',
+    title: formatNumber(widget.value.total_price_on_hold),
+    subtitle: `${formatNumber(widget.value.total_on_hold)} Sales`,
+  },
+  {
+    icon: 'mdi-close',
+    header: 'Cancelled',
+    title: formatNumber(widget.value.total_price_cancelled),
+    subtitle: `${formatNumber(widget.value.total_cancelled)} Sales`,
+    color: 'bg-red-600 dark:bg-red-500',
+  }]
+})
+</script>

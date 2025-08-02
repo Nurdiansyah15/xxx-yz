@@ -12,13 +12,15 @@
 </template>
 
 <script setup lang="ts">
+import type { RuleFn } from './Input.vue'
+
 const props = defineProps({
   label: {
     type: String as PropType<string>,
     default: null,
   },
   rules: {
-    type: Array as PropType<any[]>,
+    type: Array as PropType<RuleFn[]>,
     default: () => [],
   },
   required: {

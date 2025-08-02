@@ -1,51 +1,41 @@
 <template>
-  <y-card
-    title="Common Category"
-    class="mb-2 mt-4"
+  <div
+    class="bg-gray-100 dark:bg-gray-700 rounded overflow-hidden border-b dark:!border-zinc-500 shadow-sm mt-3"
   >
-    <template #content>
-      <div
-        class="bg-gray-100 dark:bg-gray-700 rounded overflow-hidden border-b dark:!border-zinc-500 shadow-sm mb-2 mt-3"
-      >
-        <v-progress-linear
-          v-if="loading"
-          indeterminate
-          color="primary"
-          height="2"
-          class="rounded-t"
-        />
+    <v-progress-linear
+      v-if="loading"
+      indeterminate
+      color="primary"
+      height="2"
+      class="rounded-t"
+    />
 
-        <!-- 🔘 Category Tabs -->
-        <div class="overflow-x-auto custom-scrollbar">
-          <div class="flex min-w-max gap-2 px-2 sm:px-4">
-            <button
-              v-for="(category, i) in categories"
-              :key="category.id"
-              class="px-4 py-2 text-sm text-center whitespace-nowrap rounded transition-all duration-200 ease-in-out transform hover:scale-[1.03]"
-              :class="
-                category.id === selectedCategory?.id
-                  ? 'bg-primary text-white dark:bg-blue-500 font-semibold dark:!text-zinc-200'
-                  : 'bg-transparent hover:bg-gray-200 dark:hover:bg-gray-600 text-zinc-700 dark:text-zinc-200'
-              "
-              @click="selectCategory(category)"
-            >
-              {{ category.name }}
-            </button>
-          </div>
-        </div>
+    <!-- 🔘 Category Tabs -->
+    <div class="overflow-x-auto custom-scrollbar">
+      <div class="flex min-w-max gap-2">
+        <button
+          v-for="category in categories"
+          :key="category.id"
+          class="px-4 py-2 text-sm text-center whitespace-nowrap rounded transition-all duration-200 ease-in-out transform hover:scale-[1.03]"
+          :class="
+            category.id === selectedCategory?.id
+              ? 'bg-primary text-white dark:bg-blue-500 font-semibold dark:!text-zinc-200'
+              : 'bg-transparent hover:bg-gray-200 dark:hover:bg-gray-600 text-zinc-700 dark:text-zinc-200'
+          "
+          @click="selectCategory(category)"
+        >
+          {{ category.name }}
+        </button>
       </div>
-    </template>
-  </y-card>
+    </div>
+  </div>
 </template>
 
 <script setup lang="ts">
-import { storeToRefs } from 'pinia'
-import { onMounted } from 'vue'
 import { useCommonCategoryStore } from '~/stores/master/common-category.store'
 
 const commonCategoryStore = useCommonCategoryStore()
-const { categories, selectedCategory, loading }
-  = storeToRefs(commonCategoryStore)
+const { categories, selectedCategory, loading } = storeToRefs(commonCategoryStore)
 const { getCommonCategories, setSelectedCategory } = commonCategoryStore
 
 const selectCategory = (category: typeof selectedCategory.value) => {

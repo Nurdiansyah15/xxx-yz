@@ -2,10 +2,11 @@
 import { useCustomerStore } from '@/stores/master/customer.store'
 import { storeToRefs } from 'pinia'
 import { onMounted, ref, watch } from 'vue'
+import type { RuleFn } from '../y/Input.vue'
 
 const props = defineProps<{
-  modelValue: string | number | any | null
-  rules?: any[]
+  modelValue: string | number | undefined | null
+  rules?: RuleFn[]
   returnObject?: boolean
 }>()
 
@@ -25,7 +26,7 @@ onMounted(async () => {
   }
 })
 
-const updateValue = (val: string | number | any | null) => {
+const updateValue = (val: string | number | undefined | null) => {
   const value = typeof val === 'object' && val !== null
     ? (props.returnObject ? val : val.id)
     : val

@@ -26,10 +26,10 @@
       </template>
     </y-breadcrumb> -->
     <page-header
-     title="Inventory In List"
+      title="Inventory In List"
       subtitle="List of inventory in"
       :actions="[
-      
+
         {
           label: 'Create',
           color: 'primary',
@@ -40,7 +40,7 @@
           label: 'Export',
           icon: 'mdi-file-export',
           color: 'green-lighten-2',
-        }
+        },
       ]"
     />
 
@@ -162,7 +162,7 @@
                   >
                     Search
                   </v-btn>
- 
+
                   <v-btn
                     color="grey-darken-1"
                     prepend-icon="mdi-refresh"
@@ -200,7 +200,7 @@
             <v-data-table-server
               density="compact"
               :header-props="{
-                class: 'bg-blue-700 dark:bg-blue-600 !whitespace-nowrap text-zinc-100',
+                class: 'bg-primary !whitespace-nowrap text-zinc-100',
               }"
               :row-props="{
                 class: 'whitespace-nowrap',
@@ -231,9 +231,9 @@
             <v-data-table-server
               density="compact"
               :header-props="{
-                class: 'bg-blue-700 dark:bg-blue-600 !whitespace-nowrap text-zinc-100',
+                class: 'bg-primary !whitespace-nowrap text-zinc-100',
               }"
-            :row-props="{
+              :row-props="{
                 class: 'whitespace-nowrap',
               }"
               :headers="detailHeaders"

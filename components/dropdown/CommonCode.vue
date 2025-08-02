@@ -1,6 +1,5 @@
 <template>
   <v-autocomplete
-    v-model:search-input="search"
     :label="compLabel"
     :items="options"
     :loading="loading"
@@ -9,23 +8,19 @@
     :clearable="clearable"
     :return-object="returnObject"
     :disabled="disabled"
-    :model-value="modelValue"
     hide-details="auto"
     :density="'compact'"
     :variant="'outlined'"
     :rules="rules"
     aria-autocomplete="none"
+    :placeholder="placeholder"
     autocomplete="off"
     :required="required"
-    @update:search="onSearch"
-    @update:model-value="$emit('update:modelValue', $event)"
   />
 </template>
 
 <script setup lang="ts">
-import { useApi } from '@/composables/useApi'
 import { commonCodeMapper } from '@/utils/mappers/common-code.mappers'
-import { ref, watch } from 'vue'
 import type { ApiResponse } from '~/types'
 
 type RuleFn = (value: unknown) => true | string
@@ -33,16 +28,16 @@ type RuleFn = (value: unknown) => true | string
 const props = defineProps({
   label: {
     type: String,
-    default: 'Select option',
+    default: undefined,
   },
   categoryCode: {
     type: String,
     required: true,
   },
-  modelValue: {
-    type: null,
-    required: false,
-  },
+  // modelValue: {
+  //   type: null,
+  //   required: false,
+  // },
   returnObject: {
     type: Boolean,
     default: true,
@@ -75,15 +70,19 @@ const props = defineProps({
     type: Boolean,
     default: false,
   },
+  placeholder: {
+    type: String,
+    default: undefined,
+  },
 })
 
-defineEmits(['update:modelValue'])
+// defineEmits(['update:modelValue'])
 
 const api = useApi()
 const options = ref<unknown[]>([])
 const loading = ref(false)
-const search = ref('')
-let timeout: ReturnType<typeof setTimeout>
+// const search = ref('')
+// let timeout: ReturnType<typeof setTimeout>
 
 const fetchOptions = async (keyword?: string) => {
   loading.value = true
@@ -91,7 +90,7 @@ const fetchOptions = async (keyword?: string) => {
     const params = {
       common_code_name: keyword || undefined,
       common_category_code: props.categoryCode,
-      limit: 5,
+      limit: 100,
       page: 1,
     }
     const res = await api.get<ApiResponse<unknown[]>>(
@@ -108,47 +107,47 @@ const fetchOptions = async (keyword?: string) => {
   }
 }
 
-const onSearch = (val: string) => {
-  search.value = val
-}
+// const onSearch = (val: string) => {
+//   search.value = val
+// }
 
-watch(search, (val) => {
-  if (timeout) clearTimeout(timeout)
-  timeout = setTimeout(() => {
-    fetchOptions(val)
-  }, props.debounce)
-})
+// watch(search, (val) => {
+//   if (timeout) clearTimeout(timeout)
+//   timeout = setTimeout(() => {
+//     fetchOptions(val)
+//   }, props.debounce)
+// })
 
-watch(
-  () => props.categoryCode,
-  () => fetchOptions(),
-  { immediate: true },
-)
-watch(
-  () => props.modelValue,
-  async (val) => {
-    // Cek jika returnObject = false dan modelValue tidak kosong
-    if (!val || props.returnObject) return
-    const exist = options.value.find((opt: any) => opt[props.itemValue] === val)
-    if (exist) return
+// watch(
+//   () => props.categoryCode,
+//   () => fetchOptions(),
+//   { immediate: true },
+// )
+// watch(
+//   () => props.modelValue,
+//   async (val) => {
+//     // Cek jika returnObject = false dan modelValue tidak kosong
+//     if (!val || props.returnObject) return
+//     const exist = options.value.find((opt: any) => opt[props.itemValue] === val)
+//     if (exist) return
 
-    loading.value = true
-    try {
-      const res = await api.get<ApiResponse<unknown>>(
-        `/api/v1/master/common-codes/${val}`, // endpoint get by ID
-      )
-      const mapped = commonCodeMapper(res.data)
-      options.value = [...options.value, mapped]
-    }
-    catch (err) {
-      console.error('Failed fetching single data by ID', err)
-    }
-    finally {
-      loading.value = false
-    }
-  },
-  { immediate: true },
-)
+//     loading.value = true
+//     try {
+//       const res = await api.get<ApiResponse<unknown>>(
+//         `/api/v1/master/common-codes/${val}`, // endpoint get by ID
+//       )
+//       const mapped = commonCodeMapper(res.data)
+//       options.value = [...options.value, mapped]
+//     }
+//     catch (err) {
+//       console.error('Failed fetching single data by ID', err)
+//     }
+//     finally {
+//       loading.value = false
+//     }
+//   },
+//   { immediate: true },
+// )
 
 const compLabel = computed(() => {
   if (!props.label) return ''
@@ -158,6 +157,10 @@ const compLabel = computed(() => {
   }
 
   return props.label
+})
+
+onMounted(() => {
+  fetchOptions()
 })
 </script>
 

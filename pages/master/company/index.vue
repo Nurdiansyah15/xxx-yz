@@ -668,9 +668,9 @@ const removeBranch = (i: number) => {
   companyBranches.value.splice(i, 1)
 }
 
-function onCancel() {
-  console.log('cancel')
-}
+// function onCancel() {
+//   console.log('cancel')
+// }
 
 onMounted(async () => {
   companyBanks.value = []

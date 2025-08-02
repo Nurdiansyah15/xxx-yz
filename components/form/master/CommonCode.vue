@@ -100,7 +100,7 @@ import { onMounted, ref, watch } from 'vue'
 import { useCommonCategoryStore } from '~/stores/master/common-category.store'
 import type { CommonCodePayload } from '~/types/master/common-code.types'
 
-const { required, validEmail } = useValidationRules()
+const { required } = useValidationRules()
 const codeRules = [required('Code')]
 const form = ref()
 
@@ -118,7 +118,7 @@ const props = defineProps({
 const commonCategoryStore = useCommonCategoryStore()
 const { selectedCategory } = storeToRefs(commonCategoryStore)
 
-const categoryOptions = computed(() => commonCategoryStore.categories)
+// const categoryOptions = computed(() => commonCategoryStore.categories)
 const validate = () => form.value.validate()
 // Form state
 const categoryId = ref<number | null>(null)

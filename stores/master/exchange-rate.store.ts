@@ -25,7 +25,7 @@ export const useExchangeRateStore = defineStore('exchange-rate', () => {
   const fetchExchangeRates = async () => {
     loading.value = true
     try {
-      const params: Record<string, any> = {
+      const params: Record<string, unknown> = {
         ...cleanFilter(filter),
         page: pagination.page,
         perPage: pagination.perPage,

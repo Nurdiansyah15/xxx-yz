@@ -3,7 +3,7 @@
     density="compact"
     :label="compLabel"
     variant="outlined"
-    hide-details="auto"
+    :hide-details="hideDetails"
     :clearable="clearable"
     :placeholder="placeholder"
     :rules="rules"
@@ -11,7 +11,7 @@
 </template>
 
 <script lang="ts" setup>
-type RuleFn = (value: string) => boolean | string
+export type RuleFn = (value: string) => boolean | string
 const props = defineProps({
   label: {
     type: [Date, String, null, undefined] as PropType<Date | string | null | undefined>,
@@ -26,7 +26,7 @@ const props = defineProps({
     default: true,
   },
   hideDetails: {
-    type: [Boolean, String] as PropType<boolean | string>,
+    type: [Boolean, String] as PropType<boolean | 'auto'>,
     default: 'auto',
   },
   rules: {

@@ -102,18 +102,15 @@
             <template #content>
               <v-data-table-server
                 class="mb-2 border-none"
-                density="comfortable"
+                density="compact"
                 :header-props="{
                   class:
                     'bg-primary text-white whitespace-nowrap border border-zinc-30',
                 }"
                 :row-props="{
-                  class: 'whitespace-nowrap border-b border-zinc-200',
+                  class: 'whitespace-nowrap',
                 }"
-                :cell-props="{
-                  class: 'border-x border-zinc-200 px-2 py-2',
-                }"
-                sticky
+                fixed-header
                 hover
                 :headers="headers"
                 :loading="loading"
@@ -141,7 +138,7 @@
                 <!-- <template #[`item.isActive`]="{item}">
                 <div class="text-center">
                   <v-chip
-                    density="comfortable"
+                    density="compact"
                     size="small"
                     :color="item.isActive ? 'green' : 'red'"
                     dark

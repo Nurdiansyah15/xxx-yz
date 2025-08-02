@@ -82,7 +82,7 @@ export interface CustomerFilter {
   company_name?: string
   customer_id?: number
   customer_name?: string
-  customer_type_id?: number
+  customer_type_id?: number | null
   is_customer_active?: boolean
   limit?: number
   page?: number

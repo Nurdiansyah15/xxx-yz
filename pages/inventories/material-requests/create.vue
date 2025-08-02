@@ -20,13 +20,8 @@
           icon: 'mdi-plus',
           to: '/inventories/material-requests',
         },
-      ]" />
+      ]"
+    />
     <form-inventory-material-request />
   </main>
 </template>
-
-<script lang="ts" setup>
-const onSave = () => {
-  console.log("save");
-};
-</script>

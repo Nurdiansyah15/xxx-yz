@@ -42,7 +42,7 @@ export const useProductStore = defineStore('product', () => {
     unit_id: null,
     unit_convert_id: null,
     product_price: 0,
-    product_plastic_type_price: 0,
+    product_plastic: 0,
     product_tape_price: 0,
     product_double: true,
     product_seal_tape: true,
@@ -65,36 +65,56 @@ export const useProductStore = defineStore('product', () => {
   const payloadBOM = ref<ProductBOMPayload[]>([])
   const params = ref<ProductParam>(defaultParams)
 
-  const getAllProducts = async (): Promise<void> => {
+  const getAllProducts = async () => {
     loading.value = true
 
-    await api.get<ApiResponse<Products>>(endpoint, cleanFilter(params.value))
+    await api.get<Products>(endpoint, cleanFilter(params.value))
       .then(res => products.value = res)
       .catch(err => toast.error('Error', err?.message || err?.response?.data?.message || 'Something went wrong'))
       .finally(() => loading.value = false)
   }
 
-  const getAllProductBOMs = async (id: number): Promise<void> => {
+  const getAllProductBOMs = async (id: number) => {
     loading.value = true
 
-    await api.get<ApiResponse<Products>>(`${endpoint}/${id}/product-boms`, cleanFilter(params.value))
+    await api.get<Products>(`${endpoint}/${id}/product-boms`, cleanFilter(params.value))
       .then(res => products.value = res)
       .catch(err => toast.error('Error', err?.message || err?.response?.data?.message || 'Something went wrong'))
       .finally(() => loading.value = false)
   }
 
-  const clear = async (): Promise<void> => {
+  const clear = async () => {
     loading.value = true
-    params.value = defaultParams
+    params.value = {
+      type_id: null,
+      category_id: null,
+      group_id: null,
+      sub_group_id: null,
+      hs_code_id: null,
+      product_code: null,
+      product_name: null,
+      unit_id: null,
+      currency_id: null,
+      plastic_type_id: null,
+      product_seal_tape: null,
+      product_zipper: null,
+      product_double: null,
+      product_print: null,
+      is_product_active: null,
+      search: '',
+      limit: 10,
+      page: 1,
+    }
 
-    await api.get<ApiResponse<Products>>(endpoint)
+    await api.get<Products>(endpoint)
       .then(res => products.value = res)
       .catch(err => toast.error('Error', err?.message || err?.response?.data?.message || 'Something went wrong'))
       .finally(() => loading.value = false)
   }
 
-  const getProductById = async (id: number | string): Promise<void> => {
+  const getProductById = async (id: number | string) => {
     loading.value = true
+    payloadProduct.value = defaultPayloadProduct
 
     await api.get<ApiResponse<Product>>(`${endpoint}/${id}`)
       .then(async (res) => {
@@ -113,11 +133,13 @@ export const useProductStore = defineStore('product', () => {
           type_id: res.data.type_id,
           unit_id: res.data.unit_id,
           unit_convert_id: null,
-          product_plastic_type_price: res.data?.product_plastic_type_price || 0,
+          product_plastic: res.data?.product_plastic || 0,
           product_tape_price: res.data?.product_tape_price || 0,
           is_product_active: res.data.is_product_active,
           product_seal_tape: res.data.product_seal_tape,
           product_zipper: res.data.product_zipper,
+          product_unit: res?.data?.unit?.common_code_name,
+          product_plastic_type: res?.data?.plastic_type?.common_code_name,
         }
 
         productId.value = parseInt(id?.toString())
@@ -130,10 +152,10 @@ export const useProductStore = defineStore('product', () => {
       .finally(() => loading.value = false)
   }
 
-  const getProductBOMById = async (id: number | string): Promise<void> => {
+  const getProductBOMById = async (id: number | string) => {
     loading.value = true
 
-    await api.get<ApiResponse<ProductBOMs>>(`${endpoint}/${id}/product-boms`)
+    await api.get<ProductBOMs>(`${endpoint}/${id}/product-boms`)
       .then((res) => {
         payloadBOM.value = res.data.map((b: ProductBOM) => {
           return {
@@ -156,7 +178,7 @@ export const useProductStore = defineStore('product', () => {
       .finally(() => loading.value = false)
   }
 
-  const saveProduct = async (): Promise<void> => {
+  const saveProduct = async () => {
     loading.value = true
 
     await api.post<ApiResponse<{ product_id: number, id: number }>>(endpoint, { data: payloadProduct.value })
@@ -186,7 +208,7 @@ export const useProductStore = defineStore('product', () => {
       .finally(() => loading.value = false)
   }
 
-  const saveProductBOM = async (id: number, payload: Pick<ProductBOMPayload, 'item_id' | 'unit_id' | 'unit_convert_id' | 'bom_percent'>): Promise<void> => {
+  const saveProductBOM = async (id: number, payload: Pick<ProductBOMPayload, 'item_id' | 'unit_id' | 'unit_convert_id' | 'bom_percent'>) => {
     loading.value = true
 
     await api.post<ApiResponse<null>>(`${endpoint}/${id}/product-boms`, { data: payload })
@@ -203,7 +225,7 @@ export const useProductStore = defineStore('product', () => {
       .finally(() => loading.value = false)
   }
 
-  const updateProduct = async (id: number | string): Promise<void> => {
+  const updateProduct = async (id: number | string) => {
     loading.value = true
 
     await api.put<ApiResponse<null>>(`${endpoint}/${id}`, { data: payloadProduct.value })
@@ -247,7 +269,7 @@ export const useProductStore = defineStore('product', () => {
       .finally(() => loading.value = false)
   }
 
-  const updateProductBOM = async (productId: number | string, BOMId: number | string, payload: Pick<ProductBOMPayload, 'item_id' | 'unit_id' | 'unit_convert_id' | 'bom_percent'>): Promise<void> => {
+  const updateProductBOM = async (productId: number | string, BOMId: number | string, payload: Pick<ProductBOMPayload, 'item_id' | 'unit_id' | 'unit_convert_id' | 'bom_percent'>) => {
     loading.value = true
 
     await api.put<ApiResponse<null>>(`${endpoint}/${productId}/product-boms/${BOMId}`, { data: payload })
@@ -258,7 +280,7 @@ export const useProductStore = defineStore('product', () => {
       .finally(() => loading.value = false)
   }
 
-  const deleteProduct = async (id: number | string): Promise<void> => {
+  const deleteProduct = async (id: number | string) => {
     loading.value = true
 
     await api.del<ApiResponse<null>>(`${endpoint}/${id}`)
@@ -267,13 +289,37 @@ export const useProductStore = defineStore('product', () => {
       .finally(() => loading.value = false)
   }
 
-  const deleteProductBOM = async (id: number | string): Promise<void> => {
+  const deleteProductBOM = async (id: number | string) => {
     loading.value = true
 
     await api.del<ApiResponse<null>>(`${endpoint}/${id}/product-boms`)
       .then(res => toast.success('Success', res?.message || 'Product BOM deleted successfully'))
       .catch(err => toast.error('Error', err?.message || err?.response?.data?.message || 'Something went wrong'))
       .finally(() => loading.value = false)
+  }
+
+  const getMultiProductById = async (ids: number[]) => {
+    loading.value = true
+    const products: Product[] = []
+
+    ids.forEach(async (id) => {
+      await api.get<ApiResponse<Product>>(`${endpoint}/${id}`)
+        .then(res => products.push(res.data))
+        .catch(err => toast.error('Error', err?.message || err?.response?.data?.message || 'Something went wrong'))
+        .finally(() => loading.value = false)
+    })
+
+    return products
+  }
+
+  const getProductByIdData = async (id: number) => {
+    loading.value = true
+
+    const res = await api.get<ApiResponse<Product>>(`${endpoint}/${id}`)
+
+    await nextTick()
+
+    return res.data
   }
 
   return {
@@ -296,6 +342,8 @@ export const useProductStore = defineStore('product', () => {
     getAllProductBOMs,
     productId,
     deletedBOMIds,
+    getMultiProductById,
+    getProductByIdData,
   }
 })
 

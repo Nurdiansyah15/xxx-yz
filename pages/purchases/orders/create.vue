@@ -19,14 +19,15 @@
           icon: 'mdi-plus',
           to: '/purchases/orders',
         },
-      ]" />
+      ]"
+    />
 
     <form-purchase-order />
   </main>
 </template>
 
 <script lang="ts" setup>
-const onSave = () => {
-  console.log("save");
-};
+// const onSave = () => {
+//   console.log('save')
+// }
 </script>

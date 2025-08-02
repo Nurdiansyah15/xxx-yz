@@ -1,6 +1,6 @@
 <template>
   <main>
-    <master-tab></master-tab>
+    <master-tab />
     <page-header
       title="REGISTER BOM TYPE"
       subtitle="Fill all bom type information data"
@@ -22,35 +22,64 @@
           color: 'secondary',
           to: '/master/bom-types/upload',
         },
-      ]" />
+      ]"
+    />
     <y-card title="BOM TYPE INFORMATION">
       <template #content>
         <y-row>
-          <y-col cols="12" sm="3">
+          <y-col
+            cols="12"
+            sm="3"
+          >
             <y-input label="BOM Type ID" />
           </y-col>
-          <y-col cols="12" sm="3">
+          <y-col
+            cols="12"
+            sm="3"
+          >
             <y-input label="BOM Type Name" />
           </y-col>
-          <y-col cols="12" sm="3">
+          <y-col
+            cols="12"
+            sm="3"
+          >
             <y-input label="Description" />
           </y-col>
-          <y-col cols="12" sm="3">
-            <v-radio-group inline label="Use" density="compact">
-              <v-radio label="Yes" value="yes"></v-radio>
-              <v-radio label="No" value="no"></v-radio>
+          <y-col
+            cols="12"
+            sm="3"
+          >
+            <v-radio-group
+              inline
+              label="Use"
+              density="compact"
+            >
+              <v-radio
+                label="Yes"
+                value="yes"
+              />
+              <v-radio
+                label="No"
+                value="no"
+              />
             </v-radio-group>
           </y-col>
         </y-row>
       </template>
     </y-card>
-    <y-card title="Product Information" class="mt-4">
+    <y-card
+      title="Product Information"
+      class="mt-4"
+    >
       <template #content>
         <div class="d-flex flex-column gap-2 mb-4">
           <div class="d-flex ga-2">
-            <v-btn variant="outlined" prepend-icon="mdi-file-document"
-              >ADD MATERIA</v-btn
+            <v-btn
+              variant="outlined"
+              prepend-icon="mdi-file-document"
             >
+              ADD MATERIA
+            </v-btn>
           </div>
         </div>
         <v-data-table-server
@@ -76,38 +105,38 @@
           :items-per-page-options="[10, 20, 50, 100]"
           loading-text="Loading... Please wait"
           @update:page="(page) => {}"
-          @update:items-per-page="(n) => {}">
-        </v-data-table-server>
+          @update:items-per-page="(n) => {}"
+        />
       </template>
     </y-card>
   </main>
 </template>
+
 <script setup lang="ts">
-const headers = <any>[
+const headers = [
   {
-    title: "Item Code",
-    key: "item_code",
+    title: 'Item Code',
+    key: 'item_code',
   },
   {
-    title: "Item Name",
-    key: "item_name",
+    title: 'Item Name',
+    key: 'item_name',
   },
   {
-    title: "Description",
-    key: "description",
+    title: 'Description',
+    key: 'description',
   },
   {
-    title: "Unit",
-    key: "unit",
+    title: 'Unit',
+    key: 'unit',
   },
   {
-    title: "Price Buy",
-    key: "price_buy",
+    title: 'Price Buy',
+    key: 'price_buy',
   },
   {
-    title: "Action",
-    key: "action",
+    title: 'Action',
+    key: 'action',
   },
-];
+]
 </script>
-<style lang=""></style>

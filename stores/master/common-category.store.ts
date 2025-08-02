@@ -10,10 +10,10 @@ export const useCommonCategoryStore = defineStore('commonCategory', () => {
   const selectedCategory = ref<CommonCategory | null>(null)
   const loading = ref(false)
 
-  const getCommonCategories = async (params?: Record<string, any>) => {
+  const getCommonCategories = async (params?: Record<string, unknown>) => {
     loading.value = true
     try {
-      const res = await api.get<ApiResponse<any[]>>('/api/v1/master/common-categories', params)
+      const res = await api.get<ApiResponse<CommonCategory[]>>('/api/v1/master/common-categories', params)
       categories.value = res.data.map(commonCategoryMapper)
 
       // Set default selectedCategory jika belum ada

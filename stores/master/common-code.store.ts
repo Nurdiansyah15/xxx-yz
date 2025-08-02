@@ -25,7 +25,7 @@ export const useCommonCodeStore = defineStore('commonCode', () => {
   const getCommonCodes = async (): Promise<void> => {
     loading.value = true
     try {
-      const res = await api.get<ApiResponse<any[]>>(endpoint, filter)
+      const res = await api.get<ApiResponse<CommonCode[]>>(endpoint, filter)
       codes.value = res.data.map(commonCodeMapper)
     }
     catch (error) {
@@ -37,7 +37,7 @@ export const useCommonCodeStore = defineStore('commonCode', () => {
   }
 
   const getCommonCodeById = async (id: number): Promise<CommonCode> => {
-    const res = await api.get<ApiResponse<any>>(`${endpoint}/${id}`)
+    const res = await api.get<ApiResponse<CommonCode>>(`${endpoint}/${id}`)
     return commonCodeMapper(res.data)
   }
 
@@ -48,8 +48,8 @@ export const useCommonCodeStore = defineStore('commonCode', () => {
       await api.post(endpoint, { data })
       toast.success('Berhasil', 'Common code berhasil ditambahkan')
     }
-    catch (error: any) {
-      toast.error('Gagal', error.message || 'Gagal menambahkan common code')
+    catch (error) {
+      toast.error('Gagal', error?.message || 'Gagal menambahkan common code')
       throw error
     }
     finally {
@@ -81,6 +81,18 @@ export const useCommonCodeStore = defineStore('commonCode', () => {
     }
   }
 
+  const getCommonCodeByName = async (name: string) => {
+    loading.value = true
+
+    const res = await api.get<ApiResponse<{ common_code_id: number, common_code_name: string }[]>>(endpoint, {
+      common_category_code: name,
+      limit: 100,
+      page: 1,
+    })
+
+    return res.data
+  }
+
   const resetStore = () => {
     codes.value = []
     loading.value = false
@@ -97,5 +109,6 @@ export const useCommonCodeStore = defineStore('commonCode', () => {
     updateCommonCode,
     deleteCommonCode,
     resetStore,
+    getCommonCodeByName,
   }
 })

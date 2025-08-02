@@ -58,3 +58,8 @@ export interface CommonCodeFilter {
   sort_by?: string
   sort_type?: string
 }
+
+export interface CommonCodeAutocomplete {
+  id: number
+  name: string
+}
