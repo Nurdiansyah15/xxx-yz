@@ -40,10 +40,8 @@
 <script lang="ts" setup>
 import { useCommonCategoryStore } from '@/stores/master/common-category.store'
 import { useCommonCodeStore } from '@/stores/master/common-code.store'
-import { storeToRefs } from 'pinia'
 
 const formRef = ref()
-
 const commonCategoryStore = useCommonCategoryStore()
 const { selectedCategory } = storeToRefs(commonCategoryStore)
 
@@ -62,8 +60,6 @@ const onSave = async () => {
   }
   catch (error) {
     console.error('Create Common Code failed:', error)
-  }
-  finally {
   }
 }
 </script>

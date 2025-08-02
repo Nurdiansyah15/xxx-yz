@@ -1,11 +1,10 @@
 <script setup lang="ts">
 import { useRoleStore } from '@/stores/master/role.store'
-import { storeToRefs } from 'pinia'
-import { onMounted, ref, watch } from 'vue'
+import type { RuleFn } from '../y/Input.vue'
 
 const props = defineProps<{
-  modelValue: string | number | any | null
-  rules?: any[]
+  modelValue: string | number | null
+  rules?: RuleFn[]
   returnObject?: boolean
 }>()
 
@@ -25,12 +24,12 @@ onMounted(async () => {
   }
 })
 
-const updateValue = (val: string | number | any | null) => {
+const updateValue = (val: string | number | null) => {
   if (props.returnObject) {
     emit('update:modelValue', val)
   }
   else {
-    const value = typeof val === 'object' && val !== null ? val.id : val
+    const value = typeof val === 'object' && val !== null ? (val as { id: string | number }).id : val
     emit('update:modelValue', value)
   }
 }

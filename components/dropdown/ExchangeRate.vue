@@ -1,11 +1,10 @@
 <script setup lang="ts">
-import { storeToRefs } from 'pinia'
-import { onMounted, ref, watch } from 'vue'
 import { useExchangeRateStore } from '~/stores/master/exchange-rate.store'
+import type { RuleFn } from '../y/Input.vue'
 
 const props = defineProps<{
-  modelValue: string | number | any | null
-  rules?: any[]
+  modelValue: string | number | undefined | null
+  rules?: RuleFn[]
   returnObject?: boolean
 }>()
 
@@ -25,7 +24,7 @@ onMounted(async () => {
   }
 })
 
-const updateValue = (val: string | number | any | null) => {
+const updateValue = (val: string | number | undefined | null) => {
   if (props.returnObject) {
     emit('update:modelValue', val)
   }

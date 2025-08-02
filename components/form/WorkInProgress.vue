@@ -167,7 +167,7 @@ import { useWorkInProgressStore } from '../../stores/work-in-progress.store';
             :headers="productHeaders"
             :items="[]"
           >
-            <template #item.action="{ item }">
+            <template #[`item.action`]="{ item }">
               <v-btn
                 icon
                 @click="removeItem(item)"
@@ -220,33 +220,33 @@ import { useWorkInProgressStore } from '../../stores/work-in-progress.store';
             :items="wipProcessList"
             :items-per-page="10"
           >
-            <template #item.no="{ item, index }">
+            <template #[`item.no`]="{ index }">
               {{ index + 1 }}
             </template>
-            <template #item.date="{ item }">
+            <template #[`item.date`]="{ item }">
               <y-date-picker v-model="item.date" />
             </template>
-            <template #item.productionType="{ item }">
+            <template #[`item.productionType`]="{ item }">
               <dropdown-common-code
                 v-model="item.productionType"
                 category-code="IOTYPE"
                 label="Production Type"
               />
             </template>
-            <template #item.qty="{ item }">
+            <template #[`item.qty`]="{ item }">
               <y-input
                 v-model="item.qty"
                 type="number"
               />
             </template>
-            <template #item.unit="{ item }">
+            <template #[`item.unit`]="{ item }">
               <dropdown-common-code
                 v-model="item.unit"
                 category-code="UNIT"
                 label="Unit"
               />
             </template>
-            <template #item.action="{ item, index }">
+            <template #[`item.action`]="{ index }">
               <v-btn
                 density="compact"
                 size="x-small"

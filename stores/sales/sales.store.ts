@@ -134,7 +134,7 @@ export const useSalesStore = defineStore('sales', () => {
             so_detail_width: d.so_detail_width,
             unit_id: d.unit_id,
             product_plastic_type: product?.plastic_type?.common_code_name || null,
-            product_plastic_type_price: product?.plastic_type?.common_code_number_value_1 || d.so_detail_price_basic,
+            product_plastic: product?.plastic_type?.common_code_number_value_1 || d.so_detail_price_basic,
             product_unit: product?.unit?.common_code_name || '-',
             product_name: product.product_name,
             product_code: product.product_code,
@@ -283,46 +283,47 @@ export const useSalesStore = defineStore('sales', () => {
     switch (unit) {
       case 'kg':
       case 'pcs': {
-        const A = Number(p.so_detail_thick) * Number(p.so_detail_width) * Number(p.product_plastic_type_price)
-        const B = Number(p.so_detail_length) * Number(p.so_detail_flap) * Number(p.so_detail_under_gusset)
-        const C = Number(p.product_sheet_double ? 2 : 1)
+        const A = safeNumber(p.so_detail_thick) * safeNumber(p.so_detail_width) * safeNumber(p.so_detail_plastic)
+        const B = safeNumber(p.so_detail_length) + safeNumber(p.so_detail_flap) + safeNumber(p.so_detail_under_gusset)
+        const C = p.product_sheet_double ? 2 : 1
         const res = (A * B) * C / 10_000
 
-        if (isNotNumber(res)) {
-          return 0
-        }
+        // if (isNotNumber(res)) {
+        //   return 0
+        // }
 
-        return Number(res?.toFixed(2))
+        return Number(res?.toFixed(5))
       }
       case 'roll':
       case 'm':
       case 'meter': {
-        const A = Number(p.so_detail_thick) * Number(p.so_detail_width) * Number(p.product_plastic_type_price)
-        const B = Number(p.so_detail_length) * 100
-        const C = Number(p.so_detail_flap) + Number(p.so_detail_under_gusset)
-        const D = Number(p.product_sheet_double ? 2 : 1)
+        const A = safeNumber(p.so_detail_thick) * safeNumber(p.so_detail_width) * safeNumber(p.so_detail_plastic)
+        const B = safeNumber(p.so_detail_length) * 100
+        const C = safeNumber(p.so_detail_flap) + safeNumber(p.so_detail_under_gusset)
+        const D = p.product_sheet_double ? 2 : 1
         const res = (A * B) + (C * D) / 10_000
 
-        if (isNotNumber(res)) {
-          return 0
-        }
+        // if (isNotNumber(res)) {
+        //   return 0
+        // }
 
-        return Number(res?.toFixed(2))
+        return Number(res?.toFixed(5))
       }
       case 'cm': {
-        const A = Number(p.so_detail_thick) * Number(p.so_detail_width) * Number(p.product_plastic_type_price)
-        const B = Number(p.so_detail_length) / 100
-        const C = Number(p.so_detail_flap) + Number(p.so_detail_under_gusset)
-        const D = Number(p.product_sheet_double ? 2 : 1)
+        const A = safeNumber(p.so_detail_thick) * safeNumber(p.so_detail_width) * safeNumber(p.so_detail_plastic)
+        const B = safeNumber(p.so_detail_length) / 100
+        const C = safeNumber(p.so_detail_flap) + safeNumber(p.so_detail_under_gusset)
+        const D = p.product_sheet_double ? 2 : 1
         const res = (A * B) + (C * D) / 10_000
 
-        if (isNotNumber(res)) {
-          return 0
-        }
+        // if (isNotNumber(res)) {
+        //   return 0
+        // }
 
-        return Number(res?.toFixed(2))
+        return Number(res?.toFixed(5))
       }
       default:
+        console.log('default')
         return 0
     }
   }
@@ -331,58 +332,58 @@ export const useSalesStore = defineStore('sales', () => {
     switch (unit) {
       case 'pcs': {
         const D = countConKG(p, unit)
-        const E = D * Number(p.so_detail_price_basic)
-        const F = Number(p.so_detail_width) * Number(p.so_detail_price_tape)
-        const G = Number(p.so_detail_print) * Number(p.so_detail_price_print)
-        const H = Number(p.so_detail_additional_price)
+        const E = D * safeNumber(p.so_detail_price_basic)
+        const F = safeNumber(p.so_detail_width) * safeNumber(p.so_detail_price_tape)
+        const G = safeNumber(p.so_detail_print) * safeNumber(p.so_detail_price_print)
+        const H = p.so_detail_additional_price
         const res = E + F + G + H
 
-        if (isNotNumber(res)) {
-          return 0
-        }
+        // if (isNotNumber(res)) {
+        //   return 0
+        // }
 
         return Number(res?.toFixed(2))
       }
       case 'kg': {
-        const E = 1 * Number(p.so_detail_price_basic)
-        const F = Number(p.so_detail_width) * Number(p.so_detail_price_tape)
-        const G = Number(p.so_detail_print) * Number(p.so_detail_price_print)
+        const E = 1 * safeNumber(p.so_detail_price_basic)
+        const F = safeNumber(p.so_detail_width) * safeNumber(p.so_detail_price_tape)
+        const G = safeNumber(p.so_detail_print) * safeNumber(p.so_detail_price_print)
         const H = Number(p.so_detail_additional_price)
         const res = E + F + G + H
 
-        if (isNotNumber(res)) {
-          return 0
-        }
+        // if (isNotNumber(res)) {
+        //   return 0
+        // }
 
         return Number(res?.toFixed(2))
       }
       case 'm':
       case 'meter':
       case 'cm': {
-        const A = Number(p.so_detail_thick) * Number(p.so_detail_width) * Number(p.product_plastic_type_price)
+        const A = safeNumber(p.so_detail_thick) * safeNumber(p.so_detail_width) * safeNumber(p.so_detail_plastic)
         const E = countConKG(p, unit)
-        const D = Number(p.product_sheet_double ? 2 : 1)
+        const D = p.product_sheet_double ? 2 : 1
         const F = A * 100 * D / 10_000
         const G = Number(p.so_detail_additional_price)
 
         const res = E * F + G
 
-        if (isNotNumber(res)) {
-          return 0
-        }
+        // if (isNotNumber(res)) {
+        //   return 0
+        // }
 
         return Number(res?.toFixed(2))
       }
       case 'roll': {
         const E = countConKG(p, unit)
-        const F = E * Number(p.so_detail_price_basic)
+        const F = E * safeNumber(p.so_detail_price_basic)
         const G = Number(p.so_detail_additional_price)
 
         const res = E * F + G
 
-        if (isNotNumber(res)) {
-          return 0
-        }
+        // if (isNotNumber(res)) {
+        //   return 0
+        // }
 
         return Number(res?.toFixed(2))
       }
@@ -392,27 +393,26 @@ export const useSalesStore = defineStore('sales', () => {
   }
 
   const countSubtotal = (p: PayloadDetail, unit: Unit) => {
-    // const margin = Number(p.so_detail_margin) / 100
+    // const margin = Number(p.so_detail_margin_percent) / 100
     const discount = Number(p.so_detail_discount_amount)
     const unitPrice = Number(p.so_detail_unit_price)
 
-    const res = Number(countPriceModal(p, unit) + unitPrice - discount)
-
-    if (res < 0 || isNaN(res) || res == Infinity) {
-      return 0
+    // console.log('countSubtotal', margin, discount, unitPrice)
+    if (unitPrice == 0) {
+      return Number(countPriceModal(p, unit) - discount).toFixed(2)
     }
 
-    return Number(res?.toFixed(2))
+    return Number(unitPrice - discount).toFixed(2)
   }
 
   const countTotalPrice = (p: PayloadDetail, unit: Unit) => {
     const subtotal = countSubtotal(p, unit)
     const qty = Number(p.so_detail_qty)
-    const res = Number(subtotal) * Number(qty)
+    const res = safeNumber(subtotal) * qty
 
-    if (res < 0 || isNaN(res) || res == Infinity) {
-      return 0
-    }
+    // if (res < 0 || isNaN(res) || res == Infinity) {
+    //   return 0
+    // }
 
     return Number(res?.toFixed(2))
   }

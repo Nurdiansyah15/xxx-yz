@@ -122,7 +122,7 @@
           @click:row="(item) => goToDetail(item)"
           @update:items-per-page="(n) => {}"
         >
-          <template #item.status="{ item }">
+          <template #[`item.status`]="{ item }">
             <div class="text-center">
               <v-chip
                 density="compact"
@@ -143,7 +143,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 
-const headers = ref<any>([
+const headers = ref([
   { title: '#', key: 'no', align: 'center' },
   { title: 'WO No.', key: 'woNo' },
   { title: 'Schedule Start Date', key: 'scheduleStartDate' },
@@ -160,8 +160,8 @@ const headers = ref<any>([
   { title: 'Action', key: 'action', sortable: false, align: 'center' },
 ])
 
-const onDelete = (id: number) => {}
-const goToDetail = (item: any) => {
+// const onDelete = (id: number) => {}
+const goToDetail = (item: { id: number }) => {
   navigateTo(`/product-management/work-in-progress/${item.id}`)
 }
 const items = ref([

@@ -25,9 +25,3 @@
     <form-inventory-out />
   </main>
 </template>
-
-<script lang="ts" setup>
-const onSave = () => {
-  console.log('save')
-}
-</script>

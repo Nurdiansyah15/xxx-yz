@@ -153,7 +153,7 @@
         :headers="productHeaders"
         :items="[]"
       >
-        <template #item.action="{ item }">
+        <template #[`item.action`]="{ item }">
           <v-btn
             icon
             @click="removeItem(item)"

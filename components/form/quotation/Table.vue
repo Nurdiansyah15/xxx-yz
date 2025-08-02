@@ -141,7 +141,7 @@
               <td width="90">
                 <p>{{ d.product_seal_tape ? 'Y' : 'N' }}</p>
               </td>
-               <td width="90">
+              <td width="90">
                 <p>{{ d.product_sheet_double ? 'Y' : 'N' }}</p>
               </td>
               <td width="90">

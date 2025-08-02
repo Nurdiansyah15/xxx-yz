@@ -93,6 +93,7 @@
 </template>
 
 <script setup lang="ts">
+import { VForm } from 'vuetify/components'
 import { useAuthStore } from '@/stores/auth/auth.store'
 
 const showPassword = ref(false)
@@ -104,7 +105,7 @@ const togglePassword = () => {
 const usernameRules = [required('Username'), minLength(3, 'Username')]
 const passwordRules = [required('Password')]
 const password = ref('')
-const form = ref<HTMLFormElement | null>(null)
+const form = ref<InstanceType<typeof VForm>>()
 const auth = useAuthStore()
 const loading = computed(() => auth.isLoading)
 const handleLogin = async () => {

@@ -1,6 +1,6 @@
 <template>
   <main>
-    <master-tab></master-tab>
+    <master-tab />
     <page-header
       title="REGISTER BOM TYPE"
       subtitle="Fill all bom type information data"
@@ -21,24 +21,40 @@
           color: 'secondary',
           to: '/master/bom-types/create',
         },
-      ]" />
+      ]"
+    />
     <y-card title="FILTER SEARCH">
       <template #content>
         <y-row>
-          <y-col cols="12" sm="4">
+          <y-col
+            cols="12"
+            sm="4"
+          >
             <y-input label="BOM Type ID" />
           </y-col>
-          <y-col cols="12" sm="4">
+          <y-col
+            cols="12"
+            sm="4"
+          >
             <y-input label="BOM Type Name" />
           </y-col>
-          
-          <y-col cols="12" sm="4">
-            <y-autocomplete label="Status" :items="['Active', 'Inactive']" />
+
+          <y-col
+            cols="12"
+            sm="4"
+          >
+            <y-autocomplete
+              label="Status"
+              :items="['Active', 'Inactive']"
+            />
           </y-col>
         </y-row>
       </template>
     </y-card>
-    <y-card title="Product Information" class="mt-4">
+    <y-card
+      title="Product Information"
+      class="mt-4"
+    >
       <template #content>
         <v-data-table-server
           class="mb-2 border border-zinc-300"
@@ -63,34 +79,34 @@
           :items-per-page-options="[10, 20, 50, 100]"
           loading-text="Loading... Please wait"
           @update:page="(page) => {}"
-          @update:items-per-page="(n) => {}">
-        </v-data-table-server>
+          @update:items-per-page="(n) => {}"
+        />
       </template>
     </y-card>
   </main>
 </template>
+
 <script setup lang="ts">
-const headers = <any>[
+const headers = [
   {
-    title: "BOM Type ID",
-    key: "bom_type_id",
+    title: 'BOM Type ID',
+    key: 'bom_type_id',
   },
   {
-    title: "BOM Type Name",
-    key: "bom_type_name",
+    title: 'BOM Type Name',
+    key: 'bom_type_name',
   },
   {
-    title: "Description",
-    key: "description",
+    title: 'Description',
+    key: 'description',
   },
   {
-    title: "use",
-    key: "use",
+    title: 'use',
+    key: 'use',
   },
   {
-    title: "Action",
-    key: "action",
+    title: 'Action',
+    key: 'action',
   },
-];
+]
 </script>
-<style lang=""></style>

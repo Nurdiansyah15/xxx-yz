@@ -72,6 +72,7 @@
                 class="my-1"
                 :hide-details="true"
                 :clearable="false"
+                :precision="3"
               />
             </td>
             <td width="90">
@@ -135,16 +136,10 @@
               />
             </td>
             <td width="90">
-              <y-currency
-                v-model="d.so_detail_tape"
-                width="90"
-                placeholder="Tape"
-                :required="true"
-                :rules="[required('Tape')]"
-                class="my-1"
-                :hide-details="true"
-                :clearable="false"
-              />
+              <p>{{ d.product_seal_tape ? 'Y' : 'N' }}</p>
+            </td>
+            <td width="90">
+              <p>{{ d.product_sheet_double ? 'Y' : 'N' }}</p>
             </td>
             <td width="90">
               <y-currency
@@ -393,7 +388,7 @@ const thead = [
   }, 'Print Info', 'plastic masa',
   {
     text: 'Spec.',
-    children: ['Thick', 'Width', 'Gusset', 'Length', 'Flap', 'Under Gusset', 'Tape', 'Print'],
+    children: ['Thick', 'Width', 'Gusset', 'Length', 'Flap', 'Under Gusset', 'Tape', 'Sheet/Double', 'Print'],
   }, 'Con/KG',
   {
     text: 'Consumption/Modal',

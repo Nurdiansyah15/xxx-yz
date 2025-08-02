@@ -403,7 +403,7 @@ export const useQuotationStore = defineStore('quotations', () => {
     const discount = Number(p.quo_detail_discount_amount)
     const unitPrice = Number(p.quo_detail_unit_price)
 
-    console.log('countSubtotal', margin, discount, unitPrice)
+    // console.log('countSubtotal', margin, discount, unitPrice)
 
     if (unitPrice == 0) {
       return Number(countPriceModal(p, unit) * (1 + margin) - discount).toFixed(2)
@@ -417,9 +417,9 @@ export const useQuotationStore = defineStore('quotations', () => {
     const qty = safeNumber(p.quo_detail_qty)
     const res = safeNumber(subtotal) * safeNumber(qty)
 
-    if (isNotNumber(res)) {
-      return 0
-    }
+    // if (isNotNumber(res)) {
+    //   return 0
+    // }
 
     return Number(res?.toFixed(2))
   }

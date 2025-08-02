@@ -98,7 +98,8 @@
 </template>
 
 <script lang="ts" setup>
-import { useRoleStore } from '~/stores/master/role.store'
+// import { useRoleStore } from '~/stores/master/role.store'
+import { VForm } from 'vuetify/components'
 import type { CommonCode } from '~/types/master/common-code.types'
 import type { Role } from '~/types/master/role.types'
 import type { User, UserPayload } from '~/types/master/user.types'
@@ -115,8 +116,8 @@ const passwordConfirmationRules = [
 const roleRules = [required('Role')]
 const workplaceRules = [required('Workplace')]
 
-const roleStore = useRoleStore()
-const roleOptions = computed(() => roleStore.roles)
+// const roleStore = useRoleStore()
+// const roleOptions = computed(() => roleStore.roles)
 
 const props = defineProps({
   modelValue: {
@@ -193,10 +194,12 @@ const getFormData = (): UserPayload => ({
   avatar: avatarPreview.value,
   photo: photo.value || null,
 })
-const form = ref() // untuk referensi ke v-form
+const form = ref<InstanceType<typeof VForm>>()
 
 const validate = async () => {
-  const { valid } = await form.value?.validate()
+  const valid = await form.value?.validate()
+  if (!valid) return
+
   return valid
 }
 defineExpose({ getFormData, validate })

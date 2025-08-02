@@ -29,11 +29,10 @@ export const useRoleStore = defineStore('role', () => {
 
   const getRoles = async (): Promise<void> => {
     const api = useApi()
-    const toast = useToast()
     loading.value = true
 
     try {
-      const params: Record<string, any> = {
+      const params: Record<string, unknown> = {
         ...cleanFilter(filter),
         limit: pagination.page,
         perPage: pagination.perPage,

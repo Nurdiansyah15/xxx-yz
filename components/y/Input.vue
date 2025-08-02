@@ -11,7 +11,7 @@
 </template>
 
 <script lang="ts" setup>
-type RuleFn = (value: string) => boolean | string
+export type RuleFn = (value: string) => boolean | string
 const props = defineProps({
   label: {
     type: [Date, String, null, undefined] as PropType<Date | string | null | undefined>,

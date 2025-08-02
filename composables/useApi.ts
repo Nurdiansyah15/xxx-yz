@@ -51,7 +51,7 @@ export function useApi() {
     return formData
   }
 
-  const get = async <T = unknown>(url: string, params?: any): Promise<T> => {
+  const get = async <T = unknown>(url: string, params?: Record<string, unknown>): Promise<T> => {
     try {
       return await $fetch<T>(url, {
         baseURL,
@@ -214,14 +214,14 @@ export function useApi() {
     }
   }
 
-  function handleApiError(error: any, method: string, url: string) {
+  function handleApiError(error: unknown, method: string, url: string) {
     console.error(`[${method}] ${url} failed:`, error)
 
-    if (error?.data?.errors && typeof error.data.errors === 'string') {
-      throw new Error(error.data.errors)
+    if (error?.data?.errors && typeof error?.data?.errors === 'string') {
+      throw new Error(error?.data?.errors)
     }
-    if (error?.data?.errors && typeof error.data.errors === 'object') {
-      const messages = Object.entries(error.data.errors)
+    if (error?.data?.errors && typeof error?.data?.errors === 'object') {
+      const messages = Object.entries(error?.data?.errors)
         .map(([field, msg]) => `${field}: ${msg}`)
         .join('\n')
 
@@ -229,7 +229,7 @@ export function useApi() {
     }
 
     if (error?.data?.message) {
-      throw new Error(error.data.message)
+      throw new Error(error?.data?.message)
     }
 
     throw error

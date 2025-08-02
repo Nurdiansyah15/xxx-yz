@@ -213,10 +213,11 @@
 </template>
 
 <script setup lang="ts">
+import { VForm } from 'vuetify/components'
 import type { Customer, CustomerPayload } from '@/types'
 import type { CommonCode } from '~/types/master/common-code.types'
 
-const form = ref()
+const form = ref<InstanceType<typeof VForm>>()
 const { required, validEmail } = useValidationRules()
 const props = defineProps({
   modelValue: {
@@ -224,7 +225,7 @@ const props = defineProps({
     default: () => ({}),
   },
 })
-const picEmailRules = [required('PIC Email'), validEmail]
+// const picEmailRules = [required('PIC Email'), validEmail]
 const nameRules = [required('Name')]
 const companyNameRules = [required('Company Name')]
 const customerTypeRules = [required('Customer Type')]
@@ -303,7 +304,9 @@ const getFormData = (): CustomerPayload => ({
 })
 
 const validate = async () => {
-  const { valid } = await form.value?.validate()
+  const valid = await form.value?.validate()
+  if (!valid) return
+
   return valid
 }
 

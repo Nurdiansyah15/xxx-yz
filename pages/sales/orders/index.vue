@@ -143,7 +143,10 @@
                   label="Search"
                 />
               </y-col>
-              <y-col cols="4" class="pr-2 pb-0">
+              <y-col
+                cols="4"
+                class="pr-2 pb-0"
+              >
                 <div class="flex justify-start gap-2">
                   <v-btn
                     color="grey-lighten-2"
@@ -410,7 +413,7 @@ const setActive = (name: ActiveTab) => {
 
 const dbClick = (_e: MouseEvent, row: DbClick) => {
   if (row.item?.so_id) {
-    navigateTo(`/sales-orders/${row.item.so_id}/edit`)
+    navigateTo(`/sales/orders/${row.item.so_id}/edit`)
   }
 }
 

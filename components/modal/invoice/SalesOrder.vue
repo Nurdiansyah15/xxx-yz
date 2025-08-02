@@ -1,10 +1,11 @@
 <template>
   <v-dialog
     :model-value="props.isOpen"
-    @update:model-value="(val) => emit('update:isOpen', val)"
     max-width="1200px"
     max-height="700px"
-    persistent>
+    persistent
+    @update:model-value="(val) => emit('update:isOpen', val)"
+  >
     <v-card>
       <v-card-title>
         <div class="flex justify-between w-full">
@@ -12,7 +13,8 @@
           <v-btn
             size="sm"
             icon="mdi-close"
-            @click="emit('update:isOpen', false)" />
+            @click="emit('update:isOpen', false)"
+          />
         </div>
       </v-card-title>
 
@@ -51,127 +53,143 @@
           :loading="loading"
           :items-length="totalItems"
           item-value="product_id"
+          show-select
           @update:page="
             (page) => {
-              params.page = page;
-              productStore.getAllProducts();
+              params.page = page
+              productStore.getAllProducts()
             }
           "
           @update:items-per-page="
             (n) => {
-              params.limit = n;
-              params.page = 1;
-              productStore.getAllProducts();
+              params.limit = n
+              params.page = 1
+              productStore.getAllProducts()
             }
           "
-          show-select>
-          <template #item.select="{item}">
+        >
+          <template #[`item.select`]="{ item }">
             <v-checkbox
               :model-value="selectedItems.includes(item)"
-              @update:model-value="toggleItem(item)"
               density="compact"
-              hide-details />
+              hide-details
+              @update:model-value="toggleItem(item)"
+            />
           </template>
         </v-data-table-server>
 
         <div class="flex justify-end mt-2">
-          <v-btn color="primary" @click="closeDialog">ADD</v-btn>
-          <v-btn class="ml-2" @click="closeDialog">CANCEL</v-btn>
+          <v-btn
+            color="primary"
+            @click="closeDialog"
+          >
+            ADD
+          </v-btn>
+          <v-btn
+            class="ml-2"
+            @click="closeDialog"
+          >
+            CANCEL
+          </v-btn>
         </div>
       </v-container>
     </v-card>
   </v-dialog>
 </template>
+
 <script setup lang="ts">
-import { useProductStore } from "@/stores/master/product.store";
-import type { Product } from "~/types/master/product.types";
-const productStore = useProductStore();
-const {products, params, loading} = storeToRefs(productStore);
+import { useProductStore } from '@/stores/master/product.store'
+import type { Product } from '~/types/master/product.types'
+
+const productStore = useProductStore()
+const { params, loading } = storeToRefs(productStore)
 const props = defineProps({
   isOpen: Boolean,
-});
+})
 
-const emit = defineEmits(["update:isOpen", "selected"]);
+const emit = defineEmits(['update:isOpen', 'selected'])
 
 const closeDialog = () => {
-  emit("update:isOpen", false);
-};
-const totalItems = ref(0);
-const selectedItems = ref<Product[]>([]);
+  emit('update:isOpen', false)
+}
+const totalItems = ref(0)
+const selectedItems = ref<Product[]>([])
 
-const headers = <any>[
+const headers = [
   {
-    title: "Customer",
-    key: "customer",
-    align: "center",
+    title: 'Customer',
+    key: 'customer',
+    align: 'center',
     sortable: false,
   },
   {
-    title: "Brand Name",
-    key: "brand",
-    align: "center",
+    title: 'Brand Name',
+    key: 'brand',
+    align: 'center',
     sortable: false,
   },
   {
-    title: "Order No",
-    key: "orderNo",
-    align: "center",
+    title: 'Order No',
+    key: 'orderNo',
+    align: 'center',
     sortable: false,
   },
   {
-    title: "Order Date",
-    key: "orderDate",
-    align: "center",
+    title: 'Order Date',
+    key: 'orderDate',
+    align: 'center',
     sortable: false,
   },
   {
-    title: "Delivery Date",
-    key: "deliveryDate",
-    align: "center",
+    title: 'Delivery Date',
+    key: 'deliveryDate',
+    align: 'center',
     sortable: false,
   },
   {
-    title: "Subtotal",
-    key: "subtotal",
-    align: "center",
+    title: 'Subtotal',
+    key: 'subtotal',
+    align: 'center',
     sortable: false,
   },
   {
-    title: "Discount",
-    key: "discount",
-    align: "center",
+    title: 'Discount',
+    key: 'discount',
+    align: 'center',
     sortable: false,
   },
   {
-    title: "Vat",
-    key: "vat",
-    align: "center",
+    title: 'Vat',
+    key: 'vat',
+    align: 'center',
     sortable: false,
   },
   {
-    title: "Gran Total",
-    key: "grandTotal",
-    align: "center",
+    title: 'Gran Total',
+    key: 'grandTotal',
+    align: 'center',
     sortable: false,
   },
-];
+]
 
 const toggleItem = (item: Product) => {
   const index = selectedItems.value.findIndex(
-    (i) => i.product_id === item.product_id,
-  );
+    i => i.product_id === item.product_id,
+  )
   if (index >= 0) {
-    selectedItems.value.splice(index, 1);
-  } else {
-    selectedItems.value.push(item);
+    selectedItems.value.splice(index, 1)
   }
-};
+  else {
+    selectedItems.value.push(item)
+  }
+}
 
-const submitSelection = () => {
-  console.log("Selected products:", selectedItems.value);
-  closeDialog();
-};
+// const submitSelection = () => {
+//   console.log('Selected products:', selectedItems.value)
+//   closeDialog()
+// }
+
 onMounted(async () => {
-  await productStore.clear();
-});
+  await productStore.clear()
+})
 </script>

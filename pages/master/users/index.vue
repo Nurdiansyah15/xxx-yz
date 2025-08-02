@@ -92,7 +92,7 @@
               :row-props="{
                 class: 'whitespace-nowrap border-b border-zinc-200',
               }"
-              
+
               hover
               height="53vh"
               :headers="headers"
@@ -126,7 +126,7 @@
                   >
                 </v-avatar>
               </template>
-              <template #item.isActive="{ item }">
+              <template #[`item.isActive`]="{ item }">
                 <div class="text-center">
                   <v-chip
                     density="compact"
@@ -139,7 +139,7 @@
                   </v-chip>
                 </div>
               </template>
-              <template #item.action="{ item }">
+              <template #[`item.action`]="{ item }">
                 <div class="flex items-center justify-center gap-2">
                   <v-btn
                     prepend-icon="mdi-pencil"
@@ -175,7 +175,7 @@ const roleStore = useRoleStore()
 const { roles } = storeToRefs(roleStore)
 const { users, loading, filter } = storeToRefs(userStore)
 const { pagination } = userStore
-const headerActions = ref<any>([
+const headerActions = ref([
   {
     label: 'Create User',
     to: '/master/users/create',

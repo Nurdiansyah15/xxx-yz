@@ -73,7 +73,9 @@ onMounted(async () => {
       //   sortOrder: data?.sortOrder ?? undefined
     }
   }
-  catch (error) {}
+  catch (error) {
+    console.error('Get Common Code failed:', error)
+  }
 })
 const onSave = async () => {
   const formData = formRef.value.getFormData()

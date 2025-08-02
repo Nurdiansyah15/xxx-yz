@@ -127,7 +127,10 @@
                   label="Search"
                 />
               </y-col>
-              <y-col cols="4" class="pr-2 pb-0">
+              <y-col
+                cols="4"
+                class="pr-2 pb-0"
+              >
                 <div class="flex justify-start gap-2">
                   <v-btn
                     color="grey-lighten-2"
@@ -222,10 +225,10 @@
               <template #[`item.product_price`]="{ item }">
                 {{ formatNumber(item.product_price) }}
               </template>
-               <template #[`item.product_plastic`]="{ item }">
+              <template #[`item.product_plastic`]="{ item }">
                 {{ formatNumber(item.product_plastic) }}
               </template>
-               <template #[`item.product_tape_price`]="{ item }">
+              <template #[`item.product_tape_price`]="{ item }">
                 {{ formatNumber(item.product_tape_price) }}
               </template>
             </v-data-table-server>

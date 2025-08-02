@@ -88,7 +88,7 @@
               :row-props="{
                 class: 'whitespace-nowrap border-b border-zinc-200',
               }"
-              
+
               sticky
               height="47vh"
               :headers="headers"

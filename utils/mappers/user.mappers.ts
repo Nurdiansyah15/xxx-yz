@@ -18,7 +18,7 @@ export const userMapper = (raw: RawUser): User => ({
   photo: raw.user_photo,
 })
 
-export const toUserRawPayload = (user: UserPayload): Record<string, any> => ({
+export const toUserRawPayload = (user: UserPayload): Record<string, unknown> => ({
   is_user_active: user.isActive,
   role_id: user.roleId,
   user_email: user.email,

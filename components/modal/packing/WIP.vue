@@ -1,10 +1,11 @@
 <template>
   <v-dialog
     :model-value="props.isOpen"
-    @update:model-value="(val) => emit('update:isOpen', val)"
     max-width="1200px"
     max-height="700px"
-    persistent>
+    persistent
+    @update:model-value="(val) => emit('update:isOpen', val)"
+  >
     <v-card>
       <v-card-title>
         <div class="flex justify-between w-full">
@@ -12,7 +13,8 @@
           <v-btn
             size="sm"
             icon="mdi-close"
-            @click="emit('update:isOpen', false)" />
+            @click="emit('update:isOpen', false)"
+          />
         </div>
       </v-card-title>
 
@@ -20,15 +22,16 @@
         <y-row>
           <y-col cols="2">
             <dropdown-common-code
+              v-model="filters.category"
               label="Category"
               category-code="CATEGORY"
-              v-model="filters.category"
-              hide-details />
+              hide-details
+            />
           </y-col>
           <y-col cols="2">
             <y-autocomplete
-              label="Type"
               v-model="filters.type"
+              label="Type"
               :items="[
                 'Small Size',
                 'Medium Size',
@@ -36,27 +39,31 @@
                 'Transparent',
                 'Reinforced',
               ]"
-              hide-details />
+              hide-details
+            />
           </y-col>
           <y-col cols="2">
             <dropdown-common-code
+              v-model="filters.group"
               label="Group"
               category-code="GROUP"
-              v-model="filters.group"
-              hide-details />
+              hide-details
+            />
           </y-col>
           <y-col cols="2">
             <dropdown-common-code
+              v-model="filters.subGroup"
               label="Sub Group"
               category-code="SUBGROUP"
-              v-model="filters.subGroup"
-              hide-details />
+              hide-details
+            />
           </y-col>
           <y-col cols="2">
             <y-input
               v-model="filters.search"
               label="Global Search"
-              hide-details />
+              hide-details
+            />
           </y-col>
           <y-col cols="6">
             <div class="flex justify-start gap-2">
@@ -65,7 +72,8 @@
                 prepend-icon="mdi-magnify"
                 elevation="0"
                 :loading="loading"
-                @click="fetchData">
+                @click="fetchData"
+              >
                 Search
               </v-btn>
 
@@ -74,7 +82,8 @@
                 prepend-icon="mdi-refresh"
                 elevation="0"
                 :loading="loading"
-                @click="clearFilters">
+                @click="clearFilters"
+              >
                 Clear
               </v-btn>
             </div>
@@ -101,104 +110,112 @@
           :loading="loading"
           :items-per-page="pagination.itemsPerPage"
           :page="pagination.page"
+          item-value="id"
+          show-select
           @update:page="
             (page) => {
-              pagination.page = page;
-              fetchData();
+              pagination.page = page
+              fetchData()
             }
           "
           @update:items-per-page="
             (n) => {
-              pagination.itemsPerPage = n;
-              pagination.page = 1;
-              fetchData();
+              pagination.itemsPerPage = n
+              pagination.page = 1
+              fetchData()
             }
           "
-          item-value="id"
-          show-select>
-          <template #item.select="{item}">
+        >
+          <template #[`item.select`]="{ item }">
             <v-checkbox
               :model-value="selectedItems.includes(item)"
-              @update:model-value="toggleItem(item)"
               density="compact"
-              hide-details />
+              hide-details
+              @update:model-value="toggleItem(item)"
+            />
           </template>
         </v-data-table-server>
         <div class="flex justify-end mt-2">
-          <v-btn color="primary">ADD</v-btn>
-          <v-btn class="ml-2">CANCEL</v-btn>
+          <v-btn color="primary">
+            ADD
+          </v-btn>
+          <v-btn class="ml-2">
+            CANCEL
+          </v-btn>
         </div>
       </v-container>
     </v-card>
   </v-dialog>
 </template>
+
 <script setup lang="ts">
-import type { Product } from "~/types/master/product.types";
+import type { Product } from '~/types/master/product.types'
 
 const props = defineProps({
   isOpen: Boolean,
-});
-const emit = defineEmits(["update:isOpen", "selected"]);
+})
+const emit = defineEmits(['update:isOpen', 'selected'])
 
-const loading = ref(false);
-const products = ref<Product[]>([]);
-const selectedItems = ref<Product[]>([]);
-const totalItems = ref(0);
+const loading = ref(false)
+const products = ref<Product[]>([])
+const selectedItems = ref<Product[]>([])
+const totalItems = ref(0)
 
 const pagination = reactive({
   page: 1,
   itemsPerPage: 10,
-});
+})
 
 const filters = reactive({
-  category: "",
-  type: "",
-  group: "",
-  subGroup: "",
-  search: "",
-});
+  category: '',
+  type: '',
+  group: '',
+  subGroup: '',
+  search: '',
+})
 
-const headers = <any>[
-  {title: "Group", key: "group", sortable: true},
-  {title: "Customer PO No.", key: "customer_po_no", sortable: true},
-  {title: "Product Code", key: "product_code", sortable: true},
-  {title: "Product Name", key: "product_name", sortable: true},
-  {title: "Description", key: "description", sortable: true},
-  {title: "Unit", key: "unit", sortable: true},
-  {title: "Qty FG", key: "qty_fg", sortable: true},
-  {title: "Qty Delivery", key: "qty_delivery", sortable: true},
-  {title: "Qty Balance", key: "qty_balance", sortable: true},
-];
+const headers = [
+  { title: 'Group', key: 'group', sortable: true },
+  { title: 'Customer PO No.', key: 'customer_po_no', sortable: true },
+  { title: 'Product Code', key: 'product_code', sortable: true },
+  { title: 'Product Name', key: 'product_name', sortable: true },
+  { title: 'Description', key: 'description', sortable: true },
+  { title: 'Unit', key: 'unit', sortable: true },
+  { title: 'Qty FG', key: 'qty_fg', sortable: true },
+  { title: 'Qty Delivery', key: 'qty_delivery', sortable: true },
+  { title: 'Qty Balance', key: 'qty_balance', sortable: true },
+]
 
 const toggleItem = (item: Product) => {
   const index = selectedItems.value.findIndex(
-    (i) => i.product_id === item.product_id,
-  );
-  if (index !== -1) selectedItems.value.splice(index, 1);
-  else selectedItems.value.push(item);
-};
+    i => i.product_id === item.product_id,
+  )
+  if (index !== -1) selectedItems.value.splice(index, 1)
+  else selectedItems.value.push(item)
+}
 
 const fetchData = async () => {
-  loading.value = true;
+  loading.value = true
   try {
-    totalItems.value = 10; // total from server
-  } finally {
-    loading.value = false;
+    totalItems.value = 10 // total from server
   }
-};
+  finally {
+    loading.value = false
+  }
+}
 
 const clearFilters = () => {
   Object.assign(filters, {
-    category: "",
-    type: "",
-    group: "",
-    subGroup: "",
-    search: "",
-  });
-  fetchData();
-};
+    category: '',
+    type: '',
+    group: '',
+    subGroup: '',
+    search: '',
+  })
+  fetchData()
+}
 
 onMounted(() => {
-  fetchData();
-});
+  fetchData()
+})
 </script>

@@ -1,7 +1,7 @@
 import type { ExchangeRate, ExchangeRatePayload, RawExchangeRate } from '~/types'
 import { commonCodeMapper } from './common-code.mappers'
 
-export const toRawPayloadRate = (data: ExchangeRatePayload): Record<string, any> => ({
+export const toRawPayloadRate = (data: ExchangeRatePayload): Record<string, unknown> => ({
   currency_id: data.currency,
   exchange_rate_date: data.date,
   exchange_rate_exch: Number(data.rate),

@@ -14,6 +14,8 @@
 </template>
 
 <script setup lang="ts">
+import type { RuleFn } from './Input.vue'
+
 const props = defineProps({
   label: {
     type: String as PropType<string>,
@@ -36,7 +38,7 @@ const props = defineProps({
     default: false,
   },
   rules: {
-    type: Array as PropType<Array<(v: any) => true | string>>,
+    type: Array as PropType<RuleFn[]>,
     default: () => [],
   },
 })

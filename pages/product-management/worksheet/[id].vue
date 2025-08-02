@@ -32,11 +32,3 @@ import { FormWorkSheet } from '../../../.nuxt/components';
     <form-work-sheet />
   </main>
 </template>
-
-<script setup lang="ts">
-const onSave = () => {
-  console.log('save')
-}
-</script>
-
-<style></style>

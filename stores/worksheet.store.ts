@@ -1,6 +1,5 @@
 export const useWorksheetStore = defineStore('worksheet', () => {
-  const api = useApi()
-  const toast = useToast()
+  // constcle
   const loading = ref(false)
   const _endpoint = '/api/v1/worksheet'
   return {

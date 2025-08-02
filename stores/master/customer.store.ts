@@ -34,10 +34,10 @@ export const useCustomerStore = defineStore('customer', () => {
   }
   const getCustomers = async () => {
     const api = useApi()
-    const toast = useToast()
+    // const toast = useToast()
     loading.value = true
     try {
-      const params: Record<string, any> = {
+      const params: Record<string, unknown> = {
         ...cleanFilter(filter),
         page: pagination.page,
         limit: pagination.perPage,
@@ -64,8 +64,8 @@ export const useCustomerStore = defineStore('customer', () => {
       toast.success('Berhasil', 'Customer berhasil dibuat.')
       await getCustomers()
     }
-    catch (err: any) {
-      toast.error('Gagal', err.message || 'Tidak bisa membuat customer.')
+    catch (err) {
+      toast.error('Gagal', err?.message || 'Tidak bisa membuat customer.')
       throw err
     }
     finally {
@@ -83,7 +83,7 @@ export const useCustomerStore = defineStore('customer', () => {
       toast.success('Berhasil', 'Customer berhasil diperbarui.')
       await getCustomers()
     }
-    catch (err: any) {
+    catch (err) {
       toast.error('Gagal', err.message || 'Tidak bisa memperbarui customer.')
       throw err
     }

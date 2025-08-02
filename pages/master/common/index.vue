@@ -64,7 +64,7 @@
               :row-props="{
                 class: 'whitespace-nowrap border-b border-zinc-200',
               }"
-              
+
               hover
               height="35vh"
               :headers="headers"
@@ -87,7 +87,7 @@
                 }
               "
             >
-              <template #item.isActive="{ item }">
+              <template #[`item.isActive`]="{ item }">
                 <div class="text-center">
                   <v-chip
                     density="compact"
@@ -100,7 +100,7 @@
                   </v-chip>
                 </div>
               </template>
-              <template #item.action="{ item }">
+              <template #[`item.action`]="{ item }">
                 <div class="flex items-center justify-center gap-2">
                   <v-btn
                     prepend-icon="mdi-pencil"
@@ -133,7 +133,6 @@
 </template>
 
 <script lang="ts" setup>
-import { storeToRefs } from 'pinia'
 import { useCommonCategoryStore } from '~/stores/master/common-category.store'
 import { useCommonCodeStore } from '~/stores/master/common-code.store'
 
@@ -141,7 +140,7 @@ const commonCategoryStore = useCommonCategoryStore()
 const { selectedCategory } = storeToRefs(commonCategoryStore)
 const commonCodeStore = useCommonCodeStore()
 const { codes, loading, filter } = storeToRefs(commonCodeStore)
-const headerActions = ref<any>([
+const headerActions = ref([
   {
     label: 'Create',
     to: '/master/common/create',

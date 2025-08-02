@@ -89,7 +89,7 @@
           @update:page="(page) => {}"
           @update:items-per-page="(n) => {}"
         >
-          <template #item.isActive="{ item }">
+          <template #[`item.isActive`]="{ item }">
             <div class="text-center">
               <v-chip
                 density="compact"
@@ -102,7 +102,7 @@
               </v-chip>
             </div>
           </template>
-          <template #item.action="{ item }">
+          <template #[`item.action`]="{ item }">
             <div class="flex items-center justify-center gap-2">
               <v-btn
                 prepend-icon="mdi-pencil"
@@ -128,7 +128,7 @@
 </template>
 
 <script setup lang="ts">
-const headers = ref<any>([
+const headers = ref([
   {
     title: 'Order Date',
     key: 'orderDate',
@@ -168,6 +168,7 @@ const headers = ref<any>([
 ])
 const onDelete = (id: number) => {
   //   commonCodeStore.deleteCommonCode(id);
+  console.log(id)
 }
 </script>
 

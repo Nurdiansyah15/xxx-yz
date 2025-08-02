@@ -32,7 +32,7 @@ export const useUserStore = defineStore('user', () => {
 
   const getUsers = async (): Promise<void> => {
     const api = useApi()
-    const toast = useToast()
+    // const toast = useToast()
     loading.value = true
 
     try {
@@ -46,6 +46,8 @@ export const useUserStore = defineStore('user', () => {
       Object.assign(pagination, res.meta)
     }
     catch (err) {
+      // toast.error('Gagal', 'Tidak bisa mengambil data user.')
+      console.log(err)
     }
     finally {
       loading.value = false
@@ -76,7 +78,7 @@ export const useUserStore = defineStore('user', () => {
     const toast = useToast()
 
     try {
-      const res = await api.get<ApiResponse<any>>(`${endpoint}/pdf`)
+      const res = await api.get<ApiResponse<{ file_path: string }>>(`${endpoint}/pdf`)
       const fileUrl = res.data?.file_path
       if (!fileUrl) throw new Error('File path tidak ditemukan')
 
