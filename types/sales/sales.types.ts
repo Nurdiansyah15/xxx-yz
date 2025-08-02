@@ -37,6 +37,7 @@ export type PayloadDetail = {
   so_detail_price_print: number
   so_detail_price_tape: number
   so_detail_print: number
+  so_detail_print_info: string | null
   so_detail_qty: number
   so_detail_remark: string | null
   so_detail_sort: number
@@ -45,7 +46,7 @@ export type PayloadDetail = {
   so_detail_width: number
   unit_id: number
   product_plastic_type?: string | null | number
-  product_plastic_type_price?: number
+  so_detail_plastic: number
   product_unit?: string
   product_name?: string
   product_code?: string
@@ -55,10 +56,10 @@ export type PayloadDetail = {
   so_detail_print_price?: number
   so_detail_tape?: number
   so_detail_attachment?: null | File
-  so_detail_attach_file_name?: string
+  so_detail_attach_file_name?: string | null
   so_detail_plastic_mass?: number
-  so_detail_qty_actual?: number
-  so_detail_unit_price?: number
+  so_detail_qty_actual: number
+  so_detail_unit_price: number
   so_detail_margin?: number
   product_print_info?: string
 }
@@ -253,7 +254,7 @@ export type SalesOrder = {
     plastic_type_id: number
     so_detail_sort: number
     so_detail_buyer_style: string
-    so_detail_print_info: boolean
+    so_detail_print_info: string | null
     so_detail_plastic_mass: number
     so_detail_thick: number
     so_detail_width: number

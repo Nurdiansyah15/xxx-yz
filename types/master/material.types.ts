@@ -18,6 +18,7 @@ export type MaterialPayload = {
   purchase_unit_id: number | null
   sub_group_id: number | null
   type_id: number | null
+  item_color: string | null
 }
 
 export type Materials = {

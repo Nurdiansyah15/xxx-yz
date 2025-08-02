@@ -391,7 +391,7 @@ const selectQuotation = async (id: number) => {
       so_detail_width: d.quo_detail_width,
       unit_id: d.unit_id,
       product_plastic_type: d?.product_plastic_type || '',
-      product_plastic_type_price: Number(d?.product_plastic_type_price || 0),
+      so_detail_plastic: Number(d?.quo_detail_plastic || 0),
       product_unit: '',
       product_name: d?.product_name || '',
       product_code: d?.product_code || '',
@@ -401,6 +401,9 @@ const selectQuotation = async (id: number) => {
       so_detail_buyer_style: d.quo_detail_buyer_style,
       so_detail_print_price: d.quo_detail_price_print,
       so_detail_tape: d.quo_detail_price_tape,
+      so_detail_print_info: d.quo_detail_print_info,
+      so_detail_unit_price: d.quo_detail_unit_price,
+      so_detail_qty_actual: d.quo_detail_qty,
     })
   })
 
@@ -441,7 +444,7 @@ const addSelected = async (ids: number[]) => {
         so_detail_width: 0,
         unit_id: product.unit_id,
         product_plastic_type: product.plastic_type?.common_code_name,
-        product_plastic_type_price: product.product_price,
+        so_detail_plastic: product.product_plastic,
         product_unit: product.unit?.common_code_name,
         product_name: product.product_name,
         product_code: product.product_code,
@@ -451,6 +454,9 @@ const addSelected = async (ids: number[]) => {
         so_detail_buyer_style: null,
         so_detail_print_price: 0,
         so_detail_tape: 0,
+        so_detail_print_info: null,
+        so_detail_unit_price: 0,
+        so_detail_qty_actual: 0,
       })
     }
   })

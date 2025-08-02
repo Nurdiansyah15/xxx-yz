@@ -142,7 +142,7 @@
                   :hide-details="true"
                 />
               </y-col>
-              <y-col cols="4">
+              <y-col cols="4" class="pr-2 pb-0">
                 <div class="flex justify-start gap-2">
                   <v-btn
                     color="grey-lighten-2"
@@ -180,18 +180,14 @@
         >
           <template #content>
             <v-data-table-server
-              class="rounded mb-3"
-              density="comfortable"
-              sticky
+              density="compact"
+              fixed-header
               :header-props="{
                 class:
                   'bg-primary text-white whitespace-nowrap border border-zinc-30',
               }"
               :row-props="{
-                class: 'whitespace-nowrap border-b border-zinc-200',
-              }"
-              :cell-props="{
-                class: 'border-x border-zinc-200 px-2 py-2',
+                class: 'whitespace-nowrap',
               }"
               hover
               :loading="loading"
@@ -245,35 +241,35 @@ const materialStore = useMaterialStore()
 const { materials, params, loading } = storeToRefs(materialStore)
 
 const headers = ref([
-  { title: 'Category', key: 'item_category.common_code_name', sortable: false },
-  { title: 'Type', key: 'item_type.common_code_name', sortable: false },
-  { title: 'Group', key: 'item_group.common_code_name', sortable: false },
-  { title: 'Subgroup', key: 'item_sub_group.common_code_name', sortable: false },
-  { title: 'HS Code', key: 'item_hs_code.common_code_name', sortable: false },
+  { title: 'Category', key: 'category.common_code_name', sortable: false },
+  { title: 'Type', key: 'type.common_code_name', sortable: false },
+  { title: 'Group', key: 'group.common_code_name', sortable: false },
+  { title: 'Subgroup', key: 'sub_group.common_code_name', sortable: false },
+  { title: 'HS Code', key: 'hs_code.common_code_name', sortable: false },
   { title: 'Item Code', key: 'item_code', sortable: false },
   { title: 'Item name', key: 'item_name', sortable: false },
   { title: 'Description', key: 'item_description', sortable: false },
-  { title: 'Color', key: 'item_color.common_code_name', sortable: false },
-  { title: 'Maker', key: 'item_maker.common_code_name', sortable: false },
+  { title: 'Color', key: 'item_color', sortable: false },
+  { title: 'Maker', key: 'maker.common_code_name', sortable: false },
   {
     title: 'Purchase Unit',
-    key: 'item_purchase_unit.common_code_name',
+    key: 'purchase_unit.common_code_name',
     sortable: false,
   },
   {
     title: 'Inventory Unit',
-    key: 'item_inventory_unit.common_code_name',
+    key: 'inventory_unit.common_code_name',
     sortable: false,
   },
   {
     title: 'Conversion Unit',
-    key: 'item_convert_unit.common_code_name',
+    key: 'convert_unit.common_code_name',
     sortable: false,
   },
   { title: 'Conversion Qty', key: 'item_convert_qty', sortable: false },
   { title: 'Price Buy', key: 'item_price_buy', sortable: false },
   { title: 'Price Sales', key: 'item_price_sales', sortable: false },
-  { title: 'Currency', key: 'item_currency.common_code_name', sortable: false },
+  { title: 'Currency', key: 'currency.common_code_name', sortable: false },
   { title: 'Is Active', key: 'is_item_active', sortable: false },
 ])
 

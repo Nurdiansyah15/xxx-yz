@@ -1,5 +1,5 @@
-import type { ApiResponse } from '~/types'
-import type { Params, Payload, PayloadDetail, Quotation, Quotations, Widget } from '~/types/sales/quotation.types'
+import type { ApiResponse, NewAPIResponse } from '~/types'
+import type { AllQuotationDetail, AllQuotationSummary, Params, Payload, PayloadDetail, Quotation, Quotations, Widget } from '~/types/sales/quotation.types'
 import { useProductStore } from '../master/product.store'
 import type { Unit } from '~/types/sales/sales.types'
 
@@ -51,6 +51,18 @@ export const useQuotationStore = defineStore('quotations', () => {
       total_price_cancelled: 0,
     },
   })
+  const allQuotationDetail = ref<NewAPIResponse<AllQuotationDetail[]>>({
+    status: '',
+    status_code: 200,
+    message: '',
+    data: [],
+    meta: {
+      current_page: 1,
+      per_page: 10,
+      total: 0,
+      total_pages: 0,
+    },
+  })
   const params = ref<Params>({
     brand_id: null,
     buyer_id: null,
@@ -67,6 +79,35 @@ export const useQuotationStore = defineStore('quotations', () => {
     sort_type: null,
     vat_id: null,
     date_type: null,
+  })
+  const paramsDetail = ref<Params>({
+    brand_id: null,
+    buyer_id: null,
+    currency_id: null,
+    limit: 10,
+    page: 1,
+    start_date: null,
+    end_date: null,
+    expired_from: null,
+    expired_to: null,
+    quo_no: null,
+    search: null,
+    sort_by: null,
+    sort_type: null,
+    vat_id: null,
+    date_type: null,
+  })
+  const allQuotationSummary = ref<NewAPIResponse<AllQuotationSummary[]>>({
+    status: 'success',
+    message: 'success',
+    status_code: 200,
+    data: [],
+    meta: {
+      current_page: 1,
+      per_page: 10,
+      total: 0,
+      total_pages: 0,
+    },
   })
 
   const getAll = async () => {
@@ -85,6 +126,26 @@ export const useQuotationStore = defineStore('quotations', () => {
 
     await api.get<Widget>(endpoint + '/widgets')
       .then(res => widget.value = res)
+      .catch(err => toast.error('Error', err?.message || err?.response?.data?.message || 'Something went wrong'))
+      .finally(() => loading.value = false)
+  }
+
+  const getAllDetails = async () => {
+    loading.value = true
+    paramsDetail.value.quo_no = (paramsDetail.value.quo_no?.length || 0) >= 3 ? paramsDetail.value.quo_no : null
+
+    await api.get<NewAPIResponse<AllQuotationDetail[]>>(endpoint + '/details', cleanFilter(paramsDetail.value))
+      .then(res => allQuotationDetail.value = res)
+      .catch(err => toast.error('Error', err?.message || err?.response?.data?.message || 'Something went wrong'))
+      .finally(() => loading.value = false)
+  }
+
+  const getAllSummary = async () => {
+    loading.value = true
+    params.value.quo_no = (params.value.quo_no?.length || 0) >= 3 ? params.value.quo_no : null
+
+    await api.get<NewAPIResponse<AllQuotationSummary[]>>(endpoint + '/details', cleanFilter(params.value))
+      .then(res => allQuotationSummary.value = res)
       .catch(err => toast.error('Error', err?.message || err?.response?.data?.message || 'Something went wrong'))
       .finally(() => loading.value = false)
   }
@@ -127,13 +188,14 @@ export const useQuotationStore = defineStore('quotations', () => {
               product_code: product.product_code || null,
               product_unit: product?.unit?.common_code_name,
               product_plastic_type: product?.plastic_type?.common_code_name,
-              product_plastic_type_price: product?.plastic_type?.common_code_number_value_1 || 0,
+              quo_detail_plastic: product?.plastic_type?.common_code_number_value_1 || 0,
               quo_detail_price_modal: d.quo_detail_price_con_modal,
               product_seal_tape: product.product_seal_tape || false,
               product_sheet_double: product?.product_double || false,
               quo_detail_plastic_mass: d.quo_detail_plastic_mass,
               quo_detail_unit_price: d.quo_detail_unit_price,
               unit_id: d.unit_id,
+              quo_detail_print_info: d.quo_detail_print_info,
             }
           }) ?? [],
         )
@@ -166,7 +228,7 @@ export const useQuotationStore = defineStore('quotations', () => {
     await api.post<ApiResponse<null>>(endpoint, { data: payload.value })
       .then((res) => {
         toast.success('Success', res?.message || 'Quotation created successfully')
-        navigateTo('/quotations')
+        navigateTo('/sales/quotations')
       })
       .catch(err => toast.error('Error', err?.message || err?.response?.data?.message || 'Something went wrong'))
       .finally(() => loading.value = false)
@@ -178,7 +240,7 @@ export const useQuotationStore = defineStore('quotations', () => {
     await api.put<ApiResponse<null>>(`${endpoint}/${id}`, { data: payload.value })
       .then((res) => {
         toast.success('Success', res?.message || 'Quotation updated successfully')
-        navigateTo('/quotations')
+        navigateTo('/sales/quotations')
       })
       .catch(err => toast.error('Error', err?.message || err?.response?.data?.message || 'Something went wrong'))
       .finally(() => loading.value = false)
@@ -224,50 +286,50 @@ export const useQuotationStore = defineStore('quotations', () => {
   }
 
   const countConKG = (p: PayloadDetail, unit: Unit) => {
-    console.log('countConKG', unit)
     switch (unit) {
       case 'kg':
       case 'pcs': {
-        const A = Number(p.quo_detail_thick) * Number(p.quo_detail_width) * Number(p.product_plastic_type_price)
-        const B = Number(p.quo_detail_length) * Number(p.quo_detail_flap) * Number(p.quo_detail_under_gusset)
-        const C = Number(p.product_sheet_double ? 2 : 1)
+        const A = safeNumber(p.quo_detail_thick) * safeNumber(p.quo_detail_width) * safeNumber(p.quo_detail_plastic)
+        const B = safeNumber(p.quo_detail_length) + safeNumber(p.quo_detail_flap) + safeNumber(p.quo_detail_under_gusset)
+        const C = p.product_sheet_double ? 2 : 1
         const res = (A * B) * C / 10_000
 
-        if (isNotNumber(res)) {
-          return 0
-        }
+        // if (isNotNumber(res)) {
+        //   return 0
+        // }
 
-        return Number(res?.toFixed(2))
+        return Number(res?.toFixed(5))
       }
       case 'roll':
       case 'm':
       case 'meter': {
-        const A = Number(p.quo_detail_thick) * Number(p.quo_detail_width) * Number(p.product_plastic_type_price)
-        const B = Number(p.quo_detail_length) * 100
-        const C = Number(p.quo_detail_flap) + Number(p.quo_detail_under_gusset)
-        const D = Number(p.product_sheet_double ? 2 : 1)
+        const A = safeNumber(p.quo_detail_thick) * safeNumber(p.quo_detail_width) * safeNumber(p.quo_detail_plastic)
+        const B = safeNumber(p.quo_detail_length) * 100
+        const C = safeNumber(p.quo_detail_flap) + safeNumber(p.quo_detail_under_gusset)
+        const D = p.product_sheet_double ? 2 : 1
         const res = (A * B) + (C * D) / 10_000
 
-        if (isNotNumber(res)) {
-          return 0
-        }
+        // if (isNotNumber(res)) {
+        //   return 0
+        // }
 
-        return Number(res?.toFixed(2))
+        return Number(res?.toFixed(5))
       }
       case 'cm': {
-        const A = Number(p.quo_detail_thick) * Number(p.quo_detail_width) * Number(p.product_plastic_type_price)
-        const B = Number(p.quo_detail_length) / 100
-        const C = Number(p.quo_detail_flap) + Number(p.quo_detail_under_gusset)
-        const D = Number(p.product_sheet_double ? 2 : 1)
+        const A = safeNumber(p.quo_detail_thick) * safeNumber(p.quo_detail_width) * safeNumber(p.quo_detail_plastic)
+        const B = safeNumber(p.quo_detail_length) / 100
+        const C = safeNumber(p.quo_detail_flap) + safeNumber(p.quo_detail_under_gusset)
+        const D = p.product_sheet_double ? 2 : 1
         const res = (A * B) + (C * D) / 10_000
 
-        if (isNotNumber(res)) {
-          return 0
-        }
+        // if (isNotNumber(res)) {
+        //   return 0
+        // }
 
-        return Number(res?.toFixed(2))
+        return Number(res?.toFixed(5))
       }
       default:
+        console.log('default')
         return 0
     }
   }
@@ -276,58 +338,58 @@ export const useQuotationStore = defineStore('quotations', () => {
     switch (unit) {
       case 'pcs': {
         const D = countConKG(p, unit)
-        const E = D * Number(p.quo_detail_price_basic)
-        const F = Number(p.quo_detail_width) * Number(p.quo_detail_price_tape)
-        const G = Number(p.quo_detail_print) * Number(p.quo_detail_price_print)
-        const H = Number(p.quo_detail_additional_price)
+        const E = D * safeNumber(p.quo_detail_price_basic)
+        const F = safeNumber(p.quo_detail_width) * safeNumber(p.quo_detail_price_tape)
+        const G = safeNumber(p.quo_detail_print) * safeNumber(p.quo_detail_price_print)
+        const H = safeNumber(p.quo_detail_additional_price)
         const res = E + F + G + H
 
-        if (isNotNumber(res)) {
-          return 0
-        }
+        // if (isNotNumber(res)) {
+        //   return 0
+        // }
 
         return Number(res?.toFixed(2))
       }
       case 'kg': {
-        const E = 1 * Number(p.quo_detail_price_basic)
-        const F = Number(p.quo_detail_width) * Number(p.quo_detail_price_tape)
-        const G = Number(p.quo_detail_print) * Number(p.quo_detail_price_print)
-        const H = Number(p.quo_detail_additional_price)
+        const E = 1 * safeNumber(p.quo_detail_price_basic)
+        const F = safeNumber(p.quo_detail_width) * safeNumber(p.quo_detail_price_tape)
+        const G = safeNumber(p.quo_detail_print) * safeNumber(p.quo_detail_price_print)
+        const H = safeNumber(p.quo_detail_additional_price)
         const res = E + F + G + H
 
-        if (isNotNumber(res)) {
-          return 0
-        }
+        // if (isNotNumber(res)) {
+        //   return 0
+        // }
 
         return Number(res?.toFixed(2))
       }
       case 'm':
       case 'meter':
       case 'cm': {
-        const A = Number(p.quo_detail_thick) * Number(p.quo_detail_width) * Number(p.product_plastic_type_price)
-        const E = countConKG(p, 'm')
-        const D = Number(p.product_sheet_double ? 2 : 1)
+        const A = safeNumber(p.quo_detail_thick) * safeNumber(p.quo_detail_width) * safeNumber(p.quo_detail_plastic)
+        const E = countConKG(p, unit)
+        const D = p.product_sheet_double ? 2 : 1
         const F = A * 100 * D / 10_000
-        const G = Number(p.quo_detail_additional_price)
+        const G = safeNumber(p.quo_detail_additional_price)
 
         const res = E * F + G
 
-        if (isNotNumber(res)) {
-          return 0
-        }
+        // if (isNotNumber(res)) {
+        //   return 0
+        // }
 
         return Number(res?.toFixed(2))
       }
       case 'roll': {
-        const E = countConKG(p, 'roll')
-        const F = E * Number(p.quo_detail_price_basic)
-        const G = Number(p.quo_detail_additional_price)
+        const E = countConKG(p, unit)
+        const F = E * safeNumber(p.quo_detail_price_basic)
+        const G = safeNumber(p.quo_detail_additional_price)
 
         const res = E * F + G
 
-        if (isNotNumber(res)) {
-          return 0
-        }
+        // if (isNotNumber(res)) {
+        //   return 0
+        // }
 
         return Number(res?.toFixed(2))
       }
@@ -339,21 +401,21 @@ export const useQuotationStore = defineStore('quotations', () => {
   const countSubtotal = (p: PayloadDetail, unit: Unit) => {
     const margin = Number(p.quo_detail_margin_percent) / 100
     const discount = Number(p.quo_detail_discount_amount)
-    const unitPrice = Number(p.quo_detail_price)
+    const unitPrice = Number(p.quo_detail_unit_price)
 
-    const res = Number(countPriceModal(p, unit) + unitPrice * (1 + margin) - discount)
+    console.log('countSubtotal', margin, discount, unitPrice)
 
-    if (isNotNumber(res)) {
-      return 0
+    if (unitPrice == 0) {
+      return Number(countPriceModal(p, unit) * (1 + margin) - discount).toFixed(2)
     }
 
-    return Number(res?.toFixed(2))
+    return Number(unitPrice - discount)?.toFixed(2)
   }
 
   const countTotalPrice = (p: PayloadDetail, unit: Unit) => {
     const subtotal = countSubtotal(p, unit)
-    const qty = Number(p.quo_detail_qty)
-    const res = Number(subtotal) * Number(qty)
+    const qty = safeNumber(p.quo_detail_qty)
+    const res = safeNumber(subtotal) * safeNumber(qty)
 
     if (isNotNumber(res)) {
       return 0
@@ -381,6 +443,11 @@ export const useQuotationStore = defineStore('quotations', () => {
     countTotalPrice,
     widget,
     getWidget,
+    getAllDetails,
+    allQuotationDetail,
+    getAllSummary,
+    allQuotationSummary,
+    paramsDetail,
   }
 })
 

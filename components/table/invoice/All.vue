@@ -1,7 +1,7 @@
 <template>
   <v-data-table-server
     class="mb-2 border border-zinc-300"
-    density="comfortable"
+    density="compact"
     sticky
     :header-props="{
       class: 'bg-primary text-white whitespace-nowrap border border-zinc-300',

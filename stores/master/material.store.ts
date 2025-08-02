@@ -234,6 +234,7 @@ export const useMaterialStore = defineStore('material', () => {
     purchase_unit_id: null,
     sub_group_id: null,
     type_id: null,
+    item_color: null,
   })
   const params = ref<MaterialParam>(defaultParams)
 

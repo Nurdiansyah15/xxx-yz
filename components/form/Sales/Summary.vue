@@ -5,45 +5,53 @@
       class="mt-[-10px]"
     >
       <template #content>
-        <y-row>
+        <y-row class="!pb-0">
           <y-col
             cols="12"
-            class="pb-0"
+            class="!pb-0"
           >
             <template v-if="currencies.length > 0">
-              <div
-                v-for="(d, i) in currencies"
-                :key="i"
-                class="grid grid-cols-5 gap-2"
-                :class="{ 'mb-2': i !== 2 }"
-              >
-                <template v-if="i === 0">
+              <div class="flex justify-end gap-3 w-full">
+                <div class="flex flex-col">
                   <card-summary
                     title="Total Qty"
                     :value="formatNumber(totalQty)"
                   />
-                </template>
-                <template v-else>
-                  <div />
-                </template>
+                </div>
+                <div
+                  v-for="(d, i) in currencies"
+                  :key="i"
+                  class="flex flex-col gap-2"
+                  :class="{ 'mb-2': i !== 2 }"
+                >
+                  <!-- <template v-if="i === 0">
+                    <card-summary
+                      title="Total Qty"
+                      :value="formatNumber(totalQty)"
+                    />
+                  </template>
+                  <template v-else>
+                    <div />
+                  </template> -->
 
-                <card-summary
-                  :title="`Subtotal (${d.name})`"
-                  :value="formatNumber(countSubtotal)"
-                />
-                <card-summary
-                  :title="`Disc. (${d.name})`"
-                  :value="formatNumber(totalDiscount)"
-                />
-                <card-summary
-                  :title="`VAT (${d.name})`"
-                  :value="formatNumber(countTotalVAT())"
-                />
-                <card-summary
-                  :title="`Grand total (${d.name})`"
-                  :value="formatNumber(countGrandTotal(d.id))"
-                  variant="primary"
-                />
+                  <card-summary
+                    :title="`Subtotal (${d.name})`"
+                    :value="formatNumber(countSubtotal)"
+                  />
+                  <card-summary
+                    :title="`Disc. (${d.name})`"
+                    :value="formatNumber(totalDiscount)"
+                  />
+                  <card-summary
+                    :title="`VAT (${d.name})`"
+                    :value="formatNumber(countTotalVAT())"
+                  />
+                  <card-summary
+                    :title="`Grandtotal (${d.name})`"
+                    :value="formatNumber(countGrandTotal(d.id))"
+                    variant="primary"
+                  />
+                </div>
               </div>
             </template>
             <template v-else>
@@ -63,15 +71,15 @@
 </template>
 
 <script lang="ts" setup>
-import { useCommonCodeStore } from '~/stores/master/common-code.store'
+// import { useCommonCodeStore } from '~/stores/master/common-code.store'
 // import { useExchangeRateStore } from '~/stores/master/exchange-rate.store'
 import { useSalesStore } from '~/stores/sales/sales.store'
 // import type { ExchangeRate } from '~/types'
-import type { CommonCode } from '~/types/master/common-code.types'
+// import type { CommonCode } from '~/types/master/common-code.types'
 import type { Unit } from '~/types/sales/sales.types'
 
 const salesStore = useSalesStore()
-const commonCodeStore = useCommonCodeStore()
+// const commonCodeStore = useCommonCodeStore()
 // const excRateStore = useExchangeRateStore()
 const { payload } = storeToRefs(salesStore)
 // const selectedRate = ref<ExchangeRate>({
@@ -79,11 +87,11 @@ const { payload } = storeToRefs(salesStore)
 //   rate: 1,
 //   date: '',
 // })
-const selectedVAT = ref<CommonCode>({
-  id: 0,
-  name: '',
-  numberValue1: 0,
-})
+// const selectedVAT = ref<CommonCode>({
+//   id: 0,
+//   name: '',
+//   numberValue1: 0,
+// })
 
 const props = defineProps({
   currencies: {
@@ -107,7 +115,9 @@ const totalDiscount = computed(() => {
 const countSubtotal = computed(() => {
   let res = 0
   payload.value.sales_order_details.forEach((d) => {
-    res += Number(salesStore.countSubtotal(d, setUnitNameById(d.unit_id)))
+    if (d.so_detail_qty > 0) {
+      res += Number(salesStore.countSubtotal(d, setUnitNameById(d.unit_id)))
+    }
   })
 
   if (res > 0) {
@@ -172,14 +182,6 @@ const countGrandTotal = (currencyId: number) => {
   if (selectedCurrencyId != currencyId) {
     return Number(res + RATE + VAT)?.toFixed(2)
   }
-
-  console.log('countGrandTotal', {
-    res,
-    RATE,
-    VAT,
-    selectedCurrencyId,
-    currencyId,
-  })
 
   return Number(res * (VAT > 0 ? VAT : 1))?.toFixed(2)
 }

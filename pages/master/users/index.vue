@@ -83,7 +83,7 @@
         >
           <template #content>
             <v-data-table-server
-              density="comfortable"
+              density="compact"
               sticky
               :header-props="{
                 class:
@@ -92,9 +92,7 @@
               :row-props="{
                 class: 'whitespace-nowrap border-b border-zinc-200',
               }"
-              :cell-props="{
-                class: 'border-x border-zinc-200 px-2 py-2',
-              }"
+              
               hover
               height="53vh"
               :headers="headers"
@@ -131,7 +129,7 @@
               <template #item.isActive="{ item }">
                 <div class="text-center">
                   <v-chip
-                    density="comfortable"
+                    density="compact"
                     size="small"
                     :color="item.isActive ? 'green' : 'red'"
                     dark

@@ -52,7 +52,15 @@
                 @update:model-value="updateUnit(d.unit_id)"
               /> -->
             </td>
-            <td>{{ d?.product_print_info }}</td>
+            <td width="140">
+              <y-input
+                v-model="d.so_detail_print_info"
+                width="140"
+                placeholder="Print Info"
+                :rules="[required('Print Info')]"
+                :hide-details="true"
+              />
+            </td>
             <td>{{ d?.product_plastic_type }}</td>
             <td width="90">
               <y-currency
@@ -382,7 +390,7 @@ const thead = [
   {
     text: 'Product Information',
     children: ['Product Code', 'Product Name', 'Unit'],
-  }, 'Print Info', 'Plastic Mass',
+  }, 'Print Info', 'plastic masa',
   {
     text: 'Spec.',
     children: ['Thick', 'Width', 'Gusset', 'Length', 'Flap', 'Under Gusset', 'Tape', 'Print'],

@@ -11,39 +11,47 @@
             class="!pb-0"
           >
             <template v-if="currencies.length > 0">
-              <div
-                v-for="(d, i) in currencies"
-                :key="i"
-                class="grid grid-cols-4 gap-2"
-                :class="{ 'mb-2': i !== 2 }"
-              >
-                <template v-if="i === 0">
+              <div class="flex justify-end gap-3 w-full">
+                <div class="flex flex-col">
                   <card-summary
                     title="Total Qty"
                     :value="formatNumber(totalQty)"
                   />
-                </template>
-                <template v-else>
-                  <div />
-                </template>
+                </div>
+                <div
+                  v-for="(d, i) in currencies"
+                  :key="i"
+                  class="flex flex-col gap-2"
+                  :class="{ 'mb-2': i !== 2 }"
+                >
+                  <!-- <template v-if="i === 0">
+                    <card-summary
+                      title="Total Qty"
+                      :value="formatNumber(totalQty)"
+                    />
+                  </template>
+                  <template v-else>
+                    <div />
+                  </template> -->
 
-                <card-summary
-                  :title="`Subtotal (${d.name})`"
-                  :value="formatNumber(countSubtotal)"
-                />
-                <card-summary
-                  :title="`Disc. (${d.name})`"
-                  :value="formatNumber(totalDiscount)"
-                />
-                <!-- <card-summary
-                  :title="`VAT (${d.name})`"
-                  :value="formatNumber(countTotalVAT())"
-                /> -->
-                <card-summary
-                  :title="`Grandtotal (${d.name})`"
-                  :value="formatNumber(countGrandTotal(d.id))"
-                  variant="primary"
-                />
+                  <card-summary
+                    :title="`Subtotal (${d.name})`"
+                    :value="formatNumber(countSubtotal)"
+                  />
+                  <card-summary
+                    :title="`Disc. (${d.name})`"
+                    :value="formatNumber(totalDiscount)"
+                  />
+                  <!-- <card-summary
+                    :title="`VAT (${d.name})`"
+                    :value="formatNumber(countTotalVAT())"
+                  /> -->
+                  <card-summary
+                    :title="`Grandtotal (${d.name})`"
+                    :value="formatNumber(countGrandTotal(d.id))"
+                    variant="primary"
+                  />
+                </div>
               </div>
             </template>
             <template v-else>
@@ -111,7 +119,9 @@ const totalDiscount = computed(() => {
 const countSubtotal = computed(() => {
   let res = 0
   payload.value.quotation_details.forEach((d) => {
-    res += Number(quoStore.countSubtotal(d, setUnitNameById(d.unit_id) as Unit))
+    if (d.quo_detail_qty > 0) {
+      res += Number(quoStore.countSubtotal(d, setUnitNameById(d.unit_id) as Unit))
+    }
   })
 
   if (res > 0) {
@@ -181,7 +191,9 @@ const countGrandTotal = (currencyId: number) => {
   const RATE = payload.value.quo_exchange_rate || 1
 
   payload.value.quotation_details.forEach((d) => {
-    res += Number(quoStore.countTotalPrice(d, setUnitNameById(d.unit_id) as Unit))
+    if (d.quo_detail_qty > 0) {
+      res += Number(quoStore.countTotalPrice(d, setUnitNameById(d.unit_id) as Unit))
+    }
   })
 
   // const VAT = countTotalVAT()

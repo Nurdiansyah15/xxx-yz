@@ -54,6 +54,7 @@
                 item-value="id"
                 category-code="CUSTOMERTYPE"
                 :hide-details="true"
+                :return-object="false"
               />
               <y-autocomplete
                 v-model="filter.is_customer_active"
@@ -102,7 +103,7 @@
           <template #content>
             <v-data-table-server
               class="mb-2 border border-zinc-300"
-              density="comfortable"
+              density="compact"
               :header-props="{
                 class:
                   'bg-primary text-white whitespace-nowrap border border-zinc-30',
@@ -110,9 +111,7 @@
               :row-props="{
                 class: 'whitespace-nowrap border-b border-zinc-200',
               }"
-              :cell-props="{
-                class: 'border-x border-zinc-200 px-2 py-2',
-              }"
+              
               sticky
               hover
               height="53vh"
@@ -142,7 +141,7 @@
               <template #item.isActive="{ item }">
                 <div class="text-center">
                   <v-chip
-                    density="comfortable"
+                    density="compact"
                     size="small"
                     :color="item.isActive ? 'green' : 'red'"
                     dark

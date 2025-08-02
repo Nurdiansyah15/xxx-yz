@@ -42,7 +42,7 @@ export const useProductStore = defineStore('product', () => {
     unit_id: null,
     unit_convert_id: null,
     product_price: 0,
-    product_plastic_type_price: 0,
+    product_plastic: 0,
     product_tape_price: 0,
     product_double: true,
     product_seal_tape: true,
@@ -85,7 +85,26 @@ export const useProductStore = defineStore('product', () => {
 
   const clear = async () => {
     loading.value = true
-    params.value = defaultParams
+    params.value = {
+      type_id: null,
+      category_id: null,
+      group_id: null,
+      sub_group_id: null,
+      hs_code_id: null,
+      product_code: null,
+      product_name: null,
+      unit_id: null,
+      currency_id: null,
+      plastic_type_id: null,
+      product_seal_tape: null,
+      product_zipper: null,
+      product_double: null,
+      product_print: null,
+      is_product_active: null,
+      search: '',
+      limit: 10,
+      page: 1,
+    }
 
     await api.get<Products>(endpoint)
       .then(res => products.value = res)
@@ -114,13 +133,13 @@ export const useProductStore = defineStore('product', () => {
           type_id: res.data.type_id,
           unit_id: res.data.unit_id,
           unit_convert_id: null,
-          product_plastic_type_price: res.data?.product_plastic_type_price || 0,
+          product_plastic: res.data?.product_plastic || 0,
           product_tape_price: res.data?.product_tape_price || 0,
           is_product_active: res.data.is_product_active,
           product_seal_tape: res.data.product_seal_tape,
           product_zipper: res.data.product_zipper,
-          product_unit: res?.data?.product_unit?.common_code_name,
-          product_plastic_type: res?.data?.product_plastic_type?.common_code_name,
+          product_unit: res?.data?.unit?.common_code_name,
+          product_plastic_type: res?.data?.plastic_type?.common_code_name,
         }
 
         productId.value = parseInt(id?.toString())
@@ -289,8 +308,6 @@ export const useProductStore = defineStore('product', () => {
         .catch(err => toast.error('Error', err?.message || err?.response?.data?.message || 'Something went wrong'))
         .finally(() => loading.value = false)
     })
-
-    console.log('getMultiProductById', products)
 
     return products
   }

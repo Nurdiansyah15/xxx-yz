@@ -17,8 +17,8 @@
                 </p>
                 <y-autocomplete
                   v-model="payload.buyer_id"
-                  label="Customer"
-                  :items="customers"
+                  label="Buyer"
+                  :items="customers?.filter((item) => item.typeId != 77) || []"
                   item-title="name"
                   item-value="id"
                   :loading="loadingCustomer"
@@ -35,7 +35,7 @@
                   label="Brand"
                   :required="true"
                   class="mt-6"
-                  :items="customers"
+                  :items="customers?.filter((item) => item.typeId == 77) || []"
                   item-title="name"
                   item-value="id"
                   :loading="loadingCustomer"
@@ -255,7 +255,7 @@ const addSelected = async (ids: number[]) => {
         product_unit: res?.unit?.common_code_name,
         unit_id: res.unit_id,
         product_plastic_type: res?.plastic_type?.common_code_name,
-        product_plastic_type_price: res?.product_plastic_type_price || res?.plastic_type?.common_code_number_value_1 || 0,
+        quo_detail_plastic: res?.product_plastic || res?.plastic_type?.common_code_number_value_1 || 0,
         product_sheet_double: res?.product_double || false,
         product_seal_tape: res.product_seal_tape || false,
         product_id: id,
@@ -274,7 +274,8 @@ const addSelected = async (ids: number[]) => {
         quo_detail_price_unit: res.product_price || 0,
         quo_detail_price_print: 0,
         quo_detail_price_tape: 0,
-        quo_detail_print: res.product_price,
+        quo_detail_print: 0,
+        quo_detail_print_info: null,
         quo_detail_qty: 0,
         quo_detail_plastic_mass: Math.PI,
         quo_detail_unit_price: res.product_price || 0,
@@ -296,6 +297,7 @@ onMounted(async () => {
   customerStore.filter.search = ''
   customerStore.filter.page = 1
   customerStore.filter.limit = 1000
+  customerStore.filter.customer_type_id = null
 
   // excRateStore.filter.search = ''
   // excRateStore.pagination.page = 1

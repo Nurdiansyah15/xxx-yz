@@ -151,7 +151,7 @@ import { useWorkInProgressStore } from '../../stores/work-in-progress.store';
         <template #content>
           <v-data-table-server
             class="mb-2 border border-zinc-300"
-            density="comfortable"
+            density="compact"
             sticky
             :header-props="{
               class:
@@ -202,7 +202,7 @@ import { useWorkInProgressStore } from '../../stores/work-in-progress.store';
           </div>
           <v-data-table-server
             class="mb-2 border border-zinc-300"
-            density="comfortable"
+            density="compact"
             sticky
             :header-props="{
               class:
@@ -248,7 +248,7 @@ import { useWorkInProgressStore } from '../../stores/work-in-progress.store';
             </template>
             <template #item.action="{ item, index }">
               <v-btn
-                density="comfortable"
+                density="compact"
                 size="x-small"
                 icon
                 @click="removeWIPProcess(index)"

@@ -62,7 +62,7 @@
       <template #content>
         <v-data-table-server
           class="mb-2 border-none"
-          density="comfortable"
+          density="compact"
           :header-props="{
             class:
               'bg-primary text-white whitespace-nowrap border border-zinc-30',
@@ -92,7 +92,7 @@
           <template #item.isActive="{ item }">
             <div class="text-center">
               <v-chip
-                density="comfortable"
+                density="compact"
                 size="small"
                 :color="item.isActive ? 'green' : 'red'"
                 dark

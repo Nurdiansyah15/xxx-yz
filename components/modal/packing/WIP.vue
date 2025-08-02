@@ -83,7 +83,7 @@
 
         <v-data-table-server
           class="rounded"
-          density="comfortable"
+          density="compact"
           sticky
           :header-props="{
             class:

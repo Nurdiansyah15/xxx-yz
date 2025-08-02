@@ -13,7 +13,7 @@ export type ProductPayload = {
   type_id: number | null
   unit_id: number | null
   unit_convert_id: number | null
-  product_plastic_type_price: number | null
+  product_plastic: number | null
   product_tape_price: number | null
   is_product_active: boolean
   product_seal_tape: boolean
@@ -287,8 +287,8 @@ export type Product = {
   product_zipper: boolean
   product_double: boolean
   product_print: number | null | boolean
-  product_plastic_type_price?: number | null
-  product_tape_price?: number | null
+  product_plastic: number
+  product_tape_price: number
   is_product_active: boolean
   created_at: string
   updated_at: string

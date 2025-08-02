@@ -2,7 +2,7 @@
   <div>
     <y-table
       :thead="thead"
-      height="30vh"
+      height="26vh"
       class="mb-[-10px]"
     >
       <template #tbody>
@@ -52,18 +52,30 @@
                   :clearable="false"
                 />
               </td>
-              <td>{{ d.quo_detail_print }}</td>
-              <td>{{ d.product_plastic_type }}</td>
-              <td width="90">
+              <td>
+                <y-input
+                  v-model="d.quo_detail_print_info"
+                  width="140"
+                  placeholder="Print Info"
+                  :required="true"
+                  :rules="[required('Print Info')]"
+                  class="my-1"
+                  :hide-details="true"
+                  :clearable="false"
+                />
+              </td>
+              <td>{{ d.product_plastic_type }} ({{ d.quo_detail_plastic }})</td>
+              <td width="120">
                 <y-currency
                   v-model="d.quo_detail_thick"
-                  width="90"
+                  width="120"
                   placeholder="Thick"
                   :required="true"
                   :rules="[required('Thick')]"
                   class="my-1"
                   :hide-details="true"
                   :clearable="false"
+                  :precision="3"
                 />
               </td>
               <td width="90">
@@ -129,9 +141,12 @@
               <td width="90">
                 <p>{{ d.product_seal_tape ? 'Y' : 'N' }}</p>
               </td>
+               <td width="90">
+                <p>{{ d.product_sheet_double ? 'Y' : 'N' }}</p>
+              </td>
               <td width="90">
                 <y-currency
-                  v-model="d.quo_detail_price_print"
+                  v-model="d.quo_detail_print"
                   width="90"
                   placeholder="Print"
                   :required="true"
@@ -206,7 +221,7 @@
               </td>
               <td width="90">
                 <y-currency
-                  v-model="d.quo_detail_price_unit"
+                  v-model="d.quo_detail_unit_price"
                   width="90"
                   placeholder="Unit Price"
                   :required="true"
@@ -310,7 +325,7 @@
 
 <script lang="ts" setup>
 import { useCommonCodeStore } from '~/stores/master/common-code.store'
-import { useProductStore } from '~/stores/master/product.store'
+// import { useProductStore } from '~/stores/master/product.store'
 import { useQuotationStore } from '~/stores/sales/quotation.store'
 import type { Product } from '~/types/master/product.types'
 import type { Unit } from '~/types/sales/sales.types'
@@ -321,7 +336,7 @@ const { payload } = storeToRefs(quoStore)
 const { required } = useValidationRules()
 const units = ref<Array<{ id: number, name: string }>>([])
 const editProductModal = ref(false)
-const productStore = useProductStore()
+// const productStore = useProductStore()
 const editedIdProduct = ref(0)
 
 const thead = [
@@ -329,16 +344,16 @@ const thead = [
   {
     text: 'Product Information',
     children: ['Product Code', 'Product Name', 'Unit'],
-  }, 'Print Info', 'Plastic Mass',
+  }, 'Print Info', 'Plastic Masa',
   {
     text: 'Spec.',
-    children: ['Thick', 'Width', 'Gusset', 'Length', 'Flap', 'Under Gusset', 'Tape', 'Print'],
+    children: ['Thick', 'Width', 'Gusset', 'Length', 'Flap', 'Under Gusset', 'Tape', 'Sheet/Double', 'Print'],
   }, 'Con/KG',
   {
     text: 'Consumption/Modal',
     children: ['Basic Price/KG', 'Price Tape', 'Price Print', 'Additional Price'],
   },
-  'Price Modal', 'Margin', 'Unit Price', 'Disc.', 'Subtotal', 'Qty', 'Total Price', 'Remark', 'Action',
+  'Price Modal', 'Margin', 'Unit Price', 'Disc.', 'Price Sales', 'Qty', 'Total Price', 'Remark', 'Action',
 ]
 
 const showEditProductModal = (i: number) => {
@@ -346,10 +361,8 @@ const showEditProductModal = (i: number) => {
   editProductModal.value = true
 }
 
-const dbClick = async (_e: MouseEvent, product: Product) => {
-  console.log('dbClick', product)
-
-  await productStore.getProductById(product.product_id)
+const dbClick = (_e: MouseEvent, product: Product) => {
+  // await productStore.getProductById(product.product_id)
   const i = editedIdProduct.value
   const detail = payload.value.quotation_details[i]
 

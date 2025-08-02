@@ -98,9 +98,9 @@
           /> -->
 
           <sidebar-group
-            group="order"
+            group="order-management"
             :hover="hover"
-            :active="'/orders'"
+            :active="'/sales'"
             :submenus="orderSubMenus"
             title="Order Management"
             icon="mdi-basket"
@@ -168,16 +168,16 @@ const activeClass = 'v-list-item--active'
 
 const orderSubMenus = ref([
   {
-    to: '/quotations',
+    to: '/sales/quotations',
     icon: 'mdi-quora',
     title: 'Quotation',
-    active: '/quotations',
+    active: '/sales/quotations',
   },
   {
-    to: '/sales-orders',
+    to: '/sales/orders',
     icon: 'mdi-cart',
     title: 'Sales Order',
-    active: '/sales-orders',
+    active: '/sales/orders',
   },
 ])
 
@@ -323,8 +323,8 @@ const pathMap = new Map<string, { title: string, subtitle: string }>([
     'master/common/customer-types',
     { title: 'Master Data', subtitle: 'Common • Customer Type' },
   ],
-  ['quotations', { title: 'Sales', subtitle: 'Quotation' }],
-  ['sales-orders', { title: 'Sales', subtitle: 'Sales Order' }],
+  ['sales/quotations', { title: 'Sales', subtitle: 'Quotation' }],
+  ['sales/orders', { title: 'Sales', subtitle: 'Sales Order' }],
   ['purchases/orders', { title: 'Purchase', subtitle: 'Purchase Order' }],
   [
     'purchases/requisitions',

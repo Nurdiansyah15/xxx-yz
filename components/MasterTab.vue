@@ -1,12 +1,12 @@
 <template>
-  <div class=" rounded shadow-sm mb-2 mt-3 border dark:border-zinc-600">
+  <div class="rounded shadow-sm mb-2 mt-3 border dark:border-zinc-600">
     <div class="overflow-x-auto custom-scrollbar">
-      <div class="flex min-w-max px-2 sm:px-4 gap-2">
+      <div class="flex min-w-max gap-2">
         <nuxt-link
           v-for="(t, i) in tabs"
           :key="i"
           :to="t.path"
-          class="flex-1 sm:flex-none px-4 py-2 text-sm text-center whitespace-nowrap rounded-t transition-all duration-300 ease-in-out transform hover:scale-[1.03]"
+          class="flex-1 sm:flex-none px-4 py-2 text-sm text-center whitespace-nowrap transition-all duration-300 ease-in-out transform hover:scale-[1.03]"
           :class="route.path.includes(t.path)
             ? 'bg-primary text-white dark:bg-blue-500 font-semibold'
             : 'bg-transparent hover:bg-gray-200 dark:hover:bg-gray-700 text-zinc-700 dark:text-zinc-200'"
@@ -19,9 +19,6 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
-import { useRoute } from 'vue-router'
-
 type Tab = {
   name: string
   path: string

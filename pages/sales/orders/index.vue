@@ -13,7 +13,7 @@
           label: 'Create',
           color: 'primary',
           icon: 'mdi-plus',
-          to: '/sales-orders/create',
+          to: '/sales/orders/create',
         },
       ]"
     />
@@ -143,7 +143,7 @@
                   label="Search"
                 />
               </y-col>
-              <y-col cols="3">
+              <y-col cols="4" class="pr-2 pb-0">
                 <div class="flex justify-start gap-2">
                   <v-btn
                     color="grey-lighten-2"

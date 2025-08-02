@@ -11,9 +11,11 @@
           <y-row>
             <y-col cols="2">
               <dropdown-common-code
+                v-model="params.category_id"
                 label="Category"
                 category-code="CATEGORY"
                 hide-details
+                :return-object="false"
               />
             </y-col>
             <!-- <y-col cols="2">
@@ -24,23 +26,29 @@
             </y-col> -->
             <y-col cols="2">
               <dropdown-common-code
+                v-model="params.group_id"
                 label="Group"
                 category-code="GROUP"
                 hide-details
+                :return-object="false"
               />
             </y-col>
             <y-col cols="2">
               <dropdown-common-code
+                v-model="params.sub_group_id"
                 label="Subgroup"
                 category-code="SUBGROUP"
                 hide-details
+                :return-object="false"
               />
             </y-col>
             <y-col cols="2">
               <dropdown-common-code
+                v-model="params.hs_code_id"
                 label="HS Code"
                 category-code="HSCODE"
                 hide-details
+                :return-object="false"
               />
             </y-col>
             <!-- <y-col cols="2">
@@ -76,7 +84,10 @@
               <y-input label="Product Name" />
             </y-col> -->
             <y-col cols="4">
-              <y-input label="Search" />
+              <y-input
+                v-model="params.search"
+                label="Search"
+              />
             </y-col>
             <y-col
               cols="4"
@@ -133,7 +144,7 @@
           <v-data-table-server
             v-model="selected"
             class="rounded mb-0"
-            density="comfortable"
+            density="compact"
             sticky
             :header-props="{
               class:

@@ -84,7 +84,7 @@ export type Quotation = {
     product_id: number
     unit_id: number
     plastic_type_id: number
-    quo_detail_print_info: boolean
+    quo_detail_print_info: string | null
     quo_detail_sort: number
     quo_detail_buyer_style: string
     quo_detail_plastic_mass: number
@@ -147,6 +147,7 @@ export type QuotationDetail = {
   quo_detail_discount_amount: number
   quo_detail_discount_percent: number
   quo_detail_sub_total: number
+  quo_detail_unit_price: number
   quo_detail_qty: number
   quo_detail_total: number
   quo_detail_remark: string
@@ -185,7 +186,8 @@ export type PayloadDetail = {
   quo_detail_price_print: number
   quo_detail_price_unit: number
   quo_detail_price_tape: number
-  quo_detail_print: number | boolean
+  quo_detail_print: number
+  quo_detail_print_info: string | null
   quo_detail_qty: number
   quo_detail_remark: string | null
   quo_detail_sort: number
@@ -196,7 +198,7 @@ export type PayloadDetail = {
   product_code?: string | null
   product_unit?: string | null
   product_plastic_type?: string | null
-  product_plastic_type_price?: number | null
+  quo_detail_plastic: number
   quo_detail_price_modal?: number
   product_seal_tape?: boolean
   product_sheet_double?: boolean
@@ -257,4 +259,68 @@ export type Widget = {
     total_cancelled: number
     total_price_cancelled: number
   }
+}
+
+export type AllQuotationDetail = {
+  quo_id: number
+  quo_detail_id: number
+  quo_no: string
+  quo_status: string
+  quo_date: string
+  quo_expired: string
+  quo_exchange_rate: number
+  quo_detail_buyer_style: string
+  quo_detail_product_code: string
+  quo_detail_product_name: string
+  quo_detail_unit: string
+  quo_detail_print_info: string
+  quo_detail_plastic_mass: number
+  quo_detail_thick: number
+  quo_detail_width: number
+  quo_detail_gusset: number
+  quo_detail_length: number
+  quo_detail_flap: number
+  quo_detail_under_gusset: number
+  quo_detail_seal_tape: boolean
+  quo_detail_print: number
+  quo_detail_con_kg: number
+  quo_detail_price_basic: number
+  quo_detail_price_tape: number
+  quo_detail_price_print: number
+  quo_detail_additional_price: number
+  quo_detail_price_con_modal: number
+  quo_detail_margin_percent: number
+  quo_detail_unit_price: number
+  quo_detail_discount_amount: number
+  quo_detail_discount_percent: number
+  quo_detail_price_sales: number
+  quo_detail_qty: number
+  quo_detail_total_price: number
+  quo_detail_plastic: number
+}
+
+export type PaginationMeta = {
+  current_page: number
+  per_page: number
+  total: number
+  total_pages: number
+}
+
+export type AllQuotationSummary = {
+  quo_id: number
+  quo_detail_id: number
+  quo_no: string
+  quo_status: string
+  quo_date: string
+  quo_expired: string
+  quo_exchange_rate: number
+  quo_customer_name: string
+  quo_customer_brand: string
+  quo_currency: string
+  quo_detail_product_code: string
+  quo_detail_product_name: string
+  quo_detail_unit: string
+  quo_detail_price_sales: number
+  quo_detail_qty: number
+  quo_detail_total_price: number
 }

@@ -80,7 +80,7 @@
           <template #content>
             <v-data-table-server
               class="border border-zinc-300"
-              density="comfortable"
+              density="compact"
               :header-props="{
                 class:
                   'bg-primary text-white whitespace-nowrap border border-zinc-30',
@@ -88,9 +88,7 @@
               :row-props="{
                 class: 'whitespace-nowrap border-b border-zinc-200',
               }"
-              :cell-props="{
-                class: 'border-x border-zinc-200 px-2 py-2',
-              }"
+              
               sticky
               height="47vh"
               :headers="headers"

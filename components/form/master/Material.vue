@@ -134,7 +134,7 @@
                   :hide-details="true"
                 /> -->
                 <y-input
-                  v-model="payload.color"
+                  v-model="payload.item_color"
                   label="Color"
                 />
               </y-col>

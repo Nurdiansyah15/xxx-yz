@@ -26,6 +26,7 @@ export const useSalesStore = defineStore('sales', () => {
     page: 1,
     limit: 10,
     search: null,
+    date_type: null,
   }
   const params = ref<Params>(defaultFilter)
   const payload = ref<Payload>({
@@ -103,8 +104,6 @@ export const useSalesStore = defineStore('sales', () => {
     loading.value = true
     await api.get<{ data: SalesOrder }>(`${endpoint}/${id}`)
       .then(async (res) => {
-        console.log('getById', res)
-
         const details = await Promise.all(res.data.sales_order_details.map(async (d) => {
           const product = await productStore.getProductByIdData(d.product_id)
 
@@ -143,7 +142,7 @@ export const useSalesStore = defineStore('sales', () => {
             product_seal_tape: product?.product_seal_tape,
             so_detail_buyer_style: d.so_detail_buyer_style,
             so_detail_print_price: d?.so_detail_price_print,
-            so_detail_tape: product.product_seal_tape,
+            so_detail_tape: !!product.product_seal_tape,
             so_detail_attachment: null,
             so_detail_attach_file_name: null,
             so_detail_plastic_mass: d.so_detail_plastic_mass,
@@ -151,6 +150,7 @@ export const useSalesStore = defineStore('sales', () => {
             so_detail_unit_price: d.so_detail_unit_price,
             so_detail_margin: 1,
             product_print_info: '-',
+            so_detail_print_info: d.so_detail_print_info,
           }
         }))
 
@@ -185,7 +185,7 @@ export const useSalesStore = defineStore('sales', () => {
     await api.post<ApiResponse<null>>(endpoint, { data: await mapPayload() })
       .then((res) => {
         toast.success('Success', res?.message || 'Sales Order created successfully')
-        navigateTo('/sales-orders')
+        navigateTo('/sales/orders')
       })
       .catch(err => toast.error('Error', err?.message || err?.response?.data?.message || 'Something went wrong'))
       .finally(() => loading.value = false)
@@ -196,7 +196,7 @@ export const useSalesStore = defineStore('sales', () => {
     await api.put<ApiResponse<null>>(`${endpoint}/${id}`, { data: await mapPayload() })
       .then((res) => {
         toast.success('Success', res?.message || 'Sales Order updated successfully')
-        navigateTo('/sales-orders')
+        navigateTo('/sales/orders')
       })
       .catch(err => toast.error('Error', err?.message || err?.response?.data?.message || 'Something went wrong'))
       .finally(() => loading.value = false)
@@ -272,6 +272,7 @@ export const useSalesStore = defineStore('sales', () => {
             unit_id: d.unit_id,
             so_detail_attachment: attachmentBase64,
             so_detail_attach_file_name: fileName,
+            so_detail_print_info: d.so_detail_print_info,
           }
         }),
       ),

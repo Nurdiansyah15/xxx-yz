@@ -12,7 +12,7 @@
             <v-btn
               :icon="showContent ? 'mdi-eye-off' : 'mdi-eye'"
               variant="tonal"
-              density="comfortable"
+              density="compact"
               size="small"
               :color="
                 theme.global.current.value.dark

@@ -9,11 +9,11 @@
         {
           icon: 'mdi-file-export',
           label: 'Export',
-          color: 'success',
+          color: 'teal',
           to: '/master/products/export',
         },
         {
-          icon: 'mdi-file-export',
+          icon: 'mdi-file-upload',
           label: 'Upload',
           color: 'secondary',
           to: '/master/products/upload',
@@ -127,7 +127,7 @@
                   label="Search"
                 />
               </y-col>
-              <y-col cols="4">
+              <y-col cols="4" class="pr-2 pb-0">
                 <div class="flex justify-start gap-2">
                   <v-btn
                     color="grey-lighten-2"
@@ -166,7 +166,7 @@
           <template #content>
             <v-data-table-server
               class="rounded"
-              density="comfortable"
+              density="compact"
               sticky
               :header-props="{
                 class:
@@ -222,6 +222,12 @@
               <template #[`item.product_price`]="{ item }">
                 {{ formatNumber(item.product_price) }}
               </template>
+               <template #[`item.product_plastic`]="{ item }">
+                {{ formatNumber(item.product_plastic) }}
+              </template>
+               <template #[`item.product_tape_price`]="{ item }">
+                {{ formatNumber(item.product_tape_price) }}
+              </template>
             </v-data-table-server>
           </template>
         </y-card>
@@ -271,10 +277,11 @@ const headers = ref([
   },
   {
     title: 'Plastic Type Price',
-    key: 'product_plastic_type_price',
+    key: 'product_plastic',
     sortable: false,
+    align: 'end',
   },
-  { title: 'Tape Price', key: 'product_tape_price', sortable: false },
+  { title: 'Tape Price', key: 'product_tape_price', sortable: false, align: 'end' },
   { title: 'Tape', key: 'product_seal_tape', sortable: false },
   { title: 'Sheet 1/Double', key: 'product_double', sortable: false },
   { title: 'Zipper', key: 'product_zipper', sortable: false },

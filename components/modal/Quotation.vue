@@ -140,9 +140,10 @@
             "
           >
             <template #[`item.quo_status`]="{ item }">
-              <div class="bg-yellow-400 px-1 rounded text-zinc-700 text-xs font-mono dark:bg-yellow-500">
+              <!-- <div class="bg-yellow-400 px-1 rounded text-zinc-700 text-xs font-mono dark:bg-yellow-500">
                 {{ item?.quo_status || 'IN PROGRESS' }}
-              </div>
+              </div> -->
+              <status-text :status="item?.quo_status || 'IN PROGRESS'" />
             </template>
             <template #[`item.quo_date`]="{ item }">
               {{ formatDate(item?.quo_date) }}

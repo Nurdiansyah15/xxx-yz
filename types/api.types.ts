@@ -20,3 +20,16 @@ export interface ApiResponse<T> {
   message?: string
   status_code?: number
 }
+
+export type NewAPIResponse<T> = {
+  status?: string
+  message?: string
+  status_code?: number
+  data: T
+  meta?: {
+    current_page: number
+    per_page: number
+    total: number
+    total_pages: number
+  }
+}

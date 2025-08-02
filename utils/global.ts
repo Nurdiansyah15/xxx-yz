@@ -30,14 +30,19 @@ const isNotNumber = (value: number | string) => {
 
   if (isNaN(num)) return isNaN(num)
 
-  if (num < 0) return true
+  // if (num < 0) return true
 
   if (num == Infinity) return true
 
   return false
 }
 
-const setStatusColor = (status: string) => {
+const safeNumber = (val: string | number | null | undefined | unknown, fallback = 1): number => {
+  const num = Number(val)
+  return isNaN(num) || num === 0 ? fallback : num
+}
+
+const setStatusColor = (status: string | null | undefined) => {
   switch (status?.toLocaleLowerCase()) {
     case 'in progress':
       return 'bg-yellow-500 dark:bg-yellow-400'
@@ -54,4 +59,4 @@ const setStatusColor = (status: string) => {
   }
 }
 
-export { formatNumber, randomString, isNotNumber, setStatusColor }
+export { formatNumber, randomString, isNotNumber, setStatusColor, safeNumber }

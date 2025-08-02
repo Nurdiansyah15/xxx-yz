@@ -3,12 +3,12 @@
     class="px-2 py-2 flex flex-col gap-2 md:flex-row md:items-center md:justify-between"
   >
     <div>
-      <h1 class="text-lg font-semibold leading-tight">
+      <h1 class="text-base text-zinc-700 dark:text-zinc-100 font-semibold leading-tight">
         {{ title }}
       </h1>
       <p
         v-if="subtitle"
-        class="text-sm text-gray-500"
+        class="text-sm text-gray-500 dark:text-gray-400"
       >
         {{ subtitle }}
       </p>
@@ -33,6 +33,7 @@
             :loading="action.loading"
             :disabled="action.disabled || action.loading"
             :type="action.type || 'button'"
+            elevation="0"
             @click="action.click"
           >
             <template

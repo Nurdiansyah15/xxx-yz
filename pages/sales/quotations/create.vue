@@ -17,7 +17,7 @@
           label: 'Cancel',
           icon: 'mdi-arrow-left',
           color: 'grey',
-          to: '/quotations',
+          to: '/sales/quotations',
         },
       ]"
     />
