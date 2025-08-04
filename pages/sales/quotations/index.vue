@@ -342,8 +342,8 @@
               <template #[`item.quo_detail_price_basic`]="{ item }">
                 {{ formatNumber(item?.quo_detail_price_basic) }}
               </template>
-              <template #[`item.quo_detail_plastic_mass`]="{ item }">
-                {{ formatNumber(item?.quo_detail_plastic_mass) }}
+              <template #[`item.quo_detail_plastic`]="{ item }">
+                {{ formatNumber(item?.quo_detail_plastic) }}
               </template>
               <template #[`quo_detail_seal_tape`]="{ item }">
                 <y-chip
@@ -398,7 +398,7 @@ const detailHeaders = ref([
   { title: 'Product Name', key: 'quo_detail_product_name', sortable: false },
   { title: 'Unit', key: 'quo_detail_unit', sortable: false },
   { title: 'Print Info', key: 'quo_detail_print_info', sortable: false },
-  { title: 'Plastic Masa', key: 'quo_detail_plastic_mass', sortable: false },
+  { title: 'Plastic Masa', key: 'quo_detail_plastic', sortable: false },
   { title: 'Thick', key: 'quo_detail_thick', sortable: false, align: 'end' },
   { title: 'Width', key: 'quo_detail_width', sortable: false, align: 'end' },
   { title: 'Gusset', key: 'quo_detail_gusset', sortable: false, align: 'end' },

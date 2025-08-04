@@ -61,7 +61,7 @@
                 :hide-details="true"
               />
             </td>
-            <td>{{ d?.product_plastic_type }}</td>
+            <td>{{ d?.product_plastic_type }} ({{ d.so_detail_plastic }})</td>
             <td width="90">
               <y-currency
                 v-model="d.so_detail_thick"

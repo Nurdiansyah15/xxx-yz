@@ -37,7 +37,7 @@ const isNotNumber = (value: number | string) => {
   return false
 }
 
-const safeNumber = (val: string | number | null | undefined | unknown, fallback = 1): number => {
+const safeNumber = (val: string | number | null | undefined | unknown, fallback = 0): number => {
   const num = Number(val)
   return isNaN(num) || num === 0 ? fallback : num
 }

@@ -188,11 +188,11 @@ export const useQuotationStore = defineStore('quotations', () => {
               product_code: product.product_code || null,
               product_unit: product?.unit?.common_code_name,
               product_plastic_type: product?.plastic_type?.common_code_name,
-              quo_detail_plastic: product?.plastic_type?.common_code_number_value_1 || 0,
+              quo_detail_plastic: product?.product_plastic || product?.plastic_type?.common_code_number_value_1 || 0,
               quo_detail_price_modal: d.quo_detail_price_con_modal,
               product_seal_tape: product.product_seal_tape || false,
               product_sheet_double: product?.product_double || false,
-              quo_detail_plastic_mass: d.quo_detail_plastic_mass,
+              // quo_detail_plastic_mass: d.quo_detail_plastic_mass,
               quo_detail_unit_price: d.quo_detail_unit_price,
               unit_id: d.unit_id,
               quo_detail_print_info: d.quo_detail_print_info,
@@ -292,7 +292,7 @@ export const useQuotationStore = defineStore('quotations', () => {
         const A = safeNumber(p.quo_detail_thick) * safeNumber(p.quo_detail_width) * safeNumber(p.quo_detail_plastic)
         const B = safeNumber(p.quo_detail_length) + safeNumber(p.quo_detail_flap) + safeNumber(p.quo_detail_under_gusset)
         const C = p.product_sheet_double ? 2 : 1
-        const res = (A * B) * C / 10_000
+        const res = (A * B * C ) / 10_000
 
         // if (isNotNumber(res)) {
         //   return 0
@@ -307,7 +307,7 @@ export const useQuotationStore = defineStore('quotations', () => {
         const B = safeNumber(p.quo_detail_length) * 100
         const C = safeNumber(p.quo_detail_flap) + safeNumber(p.quo_detail_under_gusset)
         const D = p.product_sheet_double ? 2 : 1
-        const res = (A * B) + (C * D) / 10_000
+        const res =((A * B) + (C * D)) / 10_000
 
         // if (isNotNumber(res)) {
         //   return 0
@@ -320,7 +320,7 @@ export const useQuotationStore = defineStore('quotations', () => {
         const B = safeNumber(p.quo_detail_length) / 100
         const C = safeNumber(p.quo_detail_flap) + safeNumber(p.quo_detail_under_gusset)
         const D = p.product_sheet_double ? 2 : 1
-        const res = (A * B) + (C * D) / 10_000
+        const res =((A * B) + (C * D)) / 10_000
 
         // if (isNotNumber(res)) {
         //   return 0

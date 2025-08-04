@@ -87,7 +87,7 @@ export type Quotation = {
     quo_detail_print_info: string | null
     quo_detail_sort: number
     quo_detail_buyer_style: string
-    quo_detail_plastic_mass: number
+    quo_detail_plastic: number
     quo_detail_thick: number
     quo_detail_width: number
     quo_detail_gusset: number
@@ -202,7 +202,7 @@ export type PayloadDetail = {
   quo_detail_price_modal?: number
   product_seal_tape?: boolean
   product_sheet_double?: boolean
-  quo_detail_plastic_mass: number
+  // quo_detail_plastic_mass: number
   quo_detail_unit_price: number
   unit_id: number
 }
@@ -274,7 +274,7 @@ export type AllQuotationDetail = {
   quo_detail_product_name: string
   quo_detail_unit: string
   quo_detail_print_info: string
-  quo_detail_plastic_mass: number
+  // quo_detail_plastic_mass: number
   quo_detail_thick: number
   quo_detail_width: number
   quo_detail_gusset: number
