@@ -36,7 +36,7 @@
 
                   <card-summary
                     :title="`Subtotal (${d.name})`"
-                    :value="formatNumber(countSubtotal)"
+                    :value="formatNumber(countSubtotal(d.id))"
                   />
                   <card-summary
                     :title="`Disc. (${d.name})`"
@@ -114,22 +114,34 @@ const totalDiscount = computed(() => {
 
   // return Number(res?.toFixed(2))
 
-  return payload.value.quotation_details.reduce((acc, cur) => acc + cur.quo_detail_discount_amount, 0)?.toFixed(2)
+  // return payload.value.quotation_details.reduce((acc, cur) => acc + cur.quo_detail_discount_amount, 0)?.toFixed(2)
+  return 0;
 })
-const countSubtotal = computed(() => {
+const countSubtotal = (currencyId: number) => {
   let res = 0
+
+  const selectedCurrencyId = payload.value.currency_id
+  // const RATE = selectedRate.value.rate
+  // console.log('VAT', [selectedVAT.value?.numberValue1, VAT])
+  const RATE = payload.value.quo_exchange_rate || 1
+
   payload.value.quotation_details.forEach((d) => {
     if (d.quo_detail_qty > 0) {
-      res += Number(quoStore.countSubtotal(d, setUnitNameById(d.unit_id) as Unit))
+      res += Number(quoStore.countTotalPrice(d, setUnitNameById(d.unit_id) as Unit))
     }
   })
 
   if (res > 0) {
+
+    if (selectedCurrencyId != currencyId) {
+      return Number(res * RATE)?.toFixed(2)
+    }
+
     return Number(res?.toFixed(2))
   }
 
   return 0
-})
+}
 // const countGrandTotal = computed(() => {
 //   let res = 0
 

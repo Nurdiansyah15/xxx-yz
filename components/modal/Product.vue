@@ -265,7 +265,7 @@ const headers = ref([
     sortable: false,
   },
   { title: 'Basic Price', key: 'product_price', sortable: false, align: 'end' },
-  { title: 'Basic Type', key: 'product_basic_type', sortable: false },
+  // { title: 'Basic Type', key: 'product_basic_type', sortable: false },
   {
     title: 'Plastic Type',
     key: 'plastic_type.common_code_name',
@@ -273,7 +273,7 @@ const headers = ref([
   },
   {
     title: 'Plastic Type Price',
-    key: 'product_plastic_type_price',
+    key: 'product_plastic',
     sortable: false,
   },
   { title: 'Tape Price', key: 'product_tape_price', sortable: false },

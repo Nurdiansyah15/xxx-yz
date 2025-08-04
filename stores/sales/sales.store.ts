@@ -145,7 +145,7 @@ export const useSalesStore = defineStore('sales', () => {
             so_detail_tape: !!product.product_seal_tape,
             so_detail_attachment: null,
             so_detail_attach_file_name: null,
-            so_detail_plastic_mass: d.so_detail_plastic_mass,
+            so_detail_plastic: d.so_detail_plastic,
             so_detail_qty_actual: d.so_detail_qty_actual,
             so_detail_unit_price: d.so_detail_unit_price,
             so_detail_margin: 1,
@@ -256,7 +256,7 @@ export const useSalesStore = defineStore('sales', () => {
             so_detail_flap: d.so_detail_flap,
             so_detail_gusset: d.so_detail_gusset,
             so_detail_length: d.so_detail_length,
-            so_detail_plastic_mass: d.so_detail_plastic_mass,
+            so_detail_plastic: d.so_detail_plastic,
             so_detail_price_basic: d.so_detail_price_basic,
             so_detail_price_print: d.so_detail_price_print,
             so_detail_price_tape: d.so_detail_price_tape,
@@ -286,7 +286,7 @@ export const useSalesStore = defineStore('sales', () => {
         const A = safeNumber(p.so_detail_thick) * safeNumber(p.so_detail_width) * safeNumber(p.so_detail_plastic)
         const B = safeNumber(p.so_detail_length) + safeNumber(p.so_detail_flap) + safeNumber(p.so_detail_under_gusset)
         const C = p.product_sheet_double ? 2 : 1
-        const res = (A * B) * C / 10_000
+        const res = ((A * B) * C )/ 10_000
 
         // if (isNotNumber(res)) {
         //   return 0
@@ -301,7 +301,7 @@ export const useSalesStore = defineStore('sales', () => {
         const B = safeNumber(p.so_detail_length) * 100
         const C = safeNumber(p.so_detail_flap) + safeNumber(p.so_detail_under_gusset)
         const D = p.product_sheet_double ? 2 : 1
-        const res = (A * B) + (C * D) / 10_000
+        const res = ((A * B) + (C * D)) / 10_000
 
         // if (isNotNumber(res)) {
         //   return 0
@@ -314,7 +314,7 @@ export const useSalesStore = defineStore('sales', () => {
         const B = safeNumber(p.so_detail_length) / 100
         const C = safeNumber(p.so_detail_flap) + safeNumber(p.so_detail_under_gusset)
         const D = p.product_sheet_double ? 2 : 1
-        const res = (A * B) + (C * D) / 10_000
+        const res = ((A * B) + (C * D)) / 10_000
 
         // if (isNotNumber(res)) {
         //   return 0
