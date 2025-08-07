@@ -6,13 +6,13 @@
     <div
       v-for="(d, i) in data"
       :key="i"
-      class="flex w-full justify-start items-center text-start bg-zinc-100 dark:bg-zinc-800 px-3 py-1 rounded gap-2 shadow-sm hover:bg-zinc-200 dark:hover:bg-zinc-700"
+      class="flex w-full justify-start items-center text-start bg-zinc-100 dark:bg-zinc-800 px-3 py-2 rounded gap-2 shadow-sm hover:bg-zinc-200 dark:hover:bg-zinc-700"
     >
       <!-- hover:bg-zinc-200 dark:hover:bg-zinc-500 -->
       <div
         class="p-3 rounded-lg"
         :class="{
-          'bg-zinc-300 dark:bg-zinc-700': !d?.color,
+          'bg-zinc-300 dark:bg-zinc-600': !d?.color,
           [`${d?.color}`]: !!d?.color,
         }"
       >

@@ -1,19 +1,12 @@
 <template>
   <main>
-    <y-tab
-      :tabs="[
-        { name: 'All', onClick: () => setActive('All') },
-        { name: 'Detail', onClick: () => setActive('Detail') },
-      ]"
-      :active-name="activeTabName"
-    />
     <page-header
       title="Purchase Order List"
       subtitle="List of purchase orders"
       :actions="[
         {
           icon: 'mdi-file-export',
-          color: 'green-lighten-2',
+          color: 'teal',
           label: 'Export',
         },
         {
@@ -61,37 +54,41 @@
               <y-col cols="2">
                 <y-autocomplete
                   label="Date Type"
-                  :items="[]"
+                  :items="[{ id: 'po_date', name: 'PO Date' }, { id: 'po_delivery_date', name: 'Delivery Date' }]"
+                  item-title="name"
+                  item-value="id"
                 />
               </y-col>
               <y-col cols="2">
-                <y-autocomplete
+                <dropdown-common-code
+                  category-code="CURRENCY"
                   label="Currency"
-                  :items="[]"
                 />
               </y-col>
               <y-col cols="2">
                 <y-autocomplete
                   label="Exchange Rate"
-                  :items="[]"
+                  :items="exchangeRates"
+                  item-title="rate"
+                  item-value="id"
                 />
               </y-col>
               <y-col cols="2">
-                <y-autocomplete
-                  label="Payment Terms"
-                  :items="[]"
+                <dropdown-common-code
+                  category-code="TERMOFPAYMENT"
+                  label="Term of Payment"
                 />
               </y-col>
               <y-col cols="2">
-                <y-autocomplete
+                <dropdown-common-code
+                  category-code="PPH"
                   label="PPH"
-                  :items="[]"
                 />
               </y-col>
               <y-col cols="2">
-                <y-autocomplete
+                <dropdown-common-code
+                  category-code="VAT"
                   label="VAT"
-                  :items="[]"
                 />
               </y-col>
 
@@ -107,7 +104,10 @@
               <y-col cols="4">
                 <y-input label="Search" />
               </y-col>
-              <y-col cols="3">
+              <y-col
+                cols="3"
+                class="pb-0"
+              >
                 <div class="flex justify-start gap-2">
                   <v-btn
                     color="grey-lighten-2"
@@ -133,6 +133,19 @@
 
       <v-col
         cols="12"
+        class="my-[-10px]"
+      >
+        <y-tab
+          :tabs="[
+            { name: 'All', onClick: () => activeTabName = 'All' },
+            { name: 'Detail', onClick: () => activeTabName = 'Detail' },
+          ]"
+          :active-name="activeTabName"
+        />
+      </v-col>
+
+      <v-col
+        cols="12"
         class="mt-[-10px]"
       >
         <card-widget
@@ -147,7 +160,7 @@
         class="mt-[-10px]"
       >
         <y-card
-          title="List quotation"
+          title="List purchase order"
           :show-eye-icon="false"
         >
           <template #content>
@@ -207,49 +220,15 @@
 </template>
 
 <script lang="ts" setup>
-import type { ActiveTab } from '~/types/active-tab.types'
-import type { CardWidget } from '~/types/card-widget.types'
+import { useExchangeRateStore } from '~/stores/master/exchange-rate.store'
+import type { CardWidget } from '~/types/ui/card-widget.types'
 
 const showFilterCard = ref(false)
-
-const cardWidgetData = ref<CardWidget[]>([
-  {
-    icon: 'mdi-note-text',
-    header: 'Total Sales',
-    title: '56.009',
-    subtitle: '10 Purchase Orders',
-  },
-  {
-    icon: 'mdi-text-box-outline',
-    header: 'Invoiced',
-    title: '56.009',
-    subtitle: '10 Purchase Orders',
-  },
-  {
-    icon: 'mdi-timer-sand',
-    header: 'In Progress',
-    title: '56.009',
-    subtitle: '10 Purchase Orders',
-  },
-  {
-    icon: 'mdi-truck-outline',
-    header: 'Delivered',
-    title: '56.009',
-    subtitle: '10 Purchase Orders',
-  },
-  {
-    icon: 'mdi-check',
-    header: 'Completed',
-    title: '56.009',
-    subtitle: '10 Purchase Orders',
-  },
-  {
-    icon: 'mdi-close',
-    header: 'Cancelled',
-    title: '56.009',
-    subtitle: '10 Purchase Orders',
-  },
-])
+const excRateStore = useExchangeRateStore()
+const { exchangeRates, pagination } = storeToRefs(excRateStore)
+const cardWidgetData = ref<CardWidget[]>([])
+const activeTabName = ref<'All' | 'Detail'>('All')
+const handleFilterShowContentChange = (val: boolean) => showFilterCard.value = val
 
 const headers = ref([
   { title: 'Supplier', key: 'customer', sortable: false },
@@ -293,13 +272,54 @@ const detailHeaders = ref([
   { title: 'Total', key: 'Brand', sortable: false },
 ])
 
-const activeTabName = ref<ActiveTab>('All')
+onMounted(async () => {
+  pagination.value.page = 1
+  pagination.value.perPage = 100
 
-const setActive = (name: ActiveTab) => {
-  activeTabName.value = name
-}
+  await excRateStore.fetchExchangeRates()
 
-const handleFilterShowContentChange = (value: boolean) => {
-  showFilterCard.value = value
-}
+  cardWidgetData.value = [{
+    icon: 'mdi-note-text',
+    header: 'Total Purchases',
+    // title: formatNumber(widget.value?.total_request),
+    // subtitle: `${widget.value?.total_price_request} Requests`,
+    title: '56.009',
+    subtitle: '56.009 Purchases',
+    color: 'bg-blue-500 dark:bg-blue-400',
+  },
+  {
+    icon: 'mdi-timer-sand',
+    header: 'In Progress',
+    // title: formatNumber(widget.value?.total_in_progress),
+    // subtitle: `${widget.value?.total_price_in_progress} Requests`,
+    title: '56.009',
+    subtitle: '56.009 Purchases',
+    color: 'bg-yellow-500 dark:bg-yellow-400',
+  },
+  { icon: 'mdi-check',
+    header: 'Approved',
+    // title: formatNumber(widget.value?.total_approved),
+    // subtitle: `${widget.value?.total_price_approved} Requests`,
+    title: '56.009',
+    subtitle: '56.009 Purchases',
+    color: 'bg-green-500 dark:bg-green-400',
+  },
+  {
+    icon: 'mdi-stop',
+    header: 'Hold',
+    // title: formatNumber(widget.value?.total_on_hold),
+    // subtitle: `${widget.value?.total_price_on_hold} Requests`,
+    title: '56.009',
+    subtitle: '56.009 Purchases',
+  },
+  {
+    icon: 'mdi-close',
+    header: 'Cancelled',
+    // title: formatNumber(widget.value?.total_cancelled),
+    // subtitle: `${widget.value?.total_price_cancelled} Requests`,
+    title: '56.009',
+    subtitle: '56.009 Purchases',
+    color: 'bg-red-600 dark:bg-red-500',
+  }]
+})
 </script>

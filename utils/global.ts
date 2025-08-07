@@ -1,9 +1,22 @@
 function formatNumber(
-  value: number | string,
+  value: unknown,
   thousandSeparator: string = ',',
   decimalSeparator: string = '.',
 ): string {
-  const num = typeof value === 'string' ? parseFloat(value) : value
+  if (value === null || value === undefined) return '0'
+
+  let num: number
+
+  if (typeof value === 'string') {
+    num = parseFloat(value)
+  }
+  else if (typeof value === 'number') {
+    num = value
+  }
+  else {
+    return '0'
+  }
+
   if (isNaN(num)) return '0'
 
   const [integerPart, decimalPart] = num.toString().split('.')

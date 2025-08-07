@@ -38,10 +38,8 @@ import { useQuotationStore } from '~/stores/sales/quotation.store'
 
 const quoStore = useQuotationStore()
 const { payload, loading } = storeToRefs(quoStore)
-
 const formRef = ref<InstanceType<typeof VForm>>()
 const formValid = ref(false)
-
 const toast = useToast()
 
 const onSave = async () => {
@@ -85,6 +83,7 @@ onMounted(() => {
     quotation_details: [],
     vat_id: null,
     quo_use_vat: false,
+    status_id: null,
   }
 })
 </script>

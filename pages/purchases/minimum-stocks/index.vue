@@ -16,7 +16,7 @@
       :actions="[
         {
           icon: 'mdi-file-export',
-          color: 'green-lighten-2',
+          color: 'teal',
           label: 'Export',
         },
       ]"

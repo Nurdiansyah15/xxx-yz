@@ -39,7 +39,7 @@
         {
           label: 'Export',
           icon: 'mdi-file-export',
-          color: 'green-lighten-2',
+          color: 'teal',
         },
       ]"
     />

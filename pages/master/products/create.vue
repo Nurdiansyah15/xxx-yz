@@ -25,7 +25,7 @@
     />
 
     <v-form
-      ref="form"
+      ref="formRef"
       v-model="formValid"
       fast-fail
       @submit.prevent="onSave"
@@ -37,10 +37,10 @@
 
 <script lang="ts" setup>
 import { useProductStore } from '~/stores/master/product.store'
+import { VForm } from 'vuetify/components'
 
-const toast = useToast()
 const formValid = ref(false)
-const form = ref(null)
+const formRef = ref<InstanceType<typeof VForm>>()
 const productStore = useProductStore()
 const { payloadBOM, productId, payloadProduct } = storeToRefs(productStore)
 const onSave = async () => {
@@ -50,11 +50,11 @@ const onSave = async () => {
   //   return
   // }
 
-  if (!payloadProduct.value.unit_convert_id) {
-    toast.warning('Warning', 'Unit Conversion is required')
+  // if (!payloadProduct.value.unit_convert_id) {
+  //   toast.warning('Warning', 'Unit Conversion is required')
 
-    return
-  }
+  //   return
+  // }
 
   await productStore.saveProduct()
 }
@@ -72,7 +72,7 @@ onMounted(() => {
   payloadProduct.value.type_id = null
   payloadProduct.value.unit_id = null
   payloadProduct.value.unit_convert_id = null
-  payloadProduct.value.product_plastic_type_price = 0
+  payloadProduct.value.product_plastic = 0
   payloadProduct.value.product_price = 0
   payloadProduct.value.product_tape_price = 0
   payloadProduct.value.product_double = true
@@ -82,6 +82,6 @@ onMounted(() => {
 
   payloadBOM.value = []
   productId.value = 0
-  form.value?.resetValidation()
+  formRef.value?.resetValidation()
 })
 </script>

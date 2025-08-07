@@ -115,6 +115,20 @@ export type Material = {
     common_code_number_value_3?: number
     is_common_code_active: boolean
   }
+  inventory_unit: {
+    common_code_id: number
+    common_category_id: number
+    common_code_name: string
+    common_code_sort?: number
+    common_code_desc: string
+    common_code_string_value_1: string
+    common_code_string_value_2?: string
+    common_code_string_value_3?: string
+    common_code_number_value_1?: number
+    common_code_number_value_2?: number
+    common_code_number_value_3?: number
+    is_common_code_active: boolean
+  }
   maker_id: number
   item_maker: {
     customer_id: number

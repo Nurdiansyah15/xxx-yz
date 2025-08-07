@@ -46,7 +46,7 @@ const props = defineProps({
   },
   width: {
     type: [String, Number] as PropType<string | number>,
-    default: '1000',
+    default: '1280',
   },
 })
 

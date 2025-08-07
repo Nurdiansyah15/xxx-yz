@@ -286,7 +286,7 @@ export const useSalesStore = defineStore('sales', () => {
         const A = safeNumber(p.so_detail_thick) * safeNumber(p.so_detail_width) * safeNumber(p.so_detail_plastic)
         const B = safeNumber(p.so_detail_length) + safeNumber(p.so_detail_flap) + safeNumber(p.so_detail_under_gusset)
         const C = p.product_sheet_double ? 2 : 1
-        const res = ((A * B) * C )/ 10_000
+        const res = ((A * B) * C) / 10_000
 
         // if (isNotNumber(res)) {
         //   return 0
@@ -297,17 +297,23 @@ export const useSalesStore = defineStore('sales', () => {
       case 'roll':
       case 'm':
       case 'meter': {
+        // const A = safeNumber(p.so_detail_thick) * safeNumber(p.so_detail_width) * safeNumber(p.so_detail_plastic)
+        // const B = safeNumber(p.so_detail_length) * 100
+        // const C = safeNumber(p.so_detail_flap) + safeNumber(p.so_detail_under_gusset)
+        // const D = p.product_sheet_double ? 2 : 1
+        // const res = ((A * B) + (C * D)) / 10_000
+
+        // // if (isNotNumber(res)) {
+        // //   return 0
+        // // }
+
+        // return Number(res?.toFixed(5))
         const A = safeNumber(p.so_detail_thick) * safeNumber(p.so_detail_width) * safeNumber(p.so_detail_plastic)
         const B = safeNumber(p.so_detail_length) * 100
-        const C = safeNumber(p.so_detail_flap) + safeNumber(p.so_detail_under_gusset)
         const D = p.product_sheet_double ? 2 : 1
-        const res = ((A * B) + (C * D)) / 10_000
+        const res = (A * B) * D / 10_000
 
-        // if (isNotNumber(res)) {
-        //   return 0
-        // }
-
-        return Number(res?.toFixed(5))
+        return Number(res.toFixed(5))
       }
       case 'cm': {
         const A = safeNumber(p.so_detail_thick) * safeNumber(p.so_detail_width) * safeNumber(p.so_detail_plastic)

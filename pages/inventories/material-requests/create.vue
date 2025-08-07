@@ -11,7 +11,7 @@
         {
           label: 'Save',
           icon: 'mdi-content-save',
-          color: 'green-lighten-2',
+          color: 'teal',
           click: onSave,
         },
         {

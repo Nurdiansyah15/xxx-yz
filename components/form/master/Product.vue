@@ -316,9 +316,7 @@
                       v-model="payloadProduct.unit_convert_id"
                       :return-object="false"
                       category-code="UNIT"
-                      :required="true"
                       label="Unit Conversion"
-                      :rules="[required('Unit Conversion')]"
                     />
                   </y-col>
                 </y-row>

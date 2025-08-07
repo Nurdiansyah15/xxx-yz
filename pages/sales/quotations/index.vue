@@ -118,8 +118,10 @@
                 <y-autocomplete
                   v-model="params.date_type"
                   label="Date Type"
-                  :items="['ORDER DATA', 'EXPIRED DATE']"
+                  :items="[{ id: 'quo_date', name: 'Quotation Date' }, { id: 'expire_date', name: 'Expiry Date' }]"
                   :hide-details="true"
+                  item-title="name"
+                  item-value="id"
                 />
               </y-col>
               <y-col
@@ -241,8 +243,8 @@
                 }
               "
               @update:items-per-page="
-                (n) => {
-                  params.limit = n
+                (perPage) => {
+                  params.limit = perPage
                   params.page = 1
                   quoStore.getAll()
                 }
@@ -304,14 +306,15 @@
               @update:page="
                 (page) => {
                   paramsDetail.page = page
-                  quoStore.getAll()
+                  quoStore.getAllDetails()
+                  // console.log('@update:page=', page)
                 }
               "
               @update:items-per-page="
-                (n) => {
-                  paramsDetail.limit = n
+                (perPage) => {
+                  paramsDetail.limit = perPage
                   paramsDetail.page = 1
-                  quoStore.getAll()
+                  quoStore.getAllDetails()
                 }
               "
             >
@@ -390,9 +393,9 @@ const headers = ref([
 
 const detailHeaders = ref([
   { title: 'Status', key: 'quo_status', sortable: false },
-  { title: 'Quotation No,', key: 'quo_no', sortable: false },
+  { title: 'Quo. No.', key: 'quo_no', sortable: false },
   { title: 'Date', key: 'quo_date', sortable: false },
-  { title: 'Expired Date', key: 'quo_expired', sortable: false },
+  { title: 'Exp. Date', key: 'quo_expired', sortable: false },
   { title: 'Buyer Style', key: 'quo_detail_buyer_style', sortable: false },
   { title: 'Product Code', key: 'quo_detail_product_code', sortable: false },
   { title: 'Product Name', key: 'quo_detail_product_name', sortable: false },
@@ -473,7 +476,20 @@ const detailHeaders = ref([
 //   { title: 'Grand Total (IDR)', key: 'quo_grand_total', sortable: false, align: 'end' },
 // ])
 
-const activeTabName = ref<'All' | 'Detail' | 'Summary'>('All')
+const activeTabName = ref<'All' | 'Detail'>('All')
+
+watch(activeTabName, () => {
+  switch (activeTabName.value) {
+    case 'All':
+      params.value.page = 1
+      quoStore.getAll()
+      break
+    case 'Detail':
+      paramsDetail.value.page = 1
+      quoStore.getAllDetails()
+      break
+  }
+})
 
 const dbClick = (_e: MouseEvent, row: DbClick) => {
   if (row.item?.quo_id) {
