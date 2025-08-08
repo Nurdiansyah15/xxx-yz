@@ -241,14 +241,14 @@ const handleFilterShowContentChange = (value: boolean) => {
   showFilterCard.value = value
 }
 
+const addSelectedMaterial = () => {
+  console.log('selectedMaterial', selected.value)
+  emits('addSelectedMaterial', selected.value)
+}
+
 onMounted(async () => {
   selected.value = props.selectedMaterial
 
   await materialStore.clear()
 })
-
-const addSelectedMaterial = () => {
-  console.log('selectedMaterial', selected.value)
-  emits('addSelectedMaterial', selected.value)
-}
 </script>

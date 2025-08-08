@@ -21,13 +21,13 @@
         </v-icon>
       </div>
       <div>
-        <p class="text-sm text-zinc-700 dark:text-zinc-100">
+        <p class="mb-1 text-sm text-zinc-700 dark:text-zinc-100">
           {{ d.header }}
         </p>
-        <p class="text-sm text-zinc-700 dark:text-zinc-100 font-semibold mt-[-2px]">
+        <p class="mb-1 text-sm text-zinc-700 dark:text-zinc-100 font-semibold mt-[-2px]">
           {{ d.title }}
         </p>
-        <p class="text-xs font-thin text-zinc-700 dark:text-zinc-100 mt-[-2px]">
+        <p class="mb-1 text-xs font-thin text-zinc-700 dark:text-zinc-100 mt-[-2px]">
           {{ d.subtitle }}
         </p>
       </div>

@@ -374,6 +374,27 @@ export type PurchaseRequestDetail = {
       item_minimum: number
     }
     unit_id: number
+    unit: {
+      common_code_id: number
+      common_category_id: number
+      common_category: {
+        common_category_id: number
+        common_category_code: string
+        common_category_name: string
+        is_common_category_active: boolean
+      }
+      parent_id: number | null
+      common_code_name: string
+      common_code_sort: string | null
+      common_code_desc: string | null
+      common_code_string_value_1: string | null
+      common_code_string_value_2: string | null
+      common_code_string_value_3: string | null
+      common_code_number_value_1: number | null
+      common_code_number_value_2: number | null
+      common_code_number_value_3: number | null
+      is_common_code_active: boolean
+    }
     source_type_id: number
     source_type: {
       common_code_id: number

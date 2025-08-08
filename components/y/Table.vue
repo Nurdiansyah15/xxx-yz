@@ -38,8 +38,8 @@
         >
           <template v-if="typeof th !== 'string'">
             <th
-              v-for="(child, cidx) in th.children"
-              :key="'child-' + index + '-' + cidx"
+              v-for="(child, cIdx) in th.children"
+              :key="'child-' + index + '-' + cIdx"
               class="bg-primary text-white whitespace-nowrap border border-zinc-30"
             >
               {{ child }}

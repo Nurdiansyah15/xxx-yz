@@ -91,7 +91,6 @@
                   label="VAT"
                 />
               </y-col>
-
               <y-col cols="2">
                 <y-date-picker label="Start Date" />
               </y-col>
@@ -99,7 +98,7 @@
                 <y-date-picker label="End Date" />
               </y-col>
               <y-col cols="2">
-                <y-input label="Order No." />
+                <y-input label="Purchase Order No." />
               </y-col>
               <y-col cols="4">
                 <y-input label="Search" />
@@ -191,7 +190,7 @@
         class="mt-[-10px]"
       >
         <y-card
-          title="List quotation"
+          title="List purchase order detail"
           :show-eye-icon="false"
         >
           <template #content>
@@ -221,16 +220,19 @@
 
 <script lang="ts" setup>
 import { useExchangeRateStore } from '~/stores/master/exchange-rate.store'
+// import { usePurchaseOrderStore } from '~/stores/purchase/purchase-order.store'
 import type { CardWidget } from '~/types/ui/card-widget.types'
 
 const showFilterCard = ref(false)
 const excRateStore = useExchangeRateStore()
 const { exchangeRates, pagination } = storeToRefs(excRateStore)
 const cardWidgetData = ref<CardWidget[]>([])
+// const purchaseStore = usePurchaseOrderStore()
 const activeTabName = ref<'All' | 'Detail'>('All')
 const handleFilterShowContentChange = (val: boolean) => showFilterCard.value = val
 
 const headers = ref([
+  { title: 'Status', key: 'status', sortable: false },
   { title: 'Supplier', key: 'customer', sortable: false },
   { title: 'Delivery To', key: 'Brand', sortable: false },
   { title: 'Workplace', key: 'Brand', sortable: false },
@@ -276,13 +278,19 @@ onMounted(async () => {
   pagination.value.page = 1
   pagination.value.perPage = 100
 
-  await excRateStore.fetchExchangeRates()
+  await Promise.all([
+    excRateStore.fetchExchangeRates(),
+    // purchaseStore.clear(),
+    // purchaseStore.getWidget,
+  ])
+
+  await nextTick()
 
   cardWidgetData.value = [{
     icon: 'mdi-note-text',
     header: 'Total Purchases',
-    // title: formatNumber(widget.value?.total_request),
-    // subtitle: `${widget.value?.total_price_request} Requests`,
+    // title: formatNumber(widget.value?.total_purchase),
+    // subtitle: `${widget.value?.total_price_purchase} Purchases`,
     title: '56.009',
     subtitle: '56.009 Purchases',
     color: 'bg-blue-500 dark:bg-blue-400',
@@ -291,7 +299,7 @@ onMounted(async () => {
     icon: 'mdi-timer-sand',
     header: 'In Progress',
     // title: formatNumber(widget.value?.total_in_progress),
-    // subtitle: `${widget.value?.total_price_in_progress} Requests`,
+    // subtitle: `${widget.value?.total_price_in_progress} Purchases`,
     title: '56.009',
     subtitle: '56.009 Purchases',
     color: 'bg-yellow-500 dark:bg-yellow-400',
@@ -299,7 +307,7 @@ onMounted(async () => {
   { icon: 'mdi-check',
     header: 'Approved',
     // title: formatNumber(widget.value?.total_approved),
-    // subtitle: `${widget.value?.total_price_approved} Requests`,
+    // subtitle: `${widget.value?.total_price_approved} Purchases`,
     title: '56.009',
     subtitle: '56.009 Purchases',
     color: 'bg-green-500 dark:bg-green-400',
@@ -308,7 +316,7 @@ onMounted(async () => {
     icon: 'mdi-stop',
     header: 'Hold',
     // title: formatNumber(widget.value?.total_on_hold),
-    // subtitle: `${widget.value?.total_price_on_hold} Requests`,
+    // subtitle: `${widget.value?.total_price_on_hold} Purchases`,
     title: '56.009',
     subtitle: '56.009 Purchases',
   },
@@ -316,7 +324,7 @@ onMounted(async () => {
     icon: 'mdi-close',
     header: 'Cancelled',
     // title: formatNumber(widget.value?.total_cancelled),
-    // subtitle: `${widget.value?.total_price_cancelled} Requests`,
+    // subtitle: `${widget.value?.total_price_cancelled} Purchases`,
     title: '56.009',
     subtitle: '56.009 Purchases',
     color: 'bg-red-600 dark:bg-red-500',
