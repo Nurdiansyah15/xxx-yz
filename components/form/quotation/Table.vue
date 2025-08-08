@@ -2,7 +2,7 @@
   <div>
     <y-table
       :thead="thead"
-      height="26vh"
+      height="40vh"
       class="mb-[-10px]"
     >
       <template #tbody>

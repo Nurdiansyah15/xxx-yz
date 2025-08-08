@@ -1,5 +1,5 @@
 <template>
-  <v-form>
+  <div>
     <v-row>
       <v-col cols="12">
         <y-card
@@ -12,117 +12,152 @@
                 cols="2"
               >
                 <p class="text-zinc-700 dark:text-zinc-300 mb-1">
-                  Supplier Information
+                  Purchase Information
                 </p>
-                <y-autocomplete
-                  label="Supplier"
-                  :items="[]"
-                  :required="true"
+                <y-input
+                  v-model="payload.purchase_order_no"
+                  label="Purchase No."
                 />
               </y-col>
               <y-col
                 cols="2"
               >
-                <y-autocomplete
-                  label="Delivery To"
-                  :items="[]"
+                <y-date-picker
+                  v-model="payload.purchase_order_date"
+                  label="Purchase Date"
                   :required="true"
                   class="mt-6"
+                  :rules="[required('Purchase Date')]"
                 />
               </y-col>
               <y-col
                 cols="2"
               >
-                <y-autocomplete
-                  label="Workplace"
-                  :items="[]"
+                <y-date-picker
+                  v-model="payload.purchase_order_delivery_date"
+                  label="Delivery Date"
                   :required="true"
                   class="mt-6"
+                  :rules="[required('Delivery Date')]"
                 />
               </y-col>
               <y-col
                 cols="2"
               >
                 <p class="text-zinc-700 dark:text-zinc-300 mb-1">
-                  Purchase Information
+                  Supplier Information
                 </p>
-                <y-input
-                  label="Purchase No."
+                <y-autocomplete
+                  v-model="payload.supplier_id"
+                  label="Supplier"
+                  :items="customers"
                   :required="true"
+                  item-title="name"
+                  item-value="id"
+                  :rules="[required('Supplier')]"
                 />
               </y-col>
               <y-col
                 cols="2"
               >
-                <y-date-picker
-                  label="Purchase Date"
-                  :required="true"
+                <dropdown-common-code
+                  v-model="payload.shipping_id"
+                  category-code="SHIPPINGTO"
+                  label="Delivery To"
+                  :rules="[required('Delivery To')]"
                   class="mt-6"
+                  :return-object="false"
                 />
               </y-col>
               <y-col
                 cols="2"
               >
-                <y-date-picker
-                  label="Delivery Date"
-                  :required="true"
+                <dropdown-common-code
+                  v-model="payload.work_place_id"
+                  category-code="WORKPLACE"
+                  label="Workplace"
                   class="mt-6"
+                  :rules="[required('Workplace')]"
+                  :return-object="false"
                 />
               </y-col>
               <y-col
                 cols="2"
+                class="pr-2 pb-0"
               >
                 <p class="text-zinc-700 dark:text-zinc-300 mb-1">
                   Currency Information
                 </p>
-                <y-autocomplete
+                <dropdown-common-code
+                  v-model="payload.currency_id"
+                  category-code="CURRENCY"
                   label="Currency"
-                  :items="['IDR', 'USD']"
-                  :required="true"
+                  :return-object="false"
+                  :rules="[required('Currency')]"
                 />
               </y-col>
               <y-col
                 cols="2"
+                class="pr-2 pb-0"
               >
                 <y-autocomplete
+                  v-model="payload.purchase_order_exchange_rate_id"
                   label="Exchange Rate"
-                  :items="[]"
+                  :items="exchangeRates"
                   :required="true"
                   class="mt-6"
+                  item-title="rate"
+                  item-value="id"
                 />
               </y-col>
               <y-col
                 cols="2"
+                class="pr-2 pb-0"
               >
-                <p class="text-zinc-700 dark:text-zinc-300 mb-1">
+                <!-- <p class="text-zinc-700 dark:text-zinc-300 mb-1">
                   Payment Terms Information
-                </p>
-                <y-autocomplete
-                  label="Payment Terms"
-                  :items="[]"
-                  :required="true"
+                </p> -->
+                <dropdown-common-code
+                  v-model="payload.payment_term_id"
+                  category-code="TERMOFPAYMENT"
+                  label="Payment Term"
+                  :rules="[required('Payment Terms')]"
+                  class="mt-6"
+                  :return-object="false"
                 />
               </y-col>
               <y-col
                 cols="2"
+                class="pr-2 pb-0"
               >
                 <p class="text-zinc-700 dark:text-zinc-300 mb-1">
                   TAX Information
                 </p>
-                <y-autocomplete
+                <dropdown-common-code
+                  v-model="payload.pph_id"
+                  category-code="PPH"
                   label="PPH"
-                  :items="[]"
-                  :required="true"
+                  :return-object="false"
+                  :rules="[required('PPH')]"
                 />
               </y-col>
               <y-col
                 cols="2"
+                class="pr-2 pb-0"
               >
-                <y-radio
+                <!-- <y-radio
                   v-model="isActive"
                   :required="true"
                   label="Use VAT"
                   class="mt-5"
+                /> -->
+                <dropdown-common-code
+                  v-model="payload.vat_id"
+                  category-code="VAT"
+                  label="VAT"
+                  :return-object="false"
+                  class="mt-6"
+                  :rules="[required('VAT')]"
                 />
               </y-col>
             </y-row>
@@ -142,44 +177,120 @@
                   <p>Reference Data</p>
                   <div class="flex justify-end gap-3">
                     <v-btn
-                      prepend-icon="mdi-cart"
+                      prepend-icon="mdi-air-purifier"
                       density="compact"
                       :color="theme.global.current.value.dark ? 'grey-darken-2' : 'grey-lighten-2'"
                       elevation="0"
-                      @click="productModal = true"
+                      @click="purchaseRequestModal = true"
                     >
-                      Add Product
+                      Purchase Request
                     </v-btn>
 
                     <v-btn
-                      prepend-icon="mdi-cart"
+                      prepend-icon="mdi-basket"
                       density="compact"
                       :color="theme.global.current.value.dark ? 'grey-darken-2' : 'grey-lighten-2'"
                       elevation="0"
-                      @click="productModal = true"
+                      :disabled="!!payload.purchase_order_details[0]?.req_detail_id"
+                      @click="materialModal = true"
                     >
                       Add Material
                     </v-btn>
                   </div>
                 </div>
               </y-col>
-              <y-col cols="12">
+              <y-col
+                cols="12"
+                class="pb-0"
+              >
                 <y-table
                   :thead="thead"
-                  height="30vh"
+                  height="27vh"
+                  class="mb-0"
                 >
                   <template #tbody>
-                    <tr
-                      v-for="i in 10"
-                      :key="i"
-                    >
-                      <td
-                        v-for="j in thead.length"
-                        :key="j"
+                    <template v-if="payload.purchase_order_details.length > 0">
+                      <tr
+                        v-for="(d, i) in payload.purchase_order_details"
+                        :key="i"
                       >
-                        {{ i }}
-                      </td>
-                    </tr>
+                        <td class="whitespace-nowrap">
+                          {{ i + 1 }}
+                        </td>
+                        <td class="whitespace-nowrap">
+                          {{ d?.ref_no || 'Material' }}
+                        </td>
+                        <td class="whitespace-nowrap">
+                          {{ d.customer_po_no ?? '-' }}
+                        </td>
+                        <td class="whitespace-nowrap">
+                          {{ d.material_code }}
+                        </td>
+                        <td class="whitespace-nowrap">
+                          {{ d.material_name }}
+                        </td>
+                        <td class="whitespace-nowrap">
+                          {{ d.material_unit }}
+                        </td>
+                        <td align="right">
+                          {{ formatNumber(d.po_detail_req_detail_qty) }}
+                        </td>
+                        <td width="140">
+                          <y-currency
+                            v-model="d.po_detail_qty"
+                            width="140"
+                            placeholder="PO Qty"
+                            :hide-details="true"
+                            class="my-1"
+                          />
+                        </td>
+                        <td width="140">
+                          <y-currency
+                            v-model="d.po_detail_price"
+                            width="140"
+                            placeholder="Price Buy"
+                            :hide-details="true"
+                            class="my-1"
+                          />
+                        </td>
+                        <td width="140">
+                          <y-currency
+                            v-model="d.po_detail_discount_nominal"
+                            width="140"
+                            placeholder="Discount"
+                            :hide-details="true"
+                            class="my-1"
+                          />
+                        </td>
+                        <td class="whitespace-nowrap">
+                          {{ formatNumber(d.po_detail_qty * d.po_detail_price - d.po_detail_discount_nominal) }}
+                        </td>
+                        <td class="whitespace-nowrap">
+                          <div class="flex justify-between gap-3">
+                            <v-btn
+                              icon="mdi-close"
+                              density="compact"
+                              elevation="0"
+                              @click="removeDetail(i)"
+                            />
+                            <v-btn
+                              icon="mdi-content-copy"
+                              density="compact"
+                              elevation="0"
+                              :disabled="!!d.req_detail_id"
+                              @click="duplicateDetail(i)"
+                            />
+                            <v-btn
+                              icon="mdi-pencil"
+                              density="compact"
+                              elevation="0"
+                              :disabled="!!d.req_detail_id"
+                              @click="showEditMaterialModal(i)"
+                            />
+                          </div>
+                        </td>
+                      </tr>
+                    </template>
                   </template>
                 </y-table>
               </y-col>
@@ -194,40 +305,68 @@
           class="mt-[-10px]"
         >
           <template #content>
-            <y-row>
-              <y-col cols="12">
-                <div
-                  v-for="(d, i) in ['USD', 'IDR']"
-                  :key="i"
-                  class="grid grid-cols-6 gap-3"
-                  :class="{ 'mb-2': i !== 2 }"
-                >
-                  <card-summary
-                    :title="`Total Qty (${d})`"
-                    value="10"
-                  />
-                  <card-summary
-                    :title="`Subtotal (${d})`"
-                    value="10"
-                  />
-                  <card-summary
-                    :title="`Disc. (${d})`"
-                    value="10"
-                  />
-                  <card-summary
-                    :title="`VAT (${d})`"
-                    value="10"
-                  />
-                  <card-summary
-                    :title="`PPH (${d})`"
-                    value="0"
-                  />
-                  <card-summary
-                    :title="`Grandtotal (${d})`"
-                    value="101232"
-                    variant="primary"
-                  />
-                </div>
+            <y-row class="!pb-0">
+              <y-col
+                cols="12"
+                class="!pb-0"
+              >
+                <template v-if="currencies.length > 0">
+                  <div class="flex justify-end gap-3 w-full">
+                    <div class="flex flex-col">
+                      <card-summary
+                        title="Total Qty"
+                        :value="formatNumber(countTotalQty)"
+                      />
+                    </div>
+                    <div
+                      v-for="(d, i) in currencies"
+                      :key="i"
+                      class="flex flex-col gap-2"
+                      :class="{ 'mb-2': i !== 2 }"
+                    >
+                      <!-- <template v-if="i === 0">
+                        <card-summary
+                          title="Total Qty"
+                          :value="formatNumber(totalQty)"
+                        />
+                      </template>
+                      <template v-else>
+                        <div />
+                      </template> -->
+
+                      <card-summary
+                        :title="`Subtotal (${d.name})`"
+                        :value="formatNumber(countSubtotal)"
+                      />
+                      <card-summary
+                        :title="`Disc. (${d.name})`"
+                        :value="formatNumber(countTotalDiscount)"
+                      />
+                      <card-summary
+                        :title="`VAT (${d.name})`"
+                        :value="formatNumber(countTotalVat)"
+                      />
+                      <card-summary
+                        :title="`PPH (${d.name})`"
+                        :value="formatNumber(countTotalPph)"
+                      />
+                      <card-summary
+                        :title="`Grandtotal (${d.name})`"
+                        :value="formatNumber(countGrandTotal(d.id))"
+                        variant="primary"
+                      />
+                    </div>
+                  </div>
+                </template>
+                <template v-else>
+                  <div
+                    class="grid grid-cols-1 gap-3"
+                  >
+                    <p class="text-center">
+                      Loading...
+                    </p>
+                  </div>
+                </template>
               </y-col>
             </y-row>
           </template>
@@ -236,36 +375,289 @@
     </v-row>
 
     <y-modal
-      :show-modal="productModal"
-      title="Product List"
+      :show-modal="purchaseRequestModal"
+      title="Purchase Request List"
       icon="mdi-package"
-      @close-modal="productModal = false"
+      @close-modal="purchaseRequestModal = false"
     >
       <template #content>
-        <modal-product />
+        <modal-purchase-request
+          :selected-request="[...new Set(payload.purchase_order_details.map((d: { req_id: number | null }) => d?.req_id || 0))]"
+          @add-selected="addSelectedRequest"
+        />
       </template>
     </y-modal>
 
     <y-modal
       :show-modal="materialModal"
-      title="Product List"
+      title="Material List"
       icon="mdi-package"
       @close-modal="materialModal = false"
     >
       <template #content>
-        <modal-product />
+        <modal-material
+          :selected-material="payload.purchase_order_details.map((m: { item_id: number | null }) => m?.item_id || 0)"
+          @add-selected-material="addSelectedMaterial"
+        />
       </template>
     </y-modal>
-  </v-form>
+
+    <y-modal
+      :show-modal="editMaterialModal"
+      title="Material List"
+      icon="mdi-package"
+      @close-modal="editMaterialModal = false"
+    >
+      <template #content>
+        <modal-material
+          :show-select="false"
+          @db-click="updateMaterial"
+        />
+      </template>
+    </y-modal>
+  </div>
 </template>
 
 <script lang="ts" setup>
-const isActive = ref(true)
+import { useCommonCodeStore } from '~/stores/master/common-code.store'
+import { useCustomerStore } from '~/stores/master/customer.store'
+import { useExchangeRateStore } from '~/stores/master/exchange-rate.store'
+import { useMaterialStore } from '~/stores/master/material.store'
+import { usePurchaseOrderStore } from '~/stores/purchase/purchase-order.store'
+import { usePurchaseRequestStore } from '~/stores/purchase/purchase-request.store'
+import type { CommonCodeAutocomplete } from '~/types/master/common-code.types'
+import type { Material } from '~/types/master/material.types'
+
 const theme = useTheme()
-const productModal = ref(false)
+const purchaseRequestModal = ref(false)
 const materialModal = ref(false)
+const purchaseOrderStore = usePurchaseOrderStore()
+const purchaseRequestStore = usePurchaseRequestStore()
+const currencies = ref<Array<CommonCodeAutocomplete>>([])
+const commonCodeStore = useCommonCodeStore()
+const materialStore = useMaterialStore()
+const excRateStore = useExchangeRateStore()
+const customerStore = useCustomerStore()
+const { exchangeRates } = storeToRefs(excRateStore)
+const { customers } = storeToRefs(customerStore)
+const { required } = useValidationRules()
+const { payload } = storeToRefs(purchaseOrderStore)
+const editMaterialModal = ref(false)
+const editIndex = ref(-1)
+const vatPercentage = ref(0)
+const rate = ref(0)
+const pphPercentage = ref(0)
 
 const thead = [
-  '#', 'Reference ID', 'Customer PO No.', 'Product Code', 'Product Name', 'Unit', 'Item Code', 'Reference Qty', 'PO Qty', 'Price Buy', 'Disc.', 'Total', 'Action',
+  '#', 'Reference ID', 'Customer PO No.', { text: 'Material Information', children: ['Code', 'Name', 'Unit'] }, 'Reference Qty', 'PO Qty', 'Price Buy', 'Disc.', 'Total', 'Action',
 ]
+
+const addSelectedMaterial = async (ids: number[]) => {
+  ids.forEach(async (id) => {
+    if (payload.value.purchase_order_details.some((d: { item_id: number }) => d.item_id === id)) {
+      return
+    }
+
+    const material = await materialStore.getByIdData(id)
+
+    await nextTick()
+
+    payload.value.purchase_order_details.push({
+      key: randomString(),
+      item_id: id,
+      po_detail_price: 0,
+      po_detail_qty: 0,
+      po_detail_remark: null,
+      po_detail_req_detail_qty: 0,
+      product_id: null,
+      product_unit_id: null,
+      req_detail_id: null,
+      req_detail_sort: 1,
+      req_id: null,
+      unit_id: null,
+      customer_po_no: null,
+      material_name: material.item_name,
+      material_code: material.item_code,
+      material_unit: material?.inventory_unit?.common_code_name || '-',
+      po_detail_discount: 0,
+      po_detail_discount_percent: 0,
+      po_detail_discount_nominal: 0,
+      ref_no: null,
+    })
+  })
+
+  await nextTick()
+
+  materialModal.value = false
+}
+
+const addSelectedRequest = async (ids: number[]) => {
+  payload.value.purchase_order_details = []
+
+  ids.forEach(async (id) => {
+    if (payload.value.purchase_order_details.some((d: { req_detail_id: number | null }) => d?.req_detail_id === id)) {
+      return
+    }
+
+    const res = await purchaseRequestStore.getByIdData(id)
+
+    await nextTick()
+
+    res.request_details.forEach((d) => {
+      payload.value.purchase_order_details.push({
+        key: randomString(),
+        item_id: d.item_id,
+        po_detail_price: 0,
+        po_detail_qty: d.req_detail_qty,
+        po_detail_remark: null,
+        po_detail_req_detail_qty: d.req_detail_qty,
+        product_id: null,
+        product_unit_id: null,
+        req_detail_id: d.req_detail_id,
+        req_detail_sort: 1,
+        req_id: res?.req_id ? Number(res.req_id) : null,
+        unit_id: null,
+        customer_po_no: d?.customer_po_no || res?.req_customer_po_no || null,
+        material_name: d.material_name,
+        material_code: d.material_code,
+        material_unit: d.material_unit,
+        ref_no: res.req_no,
+        po_detail_discount: 0,
+        po_detail_discount_percent: 0,
+        po_detail_discount_nominal: 0,
+      })
+    })
+  })
+
+  await nextTick()
+
+  purchaseRequestModal.value = false
+}
+
+const updateMaterial = (_e: MouseEvent, material: Material) => {
+  const i = editIndex.value
+  const detail = payload.value.purchase_order_details[i]
+
+  if (material.item_id === detail?.item_id) return
+
+  detail.item_id = material.item_id
+  detail.material_code = material.item_code
+  detail.material_name = material.item_name
+  detail.material_unit = material?.inventory_unit?.common_code_name || '-'
+  detail.unit_id = material?.inventory_unit_id
+
+  editMaterialModal.value = false
+}
+
+const countSubtotal = computed(() => {
+  let res = 0
+  payload.value.purchase_order_details.forEach((d) => {
+    if (d.po_detail_qty > 0) {
+      res += Number(d.po_detail_qty * d.po_detail_price - d.po_detail_discount_nominal)
+    }
+  })
+
+  return res
+})
+
+const countTotalDiscount = computed(() => {
+  return payload.value.purchase_order_details.reduce((acc, cur) => acc + cur.po_detail_discount_nominal, 0)?.toFixed(2)
+})
+
+const countTotalVat = computed(() => {
+  return Number(countSubtotal.value * (vatPercentage.value / 100))?.toFixed(2)
+})
+
+const countTotalQty = computed(() => {
+  return payload.value.purchase_order_details.reduce((acc, cur) => acc + cur.po_detail_qty, 0)?.toFixed(2)
+})
+
+const countTotalPph = computed(() => {
+  return Number(countSubtotal.value * (pphPercentage.value / 100))?.toFixed(2)
+})
+
+const countGrandTotal = (currencyId: number) => {
+  if (payload.value.currency_id && currencyId !== payload.value.currency_id) {
+    return (countSubtotal.value * (rate.value || 1) + Number(countTotalVat.value) - Number(countTotalPph.value))?.toFixed(2)
+  }
+
+  return (countSubtotal.value + Number(countTotalVat.value) - Number(countTotalPph.value))?.toFixed(2)
+}
+
+// const selectRequest = async (_e: MouseEvent, request: PurchaseRequestAll) => {
+//   console.log('selectRequest', request)
+
+//   await purchaseRequestStore.getById(request.req_id)
+
+//   await nextTick()
+
+//   console.log('reqPayload', reqPayload.value)
+
+//   purchaseRequestModal.value = false
+// }
+
+const showEditMaterialModal = (i: number) => {
+  editIndex.value = i
+  editMaterialModal.value = true
+}
+
+const removeDetail = (i: number) => payload.value.purchase_order_details.splice(i, 1)
+
+const duplicateDetail = (i: number) => payload.value.purchase_order_details.splice(i + 1, 0, { ...payload.value.purchase_order_details[i], key: randomString(), req_detail_id: null })
+
+watch(() => payload.value.vat_id, async (newVal) => {
+  if (newVal) {
+    const res = await commonCodeStore.getCommonCodeById(newVal)
+
+    console.log('commonCode', res)
+
+    vatPercentage.value = safeNumber(res?.numberValue1 || res?.numberValue2 || res?.numberValue3)
+  }
+  else {
+    vatPercentage.value = 0
+  }
+})
+
+watch(() => payload.value.pph_id, async (newVal) => {
+  if (newVal) {
+    const res = await commonCodeStore.getCommonCodeById(newVal)
+
+    console.log('commonCode', res)
+
+    pphPercentage.value = safeNumber(res?.numberValue1 || res?.numberValue2 || res?.numberValue3)
+  }
+  else {
+    pphPercentage.value = 0
+  }
+})
+
+watch(() => payload.value.purchase_order_exchange_rate_id, async (newVal) => {
+  if (newVal) {
+    const res = await excRateStore.fetchExchangeRateById(newVal)
+
+    console.log('fetchExchangeRateById', res)
+
+    rate.value = safeNumber(res?.rate)
+  }
+  else {
+    rate.value = 0
+  }
+})
+
+onMounted(async () => {
+  excRateStore.filter.search = ''
+  excRateStore.pagination.page = 1
+  excRateStore.pagination.perPage = 100
+
+  customerStore.filter.search = ''
+  customerStore.pagination.page = 1
+  customerStore.pagination.perPage = 100
+
+  const res = await Promise.all([
+    commonCodeStore.getCommonCodeByName('CURRENCY'),
+    excRateStore.fetchExchangeRates(),
+    customerStore.getCustomers(),
+  ])
+  currencies.value = res[0].map(d => ({ id: d.common_code_id, name: d.common_code_name }))
+})
 </script>

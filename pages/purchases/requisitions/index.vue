@@ -1,19 +1,12 @@
 <template>
   <main>
-    <y-tab
-      :tabs="[
-        { name: 'All', onClick: () => setActive('All') },
-        { name: 'Detail', onClick: () => setActive('Detail') },
-      ]"
-      :active-name="activeTabName"
-    />
     <page-header
       title="Purchase Requisition List"
       subtitle="List of purchase requisitions"
       :actions="[
         {
           icon: 'mdi-file-export',
-          color: 'green-lighten-2',
+          color: 'teal',
           label: 'Export',
         },
         {
@@ -42,9 +35,20 @@
         </v-btn>
       </template>
     </y-breadcrumb> -->
-
     <v-row>
-      <v-col cols="12">
+      <v-col
+        cols="12"
+        class="mb-[-10px]"
+      >
+        <card-widget
+          :cols="5"
+          :data="summaryData"
+        />
+      </v-col>
+      <v-col
+        cols="12"
+        class="mt-[-10px]"
+      >
         <y-card
           title="Filter Search"
           class="mt-2"
@@ -54,29 +58,58 @@
           <template #content>
             <y-row>
               <y-col cols="2">
-                <y-autocomplete
+                <dropdown-common-code
+                  v-model="params.work_place_id"
+                  category-code="WORKPLACE"
                   label="Workplace"
-                  :items="[]"
+                  :loading="loading"
+                  :return-object="false"
                 />
               </y-col>
               <y-col cols="2">
-                <y-date-picker label="Start Date" />
+                <y-autocomplete
+                  v-model="params.staff_id"
+                  label="Staff"
+                  :items="users"
+                  item-title="name"
+                  item-value="id"
+                />
               </y-col>
               <y-col cols="2">
-                <y-date-picker label="End Date" />
+                <y-date-picker
+                  v-model="params.req_date_to"
+                  label="Start Date"
+                />
               </y-col>
               <y-col cols="2">
-                <y-input label="Request No." />
+                <y-date-picker
+                  v-model="params.req_date_from"
+                  label="End Date"
+                />
               </y-col>
-              <y-col cols="4">
-                <y-input label="Search" />
+              <y-col cols="2">
+                <y-input
+                  v-model="params.req_no"
+                  label="Request No."
+                />
               </y-col>
-              <y-col cols="3">
+              <y-col cols="2">
+                <y-input
+                  v-model="params.search"
+                  label="Search"
+                />
+              </y-col>
+              <y-col
+                cols="3"
+                class="pr-3 pb-0"
+              >
                 <div class="flex justify-start gap-2">
                   <v-btn
                     color="grey-lighten-2"
                     prepend-icon="mdi-magnify"
                     elevation="0"
+                    :loading="loading"
+                    @click="requestStore.getAll"
                   >
                     Search
                   </v-btn>
@@ -85,6 +118,8 @@
                     color="grey-darken-1"
                     prepend-icon="mdi-refresh"
                     elevation="0"
+                    :loading="loading"
+                    @click="requestStore.clear"
                   >
                     Clear
                   </v-btn>
@@ -99,36 +134,27 @@
         cols="12"
         class="mt-[-10px]"
       >
-        <div
-          class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4"
-        >
-          <div
-            v-for="(card, i) in cardWidgetData"
-            :key="i"
-          >
-            <stat-card
-              :icon="card.icon"
-              :title="card.header"
-              :value="card.title"
-              :subtext="card.subtitle"
-              :color="card.color"
-            />
-          </div>
-        </div>
+        <y-tab
+          :tabs="[
+            { name: 'All', onClick: () => activeTabName = 'All' },
+            { name: 'Detail', onClick: () => activeTabName = 'Detail' },
+          ]"
+          :active-name="activeTabName"
+        />
       </v-col>
 
       <v-col
         v-if="activeTabName === 'All'"
         cols="12"
-        class="mt-[-10px]"
+        class="mt-[-20px]"
       >
         <y-card
           title="List purchase requisition"
           :show-eye-icon="false"
         >
           <template #content>
-            {{ showFilterCard }}
             <v-data-table-server
+              fixed-header
               density="compact"
               :header-props="{
                 class: 'bg-primary !whitespace-nowrap text-zinc-100',
@@ -137,13 +163,38 @@
                 class: 'whitespace-nowrap',
               }"
               hover
-              :height="showFilterCard ? '36vh' : '47vh'"
+              :height="showFilterCard ? '34vh' : '43vh'"
               :headers="headers"
               :items-per-page-options="[10, 20, 50, 100]"
-              :items="[]"
-              :items-length="100"
-              class="mb-2 rounded"
-            />
+              :items="purchaseRequestAll.data"
+              :items-length="purchaseRequestAll?.meta?.total || 0"
+              class="rounded"
+              item-value="req_id"
+              @dblclick:row="dbClick"
+              @update:page="
+                (page) => {
+                  params.current_page = page
+                  requestStore.getAll()
+                }
+              "
+              @update:items-per-page="
+                (n) => {
+                  params.per_page = n
+                  params.current_page = 1
+                  requestStore.getAll()
+                }
+              "
+            >
+              <template #[`item.req_date`]="{ item }">
+                {{ formatDate(item?.req_date) }}
+              </template>
+              <template #[`item.req_due_date`]="{ item }">
+                {{ formatDate(item?.req_due_date) }}
+              </template>
+              <template #[`item.req_status`]="{ item }">
+                <status-text :status="item?.req_status || 'IN PROGRESS'" />
+              </template>
+            </v-data-table-server>
           </template>
         </y-card>
       </v-col>
@@ -182,73 +233,101 @@
 </template>
 
 <script lang="ts" setup>
-import type { ActiveTab } from '~/types/active-tab.types'
-import type { CardWidget } from '~/types/card-widget.types'
+import { useUserStore } from '~/stores/master/user.store'
+import { usePurchaseRequestStore } from '~/stores/purchase/purchase-request.store'
+import type { CardWidget } from '~/types/ui/card-widget.types'
+import type { DbClick } from '~/types/ui/dbclick.types'
 
 const showFilterCard = ref(false)
+const summaryData = ref<Array<CardWidget>>([])
+const requestStore = usePurchaseRequestStore()
+const userStore = useUserStore()
+const { loading, params, purchaseRequestAll, widget } = storeToRefs(requestStore)
+const { users } = storeToRefs(userStore)
 
-const cardWidgetData = ref<CardWidget[]>([
-  {
-    icon: 'mdi-note-text',
-    header: 'Total Purchase Request',
-    color: 'bg-blue-500',
-    title: '56.009',
+const headers = ref([
+  { title: 'Status', key: 'req_status', sortable: false },
+  { title: 'Req. No.', key: 'req_no', sortable: false },
+  { title: 'Date', key: 'req_date', sortable: false },
+  { title: 'Due Date', key: 'req_due_date', sortable: false },
+  { title: 'Workplace', key: 'req_work_place', sortable: false },
+  { title: 'Req. To', key: 'req_to', sortable: false },
+  { title: 'Staff', key: 'req_staff', sortable: false },
+  { title: 'Approval', key: 'req_approval', sortable: false },
+])
+
+const detailHeaders = ref([
+  { title: 'Status', key: 'req_status', sortable: false },
+  { title: 'Req. No.', key: 'req_no', sortable: false },
+  { title: 'Date', key: 'req_date', sortable: false },
+  { title: 'Due Date', key: 'req_due_date', sortable: false },
+  { title: 'Workplace', key: 'req_work_place', sortable: false },
+  { title: 'Customer PO. No.', key: 'req_work_place', sortable: false },
+  { title: 'Material', sortable: false, align: 'center', children:
+    [
+      { title: 'Item Code', key: 'item_code', sortable: false },
+      { title: 'Item Name', key: 'item_name', sortable: false },
+      { title: 'Unit', key: 'product_unit', sortable: false },
+    ],
   },
-  {
-    icon: 'mdi-text-box-outline',
-    header: 'IN PROGRESS',
-    color: 'bg-yellow-400',
-    title: '56.009',
+  { title: 'Req. Qty', key: 'req_qty', sortable: false },
+  { title: 'Req. To', key: 'req_to', sortable: false },
+  { title: 'Staff', key: 'req_staff', sortable: false },
+  { title: 'Approval', key: 'req_approval', sortable: false },
+])
+
+const activeTabName = ref<'All' | 'Detail'>('All')
+
+const dbClick = (_e: MouseEvent, row: DbClick) => {
+  if (row.item?.req_id) {
+    navigateTo(`/purchases/requisitions/${row.item.req_id}/edit`)
+  }
+}
+const handleFilterShowContentChange = (value: boolean) => {
+  showFilterCard.value = value
+}
+
+onMounted(async () => {
+  await Promise.all([
+    requestStore.getAll(),
+    requestStore.getWidget(),
+    userStore.getUsers(),
+  ])
+
+  await nextTick()
+
+  summaryData.value = [{
+    icon: 'mdi-note-text',
+    header: 'Total Requests',
+    title: formatNumber(widget.value?.total_request),
+    subtitle: `${widget.value?.total_price_request || 0} Requests`,
+    color: 'bg-blue-500 dark:bg-blue-400',
   },
   {
     icon: 'mdi-timer-sand',
-    header: 'APPROVED',
-    color: 'bg-green-500',
-    title: '56',
+    header: 'In Progress',
+    title: formatNumber(widget.value?.total_in_progress),
+    subtitle: `${widget.value?.total_price_in_progress || 0} Requests`,
+    color: 'bg-yellow-500 dark:bg-yellow-400',
+  },
+  { icon: 'mdi-check',
+    header: 'Approved',
+    title: formatNumber(widget.value?.total_approved),
+    subtitle: `${widget.value?.total_price_approved || 0} Requests`,
+    color: 'bg-green-500 dark:bg-green-400',
   },
   {
-    icon: 'mdi-truck-outline',
-    header: 'HOLD',
-    color: 'bg-gray-500',
-    title: '56.009',
+    icon: 'mdi-stop',
+    header: 'Hold',
+    title: formatNumber(widget.value?.total_on_hold),
+    subtitle: `${widget.value?.total_price_on_hold || 0} Requests`,
   },
   {
     icon: 'mdi-close',
     header: 'Cancelled',
-    color: 'bg-red-500',
-    title: '56.009',
-    subtitle: '10 Purchase Orders',
-  },
-])
-
-const headers = ref([
-  { title: 'Request No.', key: 'customer', sortable: false },
-  { title: 'Request Date', key: 'customer', sortable: false },
-  { title: 'Workplace', key: 'customer', sortable: false },
-  { title: 'Request Staff', key: 'customer', sortable: false },
-  { title: 'Request To', key: 'customer', sortable: false },
-])
-
-const detailHeaders = ref([
-  { title: 'Request No.', key: 'customer', sortable: false },
-  { title: 'Request Date', key: 'customer', sortable: false },
-  { title: 'Workplace', key: 'customer', sortable: false },
-  { title: 'Request Staff', key: 'customer', sortable: false },
-  { title: 'Request To', key: 'customer', sortable: false },
-  { title: 'Reference ID', key: 'customer', sortable: false },
-  { title: 'Customer PO No.', key: 'customer', sortable: false },
-  { title: 'Workplace', key: 'customer', sortable: false },
-  { title: 'Product Code', key: 'customer', sortable: false },
-  { title: 'Product Name', key: 'customer', sortable: false },
-])
-
-const activeTabName = ref<ActiveTab>('All')
-
-const setActive = (name: ActiveTab) => {
-  activeTabName.value = name
-}
-
-const handleFilterShowContentChange = (value: boolean) => {
-  showFilterCard.value = value
-}
+    title: formatNumber(widget.value?.total_cancelled),
+    subtitle: `${widget.value?.total_price_cancelled || 0} Requests`,
+    color: 'bg-red-600 dark:bg-red-500',
+  }]
+})
 </script>

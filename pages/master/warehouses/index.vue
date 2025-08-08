@@ -38,7 +38,7 @@
                   label="Search"
                 />
               </y-col>
-              <y-col cols="4">
+              <y-col cols="6">
                 <div class="flex justify-start gap-2">
                   <y-radio
                     v-model="params.is_warehouse_exim_report"

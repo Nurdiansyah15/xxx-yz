@@ -16,30 +16,34 @@
           title="Filter Search"
         >
           <template #content>
-            <div class="flex flex-row flex-wrap gap-2">
-              <y-input
-                label="Search"
-                :hide-details="true"
-              />
-              <div class="flex justify-start gap-2">
-                <v-btn
-                  v-model="commonCodeStore.filter.global"
-                  color="grey-lighten-2"
-                  prepend-icon="mdi-magnify"
-                  elevation="0"
-                >
-                  Search
-                </v-btn>
+            <y-row>
+              <y-col cols="4">
+                <y-input
+                  label="Search"
+                  :hide-details="true"
+                />
+              </y-col>
+              <v-col cols="8">
+                <div class="flex justify-start gap-2">
+                  <v-btn
+                    v-model="commonCodeStore.filter.global"
+                    color="grey-lighten-2"
+                    prepend-icon="mdi-magnify"
+                    elevation="0"
+                  >
+                    Search
+                  </v-btn>
 
-                <v-btn
-                  color="grey-darken-1"
-                  prepend-icon="mdi-refresh"
-                  elevation="0"
-                >
-                  Clear
-                </v-btn>
-              </div>
-            </div>
+                  <v-btn
+                    color="grey-darken-1"
+                    prepend-icon="mdi-refresh"
+                    elevation="0"
+                  >
+                    Clear
+                  </v-btn>
+                </div>
+              </v-col>
+            </y-row>
           </template>
         </y-card>
       </v-col>
@@ -54,9 +58,8 @@
         >
           <template #content>
             <v-data-table-server
-              class="mb-2 border border-zinc-300"
               density="compact"
-              sticky
+              fixed-header
               :header-props="{
                 class:
                   'bg-primary text-white whitespace-nowrap border border-zinc-30',
@@ -66,7 +69,7 @@
               }"
 
               hover
-              height="35vh"
+              height="46vh"
               :headers="headers"
               :items-per-page-options="[10, 20, 50, 100]"
               :loading="loading"

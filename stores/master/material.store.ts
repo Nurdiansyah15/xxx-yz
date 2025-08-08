@@ -289,6 +289,16 @@ export const useMaterialStore = defineStore('material', () => {
       .finally(() => loading.value = false)
   }
 
+  const getByIdData = async (id: number | string) => {
+    loading.value = true
+
+    const res = await api.get<ApiResponse<Material>>(`${endpoint}/${id}`)
+
+    await nextTick()
+
+    return res.data
+  }
+
   const save = async (): Promise<void> => {
     loading.value = true
 
@@ -335,6 +345,7 @@ export const useMaterialStore = defineStore('material', () => {
     update,
     deleteMaterial,
     clear,
+    getByIdData,
   }
 })
 

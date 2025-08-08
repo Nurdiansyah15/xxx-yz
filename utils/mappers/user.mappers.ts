@@ -8,11 +8,11 @@ export const userMapper = (raw: RawUser): User => ({
   name: raw.user_name,
   username: raw.user_name, // karena username tidak ada field khusus
   email: raw.user_email,
-  role: roleMapper(raw.user_role),
+  role: roleMapper(raw?.user_role || raw?.role),
   registrationDate: formatDate(raw.created_at),
   expirationDate: formatDate(raw.user_expiration_date),
-  workplace: raw.user_work_place
-    ? commonCodeMapper(raw.user_work_place)
+  workplace: raw?.user_work_place || raw?.work_place
+    ? commonCodeMapper(raw?.user_work_place || raw?.work_place)
     : undefined,
   isActive: raw.is_user_active,
   photo: raw.user_photo,

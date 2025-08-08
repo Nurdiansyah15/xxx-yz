@@ -133,6 +133,7 @@ export const useQuotationStore = defineStore('quotations', () => {
   const getAllDetails = async () => {
     loading.value = true
     paramsDetail.value.quo_no = (paramsDetail.value.quo_no?.length || 0) >= 3 ? paramsDetail.value.quo_no : null
+    // console.log('getAllDetail', {clean: cleanFilter(params.value), params: params.value})
 
     await api.get<NewAPIResponse<AllQuotationDetail[]>>(endpoint + '/details', cleanFilter(paramsDetail.value))
       .then(res => allQuotationDetail.value = res)
@@ -292,41 +293,36 @@ export const useQuotationStore = defineStore('quotations', () => {
         const A = safeNumber(p.quo_detail_thick) * safeNumber(p.quo_detail_width) * safeNumber(p.quo_detail_plastic)
         const B = safeNumber(p.quo_detail_length) + safeNumber(p.quo_detail_flap) + safeNumber(p.quo_detail_under_gusset)
         const C = p.product_sheet_double ? 2 : 1
-        const res = (A * B * C ) / 10_000
+        const res = (A * B * C) / 10_000
 
-        // if (isNotNumber(res)) {
-        //   return 0
-        // }
-
-        return Number(res?.toFixed(5))
+        return Number(res.toFixed(5))
       }
-      case 'roll':
-      case 'm':
-      case 'meter': {
+      case 'roll': {
         const A = safeNumber(p.quo_detail_thick) * safeNumber(p.quo_detail_width) * safeNumber(p.quo_detail_plastic)
         const B = safeNumber(p.quo_detail_length) * 100
         const C = safeNumber(p.quo_detail_flap) + safeNumber(p.quo_detail_under_gusset)
         const D = p.product_sheet_double ? 2 : 1
-        const res =((A * B) + (C * D)) / 10_000
+        const res = ((A * B) + (C * D)) / 10_000
 
-        // if (isNotNumber(res)) {
-        //   return 0
-        // }
+        return Number(res.toFixed(5))
+      }
+      case 'meter':
+      case 'm': {
+        const A = safeNumber(p.quo_detail_thick) * safeNumber(p.quo_detail_width) * safeNumber(p.quo_detail_plastic)
+        const B = safeNumber(p.quo_detail_length) * 100
+        const D = p.product_sheet_double ? 2 : 1
+        const res = (A * B) * D / 10_000
 
-        return Number(res?.toFixed(5))
+        return Number(res.toFixed(5))
       }
       case 'cm': {
         const A = safeNumber(p.quo_detail_thick) * safeNumber(p.quo_detail_width) * safeNumber(p.quo_detail_plastic)
         const B = safeNumber(p.quo_detail_length) / 100
         const C = safeNumber(p.quo_detail_flap) + safeNumber(p.quo_detail_under_gusset)
         const D = p.product_sheet_double ? 2 : 1
-        const res =((A * B) + (C * D)) / 10_000
+        const res = ((A * B) + (C * D)) / 10_000
 
-        // if (isNotNumber(res)) {
-        //   return 0
-        // }
-
-        return Number(res?.toFixed(5))
+        return Number(res.toFixed(5))
       }
       default:
         console.log('default')
@@ -344,11 +340,7 @@ export const useQuotationStore = defineStore('quotations', () => {
         const H = safeNumber(p.quo_detail_additional_price)
         const res = E + F + G + H
 
-        // if (isNotNumber(res)) {
-        //   return 0
-        // }
-
-        return Number(res?.toFixed(2))
+        return Number(res.toFixed(2))
       }
       case 'kg': {
         const E = 1 * safeNumber(p.quo_detail_price_basic)
@@ -357,14 +349,8 @@ export const useQuotationStore = defineStore('quotations', () => {
         const H = safeNumber(p.quo_detail_additional_price)
         const res = E + F + G + H
 
-        // if (isNotNumber(res)) {
-        //   return 0
-        // }
-
-        return Number(res?.toFixed(2))
+        return Number(res.toFixed(2))
       }
-      case 'm':
-      case 'meter':
       case 'cm': {
         const A = safeNumber(p.quo_detail_thick) * safeNumber(p.quo_detail_width) * safeNumber(p.quo_detail_plastic)
         const E = countConKG(p, unit)
@@ -374,11 +360,18 @@ export const useQuotationStore = defineStore('quotations', () => {
 
         const res = E * F + G
 
-        // if (isNotNumber(res)) {
-        //   return 0
-        // }
+        return Number(res.toFixed(2))
+      }
+      case 'm':
+      case 'meter': {
+        const B = safeNumber(p.quo_detail_length) * 100
+        const E = countConKG(p, unit)
+        const F = E * 100 * safeNumber(p.quo_detail_price_basic) / B
+        const G = safeNumber(p.quo_detail_additional_price)
 
-        return Number(res?.toFixed(2))
+        const res = F + G
+
+        return Number(res.toFixed(2))
       }
       case 'roll': {
         const E = countConKG(p, unit)
@@ -387,11 +380,7 @@ export const useQuotationStore = defineStore('quotations', () => {
 
         const res = E * F + G
 
-        // if (isNotNumber(res)) {
-        //   return 0
-        // }
-
-        return Number(res?.toFixed(2))
+        return Number(res.toFixed(2))
       }
       default:
         return 0
@@ -409,7 +398,7 @@ export const useQuotationStore = defineStore('quotations', () => {
       return Number(countPriceModal(p, unit) * (1 + margin) - discount).toFixed(2)
     }
 
-    return Number(unitPrice - discount)?.toFixed(2)
+    return Number(unitPrice - discount).toFixed(2)
   }
 
   const countTotalPrice = (p: PayloadDetail, unit: Unit) => {
@@ -421,7 +410,7 @@ export const useQuotationStore = defineStore('quotations', () => {
     //   return 0
     // }
 
-    return Number(res?.toFixed(2))
+    return Number(res.toFixed(2))
   }
 
   return {

@@ -1,22 +1,12 @@
 <template>
   <main>
-    <y-tab
-      :tabs="[
-        {
-          name: 'Minimum Stock',
-          onClick: () => (activeTabName = 'Minimum Stock'),
-        },
-        { name: 'Global Need', onClick: () => (activeTabName = 'Global Need') },
-      ]"
-      :active-name="activeTabName"
-    />
     <page-header
       title="Stock List"
       subtitle="List of stocks"
       :actions="[
         {
           icon: 'mdi-file-export',
-          color: 'green-lighten-2',
+          color: 'teal',
           label: 'Export',
         },
       ]"
@@ -39,18 +29,16 @@
     </y-breadcrumb> -->
 
     <v-row>
-      <y-col
+      <v-col
         cols="12"
-        class="px-3"
       >
-        <stat-card
-          title="Total Minimum Stock"
-          value="20"
-          icon="mdi-file-document-outline"
-          color="bg-blue-500"
+        <card-widget
+          :cols="1"
+          :data="cardWidgetData"
         />
-      </y-col>
-      <v-col cols="12">
+      </v-col>
+
+      <v-col cols="12" class="mt-[-10px]">
         <y-card
           title="Filter Search"
           :default-show-content="true"
@@ -95,6 +83,19 @@
             </y-row>
           </template>
         </y-card>
+      </v-col>
+
+      <v-col cols="12" class="my-[-10px]">
+        <y-tab
+      :tabs="[
+        {
+          name: 'Minimum Stock',
+          onClick: () => (activeTabName = 'Minimum Stock'),
+        },
+        { name: 'Global Need', onClick: () => (activeTabName = 'Global Need') },
+      ]"
+      :active-name="activeTabName"
+    />
       </v-col>
 
       <v-col
@@ -165,9 +166,12 @@
 </template>
 
 <script lang="ts" setup>
+import type { CardWidget } from '~/types/ui/card-widget.types'
+
 const showFilterCard = ref(false)
 const selectedStock = ref([])
 const activeTabName = ref<'Minimum Stock' | 'Global Need'>('Minimum Stock')
+const cardWidgetData = ref<CardWidget[]>([])
 
 const headers = ref([
   {
@@ -202,4 +206,16 @@ const detailHeaders = ref([
 const handleFilterShowContentChange = (value: boolean) => {
   showFilterCard.value = value
 }
+
+onMounted(() => {
+  cardWidgetData.value = [{
+    icon: 'mdi-note-text',
+    header: 'Total Purchases',
+    // title: formatNumber(widget.value?.total_purchase),
+    // subtitle: `${widget.value?.total_price_purchase} Purchases`,
+    title: '56.009',
+    subtitle: '56.009 Purchases',
+    color: 'bg-blue-500 dark:bg-blue-400',
+  }]
+})
 </script>

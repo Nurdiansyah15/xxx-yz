@@ -44,6 +44,8 @@ export const useUserStore = defineStore('user', () => {
       const res = await api.get<ApiResponse<RawUser[]>>(endpoint, params)
       users.value = res.data.map(userMapper)
       Object.assign(pagination, res.meta)
+
+      console.log('users', users.value)
     }
     catch (err) {
       // toast.error('Gagal', 'Tidak bisa mengambil data user.')

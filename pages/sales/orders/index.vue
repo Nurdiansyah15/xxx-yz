@@ -58,7 +58,7 @@
                 <y-autocomplete
                   v-model="params.buyer_id"
                   label="Buyer"
-                  :items="customers"
+                  :items="customers.filter((item) => item.typeId != 77)"
                   item-title="name"
                   item-value="id"
                 />
@@ -67,7 +67,7 @@
                 <y-autocomplete
                   v-model="params.brand_id"
                   label="Brand"
-                  :items="customers"
+                  :items="customers.filter((item) => item.typeId == 77)"
                   item-title="name"
                   item-value="id"
                 />
@@ -85,7 +85,12 @@
                 <y-autocomplete
                   v-model="params.date_type"
                   label="Date Type"
-                  :items="[]"
+                  :items="[
+                    { id: 'so_date', name: 'Sales Date' },
+                    { id: 'so_delivery_date', name: 'Delivery Date' },
+                  ]"
+                  item-title="name"
+                  item-value="id"
                 />
               </y-col>
               <y-col cols="2">
@@ -111,6 +116,8 @@
                   v-model="params.status_id"
                   label="Status"
                   :items="orderStatus"
+                  item-title="name"
+                  item-value="id"
                 />
               </y-col>
               <y-col cols="2">

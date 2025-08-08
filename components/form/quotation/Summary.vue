@@ -115,7 +115,7 @@ const totalDiscount = computed(() => {
   // return Number(res?.toFixed(2))
 
   // return payload.value.quotation_details.reduce((acc, cur) => acc + cur.quo_detail_discount_amount, 0)?.toFixed(2)
-  return 0;
+  return 0
 })
 const countSubtotal = (currencyId: number) => {
   let res = 0
@@ -132,7 +132,6 @@ const countSubtotal = (currencyId: number) => {
   })
 
   if (res > 0) {
-
     if (selectedCurrencyId != currencyId) {
       return Number(res * RATE)?.toFixed(2)
     }

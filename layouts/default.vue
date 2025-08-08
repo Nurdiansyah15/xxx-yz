@@ -190,7 +190,7 @@ const purchaseSubMenus = ref([
   },
   {
     to: '/purchases/requisitions',
-    icon: 'mdi-math-compass',
+    icon: 'mdi-air-purifier',
     title: 'Purchase Requisitions',
     active: '/purchases/requisitions',
   },
@@ -211,13 +211,13 @@ const inventoriesSubMenus = ref([
   },
   {
     to: '/inventories/ins',
-    icon: 'mdi-package-variant',
+    icon: 'mdi-gift-open-outline',
     title: 'Inventory In',
     active: '/inventories/ins',
   },
   {
     to: '/inventories/outs',
-    icon: 'mdi-package-variant',
+    icon: 'mdi-gift-outline',
     title: 'Inventory Out',
     active: '/inventories/outs',
   },

@@ -4,7 +4,6 @@
       <v-col cols="12">
         <y-card
           title="Filter Search"
-          class="mt-2"
           :default-show-content="true"
           @show-content-change="handleFilterShowContentChange"
         >
@@ -62,7 +61,10 @@
                   :hide-details="true"
                 />
               </y-col>
-              <y-col cols="4">
+              <y-col
+                cols="4"
+                class="mb-0"
+              >
                 <div class="flex justify-start gap-2">
                   <v-btn
                     color="grey-lighten-2"
@@ -89,7 +91,7 @@
                     prepend-icon="mdi-plus"
                     elevation="0"
                     :loading="loading"
-                    :disabled="selectedMaterial.length === 0"
+                    :disabled="selected.length === 0"
                     @click="addSelectedMaterial"
                   >
                     Add Select
@@ -111,11 +113,11 @@
         >
           <template #content>
             <v-data-table-server
-              v-model="selectedMaterial"
+              v-model="selected"
               class="rounded"
               density="compact"
               :header-props="{
-                class: '!bg-blue-600 !whitespace-nowrap text-zinc-100',
+                class: 'bg-primary !whitespace-nowrap text-zinc-100',
               }"
               :row-props="{
                 class: 'whitespace-nowrap',
@@ -128,8 +130,9 @@
               :items-per-page-options="[10, 20, 50, 100]"
               :items="materials.data"
               :items-length="materials.data.length"
-              show-select
+              :show-select="showSelect"
               item-value="item_id"
+              @dblclick:row="dbClick"
               @update:page="
                 (page) => {
                   params.page = page
@@ -157,6 +160,15 @@
                   </v-chip>
                 </div>
               </template>
+              <template #[`item.item_minimum`]="{ item }">
+                {{ formatNumber(item.item_minimum) }}
+              </template>
+              <template #[`item.item_wh`]="{ item }">
+                {{ formatNumber(item?.item_wh || 0) }}
+              </template>
+              <template #[`item.item_balance`]="{ item }">
+                {{ formatNumber(item?.item_balance || 0) }}
+              </template>
             </v-data-table-server>
           </template>
         </y-card>
@@ -167,54 +179,76 @@
 
 <script lang="ts" setup>
 import { useMaterialStore } from '~/stores/master/material.store'
+import type { Material } from '~/types/master/material.types'
 
 const props = defineProps({
-  propSelectedMaterial: {
+  selectedMaterial: {
     type: Array as PropType<number[]>,
     default: () => [],
   },
+  showSelect: {
+    type: Boolean as PropType<boolean>,
+    default: true,
+  },
 })
 
-const emits = defineEmits(['addSelectedMaterial'])
+const emits = defineEmits(['addSelectedMaterial', 'dbClick'])
 const showFilterCard = ref(true)
 const materialStore = useMaterialStore()
 const { materials, params, loading } = storeToRefs(materialStore)
 
-const selectedMaterial = ref<number[]>([])
+const selected = ref<number[]>([])
+
+const dbClick = (e: MouseEvent, material: { item: Material }) => {
+  if (!props.showSelect) {
+    console.log('emits dbClick', material.item)
+    emits('dbClick', e, material.item)
+  }
+}
 
 const headers = ref([
-  { title: 'Category', key: 'item_category.common_code_name', sortable: false },
-  { title: 'Type', key: 'item_type.common_code_name', sortable: false },
-  { title: 'Group', key: 'item_group.common_code_name', sortable: false },
-  { title: 'Subgroup', key: 'item_sub_group.common_code_name', sortable: false },
-  { title: 'HS Code', key: 'item_hs_code.common_code_name', sortable: false },
-  { title: 'Item Code', key: 'item_code', sortable: false },
-  { title: 'Item name', key: 'item_name', sortable: false },
-  { title: 'Description', key: 'item_description', sortable: false },
-  { title: 'Color', key: 'item_color.common_code_name', sortable: false },
-  { title: 'Maker', key: 'item_maker.common_code_name', sortable: false },
-  { title: 'Purchase Unit', key: 'item_purchase_unit.common_code_name', sortable: false },
-  { title: 'Inventory Unit', key: 'item_inventory_unit.common_code_name', sortable: false },
-  { title: 'Conversion Unit', key: 'item_convert_unit.common_code_name', sortable: false },
-  { title: 'Conversion Qty', key: 'item_convert_qty', sortable: false },
-  { title: 'Price Buy', key: 'item_price_buy', sortable: false },
-  { title: 'Price Sales', key: 'item_price_sales', sortable: false },
-  { title: 'Currency', key: 'item_currency.common_code_name', sortable: false },
-  { title: 'Is Active', key: 'is_item_active', sortable: false },
+  { title: 'Material', sortable: false, align: 'center', children:
+    [
+      { title: 'Item Code', key: 'item_code', sortable: false },
+      { title: 'Item Name', key: 'item_name', sortable: false },
+      { title: 'Unit', key: 'purchase_unit.common_code_name', sortable: false },
+    ],
+  },
+  { title: 'Min. Stock', key: 'item_minimum', sortable: false, align: 'end' },
+  { title: 'WH. Stock', key: 'item_wh', sortable: false, align: 'end' },
+  { title: 'Balance Stock', key: 'item_balance', sortable: false, align: 'end' },
+  // { title: 'Category', key: 'category.common_code_name', sortable: false },
+  // { title: 'Type', key: 'type.common_code_name', sortable: false },
+  // { title: 'Group', key: 'group.common_code_name', sortable: false },
+  // { title: 'Subgroup', key: 'sub_group.common_code_name', sortable: false },
+  // { title: 'HS Code', key: 'hs_code.common_code_name', sortable: false },
+  // { title: 'Item Code', key: 'item_code', sortable: false },
+  // { title: 'Item name', key: 'item_name', sortable: false },
+  // { title: 'Description', key: 'item_description', sortable: false },
+  // { title: 'Color', key: 'item_color', sortable: false },
+  // { title: 'Maker', key: 'maker.customer_name', sortable: false },
+  // { title: 'Purchase Unit', key: 'purchase_unit.common_code_name', sortable: false },
+  // { title: 'Inventory Unit', key: 'inventory_unit.common_code_name', sortable: false },
+  // { title: 'Conversion Unit', key: 'convert_unit.common_code_name', sortable: false },
+  // { title: 'Conversion Qty', key: 'item_convert_qty', sortable: false },
+  // { title: 'Price Buy', key: 'item_price_buy', sortable: false },
+  // { title: 'Price Sales', key: 'item_price_sales', sortable: false },
+  // { title: 'Currency', key: 'currency.common_code_name', sortable: false },
+  // { title: 'Is Active', key: 'is_item_active', sortable: false },
 ])
 
 const handleFilterShowContentChange = (value: boolean) => {
   showFilterCard.value = value
 }
 
+const addSelectedMaterial = () => {
+  console.log('selectedMaterial', selected.value)
+  emits('addSelectedMaterial', selected.value)
+}
+
 onMounted(async () => {
-  selectedMaterial.value = props.propSelectedMaterial
+  selected.value = props.selectedMaterial
 
   await materialStore.clear()
 })
-
-const addSelectedMaterial = () => {
-  console.log('selectedMaterial', selectedMaterial.value)
-  emits('addSelectedMaterial', selectedMaterial.value)
-}
 </script>
