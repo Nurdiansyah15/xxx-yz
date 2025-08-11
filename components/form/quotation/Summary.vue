@@ -10,7 +10,8 @@
             cols="12"
             class="!pb-0"
           >
-            <template v-if="currencies.length > 0">
+            <!-- {{ onlyShowUSDCurrency }} -->
+            <template v-if="onlyShowUSDCurrency.length > 0">
               <div class="flex justify-end gap-3 w-full">
                 <div class="flex flex-col">
                   <card-summary
@@ -19,7 +20,7 @@
                   />
                 </div>
                 <div
-                  v-for="(d, i) in currencies"
+                  v-for="(d, i) in onlyShowUSDCurrency"
                   :key="i"
                   class="flex flex-col gap-2"
                   :class="{ 'mb-2': i !== 2 }"
@@ -95,6 +96,15 @@ const currencies = ref<Array<{ id: number, name: string }>>([])
 //   numberValue1: 0,
 // })
 
+const onlyShowUSDCurrency = computed(() => {
+  // TODO: set ID
+  if (payload.value.currency_id === 8 || !payload.value.currency_id) {
+    return currencies.value.filter(d => d.id == 8)
+  }
+
+  return currencies.value
+})
+
 const totalQty = computed(() => {
   return Number(payload.value.quotation_details.reduce((acc, cur) => acc + cur.quo_detail_qty, 0)?.toFixed(2))
 })
@@ -104,19 +114,13 @@ const totalDiscount = computed(() => {
 
   // payload.value.quotation_details.forEach((d) => {
   //   res += d.quo_detail_price_unit - d.quo_detail_discount_amount
-
-  //   // console.log('totalDiscount', [
-  //   //   d.quo_detail_price_unit,
-  //   //   d.quo_detail_discount_percent,
-  //   //   res,
-  //   // ])
   // })
 
   // return Number(res?.toFixed(2))
 
-  // return payload.value.quotation_details.reduce((acc, cur) => acc + cur.quo_detail_discount_amount, 0)?.toFixed(2)
-  return 0
+  return payload.value.quotation_details.reduce((acc, cur) => acc + cur.quo_detail_discount_amount, 0)?.toFixed(2)
 })
+
 const countSubtotal = (currencyId: number) => {
   let res = 0
 

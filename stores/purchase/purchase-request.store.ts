@@ -1,4 +1,4 @@
-import type { ApiResponse, NewAPIResponse } from '~/types'
+import type { ApiResponse, ExportExcelResponse, NewAPIResponse } from '~/types'
 import type { PurchaseRequestParams, PurchaseRequestAll, PurchaseRequestDetail, PurchaseRequestPayload, PurchaseRequestWidget } from '~/types/purchase/purchase-request.types'
 
 export const usePurchaseRequestStore = defineStore('purchase-request', () => {
@@ -201,20 +201,49 @@ export const usePurchaseRequestStore = defineStore('purchase-request', () => {
     return payload.value
   }
 
+  const exportExcel = async (type: 'all' | 'summaries' | 'detail' = 'all') => {
+    loading.value = true
+
+    let url = ''
+    switch (type) {
+      case 'all':
+        url = `${endpoint}/excel`
+        break
+      case 'summaries':
+        url = `${endpoint}/summaries/excel`
+        break
+      case 'detail':
+        url = `${endpoint}/details/excel`
+        break
+      default:
+        url = `${endpoint}/excel`
+        break
+    }
+
+    await api.get<ExportExcelResponse>(url, cleanFilter(params.value))
+      .then((res) => {
+        toast.success('Success', 'Downloading...')
+        window.open(res.data.file_path, '_blank')
+      })
+      .catch(err => toast.error('Error', err?.message || err?.response?.data?.message || 'Something went wrong'))
+      .finally(() => loading.value = false)
+  }
+
   return {
     loading,
     payload,
+    purchaseRequestAll,
+    widget,
+    params,
     save,
     getAll,
     update,
     getById,
     getAllDetails,
     clear,
-    purchaseRequestAll,
-    params,
     getWidget,
-    widget,
     getByIdData,
+    exportExcel,
   }
 })
 

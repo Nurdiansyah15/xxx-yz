@@ -259,7 +259,7 @@
                       prepend-icon="mdi-cart"
                       density="compact"
                       :disabled="!!payload.quo_id"
-                      :color="theme.global.current.value.dark ? 'grey-darken-2' : 'grey-lighten-2'"
+                      :color="theme.global.current.value.dark ? 'grey-darken-2' : 'grey-lighten-5'"
                       elevation="0"
                       @click="productModal = true"
                     >
@@ -432,9 +432,9 @@ const addSelected = async (ids: number[]) => {
         so_detail_gusset: 0,
         so_detail_length: 0,
         so_detail_price: 0,
-        so_detail_price_basic: 0,
+        so_detail_price_basic: product?.product_price || 0,
         so_detail_price_print: 0,
-        so_detail_price_tape: 0,
+        so_detail_price_tape: product?.product_tape_price || 0,
         so_detail_print: 0,
         so_detail_qty: 0,
         so_detail_remark: null,

@@ -38,7 +38,10 @@
         />
       </v-col>
 
-      <v-col cols="12" class="mt-[-10px]">
+      <v-col
+        cols="12"
+        class="mt-[-10px]"
+      >
         <y-card
           title="Filter Search"
           :default-show-content="true"
@@ -85,17 +88,20 @@
         </y-card>
       </v-col>
 
-      <v-col cols="12" class="my-[-10px]">
+      <v-col
+        cols="12"
+        class="my-[-10px]"
+      >
         <y-tab
-      :tabs="[
-        {
-          name: 'Minimum Stock',
-          onClick: () => (activeTabName = 'Minimum Stock'),
-        },
-        { name: 'Global Need', onClick: () => (activeTabName = 'Global Need') },
-      ]"
-      :active-name="activeTabName"
-    />
+          :tabs="[
+            {
+              name: 'Minimum Stock',
+              onClick: () => (activeTabName = 'Minimum Stock'),
+            },
+            { name: 'Global Need', onClick: () => (activeTabName = 'Global Need') },
+          ]"
+          :active-name="activeTabName"
+        />
       </v-col>
 
       <v-col

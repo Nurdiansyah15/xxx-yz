@@ -1,11 +1,13 @@
-import type { ApiResponse, NewAPIResponse } from '~/types'
+import type { ApiResponse, ExportExcelResponse, NewAPIResponse } from '~/types'
 import type { PurchaseOrderParams, PurchaseOrderAll, PurchaseOrderDetail, PurchaseOrderPayload, PurchaseOrderWidget } from '~/types/purchase/purchase-order.types'
+import { usePurchaseRequestStore } from './purchase-request.store'
 
 export const usePurchaseOrderStore = defineStore('purchase-order', () => {
   const api = useApi()
   const toast = useToast()
   const endpoint = '/api/v1/purchase/purchase-orders'
   const loading = ref(false)
+  const purchaseRequestStore = usePurchaseRequestStore()
   const purchaseOrderAll = ref<NewAPIResponse<PurchaseOrderAll>>({
     data: [],
     meta: {
@@ -30,6 +32,8 @@ export const usePurchaseOrderStore = defineStore('purchase-order', () => {
     type_id: null,
     vat_id: null,
     work_place_id: null,
+    purchase_order_exchange_rate_id: null,
+    purchase_order_no: null,
     purchase_order_details: [],
   })
   const params = ref<PurchaseOrderParams>({
@@ -60,7 +64,10 @@ export const usePurchaseOrderStore = defineStore('purchase-order', () => {
   const getAll = async () => {
     loading.value = true
     await api.get<NewAPIResponse<PurchaseOrderAll>>(endpoint, cleanFilter(params.value))
-      .then(res => purchaseOrderAll.value = res)
+      .then((res) => {
+        purchaseOrderAll.value = res
+        purchaseOrderAll.value.data = purchaseOrderAll.value.data.filter(item => item !== null)
+      })
       .catch(err => toast.error('Error', err?.message || err?.response?.data?.message || 'Something went wrong'))
       .finally(() => loading.value = false)
   }
@@ -75,46 +82,79 @@ export const usePurchaseOrderStore = defineStore('purchase-order', () => {
 
   const getWidget = async () => {
     loading.value = true
-    await api.get<{ data: PurchaseOrderWidget }>(`${endpoint}/widgets`, cleanFilter(params.value))
+    await api.get<{ data: PurchaseOrderWidget }>(`${endpoint}/widgets`)
       .then(res => widget.value = res.data)
       .catch(err => toast.error('Error', err?.message || err?.response?.data?.message || 'Something went wrong'))
       .finally(() => loading.value = false)
   }
 
-  const getById = async (id: number | string) => {
+  const getById = (id: number | string) => {
     loading.value = true
-    await api.get<{ data: PurchaseOrderDetail }>(`${endpoint}/${id}`)
-      .then((_res) => {
-        // payload.value = {
-        //   req_date: res.data.req_date,
-        //   req_remarks: res.data.req_remarks,
-        //   req_to: res.data.req_to,
-        //   staff_id: res.data.staff_id,
-        //   work_place_id: res.data.work_place_id,
-        //   req_due_date: res.data.req_due_date,
-        //   req_no: res.data.req_no,
-        //   status_id: res.data.status_id,
-        //   source_type_id: res.data.request_details[0].source_type_id,
-        //   req_customer_po_no: res.data.req_customer_po_number,
-        //   request_details: res.data.request_details.map((d) => {
-        //     return {
-        //       key: randomString(),
-        //       req_detail_id: d.req_detail_id,
-        //       item_id: d.item_id,
-        //       req_detail_note: d.req_detail_note,
-        //       req_detail_qty: d.req_detail_qty,
-        //       req_detail_qty_reff: d.req_detail_qty_reff,
-        //       sales_order_id: d.sales_order_id,
-        //       so_detail_id: d.so_detail_id,
-        //       source_type_id: d.source_type_id,
-        //       unit_id: d.unit_id,
-        //       material_name: d?.item?.item_name,
-        //       material_code: d?.item?.item_code,
-        //       material_unit: d?.unit?.common_code_name,
-        //       customer_po_no: res.data.req_customer_po_number,
-        //     }
-        //   }),
-        // }
+
+    api.get<{ data: PurchaseOrderDetail }>(`${endpoint}/${id}`)
+      .then((res) => {
+        const purchaseReqId = [...new Set(
+          res.data.purchase_order_details
+            .map(d => d.req_id)
+            .filter((id): id is number => id !== null),
+        )]
+
+        // Ambil semua purchase request sekaligus
+        return Promise.all(
+          purchaseReqId.map(reqId =>
+            purchaseRequestStore.getByIdData(reqId).then(reqRes => ({
+              req_id: reqId,
+              reff_no: reqRes.req_no,
+              customer_po_no: reqRes.req_customer_po_no,
+            })),
+          ),
+        ).then((purchaseRequests) => {
+          console.log('purchaseRequests', purchaseRequests)
+
+          payload.value = {
+            currency_id: res.data.currency_id,
+            is_purchase_order_use_vat: res.data.is_purchase_order_use_vat,
+            payment_term_id: res.data.payment_term_id,
+            pph_id: res.data.pph_id,
+            purchase_order_date: res.data.purchase_order_date,
+            purchase_order_delivery_date: res.data.purchase_order_delivery_date,
+            purchase_order_exchange_rate: res.data.purchase_order_exchange_rate,
+            purchase_order_remarks: res.data.purchase_order_remarks,
+            shipping_id: res.data.shipping_id,
+            status_id: res.data.status_id,
+            supplier_id: res.data.supplier_id,
+            type_id: res.data.type_id,
+            vat_id: res.data.vat_id,
+            work_place_id: res.data.work_place_id,
+            purchase_order_exchange_rate_id: null,
+            purchase_order_no: res.data.purchase_order_no,
+            purchase_order_details: res.data.purchase_order_details.map((d) => {
+              const matchedReq = purchaseRequests.find(req => req.req_id === d.req_id)
+              return {
+                key: randomString(),
+                item_id: d.item_id,
+                po_detail_price: d.po_detail_price,
+                po_detail_qty: d.po_detail_qty,
+                po_detail_remark: d.po_detail_remark,
+                po_detail_req_detail_qty: d.po_detail_req_detail_qty,
+                product_id: d?.product_id || null,
+                product_unit_id: d?.product_unit_id || null,
+                req_detail_id: d.req_detail_id,
+                req_detail_sort: d.req_detail_sort,
+                req_id: d.req_id,
+                unit_id: d.unit_id,
+                customer_po_no: matchedReq?.customer_po_no || null,
+                material_name: d.item.item_name,
+                material_code: d.item.item_code,
+                material_unit: d.item?.inventory_unit?.common_code_name,
+                po_detail_discount: 0,
+                po_detail_discount_percent: 0,
+                po_detail_discount_nominal: 0,
+                ref_no: matchedReq?.reff_no || null,
+              }
+            }),
+          }
+        })
       })
       .catch(err => toast.error('Error', err?.message || err?.response?.data?.message || 'Something went wrong'))
       .finally(() => loading.value = false)
@@ -125,7 +165,7 @@ export const usePurchaseOrderStore = defineStore('purchase-order', () => {
     await api.post<ApiResponse<null>>(endpoint, { data: mapPayload() })
       .then((res) => {
         toast.success('Success', res?.message || 'Purchase order created successfully')
-        navigateTo('/purchases/order')
+        navigateTo('/purchases/orders')
       })
       .catch(err => toast.error('Error', err?.message || err?.response?.data?.message || 'Something went wrong'))
       .finally(() => loading.value = false)
@@ -136,7 +176,7 @@ export const usePurchaseOrderStore = defineStore('purchase-order', () => {
     await api.post<ApiResponse<null>>(`${endpoint}/${id}`, { data: mapPayload() })
       .then((res) => {
         toast.success('Success', res?.message || 'Purchase order updated successfully')
-        navigateTo('/purchases/order')
+        navigateTo('/purchases/orders')
       })
       .catch(err => toast.error('Error', err?.message || err?.response?.data?.message || 'Something went wrong'))
       .finally(() => loading.value = false)
@@ -163,22 +203,61 @@ export const usePurchaseOrderStore = defineStore('purchase-order', () => {
     payload.value.purchase_order_date = formatDate(payload.value.purchase_order_date)
     payload.value.purchase_order_delivery_date = formatDate(payload.value.purchase_order_delivery_date)
 
+    // delete key po_detail_req_detail_qty if 0, only po_detail_qty will deleted, not entire object key
+    payload.value.purchase_order_details = payload.value.purchase_order_details.map((d) => {
+      if (d.po_detail_req_detail_qty === 0 && !d.req_detail_id) {
+        // delete (d as Partial<typeof d>).po_detail_req_detail_qty
+        d.po_detail_req_detail_qty = d.po_detail_qty
+      }
+
+      return d
+    })
+
     return payload.value
+  }
+
+  const exportExcel = async (type: 'all' | 'summaries' | 'detail' = 'all') => {
+    loading.value = true
+
+    let url = ''
+    switch (type) {
+      case 'all':
+        url = `${endpoint}/excel`
+        break
+      case 'summaries':
+        url = `${endpoint}/summaries/excel`
+        break
+      case 'detail':
+        url = `${endpoint}/details/excel`
+        break
+      default:
+        url = `${endpoint}/excel`
+        break
+    }
+
+    await api.get<ExportExcelResponse>(url, cleanFilter(params.value))
+      .then((res) => {
+        toast.success('Success', 'Downloading...')
+        window.open(res.data.file_path, '_blank')
+      })
+      .catch(err => toast.error('Error', err?.message || err?.response?.data?.message || 'Something went wrong'))
+      .finally(() => loading.value = false)
   }
 
   return {
     loading,
     payload,
+    purchaseOrderAll,
+    widget,
+    params,
     save,
     getAll,
     update,
     getById,
     getAllDetails,
     clear,
-    purchaseOrderAll,
-    params,
     getWidget,
-    widget,
+    exportExcel,
   }
 })
 

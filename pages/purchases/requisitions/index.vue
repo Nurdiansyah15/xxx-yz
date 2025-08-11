@@ -8,6 +8,7 @@
           icon: 'mdi-file-export',
           color: 'teal',
           label: 'Export',
+          click: () => requestStore.exportExcel(activeTabName == 'All' ? 'all' : 'detail'),
         },
         {
           label: 'Create',

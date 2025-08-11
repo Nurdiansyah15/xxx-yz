@@ -13,8 +13,6 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, useAttrs } from 'vue'
-
 type RuleFn = (v: unknown) => boolean | string
 
 const props = defineProps({

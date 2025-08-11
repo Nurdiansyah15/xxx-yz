@@ -8,6 +8,7 @@
           icon: 'mdi-file-export',
           color: 'teal',
           label: 'Export',
+          click: exportExcel,
         },
         {
           label: 'Create',
@@ -189,8 +190,8 @@
           <v-col cols="8">
             <y-tab
               :tabs="[
-                { name: 'All', onClick: () => setActive('All') },
-                { name: 'Detail', onClick: () => setActive('Detail') },
+                { name: 'All', onClick: () => activeTabName = 'All' },
+                { name: 'Detail', onClick: () => activeTabName = 'Detail' },
               ]"
               :active-name="activeTabName"
             />
@@ -367,10 +368,7 @@ const customerStore = useCustomerStore()
 const { customers } = storeToRefs(customerStore)
 const summaryData = ref<Array<CardWidget>>([])
 const selectedSales = ref<Array<number>>([])
-
-const handleProcess = () => {
-  console.log('handleProcess', selectedSales.value)
-}
+const activeTabName = ref<ActiveTab>('All')
 
 const headers = ref([
   { title: 'Status', key: 'so_status', sortable: false },
@@ -412,10 +410,12 @@ const detailHeaders = ref([
   { title: 'Total', key: 'Brand', sortable: false },
 ])
 
-const activeTabName = ref<ActiveTab>('All')
+const handleProcess = () => {
+  console.log('handleProcess', selectedSales.value)
+}
 
-const setActive = (name: ActiveTab) => {
-  activeTabName.value = name
+const exportExcel = async () => {
+  await salesStore.exportExcel(activeTabName.value == 'All' ? 'all' : 'detail')
 }
 
 const dbClick = (_e: MouseEvent, row: DbClick) => {

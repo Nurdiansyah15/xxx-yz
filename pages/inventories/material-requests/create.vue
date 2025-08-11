@@ -1,9 +1,5 @@
 <template>
   <main>
-    <!-- <y-breadcrumb
-      title="Register request material"
-      subtitle="Fill all request material information data"
-      @on-save="onSave" /> -->
     <page-header
       title="Register request material"
       subtitle="Fill all request material information data"
@@ -12,7 +8,10 @@
           label: 'Save',
           icon: 'mdi-content-save',
           color: 'teal',
-          click: onSave,
+          click: save,
+          disabled: !formValid,
+          loading: loading,
+          type: 'submit',
         },
         {
           label: 'Cancel',
@@ -22,6 +21,43 @@
         },
       ]"
     />
-    <form-inventory-material-request />
+    <v-form
+      ref="formRef"
+      v-model="formValid"
+    >
+      <form-inventory-material-request />
+    </v-form>
   </main>
 </template>
+
+<script lang="ts" setup>
+import { VForm } from 'vuetify/components'
+import { useMaterialRequestStore } from '~/stores/inventory/material-request.store'
+
+const formRef = ref<InstanceType<typeof VForm>>()
+const formValid = ref(false)
+const materialRequestStore = useMaterialRequestStore()
+const { payload, loading } = storeToRefs(materialRequestStore)
+const toast = useToast()
+
+const save = async () => {
+  const valid = await formRef.value?.validate()
+
+  if (!valid) {
+    toast.error('Validation', 'Please fill all required fields')
+    return
+  }
+
+  if (payload.value.material_request_details.length == 0) {
+    toast.error('Validation', 'Please add at least one product')
+    return
+  }
+
+  if (payload.value.material_request_details.every(d => d.po_request_detail_consumption_qty <= 0)) {
+    toast.error('Validation', 'Please add at least one quantity')
+    return
+  }
+
+  await materialRequestStore.save()
+}
+</script>

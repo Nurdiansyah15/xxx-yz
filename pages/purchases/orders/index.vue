@@ -8,6 +8,7 @@
           icon: 'mdi-file-export',
           color: 'teal',
           label: 'Export',
+          click: () => purchaseStore.exportExcel(activeTabName == 'All' ? 'all' : 'detail'),
         },
         {
           label: 'Create',
@@ -176,10 +177,26 @@
               :height="showFilterCard ? '32vh' : '49vh'"
               :headers="headers"
               :items-per-page-options="[10, 20, 50, 100]"
-              :items="[]"
-              :items-length="100"
-              class="mb-2 rounded"
-            />
+              :items="purchaseOrderAll.data"
+              item-value="po_id"
+              :items-length="purchaseOrderAll.meta?.total || 0"
+              class="rounded"
+              :loading="loading"
+              @dblclick:row="dbClick"
+            >
+              <template #[`item.po_total_price`]="{ item }">
+                {{ formatNumber(item.po_total_price) }}
+              </template>
+              <template #[`item.po_vat_total`]="{ item }">
+                {{ formatNumber(item.po_vat_total) }}
+              </template>
+              <template #[`item.po_exchange_rate`]="{ item }">
+                {{ formatNumber(item.po_exchange_rate) }}
+              </template>
+              <template #[`item.po_sub_total_price`]="{ item }">
+                {{ formatNumber(item.po_sub_total_price) }}
+              </template>
+            </v-data-table-server>
           </template>
         </y-card>
       </v-col>
@@ -220,34 +237,36 @@
 
 <script lang="ts" setup>
 import { useExchangeRateStore } from '~/stores/master/exchange-rate.store'
-// import { usePurchaseOrderStore } from '~/stores/purchase/purchase-order.store'
+import { usePurchaseOrderStore } from '~/stores/purchase/purchase-order.store'
 import type { CardWidget } from '~/types/ui/card-widget.types'
+import type { DbClick } from '~/types/ui/dbclick.types'
 
 const showFilterCard = ref(false)
 const excRateStore = useExchangeRateStore()
 const { exchangeRates, pagination } = storeToRefs(excRateStore)
 const cardWidgetData = ref<CardWidget[]>([])
-// const purchaseStore = usePurchaseOrderStore()
+const purchaseStore = usePurchaseOrderStore()
 const activeTabName = ref<'All' | 'Detail'>('All')
+const { loading, purchaseOrderAll } = storeToRefs(purchaseStore)
 const handleFilterShowContentChange = (val: boolean) => showFilterCard.value = val
 
 const headers = ref([
-  { title: 'Status', key: 'status', sortable: false },
-  { title: 'Supplier', key: 'customer', sortable: false },
+  { title: 'Status', key: 'po_status', sortable: false },
+  { title: 'Supplier', key: 'po_supplier', sortable: false },
   { title: 'Delivery To', key: 'Brand', sortable: false },
-  { title: 'Workplace', key: 'Brand', sortable: false },
-  { title: 'PO. No.', key: 'Brand', sortable: false },
-  { title: 'PO. Date', key: 'Brand', sortable: false },
-  { title: 'Delivery Date', key: 'Brand', sortable: false },
-  { title: 'Currency', key: 'Brand', sortable: false },
-  { title: 'Payment Terms', key: 'Brand', sortable: false },
-  { title: 'Exc. Rate', key: 'Brand', sortable: false },
-  { title: 'Subtotal', key: 'Brand', sortable: false },
-  { title: 'Disc.', key: 'Brand', sortable: false },
-  { title: 'VAT', key: 'Brand', sortable: false },
-  { title: 'PPH', key: 'Brand', sortable: false },
-  { title: 'Total', key: 'Brand', sortable: false },
-  { title: 'Status', key: 'Brand', sortable: false },
+  { title: 'Workplace', key: 'po_work_place', sortable: false },
+  { title: 'PO. No.', key: 'po_no', sortable: false },
+  { title: 'PO. Date', key: 'po_date', sortable: false },
+  { title: 'Delivery Date', key: 'po_delivery_date', sortable: false },
+  { title: 'Currency', key: 'po_currency', sortable: false },
+  { title: 'Payment Terms', key: 'po_payment_term', sortable: false },
+  { title: 'Exc. Rate', key: 'po_exchange_rate', sortable: false },
+  { title: 'Subtotal', key: 'po_sub_total_price', sortable: false },
+  // { title: 'Disc.', key: 'Brand', sortable: false },
+  { title: 'VAT', key: 'po_vat_total', sortable: false },
+  // { title: 'PPH', key: 'Brand', sortable: false },
+  { title: 'Total', key: 'po_total_price', sortable: false },
+  // { title: 'Status', key: 'Brand', sortable: false },
 ])
 
 const detailHeaders = ref([
@@ -274,14 +293,20 @@ const detailHeaders = ref([
   { title: 'Total', key: 'Brand', sortable: false },
 ])
 
+const dbClick = (_e: MouseEvent, row: DbClick) => {
+  if (row.item?.po_id) {
+    navigateTo(`/purchases/orders/${row.item.po_id}/edit`)
+  }
+}
+
 onMounted(async () => {
   pagination.value.page = 1
   pagination.value.perPage = 100
 
   await Promise.all([
     excRateStore.fetchExchangeRates(),
-    // purchaseStore.clear(),
-    // purchaseStore.getWidget,
+    purchaseStore.clear(),
+    purchaseStore.getWidget(),
   ])
 
   await nextTick()
