@@ -9,7 +9,7 @@ services:
     environment:
       - NUXT_HOST=0.0.0.0
       - NUXT_PORT=3000
-      - API_BASE_URL=http://golang_app:1515
+      - BASE_API_URL=http://golang_app:1515
     ports:
       - "3000:3000"
     volumes:
