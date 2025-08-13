@@ -1,0 +1,26 @@
+services:
+  # Nuxt Frontend Application
+  nuxt_app:
+    build:
+      context: .
+      dockerfile: ./docker/Dockerfile
+    container_name: nuxt_dongjung
+    restart: always
+    environment:
+      - NUXT_HOST=0.0.0.0
+      - NUXT_PORT=3000
+      - API_BASE_URL=http://golang_app:1515
+    ports:
+      - "3000:3000"
+    volumes:
+      # - ./frontend:/app
+      - /app/node_modules
+      - /app/.nuxt
+    # depends_on:
+    #   - golang_app
+    networks:
+      - app_network
+
+networks:
+  app_network:
+    driver: bridge
