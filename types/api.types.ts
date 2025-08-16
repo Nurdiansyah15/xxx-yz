@@ -33,3 +33,12 @@ export type NewAPIResponse<T> = {
     total_pages: number
   }
 }
+
+export type ExportExcelResponse = {
+  status: string
+  status_code: number
+  message: string
+  data: {
+    file_path: string
+  }
+}

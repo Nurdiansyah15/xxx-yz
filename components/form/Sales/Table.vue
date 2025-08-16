@@ -11,22 +11,28 @@
             v-for="(d, i) in payload.sales_order_details"
             :key="i"
           >
-            <td>{{ i + 1 }}</td>
-            <td>{{ d?.quo_detail_id ? 'Quotation' : 'Product' }}</td>
-            <td>
+            <td class="whitespace-nowrap">
+              {{ i + 1 }}
+            </td>
+            <td class="whitespace-nowrap">
+              {{ d?.quo_detail_id ? 'Quotation' : 'Product' }}
+            </td>
+            <td class="whitespace-nowrap">
               <y-input
                 v-model="d.so_detail_buyer_style"
                 width="200"
                 placeholder="Buyer Style"
-                :required="true"
-                :rules="[required('Buyer Style')]"
                 :hide-details="true"
                 class="my-1"
               />
             </td>
-            <td>{{ d.product_code }}</td>
-            <td>{{ d.product_name }}</td>
-            <td width="90">
+            <td class="whitespace-nowrap">
+              {{ d.product_code }}
+            </td>
+            <td class="whitespace-nowrap">
+              {{ d.product_name }}
+            </td>
+            <td width="120">
               <y-autocomplete
                 v-model="d.unit_id"
                 width="140"
@@ -57,15 +63,15 @@
                 v-model="d.so_detail_print_info"
                 width="140"
                 placeholder="Print Info"
-                :rules="[required('Print Info')]"
-                :hide-details="true"
               />
             </td>
-            <td>{{ d?.product_plastic_type }} ({{ d.so_detail_plastic }})</td>
-            <td width="90">
+            <td class="whitespace-nowrap">
+              {{ d?.product_plastic_type }} ({{ d.so_detail_plastic }})
+            </td>
+            <td width="120">
               <y-currency
                 v-model="d.so_detail_thick"
-                width="90"
+                width="120"
                 placeholder="Thick"
                 :required="true"
                 :rules="[required('Thick')]"
@@ -75,10 +81,10 @@
                 :precision="3"
               />
             </td>
-            <td width="90">
+            <td width="120">
               <y-currency
                 v-model="d.so_detail_width"
-                width="90"
+                width="120"
                 placeholder="Width"
                 :required="true"
                 :rules="[required('Width')]"
@@ -87,10 +93,10 @@
                 :clearable="false"
               />
             </td>
-            <td width="90">
+            <td width="120">
               <y-currency
                 v-model="d.so_detail_gusset"
-                width="90"
+                width="120"
                 placeholder="Gusset"
                 :required="true"
                 :rules="[required('Gusset')]"
@@ -99,10 +105,10 @@
                 :clearable="false"
               />
             </td>
-            <td width="90">
+            <td width="120">
               <y-currency
                 v-model="d.so_detail_length"
-                width="90"
+                width="120"
                 placeholder="Length"
                 :required="true"
                 :rules="[required('Length')]"
@@ -111,10 +117,10 @@
                 :clearable="false"
               />
             </td>
-            <td width="90">
+            <td width="120">
               <y-currency
                 v-model="d.so_detail_flap"
-                width="90"
+                width="120"
                 placeholder="Flap"
                 :required="true"
                 :rules="[required('Flap')]"
@@ -123,10 +129,10 @@
                 :clearable="false"
               />
             </td>
-            <td width="90">
+            <td width="120">
               <y-currency
                 v-model="d.so_detail_under_gusset"
-                width="90"
+                width="120"
                 placeholder="Under Gusset"
                 :required="true"
                 :rules="[required('Under Gusset')]"
@@ -135,16 +141,16 @@
                 :clearable="false"
               />
             </td>
-            <td width="90">
+            <td width="120">
               <p>{{ d.product_seal_tape ? 'Y' : 'N' }}</p>
             </td>
-            <td width="90">
+            <td width="120">
               <p>{{ d.product_sheet_double ? 'Y' : 'N' }}</p>
             </td>
-            <td width="90">
+            <td width="120">
               <y-currency
                 v-model="d.so_detail_print"
-                width="90"
+                width="120"
                 placeholder="Print"
                 :required="true"
                 :rules="[required('Print')]"
@@ -153,13 +159,13 @@
                 :clearable="false"
               />
             </td>
-            <td>
+            <td class="whitespace-nowrap">
               {{ formatNumber(salesStore.countConKG(d, setUnitNameById(d.unit_id))) }}
             </td>
-            <td width="90">
+            <td width="120">
               <y-currency
                 v-model="d.so_detail_price_basic"
-                width="90"
+                width="120"
                 placeholder="Basic Price"
                 :required="true"
                 :rules="[required('Basic Price')]"
@@ -168,59 +174,63 @@
                 :clearable="false"
               />
             </td>
-            <td width="90">
+            <td width="120">
               <y-currency
                 v-model="d.so_detail_price_tape"
-                width="90"
+                width="120"
                 placeholder="Price Tape"
                 :required="true"
                 :rules="[required('Price Tape')]"
                 class="my-1"
                 :hide-details="true"
                 :clearable="false"
+                :precision="4"
               />
             </td>
-            <td width="90">
+            <td width="120">
               <y-currency
                 v-model="d.so_detail_price_print"
-                width="90"
+                width="120"
                 placeholder="Price Print"
                 :required="true"
                 :rules="[required('Price Print')]"
                 class="my-1"
                 :hide-details="true"
                 :clearable="false"
+                :precision="4"
               />
             </td>
-            <td width="90">
+            <td width="120">
               <y-currency
                 v-model="d.so_detail_additional_price"
-                width="90"
+                width="120"
                 placeholder="Additional Price"
                 :required="true"
                 :rules="[required('Additional Price')]"
                 class="my-1"
                 :hide-details="true"
                 :clearable="false"
+                :precision="4"
               />
             </td>
-            <td width="90">
+            <td width="120">
               <!-- <y-currency
                 v-model="d.so_detail_price_basic"
-                width="90"
+                width="120"
                 placeholder="Price Modal"
                 :required="true"
                 :rules="[required('Price Modal')]"
                 class="my-1"
                 :hide-details="true"
                 :clearable="false"
+                :precision="4"
               /> -->
               {{ formatNumber(salesStore.countPriceModal(d, setUnitNameById(d.unit_id))) }}
             </td>
-            <td width="90">
+            <td width="120">
               <y-currency
                 v-model="d.so_detail_unit_price"
-                width="90"
+                width="120"
                 placeholder="Unit Price"
                 :required="true"
                 :rules="[required('Unit Price')]"
@@ -229,10 +239,10 @@
                 :clearable="false"
               />
             </td>
-            <td width="90">
+            <td width="120">
               <y-currency
                 v-model="d.so_detail_discount_amount"
-                width="90"
+                width="120"
                 placeholder="Discount"
                 :required="true"
                 :rules="[required('Discount')]"
@@ -241,13 +251,13 @@
                 :clearable="false"
               />
             </td>
-            <td width="90">
+            <td width="120">
               {{ formatNumber(salesStore.countSubtotal(d, setUnitNameById(d.unit_id))) }}
             </td>
-            <td width="90">
+            <td width="120">
               <y-currency
                 v-model="d.so_detail_qty"
-                width="90"
+                width="120"
                 placeholder="Qty"
                 :required="true"
                 :rules="[required('Qty')]"
@@ -256,7 +266,7 @@
                 :clearable="false"
               />
             </td>
-            <td>
+            <td class="whitespace-nowrap">
               {{ formatNumber(salesStore.countTotalPrice(d, setUnitNameById(d.unit_id))) }}
             </td>
             <td width="120">
@@ -283,7 +293,7 @@
                 label="Attachment"
               />
             </td>
-            <td>
+            <td class="whitespace-nowrap">
               <div class="flex justify-between gap-3">
                 <v-btn
                   icon="mdi-close"
@@ -295,6 +305,7 @@
                   icon="mdi-content-copy"
                   density="compact"
                   elevation="0"
+                  :disabled="!!d.quo_detail_id"
                   @click="duplicateDetail(i)"
                 />
                 <v-btn
@@ -385,7 +396,7 @@ const thead = [
   {
     text: 'Product Information',
     children: ['Product Code', 'Product Name', 'Unit'],
-  }, 'Print Info', 'plastic masa',
+  }, 'Print Info', 'Plastic Masa',
   {
     text: 'Spec.',
     children: ['Thick', 'Width', 'Gusset', 'Length', 'Flap', 'Under Gusset', 'Tape', 'Sheet/Double', 'Print'],

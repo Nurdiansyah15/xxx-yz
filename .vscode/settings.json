@@ -8,5 +8,6 @@
     "eslint.useFlatConfig": true,
     "cSpell.words": [
         "Exim"
-    ]
+    ],
+    "kiroAgent.configureMCP": "Disabled"
 }

@@ -1,5 +1,5 @@
 import type { Params, Payload, PayloadDetail, SalesOrder, SalesOrders, Unit, Widget } from '~/types/sales/sales.types'
-import type { ApiResponse } from '~/types'
+import type { ApiResponse, ExportExcelResponse } from '~/types'
 import { useProductStore } from '../master/product.store'
 
 export const useSalesStore = defineStore('sales', () => {
@@ -114,7 +114,6 @@ export const useSalesStore = defineStore('sales', () => {
             so_detail_id: d.so_detail_id,
             plastic_type_id: d.plastic_type_id,
             product_id: d.product_id,
-            quo_detail_id: d?.quo_detail_id || null,
             so_detail_additional_price: d.so_detail_additional_price,
             so_detail_discount_amount: d.so_detail_discount_amount,
             so_detail_discount_percent: d.so_detail_discount_percent,
@@ -246,7 +245,6 @@ export const useSalesStore = defineStore('sales', () => {
           }
 
           return {
-            quo_detail_id: d?.quo_detail_id || null,
             so_detail_id: d?.so_detail_id || null,
             product_id: d.product_id,
             so_detail_additional_price: d.so_detail_additional_price,
@@ -286,28 +284,21 @@ export const useSalesStore = defineStore('sales', () => {
         const A = safeNumber(p.so_detail_thick) * safeNumber(p.so_detail_width) * safeNumber(p.so_detail_plastic)
         const B = safeNumber(p.so_detail_length) + safeNumber(p.so_detail_flap) + safeNumber(p.so_detail_under_gusset)
         const C = p.product_sheet_double ? 2 : 1
-        const res = ((A * B) * C) / 10_000
+        const res = (A * B * C) / 10_000
 
-        // if (isNotNumber(res)) {
-        //   return 0
-        // }
-
-        return Number(res?.toFixed(5))
+        return Number(res.toFixed(5))
       }
-      case 'roll':
-      case 'm':
-      case 'meter': {
-        // const A = safeNumber(p.so_detail_thick) * safeNumber(p.so_detail_width) * safeNumber(p.so_detail_plastic)
-        // const B = safeNumber(p.so_detail_length) * 100
+      case 'roll': {
+        const A = safeNumber(p.so_detail_thick) * safeNumber(p.so_detail_width) * safeNumber(p.so_detail_plastic)
+        const B = safeNumber(p.so_detail_length) * 100
         // const C = safeNumber(p.so_detail_flap) + safeNumber(p.so_detail_under_gusset)
-        // const D = p.product_sheet_double ? 2 : 1
-        // const res = ((A * B) + (C * D)) / 10_000
+        const D = p.product_sheet_double ? 2 : 1
+        const res = (A * B) * D / 10_000
 
-        // // if (isNotNumber(res)) {
-        // //   return 0
-        // // }
-
-        // return Number(res?.toFixed(5))
+        return Number(res.toFixed(5))
+      }
+      case 'meter':
+      case 'm': {
         const A = safeNumber(p.so_detail_thick) * safeNumber(p.so_detail_width) * safeNumber(p.so_detail_plastic)
         const B = safeNumber(p.so_detail_length) * 100
         const D = p.product_sheet_double ? 2 : 1
@@ -322,11 +313,7 @@ export const useSalesStore = defineStore('sales', () => {
         const D = p.product_sheet_double ? 2 : 1
         const res = ((A * B) + (C * D)) / 10_000
 
-        // if (isNotNumber(res)) {
-        //   return 0
-        // }
-
-        return Number(res?.toFixed(5))
+        return Number(res.toFixed(5))
       }
       default:
         console.log('default')
@@ -341,57 +328,48 @@ export const useSalesStore = defineStore('sales', () => {
         const E = D * safeNumber(p.so_detail_price_basic)
         const F = safeNumber(p.so_detail_width) * safeNumber(p.so_detail_price_tape)
         const G = safeNumber(p.so_detail_print) * safeNumber(p.so_detail_price_print)
-        const H = p.so_detail_additional_price
+        const H = safeNumber(p.so_detail_additional_price)
         const res = E + F + G + H
 
-        // if (isNotNumber(res)) {
-        //   return 0
-        // }
-
-        return Number(res?.toFixed(2))
+        return Number(res.toFixed(2))
       }
       case 'kg': {
         const E = 1 * safeNumber(p.so_detail_price_basic)
         const F = safeNumber(p.so_detail_width) * safeNumber(p.so_detail_price_tape)
         const G = safeNumber(p.so_detail_print) * safeNumber(p.so_detail_price_print)
-        const H = Number(p.so_detail_additional_price)
+        const H = safeNumber(p.so_detail_additional_price)
         const res = E + F + G + H
 
-        // if (isNotNumber(res)) {
-        //   return 0
-        // }
-
-        return Number(res?.toFixed(2))
+        return Number(res.toFixed(2))
       }
-      case 'm':
-      case 'meter':
       case 'cm': {
         const A = safeNumber(p.so_detail_thick) * safeNumber(p.so_detail_width) * safeNumber(p.so_detail_plastic)
         const E = countConKG(p, unit)
         const D = p.product_sheet_double ? 2 : 1
         const F = A * 100 * D / 10_000
-        const G = Number(p.so_detail_additional_price)
+        const G = safeNumber(p.so_detail_additional_price)
 
         const res = E * F + G
 
-        // if (isNotNumber(res)) {
-        //   return 0
-        // }
+        return Number(res.toFixed(2))
+      }
+      case 'm':
+      case 'meter': {
+        const B = safeNumber(p.so_detail_length) * 100
+        const E = countConKG(p, unit)
+        const F = E * 100 * safeNumber(p.so_detail_price_basic) / B
+        const G = safeNumber(p.so_detail_additional_price)
 
-        return Number(res?.toFixed(2))
+        const res = F + G
+
+        return Number(res.toFixed(2))
       }
       case 'roll': {
         const E = countConKG(p, unit)
-        const F = E * safeNumber(p.so_detail_price_basic)
-        const G = Number(p.so_detail_additional_price)
+        const F = 1 * safeNumber(p.so_detail_price_basic)
+        const res = E + F
 
-        const res = E * F + G
-
-        // if (isNotNumber(res)) {
-        //   return 0
-        // }
-
-        return Number(res?.toFixed(2))
+        return Number(res.toFixed(2))
       }
       default:
         return 0
@@ -423,27 +401,56 @@ export const useSalesStore = defineStore('sales', () => {
     return Number(res?.toFixed(2))
   }
 
+  const exportExcel = async (type: 'all' | 'summaries' | 'detail' = 'all') => {
+    loading.value = true
+
+    let url = ''
+    switch (type) {
+      case 'all':
+        url = `${endpoint}/excel`
+        break
+      case 'summaries':
+        url = `${endpoint}/summaries/excel`
+        break
+      case 'detail':
+        url = `${endpoint}/details/excel`
+        break
+      default:
+        url = `${endpoint}/excel`
+        break
+    }
+
+    await api.get<ExportExcelResponse>(url, cleanFilter(params.value))
+      .then((res) => {
+        toast.success('Success', 'Downloading...')
+        window.open(res.data.file_path, '_blank')
+      })
+      .catch(err => toast.error('Error', err?.message || err?.response?.data?.message || 'Something went wrong'))
+      .finally(() => loading.value = false)
+  }
+
   return {
     endpoint,
     loading,
     toast,
     api,
     payload,
+    widget,
+    salesOrders,
+    params,
+    deletedDetailIds,
     save,
     update,
     getById,
     getAll,
     mapPayload,
-    deletedDetailIds,
     countConKG,
     countPriceModal,
     countSubtotal,
     countTotalPrice,
-    salesOrders,
-    params,
     clearFilter,
-    widget,
     getWidgets,
+    exportExcel,
   }
 })
 

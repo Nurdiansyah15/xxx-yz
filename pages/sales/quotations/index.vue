@@ -8,6 +8,8 @@
           icon: 'mdi-file-export',
           color: 'teal',
           label: 'Export',
+          loading: loading,
+          click: () => quoStore.exportExcel(activeTabName == 'All' ? 'all' : 'detail'),
         },
         {
           label: 'Create',

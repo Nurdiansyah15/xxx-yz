@@ -9,14 +9,14 @@
         {
           icon: 'mdi-file-export',
           label: 'Export',
-          color: 'success',
-          to: '/master/materials/export',
+          color: 'teal',
+          click: materialStore.downloadCsv,
         },
         {
           icon: 'mdi-file-export',
           label: 'Upload',
           color: 'secondary',
-          to: '/master/materials/upload',
+          click: () => uploadModal = true,
         },
         {
           icon: 'mdi-plus',
@@ -232,6 +232,53 @@
         </y-card>
       </v-col>
     </v-row>
+
+    <y-modal
+      :show-modal="uploadModal"
+      title="Upload Materials"
+      icon="mdi-package"
+      :width="700"
+      @close-modal="uploadModal = false"
+    >
+      <template #content>
+        <p>
+          Upload materials from csv/excel file, <span
+            class="text-blue-500 hover:text-blue-600 underline cursor-pointer"
+            @click="materialStore.downloadTemplateCsv"
+          >Download template here</span>.
+        </p>
+        <v-form
+          v-model="isValid"
+          @submit.prevent="uploadCsv"
+        >
+          <v-file-input
+            v-model="attachment"
+            clearable
+            variant="outlined"
+            density="compact"
+            chips
+            show-size
+            counter
+            hide-details
+            prepend-icon="mdi-upload"
+            label="Attachment"
+            class="mt-3"
+            :rules="[required('Attachment')]"
+            accept=".csv/.xls, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel"
+          />
+
+          <v-btn
+            color="success"
+            class="float-right mt-3"
+            type="submit"
+            :disabled="!attachment || !isValid"
+            :loading="loading"
+          >
+            Upload
+          </v-btn>
+        </v-form>
+      </template>
+    </y-modal>
   </main>
 </template>
 
@@ -242,7 +289,10 @@ import type { DbClick } from '~/types/ui/dbclick.types'
 const showFilterCard = ref(true)
 const materialStore = useMaterialStore()
 const { materials, params, loading } = storeToRefs(materialStore)
-
+const uploadModal = ref(false)
+const isValid = ref(false)
+const { required } = useValidationRules()
+const attachment = ref<File | null>(null)
 const headers = ref([
   { title: 'Category', key: 'category.common_code_name', sortable: false },
   { title: 'Type', key: 'type.common_code_name', sortable: false },
@@ -276,8 +326,13 @@ const headers = ref([
   { title: 'Is Active', key: 'is_item_active', sortable: false },
 ])
 
-const handleFilterShowContentChange = (value: boolean) => {
-  showFilterCard.value = value
+const handleFilterShowContentChange = (v: boolean) => showFilterCard.value = v
+const uploadCsv = async () => {
+  if (attachment.value) {
+    await materialStore.uploadCsv(attachment.value)
+    uploadModal.value = false
+    attachment.value = null
+  }
 }
 
 const dbClick = (_e: MouseEvent, row: DbClick) => {

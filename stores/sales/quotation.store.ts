@@ -1,4 +1,4 @@
-import type { ApiResponse, NewAPIResponse } from '~/types'
+import type { ApiResponse, ExportExcelResponse, NewAPIResponse } from '~/types'
 import type { AllQuotationDetail, AllQuotationSummary, Params, Payload, PayloadDetail, Quotation, Quotations, Widget } from '~/types/sales/quotation.types'
 import { useProductStore } from '../master/product.store'
 import type { Unit } from '~/types/sales/sales.types'
@@ -225,8 +225,7 @@ export const useQuotationStore = defineStore('quotations', () => {
 
   const save = async () => {
     loading.value = true
-    formatPayload()
-    await api.post<ApiResponse<null>>(endpoint, { data: payload.value })
+    await api.post<ApiResponse<null>>(endpoint, { data: formatPayload() })
       .then((res) => {
         toast.success('Success', res?.message || 'Quotation created successfully')
         navigateTo('/sales/quotations')
@@ -237,8 +236,7 @@ export const useQuotationStore = defineStore('quotations', () => {
 
   const update = async (id: number) => {
     loading.value = true
-    formatPayload()
-    await api.put<ApiResponse<null>>(`${endpoint}/${id}`, { data: payload.value })
+    await api.put<ApiResponse<null>>(`${endpoint}/${id}`, { data: formatPayload() })
       .then((res) => {
         toast.success('Success', res?.message || 'Quotation updated successfully')
         navigateTo('/sales/quotations')
@@ -284,6 +282,8 @@ export const useQuotationStore = defineStore('quotations', () => {
 
       return d
     })
+
+    return payload.value
   }
 
   const countConKG = (p: PayloadDetail, unit: Unit) => {
@@ -300,9 +300,9 @@ export const useQuotationStore = defineStore('quotations', () => {
       case 'roll': {
         const A = safeNumber(p.quo_detail_thick) * safeNumber(p.quo_detail_width) * safeNumber(p.quo_detail_plastic)
         const B = safeNumber(p.quo_detail_length) * 100
-        const C = safeNumber(p.quo_detail_flap) + safeNumber(p.quo_detail_under_gusset)
+        // const C = safeNumber(p.quo_detail_flap) + safeNumber(p.quo_detail_under_gusset)
         const D = p.product_sheet_double ? 2 : 1
-        const res = ((A * B) + (C * D)) / 10_000
+        const res = (A * B) * D / 10_000
 
         return Number(res.toFixed(5))
       }
@@ -375,10 +375,8 @@ export const useQuotationStore = defineStore('quotations', () => {
       }
       case 'roll': {
         const E = countConKG(p, unit)
-        const F = E * safeNumber(p.quo_detail_price_basic)
-        const G = safeNumber(p.quo_detail_additional_price)
-
-        const res = E * F + G
+        const F = 1 * safeNumber(p.quo_detail_price_basic)
+        const res = E + F
 
         return Number(res.toFixed(2))
       }
@@ -392,8 +390,6 @@ export const useQuotationStore = defineStore('quotations', () => {
     const discount = Number(p.quo_detail_discount_amount)
     const unitPrice = Number(p.quo_detail_unit_price)
 
-    // console.log('countSubtotal', margin, discount, unitPrice)
-
     if (unitPrice == 0) {
       return Number(countPriceModal(p, unit) * (1 + margin) - discount).toFixed(2)
     }
@@ -406,11 +402,35 @@ export const useQuotationStore = defineStore('quotations', () => {
     const qty = safeNumber(p.quo_detail_qty)
     const res = safeNumber(subtotal) * safeNumber(qty)
 
-    // if (isNotNumber(res)) {
-    //   return 0
-    // }
-
     return Number(res.toFixed(2))
+  }
+
+  const exportExcel = async (type: 'all' | 'summaries' | 'detail' = 'all') => {
+    loading.value = true
+
+    let url = ''
+    switch (type) {
+      case 'all':
+        url = `${endpoint}/excel`
+        break
+      case 'summaries':
+        url = `${endpoint}/summaries/excel`
+        break
+      case 'detail':
+        url = `${endpoint}/details/excel`
+        break
+      default:
+        url = `${endpoint}/excel`
+        break
+    }
+
+    await api.get<ExportExcelResponse>(url, cleanFilter(params.value))
+      .then((res) => {
+        toast.success('Success', 'Downloading...')
+        window.open(res.data.file_path, '_blank')
+      })
+      .catch(err => toast.error('Error', err?.message || err?.response?.data?.message || 'Something went wrong'))
+      .finally(() => loading.value = false)
   }
 
   return {
@@ -437,6 +457,7 @@ export const useQuotationStore = defineStore('quotations', () => {
     getAllSummary,
     allQuotationSummary,
     paramsDetail,
+    exportExcel,
   }
 })
 

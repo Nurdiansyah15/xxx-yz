@@ -176,6 +176,20 @@ export const useMaterialStore = defineStore('material', () => {
       common_code_number_value_3: 0,
       is_common_code_active: true,
     },
+    inventory_unit: {
+      common_code_id: 0,
+      common_category_id: 0,
+      common_code_name: '',
+      common_code_sort: 0,
+      common_code_desc: '',
+      common_code_string_value_1: '',
+      common_code_string_value_2: '',
+      common_code_string_value_3: '',
+      common_code_number_value_1: 0,
+      common_code_number_value_2: 0,
+      common_code_number_value_3: 0,
+      is_common_code_active: true,
+    },
     convert_unit_id: 0,
     item_convert_unit: {
       common_code_id: 0,
@@ -241,7 +255,7 @@ export const useMaterialStore = defineStore('material', () => {
   const getAll = async (): Promise<void> => {
     loading.value = true
 
-    await api.get<ApiResponse<Materials>>(endpoint, cleanFilter(params.value))
+    await api.get<Materials>(endpoint, cleanFilter(params.value))
       .then(res => materials.value = res)
       .catch(err => toast.error('Error', err?.message || err?.response?.data?.message || 'Something went wrong'))
       .finally(() => loading.value = false)
@@ -251,7 +265,7 @@ export const useMaterialStore = defineStore('material', () => {
     loading.value = true
     params.value = defaultParams
 
-    await api.get<ApiResponse<Materials>>(endpoint)
+    await api.get<Materials>(endpoint)
       .then(res => materials.value = res)
       .catch(err => toast.error('Error', err?.message || err?.response?.data?.message || 'Something went wrong'))
       .finally(() => loading.value = false)
@@ -283,6 +297,7 @@ export const useMaterialStore = defineStore('material', () => {
           purchase_unit_id: res.data.purchase_unit_id,
           sub_group_id: res.data.sub_group_id,
           type_id: res.data.type_id,
+          item_color: res.data?.item_color?.common_code_name || res.data?.item_color,
         }
       })
       .catch(err => toast.error('Error', err?.message || err?.response?.data?.message || 'Something went wrong'))
@@ -332,6 +347,44 @@ export const useMaterialStore = defineStore('material', () => {
       .finally(() => loading.value = false)
   }
 
+  const downloadCsv = async () => {
+    loading.value = true
+
+    await api.get<{ data: { file_path: string } }>(`${endpoint}/excel`, cleanFilter(params.value))
+      .then((res) => {
+        toast.success('Success', 'Downloading...')
+        window.open(res.data.file_path, '_blank')
+      })
+      .catch(err => toast.error('Error', err?.message || err?.response?.data?.message || 'Something went wrong'))
+      .finally(() => loading.value = false)
+  }
+
+  const downloadTemplateCsv = async () => {
+    loading.value = true
+
+    await api.get<{ data: { file_path: string } }>(`${endpoint}/excel-template`, cleanFilter(params.value))
+      .then((res) => {
+        toast.success('Success', 'Downloading...')
+        window.open(res.data.file_path, '_blank')
+      })
+      .catch(err => toast.error('Error', err?.message || err?.response?.data?.message || 'Something went wrong'))
+      .finally(() => loading.value = false)
+  }
+
+  const uploadCsv = async (file: File) => {
+    loading.value = true
+
+    const formData = new FormData()
+    formData.append('file', file)
+
+    const formDataObject = Object.fromEntries(formData.entries())
+
+    await api.post<ApiResponse<null>>(`${endpoint}/upload-excel`, { data: formDataObject, isMultipart: true })
+      .then(res => toast.success('Success', res?.message || 'Material imported successfully'))
+      .catch(err => toast.error('Error', err?.message || err?.response?.data?.message || 'Something went wrong'))
+      .finally(() => loading.value = false)
+  }
+
   return {
     endpoint,
     materials,
@@ -346,6 +399,9 @@ export const useMaterialStore = defineStore('material', () => {
     deleteMaterial,
     clear,
     getByIdData,
+    downloadCsv,
+    downloadTemplateCsv,
+    uploadCsv,
   }
 })
 

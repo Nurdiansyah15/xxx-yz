@@ -474,7 +474,7 @@ const addSelectedMaterial = async (ids: number[]) => {
       req_detail_id: null,
       req_detail_sort: 1,
       req_id: null,
-      unit_id: null,
+      unit_id: material.inventory_unit_id,
       customer_po_no: null,
       material_name: material.item_name,
       material_code: material.item_code,
@@ -516,7 +516,7 @@ const addSelectedRequest = async (ids: number[]) => {
         req_detail_id: d.req_detail_id,
         req_detail_sort: 1,
         req_id: res?.req_id ? Number(res.req_id) : null,
-        unit_id: null,
+        unit_id: d.unit_id,
         customer_po_no: d?.customer_po_no || res?.req_customer_po_no || null,
         material_name: d.material_name,
         material_code: d.material_code,
@@ -638,9 +638,11 @@ watch(() => payload.value.purchase_order_exchange_rate_id, async (newVal) => {
     console.log('fetchExchangeRateById', res)
 
     rate.value = safeNumber(res?.rate)
+    payload.value.purchase_order_exchange_rate = safeNumber(res?.rate)
   }
   else {
     rate.value = 0
+    payload.value.purchase_order_exchange_rate = 0
   }
 })
 

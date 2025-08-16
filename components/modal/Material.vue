@@ -196,7 +196,6 @@ const emits = defineEmits(['addSelectedMaterial', 'dbClick'])
 const showFilterCard = ref(true)
 const materialStore = useMaterialStore()
 const { materials, params, loading } = storeToRefs(materialStore)
-
 const selected = ref<number[]>([])
 
 const dbClick = (e: MouseEvent, material: { item: Material }) => {
