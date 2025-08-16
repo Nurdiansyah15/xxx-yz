@@ -78,13 +78,21 @@
                   :required="true"
                   :rules="[required('Workplace')]"
                 /> -->
-                <y-autocomplete
+                <!-- <y-autocomplete
                   v-model="payload.work_place_id"
                   :items="workplaces"
                   label="Workplace"
                   :required="true"
                   item-title="name"
                   item-value="id"
+                  :rules="[required('Workplace')]"
+                /> -->
+                <infinite-autocomplete
+                  v-model="payload.work_place_id"
+                  endpoint="/api/v1/master/common-codes?common_category_code=WORKPLACE"
+                  label="Workplace"
+                  item-title="common_code_name"
+                  item-value="common_code_id"
                   :rules="[required('Workplace')]"
                 />
               </y-col>
@@ -128,7 +136,7 @@
                 cols="2"
                 class="pr-3 pb-0"
               >
-                <y-autocomplete
+                <!-- <y-autocomplete
                   v-model="payload.order_type_id"
                   label="Order Type"
                   :items="orderTypes"
@@ -137,13 +145,22 @@
                   item-title="name"
                   item-value="id"
                   :rules="[required('Order Type')]"
+                /> -->
+                <infinite-autocomplete
+                  v-model="payload.order_type_id"
+                  endpoint="/api/v1/master/common-codes?common_category_code=ORDERTYPE"
+                  label="Order Type"
+                  item-title="common_code_name"
+                  item-value="common_code_id"
+                  :rules="[required('Order Type')]"
+                  class="mt-7"
                 />
               </y-col>
               <y-col
                 cols="2"
                 class="pr-3 pb-0"
               >
-                <y-autocomplete
+                <!-- <y-autocomplete
                   v-model="payload.status_id"
                   label="Status"
                   :items="orderStatus"
@@ -152,6 +169,15 @@
                   :rules="[required('Status')]"
                   item-title="name"
                   item-value="id"
+                /> -->
+                <infinite-autocomplete
+                  v-model="payload.status_id"
+                  endpoint="/api/v1/master/common-codes?common_category_code=STATUSORDER"
+                  label="Status"
+                  item-title="common_code_name"
+                  item-value="common_code_id"
+                  :rules="[required('Status')]"
+                  class="mt-7"
                 />
               </y-col>
               <y-col
@@ -174,13 +200,22 @@
                 <p class="text-zinc-700 dark:text-zinc-300 my-1">
                   Currency Information
                 </p>
-                <y-autocomplete
+                <!-- <y-autocomplete
                   v-model="payload.currency_id"
                   :items="currencies"
                   label="Currency Sales"
                   :required="true"
                   item-title="name"
                   item-value="id"
+                  :rules="[required('Currency Sales')]"
+                /> -->
+                <infinite-autocomplete
+                  v-model="payload.currency_id"
+                  endpoint="/api/v1/master/common-codes?common_category_code=CURRENCY"
+                  label="Currency Sales"
+                  :required="true"
+                  item-title="common_code_name"
+                  item-value="common_code_id"
                   :rules="[required('Currency Sales')]"
                 />
               </y-col>
@@ -196,7 +231,7 @@
                   class="mt-7"
                   :rules="[required('Currency Sales')]"
                 /> -->
-                <y-autocomplete
+                <!-- <y-autocomplete
                   v-model="payload.currency_consumption_id"
                   :items="currencies"
                   label="Currency Consumption"
@@ -204,6 +239,16 @@
                   class="mt-7"
                   item-title="name"
                   item-value="id"
+                  :rules="[required('Currency Consumption')]"
+                /> -->
+                <infinite-autocomplete
+                  v-model="payload.currency_consumption_id"
+                  endpoint="/api/v1/master/common-codes?common_category_code=CURRENCY"
+                  label="Currency Consumption"
+                  :required="true"
+                  item-title="common_code_name"
+                  item-value="common_code_id"
+                  class="mt-7"
                   :rules="[required('Currency Consumption')]"
                 />
               </y-col>
@@ -471,22 +516,22 @@ onMounted(async () => {
   customerStore.filter.limit = 100
   customerStore.filter.search = ''
 
-  const res = await Promise.all([
+  const [_a, _b, resUnits] = await Promise.all([
     customerStore.getCustomers(),
     excRateStore.fetchExchangeRates(),
-    commonCodeStore.getCommonCodeByName('WORKPLACE'),
     commonCodeStore.getCommonCodeByName('UNIT'),
-    commonCodeStore.getCommonCodeByName('CURRENCY'),
-    commonCodeStore.getCommonCodeByName('ORDERTYPE'),
-    commonCodeStore.getCommonCodeByName('STATUSORDER'),
+    // commonCodeStore.getCommonCodeByName('WORKPLACE'),
+    // commonCodeStore.getCommonCodeByName('CURRENCY'),
+    // commonCodeStore.getCommonCodeByName('ORDERTYPE'),
+    // commonCodeStore.getCommonCodeByName('STATUSORDER'),
   ])
 
   await nextTick()
 
-  workplaces.value = res[2].map(d => ({ id: d.common_code_id, name: d.common_code_name }))
-  units.value = res[3].map(d => ({ id: d.common_code_id, name: d.common_code_name }))
-  currencies.value = res[4].map(d => ({ id: d.common_code_id, name: d.common_code_name }))
-  orderTypes.value = res[5].map(d => ({ id: d.common_code_id, name: d.common_code_name }))
-  orderStatus.value = res[6].map(d => ({ id: d.common_code_id, name: d.common_code_name }))
+  // workplaces.value = res[2].map(d => ({ id: d.common_code_id, name: d.common_code_name }))
+  units.value = resUnits.map(d => ({ id: d.common_code_id, name: d.common_code_name }))
+  // currencies.value = res[4].map(d => ({ id: d.common_code_id, name: d.common_code_name }))
+  // orderTypes.value = res[5].map(d => ({ id: d.common_code_id, name: d.common_code_name }))
+  // orderStatus.value = res[6].map(d => ({ id: d.common_code_id, name: d.common_code_name }))
 })
 </script>

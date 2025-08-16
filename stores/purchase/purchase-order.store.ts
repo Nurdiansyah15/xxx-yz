@@ -99,7 +99,6 @@ export const usePurchaseOrderStore = defineStore('purchase-order', () => {
             .filter((id): id is number => id !== null),
         )]
 
-        // Ambil semua purchase request sekaligus
         return Promise.all(
           purchaseReqId.map(reqId =>
             purchaseRequestStore.getByIdData(reqId).then(reqRes => ({
@@ -203,6 +202,7 @@ export const usePurchaseOrderStore = defineStore('purchase-order', () => {
     payload.value.purchase_order_date = formatDate(payload.value.purchase_order_date)
     payload.value.purchase_order_delivery_date = formatDate(payload.value.purchase_order_delivery_date)
 
+    // delete key po_detail_req_detail_qty if 0, only po_detail_qty will deleted, not entire object key
     // delete key po_detail_req_detail_qty if 0, only po_detail_qty will deleted, not entire object key
     payload.value.purchase_order_details = payload.value.purchase_order_details.map((d) => {
       if (d.po_detail_req_detail_qty === 0 && !d.req_detail_id) {

@@ -33,11 +33,37 @@
                 cols="2"
                 class="pr-3 pb-0"
               >
-                <dropdown-common-code
+                <!-- <dropdown-common-code
                   v-model="payload.work_place_id"
                   category-code="WORKPLACE"
                   :rules="[required('Workplace')]"
                   label="Workplace"
+                /> -->
+                <infinite-autocomplete
+                  v-model="payload.work_place_id"
+                  endpoint="/api/v1/master/common-codes?common_category_code=WORKPLACE"
+                  label="Workplace"
+                  item-title="common_code_name"
+                  item-value="common_code_id"
+                  :rules="[required('Workplace')]"
+                />
+              </y-col>
+              <y-col
+                cols="2"
+                class="pr-3 pb-0"
+              >
+                <!-- <y-input
+                  v-model="userName"
+                  label="Request Staff"
+                  disabled
+                /> -->
+                <infinite-autocomplete
+                  v-model="payload.material_request_to_id"
+                  endpoint="/api/v1/master/users"
+                  label="Request Staff"
+                  item-title="user_name"
+                  item-value="user_id"
+                  :rules="[required('Request Staff')]"
                 />
               </y-col>
               <y-col
@@ -49,16 +75,6 @@
                   label="Request To"
                   :required="true"
                   :rules="[required('Request To')]"
-                />
-              </y-col>
-              <y-col
-                cols="2"
-                class="pr-3 pb-0"
-              >
-                <y-input
-                  v-model="userName"
-                  label="Request Staff"
-                  disabled
                 />
               </y-col>
               <y-col
@@ -232,26 +248,20 @@
 </template>
 
 <script lang="ts" setup>
-import { useAuthStore } from '~/stores/auth/auth.store'
 import { useMaterialRequestStore } from '~/stores/inventory/material-request.store'
 import { useMaterialStore } from '~/stores/master/material.store'
 
 const theme = useTheme()
 const materialModal = ref(false)
-const auth = useAuthStore()
 const materialRequestStore = useMaterialRequestStore()
 const materialStore = useMaterialStore()
 const { payload } = storeToRefs(materialRequestStore)
 const { required } = useValidationRules()
-const userName = computed(() => auth.user?.user_name || 'N/A')
 const editIndex = ref(-1)
 const editMaterialModal = ref(false)
 const thead = [
   '#', 'Reference', 'Customer PO No.', 'Customer Name',
-  {
-    text: 'Material Information',
-    children: ['Code', 'Name', 'Unit'],
-  },
+  { text: 'Material Information', children: ['Code', 'Name', 'Unit'] },
   'Consumption Qty', 'Request Qty', 'Balance Qty', 'Remark', 'Action',
 ]
 
