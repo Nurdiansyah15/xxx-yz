@@ -1,26 +1,77 @@
 export type MaterialRequestPayload = {
-  material_request_no: string | null
-  material_request_date: string | null
+  approval_id: number | null
+  req_material_date: string | null
+  req_material_due_date: string | null
+  req_material_no: string | null
+  req_material_remark: string | null
+  req_material_staff: string | null
+  req_material_to: string | null
+  status_id: number | null
   work_place_id: number | null
-  material_request_to: string | null
-  material_request_remarks: string | null
-  staff_id: number | null
-  material_request_to_id: number | null
-  material_request_details: Array<MaterialRequestDetailPayload>
+  req_material_detail: Array<MaterialRequestDetailPayload>
 }
 
 export type MaterialRequestDetailPayload = {
   key: string
+  item_id: number | null
+  product_id: number | null
+  req_material_detail_balance?: number
+  req_material_detail_con_qty: number
+  req_material_detail_qty: number
+  req_material_detail_remarks: string | null
+  req_material_detail_sort: number
+  req_material_id?: number | null
+  req_material_reff_no: string | null
+  sales_order_id: number | null
   so_detail_id: number | null
-  material_request_id: number | null
-  material_request_detail_id: number | null
-  item_id: number
-  material_request_detail_consumption_qty: number
-  material_request_detail_request_qty: number
-  material_request_detail_remark: string | null
-  item_name: string
-  item_code: string
-  item_unit: string
+  item_code: string | null
+  item_name: string | null
+  item_unit: string | null
   customer_po_no: string | null
   customer_name: string | null
+  req_material_detail_discount: number
+}
+
+export type MaterialRequestParams = {
+  date_form: string | null
+  date_to: string | null
+  date_type: string | null
+  limit: number
+  page: number
+  search: string | null
+  req_material_id: string | null
+  req_material_no: string | null
+  req_material_staff: number | null
+  req_material_to: string | null
+  status_id: number | null
+  work_place_id: number | null
+}
+
+export type MaterialRequestAll = {
+  req_material_date: string
+  req_material_due_date: string
+  req_material_id: number
+  req_material_no: string
+  req_material_remark: string
+  req_material_staff: string
+  req_material_to: string
+}
+
+export type MaterialRequestWidget = {
+  total_request: number
+  total_in_progress: number
+  total_approved: number
+  total_on_hold: number
+  total_cancelled: number
+  total_price_request: number
+  total_price_in_progress: number
+  total_price_approved: number
+  total_price_on_hold: number
+  total_price_cancelled: number
+}
+
+export type MaterialRequestDetail = {
+  req_material_detail_balance: number
+  req_material_detail_con_qty: number
+  req_material_detail_qty: number
 }

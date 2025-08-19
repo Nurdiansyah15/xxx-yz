@@ -15,10 +15,11 @@
                 <p class="text-zinc-700 dark:text-zinc-200 mb-1">
                   Customer Information
                 </p>
+                <!-- :items="customers.filter((item) => item.typeId != 77)" -->
                 <y-autocomplete
                   v-model="payload.buyer_id"
                   label="Customer"
-                  :items="customers.filter((item) => item.typeId != 77)"
+                  :items="customers"
                   :required="true"
                   item-title="name"
                   item-value="id"
@@ -29,10 +30,11 @@
                 cols="2"
                 class="pr-3 pb-0"
               >
+                <!-- :items="customers.filter((item) => item.typeId == 77)" -->
                 <y-autocomplete
                   v-model="payload.brand_id"
                   label="Brand"
-                  :items="customers.filter((item) => item.typeId == 77)"
+                  :items="customers"
                   :required="true"
                   class="mt-6"
                   item-title="name"
@@ -172,7 +174,7 @@
                 /> -->
                 <infinite-autocomplete
                   v-model="payload.status_id"
-                  endpoint="/api/v1/master/common-codes?common_category_code=STATUSORDER"
+                  endpoint="/api/v1/master/common-codes?common_category_code=ORDERSTATUS"
                   label="Status"
                   item-title="common_code_name"
                   item-value="common_code_id"
@@ -345,7 +347,7 @@
       <template #content>
         <modal-product
           :selected-product="payload.sales_order_details.map((m: { product_id: number }) => m.product_id)"
-          @add-selected-product="addSelected"
+          @add-selected-product="addSelectedProduct"
         />
       </template>
     </y-modal>
@@ -386,9 +388,9 @@ const { customers } = storeToRefs(customerStore)
 const { payload } = storeToRefs(salesStore)
 const units = ref<Array<CommonCodeAutocomplete>>([])
 const currencies = ref<Array<CommonCodeAutocomplete>>([])
-const workplaces = ref<Array<CommonCodeAutocomplete>>([])
-const orderTypes = ref<Array<CommonCodeAutocomplete>>([])
-const orderStatus = ref<Array<CommonCodeAutocomplete>>([])
+// const workplaces = ref<Array<CommonCodeAutocomplete>>([])
+// const orderTypes = ref<Array<CommonCodeAutocomplete>>([])
+// const orderStatus = ref<Array<CommonCodeAutocomplete>>([])
 const commonCodeStore = useCommonCodeStore()
 const quoStore = useQuotationStore()
 
@@ -457,13 +459,14 @@ const selectQuotation = async (id: number) => {
   quotationModal.value = false
 }
 
-const addSelected = async (ids: number[]) => {
-  ids.forEach(async (id) => {
-    if (!payload.value.sales_order_details.some((d: { product_id: number }) => d.product_id === id)) {
-      const product = await productStore.getProductByIdData(id)
+const addSelectedProduct = async (ids: number[]) => {
+  const uniqueIds = Array.from(new Set(ids))
+  const products = await Promise.all(
+    uniqueIds.map(id => productStore.getProductByIdData(id)),
+  )
 
-      await nextTick()
-
+  products.forEach((product) => {
+    if (!payload.value.sales_order_details.some((d: { product_id: number }) => d.product_id === product.product_id)) {
       payload.value.sales_order_details.push({
         key: randomString(),
         so_detail_id: null,
@@ -488,7 +491,7 @@ const addSelected = async (ids: number[]) => {
         so_detail_under_gusset: 0,
         so_detail_width: 0,
         unit_id: product.unit_id,
-        product_plastic_type: product.plastic_type?.common_code_name,
+        product_plastic_type: product?.product_plastic_type?.common_code_name,
         so_detail_plastic: product.product_plastic,
         product_unit: product.unit?.common_code_name,
         product_name: product.product_name,
@@ -516,21 +519,21 @@ onMounted(async () => {
   customerStore.filter.limit = 100
   customerStore.filter.search = ''
 
-  const [_a, _b, resUnits] = await Promise.all([
+  const [_, _1, resUnits, resCurrencies] = await Promise.all([
     customerStore.getCustomers(),
     excRateStore.fetchExchangeRates(),
     commonCodeStore.getCommonCodeByName('UNIT'),
+    commonCodeStore.getCommonCodeByName('CURRENCY'),
     // commonCodeStore.getCommonCodeByName('WORKPLACE'),
-    // commonCodeStore.getCommonCodeByName('CURRENCY'),
     // commonCodeStore.getCommonCodeByName('ORDERTYPE'),
-    // commonCodeStore.getCommonCodeByName('STATUSORDER'),
+    // commonCodeStore.getCommonCodeByName('ORDERSTATUS'),
   ])
 
   await nextTick()
 
   // workplaces.value = res[2].map(d => ({ id: d.common_code_id, name: d.common_code_name }))
   units.value = resUnits.map(d => ({ id: d.common_code_id, name: d.common_code_name }))
-  // currencies.value = res[4].map(d => ({ id: d.common_code_id, name: d.common_code_name }))
+  currencies.value = resCurrencies.map(d => ({ id: d.common_code_id, name: d.common_code_name }))
   // orderTypes.value = res[5].map(d => ({ id: d.common_code_id, name: d.common_code_name }))
   // orderStatus.value = res[6].map(d => ({ id: d.common_code_id, name: d.common_code_name }))
 })

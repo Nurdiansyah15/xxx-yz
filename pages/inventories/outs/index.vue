@@ -301,7 +301,7 @@ const cardWidgetData = ref<CardWidget[]>([{ icon: 'mdi-cube', header: 'Total Inv
 const activeTabName = ref<ActiveTab>('All')
 
 const handleFilterShowContentChange = (value: boolean) => {
-  console.log('handleFilterShowContentChange', value)
+  // console.log('handleFilterShowContentChange', value)
   showFilterCard.value = value
 }
 </script>

@@ -1,13 +1,5 @@
 <template>
   <main>
-    <y-tab
-      :tabs="[
-        { name: 'All', onClick: () => (activeTabName = 'All') },
-        { name: 'Detail', onClick: () => (activeTabName = 'Detail') },
-      ]"
-      :active-name="activeTabName"
-    />
-
     <page-header
       title="Material Request List"
       subtitle="List of material requests"
@@ -16,6 +8,7 @@
           icon: 'mdi-file-export',
           color: 'teal',
           label: 'Export',
+          click: () => materialRequestStore.exportExcel(activeTabName == 'All' ? 'all' : 'detail'),
         },
         {
           label: 'Create',
@@ -45,42 +38,98 @@
     </y-breadcrumb> -->
 
     <v-row>
-      <v-col cols="12">
+      <v-col
+        cols="12"
+        class="mt-1"
+      >
+        <card-widget
+          :cols="6"
+          :data="cardWidgetData"
+        />
+      </v-col>
+      <v-col
+        cols="12"
+        class="mt-[-10px]"
+      >
         <y-card
           title="Filter Search"
-          class="mt-2"
-          :default-show-content="false"
+          :default-show-content="showFilterCard"
           @show-content-change="handleFilterShowContentChange"
         >
           <template #content>
             <y-row>
-              <y-col cols="2">
-                <y-autocomplete
+              <y-col
+                cols="2"
+                class="pr-2 pb-0"
+              >
+                <!-- <y-autocomplete
                   label="Workplace"
                   :items="[]"
+                  v-model="params.work_place_id"
+                /> -->
+                <infinite-autocomplete
+                  v-model="params.work_place_id"
+                  endpoint="/api/v1/master/common-codes?common_category_code=WORKPLACE"
+                  label="Workplace"
+                  item-title="common_code_name"
+                  item-value="common_code_id"
                 />
               </y-col>
-              <y-col cols="2">
-                <y-date-picker label="Start Date" />
+              <y-col
+                cols="2"
+                class="pr-2 pb-0"
+              >
+                <y-date-picker
+                  v-model="params.date_form"
+                  label="Start Date"
+                />
               </y-col>
-              <y-col cols="2">
-                <y-date-picker label="End Date" />
+              <y-col
+                cols="2"
+                class="pr-2 pb-0"
+              >
+                <y-date-picker
+                  v-model="params.date_to"
+                  label="End Date"
+                />
               </y-col>
-              <y-col cols="2">
-                <y-input label="Request Staff" />
+              <y-col
+                cols="2"
+                class="pr-2 pb-0"
+              >
+                <y-input
+                  v-model="params.req_material_staff"
+                  label="Request Staff"
+                />
               </y-col>
-              <y-col cols="2">
-                <y-input label="Request To" />
+              <y-col
+                cols="2"
+                class="pr-2 pb-0"
+              >
+                <y-input
+                  v-model="params.req_material_to"
+                  label="Request To"
+                />
               </y-col>
-              <y-col cols="2">
-                <y-input label="Search" />
+              <y-col
+                cols="2"
+                class="pr-2 pb-0"
+              >
+                <y-input
+                  v-model="params.search"
+                  label="Search"
+                />
               </y-col>
-              <y-col cols="3">
+              <y-col
+                cols="3"
+                class="pr-2 pb-0"
+              >
                 <div class="flex justify-start gap-2">
                   <v-btn
                     color="grey-lighten-2"
                     prepend-icon="mdi-magnify"
                     elevation="0"
+                    @click="materialRequestStore.getAll()"
                   >
                     Search
                   </v-btn>
@@ -89,6 +138,7 @@
                     color="grey-darken-1"
                     prepend-icon="mdi-refresh"
                     elevation="0"
+                    @click="materialRequestStore.clear()"
                   >
                     Clear
                   </v-btn>
@@ -103,30 +153,21 @@
         cols="12"
         class="mt-[-10px]"
       >
-        <div
-          class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4"
-        >
-          <div
-            v-for="(card, i) in cardWidgetData"
-            :key="i"
-          >
-            <stat-card
-              :icon="card.icon"
-              :title="card.header"
-              :value="card.title"
-              :subtext="card.subtitle"
-              :color="card.color"
-            />
-          </div>
-        </div>
+        <y-tab
+          :tabs="[
+            { name: 'All', onClick: () => (activeTabName = 'All') },
+            { name: 'Detail', onClick: () => (activeTabName = 'Detail') },
+          ]"
+          :active-name="activeTabName"
+        />
       </v-col>
       <v-col
         v-if="activeTabName === 'All'"
         cols="12"
-        class="mt-[-10px]"
+        class="mt-[-15px]"
       >
         <y-card
-          title="List quotation"
+          title="List material request"
           :show-eye-icon="false"
         >
           <template #content>
@@ -153,10 +194,10 @@
       <v-col
         v-if="activeTabName === 'Detail'"
         cols="12"
-        class="mt-[-10px]"
+        class="mt-[-15px]"
       >
         <y-card
-          title="List quotation"
+          title="List material request"
           :show-eye-icon="false"
         >
           <template #content>
@@ -184,11 +225,15 @@
 </template>
 
 <script lang="ts" setup>
+import { useMaterialRequestStore } from '~/stores/inventory/material-request.store'
 import type { ActiveTab } from '~/types/ui/active-tab.types'
 import type { CardWidget } from '~/types/ui/card-widget.types'
 
-const showFilterCard = ref(false)
-
+const materialRequestStore = useMaterialRequestStore()
+const showFilterCard = ref(true)
+const { params } = storeToRefs(materialRequestStore)
+const cardWidgetData = ref<CardWidget[]>([])
+const activeTabName = ref<ActiveTab>('All')
 const headers = ref([
   { title: 'Req. Material No.', key: 'customer', sortable: false },
   { title: 'Req. Date', key: 'customer', sortable: false },
@@ -218,44 +263,61 @@ const detailHeaders = ref([
   },
 ])
 
-const cardWidgetData = ref<CardWidget[]>([
-  {
+const handleFilterShowContentChange = (value: boolean) => {
+  // console.log('handleFilterShowContentChange', value)
+  showFilterCard.value = value
+}
+
+onMounted(async () => {
+  await Promise.all([
+    materialRequestStore.clear(),
+    materialRequestStore.getWidget(),
+  ])
+
+  await nextTick()
+
+  cardWidgetData.value = [{
     icon: 'mdi-note-text',
-    header: 'Total Material Request',
-    color: 'bg-blue-500',
+    header: 'Total Purchases',
+    // title: formatNumber(widget.value?.total_purchase),
+    // subtitle: `${widget.value?.total_price_purchase} Purchases`,
     title: '56.009',
-  },
-  {
-    icon: 'mdi-text-box-outline',
-    header: 'IN PROGRESS',
-    color: 'bg-yellow-400',
-    title: '56.009',
+    subtitle: '56.009 Purchases',
+    color: 'bg-blue-500 dark:bg-blue-400',
   },
   {
     icon: 'mdi-timer-sand',
-    header: 'APPROVED',
-    color: 'bg-green-500',
-    title: '56',
+    header: 'In Progress',
+    // title: formatNumber(widget.value?.total_in_progress),
+    // subtitle: `${widget.value?.total_price_in_progress} Purchases`,
+    title: '56.009',
+    subtitle: '56.009 Purchases',
+    color: 'bg-yellow-500 dark:bg-yellow-400',
+  },
+  { icon: 'mdi-check',
+    header: 'Approved',
+    // title: formatNumber(widget.value?.total_approved),
+    // subtitle: `${widget.value?.total_price_approved} Purchases`,
+    title: '56.009',
+    subtitle: '56.009 Purchases',
+    color: 'bg-green-500 dark:bg-green-400',
   },
   {
-    icon: 'mdi-truck-outline',
-    header: 'HOLD',
-    color: 'bg-gray-500',
+    icon: 'mdi-stop',
+    header: 'Hold',
+    // title: formatNumber(widget.value?.total_on_hold),
+    // subtitle: `${widget.value?.total_price_on_hold} Purchases`,
     title: '56.009',
+    subtitle: '56.009 Purchases',
   },
   {
     icon: 'mdi-close',
     header: 'Cancelled',
-    color: 'bg-red-500',
+    // title: formatNumber(widget.value?.total_cancelled),
+    // subtitle: `${widget.value?.total_price_cancelled} Purchases`,
     title: '56.009',
-    subtitle: '10 Purchase Orders',
-  },
-])
-
-const activeTabName = ref<ActiveTab>('All')
-
-const handleFilterShowContentChange = (value: boolean) => {
-  console.log('handleFilterShowContentChange', value)
-  showFilterCard.value = value
-}
+    subtitle: '56.009 Purchases',
+    color: 'bg-red-600 dark:bg-red-500',
+  }]
+})
 </script>

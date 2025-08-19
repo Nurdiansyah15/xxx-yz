@@ -165,7 +165,7 @@ const handleFilterShowContentChange = (v: boolean) => showFilterCard.value = v
 
 const dbClick = (e: MouseEvent, material: { item: Material }) => {
   if (!props.showSelect) {
-    console.log('emits dbClick', material.item)
+    // console.log('emits dbClick', material.item)
     emits('dbClick', e, material.item)
   }
 }
@@ -185,7 +185,7 @@ const headers = ref([
 ])
 
 const addSelected = () => {
-  console.log('selectedNeeds', selected.value)
+  // console.log('selectedNeeds', selected.value)
   emits('addSelected', selected.value)
 }
 

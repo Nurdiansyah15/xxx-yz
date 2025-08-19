@@ -1,5 +1,5 @@
 <template>
-  <v-form>
+  <div>
     <v-row>
       <v-col cols="12">
         <y-card
@@ -31,6 +31,7 @@
                 <y-input
                   label="In No."
                   disabled
+                  :rules="[required('In No.')]"
                 />
               </y-col>
               <y-col
@@ -41,6 +42,7 @@
                   label="Ingoing Date"
                   :required="true"
                   class="mt-6"
+                  :rules="[required('Ingoing Date')]"
                 />
               </y-col>
               <y-col
@@ -52,6 +54,7 @@
                   :required="true"
                   class="mt-6"
                   :items="[]"
+                  :rules="[required('Ingoing Type')]"
                 />
               </y-col>
               <y-col
@@ -65,6 +68,7 @@
                   label="DO No."
                   :items="[]"
                   :required="true"
+                  :rules="[required('DO No.')]"
                 />
               </y-col>
               <y-col
@@ -75,6 +79,7 @@
                   label="DO Date"
                   :required="true"
                   class="mt-6"
+                  :rules="[required('DO Date')]"
                 />
               </y-col>
               <y-col
@@ -97,6 +102,7 @@
                   label="Invoice Date"
                   :required="true"
                   class="mt-6"
+                  :rules="[required('Invoice Date')]"
                 />
               </y-col>
               <y-col
@@ -119,17 +125,19 @@
                   label="Document No."
                   :required="true"
                   class="mt-6"
+                  :rules="[required('Document No.')]"
                 />
               </y-col>
               <y-col
                 cols="2"
                 class="pr-3 pb-2"
               >
-                <y-autocomplete
+                <dropdown-common-code
+                  category-code="DOCTYPE"
                   label="Document Type"
-                  :items="[]"
                   :required="true"
                   class="mt-6"
+                  :rules="[required('Document Type')]"
                 />
               </y-col>
               <y-col
@@ -140,56 +148,64 @@
                   label="Document Date"
                   :required="true"
                   class="mt-6"
+                  :rules="[required('Document Date')]"
                 />
               </y-col>
               <y-col
                 cols="2"
-                class="pr-3 pb-2"
+                class="pr-3 pb-0"
               >
                 <p class="text-zinc-700 dark:text-zinc-300 mb-1">
-                  Doc Destination Information
+                  Doc. Dest. Information
                 </p>
-                <y-autocomplete
-                  :required="true"
+                <dropdown-common-code
+                  category-code="DOCDEST"
                   label="Doc. Destination"
+                  :required="true"
+                  :rules="[required('Doc. Destination')]"
                 />
               </y-col>
               <y-col
                 cols="2"
-                class="pr-3 pb-2"
+                class="pr-3 pb-0"
               >
-                <y-autocomplete
+                <infinite-autocomplete
+                  endpoint="/api/v1/master/warehouses"
                   label="Warehouse"
-                  :items="[]"
                   :required="true"
                   class="mt-6"
+                  :rules="[required('Warehouse')]"
+                  item-title="warehouse_name"
+                  item-value="warehouse_id"
                 />
               </y-col>
               <y-col
                 cols="2"
-                class="pr-3 pb-2"
+                class="pr-3 pb-0"
               >
-                <y-autocomplete
+                <dropdown-common-code
+                  category-code="WORKPLACE"
                   label="Workplace"
-                  :items="[]"
                   :required="true"
                   class="mt-6"
+                  :rules="[required('Workplace')]"
                 />
               </y-col>
               <y-col
                 cols="2"
-                class="pr-3 pb-2"
+                class="pr-3 pb-0"
               >
-                <y-autocomplete
+                <dropdown-common-code
+                  category-code="CURRENCY"
                   label="Currency"
-                  :items="[]"
                   :required="true"
                   class="mt-6"
+                  :rules="[required('Currency')]"
                 />
               </y-col>
               <y-col
                 cols="2"
-                class="pr-3 pb-2"
+                class="pr-3 pb-0"
               >
                 <y-input
                   label="Remark"
@@ -198,7 +214,7 @@
               </y-col>
               <y-col
                 cols="2"
-                class="pr-3 pb-2"
+                class="pr-3 pb-0"
               >
                 <p class="text-zinc-700 dark:text-zinc-300 mb-1">
                   TAX Information
@@ -215,152 +231,19 @@
       </v-col>
 
       <v-col cols="12">
-        <y-card
-          title="Material Information"
-          class="mt-[-10px]"
-        >
-          <template #content>
-            <y-row>
-              <y-col cols="12">
-                <div class="flex justify-between text-zinc-700 dark:text-zinc-300">
-                  <p>Reference Data</p>
-                  <div class="flex justify-end gap-3">
-                    <v-btn
-                      prepend-icon="mdi-cart"
-                      density="compact"
-                      :color="theme.global.current.value.dark ? 'grey-darken-2' : 'grey-lighten-2'"
-                      elevation="0"
-                      @click="productModal = true"
-                    >
-                      Purchase Order
-                    </v-btn>
-
-                    <v-btn
-                      prepend-icon="mdi-quora"
-                      density="compact"
-                      :color="theme.global.current.value.dark ? 'grey-darken-2' : 'grey-lighten-2'"
-                      elevation="0"
-                      @click="quotationModal = true"
-                    >
-                      Master Material
-                    </v-btn>
-                  </div>
-                </div>
-              </y-col>
-              <y-col cols="12">
-                <y-table
-                  :thead="thead"
-                  height="23vh"
-                >
-                  <template #tbody>
-                    <tr
-                      v-for="i in 10"
-                      :key="i"
-                    >
-                      <td
-                        v-for="j in thead.length"
-                        :key="j"
-                      >
-                        {{ i }}
-                      </td>
-                    </tr>
-                  </template>
-                </y-table>
-              </y-col>
-            </y-row>
-          </template>
-        </y-card>
+        <form-inventory-in-table />
       </v-col>
 
       <v-col cols="12">
-        <y-card
-          title="Summary Information"
-          class="mt-[-10px]"
-        >
-          <template #content>
-            <y-row>
-              <y-col cols="12">
-                <div
-                  v-for="(d, i) in ['USD', 'IDR']"
-                  :key="i"
-                  class="grid grid-cols-6 gap-3"
-                  :class="{ 'mb-2': i !== 2 }"
-                >
-                  <card-summary
-                    :title="`Total Qty (${d})`"
-                    value="10"
-                  />
-                  <card-summary
-                    :title="`Subtotal (${d})`"
-                    value="10"
-                  />
-                  <card-summary
-                    :title="`Disc. (${d})`"
-                    value="10"
-                  />
-                  <card-summary
-                    :title="`VAT (${d})`"
-                    value="10"
-                  />
-                  <card-summary
-                    :title="`PPH (${d})`"
-                    value="10"
-                  />
-                  <card-summary
-                    :title="`Grandtotal (${d})`"
-                    value="101232"
-                    variant="primary"
-                  />
-                </div>
-              </y-col>
-            </y-row>
-          </template>
-        </y-card>
+        <form-inventory-in-summary />
       </v-col>
     </v-row>
-
-    <y-modal
-      :show-modal="productModal"
-      title="Product List"
-      icon="mdi-package"
-      @close-modal="productModal = false"
-    >
-      <template #content>
-        <modal-product />
-      </template>
-    </y-modal>
-
-    <y-modal
-      :show-modal="quotationModal"
-      title="Product List"
-      icon="mdi-package"
-      @close-modal="quotationModal = false"
-    >
-      <template #content>
-        <modal-product />
-      </template>
-    </y-modal>
-  </v-form>
+  </div>
 </template>
 
 <script lang="ts" setup>
-import type { Thead } from '~/types/ui/thead-table.types'
+import { DropdownCommonCode } from '#components'
 
 const isActive = ref(true)
-const theme = useTheme()
-const productModal = ref(false)
-const quotationModal = ref(false)
-
-const thead = ref<(string | Thead)[]>([
-  '#', 'Reference', 'Customer PO No.', 'Customer Name',
-  {
-    text: 'Product Information',
-    children: ['Product Code', 'Product Name', 'Unit'],
-  },
-  {
-    text: 'Material Information',
-    children: ['Item Code', 'Item Name', 'Unit'],
-  },
-  'Consumption', 'Request Qty', 'Balance Qty', 'Remark',
-])
+const { required } = useValidationRules()
 </script>

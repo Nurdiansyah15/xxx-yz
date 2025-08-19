@@ -179,6 +179,13 @@ export const useSalesStore = defineStore('sales', () => {
       .finally(() => loading.value = false)
   }
 
+  const getByIdData = async (id: number) => {
+    loading.value = true
+    const res = await api.get<{ data: SalesOrder }>(`${endpoint}/${id}`)
+
+    return res.data
+  }
+
   const save = async () => {
     loading.value = true
     await api.post<ApiResponse<null>>(endpoint, { data: await mapPayload() })
@@ -277,8 +284,8 @@ export const useSalesStore = defineStore('sales', () => {
     }
   }
 
-  const countConKG = (p: PayloadDetail, unit: Unit) => {
-    switch (unit) {
+  const countConKG = (p: PayloadDetail, u: Unit) => {
+    switch (u) {
       case 'kg':
       case 'pcs': {
         const A = safeNumber(p.so_detail_thick) * safeNumber(p.so_detail_width) * safeNumber(p.so_detail_plastic)
@@ -321,10 +328,10 @@ export const useSalesStore = defineStore('sales', () => {
     }
   }
 
-  const countPriceModal = (p: PayloadDetail, unit: Unit) => {
-    switch (unit) {
+  const countPriceModal = (p: PayloadDetail, u: Unit) => {
+    switch (u) {
       case 'pcs': {
-        const D = countConKG(p, unit)
+        const D = countConKG(p, u)
         const E = D * safeNumber(p.so_detail_price_basic)
         const F = safeNumber(p.so_detail_width) * safeNumber(p.so_detail_price_tape)
         const G = safeNumber(p.so_detail_print) * safeNumber(p.so_detail_price_print)
@@ -344,7 +351,7 @@ export const useSalesStore = defineStore('sales', () => {
       }
       case 'cm': {
         const A = safeNumber(p.so_detail_thick) * safeNumber(p.so_detail_width) * safeNumber(p.so_detail_plastic)
-        const E = countConKG(p, unit)
+        const E = countConKG(p, u)
         const D = p.product_sheet_double ? 2 : 1
         const F = A * 100 * D / 10_000
         const G = safeNumber(p.so_detail_additional_price)
@@ -356,7 +363,7 @@ export const useSalesStore = defineStore('sales', () => {
       case 'm':
       case 'meter': {
         const B = safeNumber(p.so_detail_length) * 100
-        const E = countConKG(p, unit)
+        const E = countConKG(p, u)
         const F = E * 100 * safeNumber(p.so_detail_price_basic) / B
         const G = safeNumber(p.so_detail_additional_price)
 
@@ -365,7 +372,7 @@ export const useSalesStore = defineStore('sales', () => {
         return Number(res.toFixed(2))
       }
       case 'roll': {
-        const E = countConKG(p, unit)
+        const E = countConKG(p, u)
         const F = 1 * safeNumber(p.so_detail_price_basic)
         const res = E + F
 
@@ -376,21 +383,21 @@ export const useSalesStore = defineStore('sales', () => {
     }
   }
 
-  const countSubtotal = (p: PayloadDetail, unit: Unit) => {
+  const countSubtotal = (p: PayloadDetail, u: Unit) => {
     // const margin = Number(p.so_detail_margin_percent) / 100
     const discount = Number(p.so_detail_discount_amount)
     const unitPrice = Number(p.so_detail_unit_price)
 
     // console.log('countSubtotal', margin, discount, unitPrice)
     if (unitPrice == 0) {
-      return Number(countPriceModal(p, unit) - discount).toFixed(2)
+      return Number(countPriceModal(p, u) - discount).toFixed(2)
     }
 
     return Number(unitPrice - discount).toFixed(2)
   }
 
-  const countTotalPrice = (p: PayloadDetail, unit: Unit) => {
-    const subtotal = countSubtotal(p, unit)
+  const countTotalPrice = (p: PayloadDetail, u: Unit) => {
+    const subtotal = countSubtotal(p, u)
     const qty = Number(p.so_detail_qty)
     const res = safeNumber(subtotal) * qty
 
@@ -451,6 +458,7 @@ export const useSalesStore = defineStore('sales', () => {
     clearFilter,
     getWidgets,
     exportExcel,
+    getByIdData,
   }
 })
 

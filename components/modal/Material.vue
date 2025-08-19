@@ -200,7 +200,7 @@ const selected = ref<number[]>([])
 
 const dbClick = (e: MouseEvent, material: { item: Material }) => {
   if (!props.showSelect) {
-    console.log('emits dbClick', material.item)
+    // console.log('emits dbClick', material.item)
     emits('dbClick', e, material.item)
   }
 }
@@ -241,7 +241,7 @@ const handleFilterShowContentChange = (value: boolean) => {
 }
 
 const addSelectedMaterial = () => {
-  console.log('selectedMaterial', selected.value)
+  // console.log('selectedMaterial', selected.value)
   emits('addSelectedMaterial', selected.value)
 }
 

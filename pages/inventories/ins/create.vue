@@ -12,7 +12,9 @@
         {
           label: 'Save',
           icon: 'mdi-content-save',
-          color: 'teal',
+          color: 'success',
+          disabled: !formValid,
+          type: 'submit',
         },
         {
           label: 'Cancel',
@@ -22,6 +24,18 @@
         },
       ]"
     />
-    <form-inventory-in />
+    <v-form
+      ref="formRef"
+      v-model="formValid"
+    >
+      <form-inventory-in />
+    </v-form>
   </main>
 </template>
+
+<script setup lang="ts">
+import { VForm } from 'vuetify/components'
+
+const formValid = ref(false)
+const formRef = ref<InstanceType<typeof VForm>>()
+</script>

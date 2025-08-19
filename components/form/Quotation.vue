@@ -92,7 +92,7 @@
                 /> -->
                 <dropdown-common-code
                   v-model="payload.status_id"
-                  category-code="STATUSORDER"
+                  category-code="ORDERSTATUS"
                   :rules="[required('Status')]"
                   label="Status"
                   class="mt-6"
@@ -242,12 +242,11 @@ const { customers, loading: loadingCustomer } = storeToRefs(customerStore)
 const { required } = useValidationRules()
 
 const addSelected = async (ids: number[]) => {
-  ids.forEach(async (id) => {
-    if (!payload.value.quotation_details.some((d: { product_id: number }) => d.product_id === id)) {
-      const res = await productStore.getProductByIdData(id)
+  const uniqueIds = Array.from(new Set(ids))
+  const products = await Promise.all(uniqueIds.map(id => productStore.getProductByIdData(id)))
 
-      await nextTick()
-
+  products.forEach((res) => {
+    if (!payload.value.quotation_details.some((d: { product_id: number }) => d.product_id === res.product_id)) {
       payload.value.quotation_details.push({
         key: randomString(),
         product_code: res.product_code || '',
@@ -258,7 +257,7 @@ const addSelected = async (ids: number[]) => {
         quo_detail_plastic: res?.product_plastic || res?.plastic_type?.common_code_number_value_1 || 0,
         product_sheet_double: res?.product_double || false,
         product_seal_tape: res.product_seal_tape || false,
-        product_id: id,
+        product_id: res.product_id,
         quo_detail_id: null,
         quo_detail_additional_price: 0,
         quo_detail_buyer_style: null,
@@ -277,7 +276,6 @@ const addSelected = async (ids: number[]) => {
         quo_detail_print: 0,
         quo_detail_print_info: null,
         quo_detail_qty: 0,
-        // quo_detail_plastic_mass: Math.PI,
         quo_detail_unit_price: 0,
         quo_detail_remark: null,
         quo_detail_sort: 1,

@@ -236,7 +236,7 @@ const addSelectedProduct = () => {
 
 const dbClick = (e: MouseEvent, product: { item: Product }) => {
   if (!props.showSelect) {
-    console.log('emits dbClick', product.item)
+    // console.log('emits dbClick', product.item)
     emits('dbClick', e, product.item)
   }
 }

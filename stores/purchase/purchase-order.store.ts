@@ -88,16 +88,16 @@ export const usePurchaseOrderStore = defineStore('purchase-order', () => {
       .finally(() => loading.value = false)
   }
 
-  const getById = (id: number | string) => {
+  const getById = async (id: number | string) => {
     loading.value = true
 
-    api.get<{ data: PurchaseOrderDetail }>(`${endpoint}/${id}`)
+    await api.get<{ data: PurchaseOrderDetail }>(`${endpoint}/${id}`)
       .then((res) => {
-        const purchaseReqId = [...new Set(
+        const purchaseReqId = Array.from(new Set(
           res.data.purchase_order_details
             .map(d => d.req_id)
             .filter((id): id is number => id !== null),
-        )]
+        ))
 
         return Promise.all(
           purchaseReqId.map(reqId =>
@@ -108,8 +108,6 @@ export const usePurchaseOrderStore = defineStore('purchase-order', () => {
             })),
           ),
         ).then((purchaseRequests) => {
-          console.log('purchaseRequests', purchaseRequests)
-
           payload.value = {
             currency_id: res.data.currency_id,
             is_purchase_order_use_vat: res.data.is_purchase_order_use_vat,
@@ -157,6 +155,14 @@ export const usePurchaseOrderStore = defineStore('purchase-order', () => {
       })
       .catch(err => toast.error('Error', err?.message || err?.response?.data?.message || 'Something went wrong'))
       .finally(() => loading.value = false)
+  }
+
+  const getByIdData = async (id: number | string) => {
+    loading.value = true
+
+    const res = (await api.get<{ data: PurchaseOrderDetail }>(`${endpoint}/${id}`)).data
+
+    return res
   }
 
   const save = async () => {
@@ -258,6 +264,7 @@ export const usePurchaseOrderStore = defineStore('purchase-order', () => {
     clear,
     getWidget,
     exportExcel,
+    getByIdData,
   }
 })
 

@@ -36,7 +36,7 @@
 
                   <card-summary
                     :title="`Subtotal (${d.name})`"
-                    :value="formatNumber(countSubtotal)"
+                    :value="formatNumber(countSubtotal(d.id))"
                   />
                   <card-summary
                     :title="`Disc. (${d.name})`"
@@ -59,7 +59,7 @@
                 class="grid grid-cols-1 gap-3"
               >
                 <p class="text-center">
-                  Loading...
+                  Currency not found.
                 </p>
               </div>
             </template>
@@ -105,9 +105,12 @@ const props = defineProps({
 })
 
 const onlyShowUSDCurrency = computed(() => {
+  // get currency with name USD
+  const currencyUSDId = props.currencies.find(d => d.name?.toLocaleLowerCase() == 'usd')?.id
+
   // TODO: set ID
-  if (payload.value.currency_id === 8 || !payload.value.currency_id) {
-    return props.currencies.filter(d => d.id == 8)
+  if (payload.value.currency_id === currencyUSDId || !payload.value.currency_id) {
+    return props.currencies.filter(d => d.name?.toLocaleLowerCase() == 'usd')
   }
 
   return props.currencies
@@ -129,29 +132,29 @@ const totalDiscount = computed(() => {
   return payload.value.sales_order_details.reduce((acc, cur) => acc + cur.so_detail_discount_amount, 0)?.toFixed(2)
 })
 
-const countSubtotal = (currencyId: number) => {
+const countSubtotal = (_currencyId: number) => {
   let res = 0
 
-  const selectedCurrencyId = payload.value.currency_id
+  // const selectedCurrencyId = payload.value.currency_id
   // const RATE = selectedRate.value.rate
   // console.log('VAT', [selectedVAT.value?.numberValue1, VAT])
-  const RATE = payload.value.sales_order_exchange_rate || 1
+  // const RATE = payload.value.sales_order_exchange_rate || 1
 
   payload.value.sales_order_details.forEach((d) => {
-    if (d.so_detail_qty > 0) {
-      res += Number(salesStore.countTotalPrice(d, setUnitNameById(d.unit_id) as Unit))
-    }
+    res += Number(salesStore.countTotalPrice(d, setUnitNameById(d.unit_id)))
   })
 
-  if (res > 0) {
-    if (selectedCurrencyId != currencyId) {
-      return Number(res * RATE)?.toFixed(2)
-    }
+  // if (res > 0) {
+  //   if (selectedCurrencyId != currencyId) {
+  //     return Number(res * RATE)?.toFixed(2)
+  //   }
 
-    return Number(res?.toFixed(2))
-  }
+  //   return Number(res?.toFixed(2))
+  // }
 
-  return 0
+  // console.log('countSubtotal', res)
+
+  return Number(res?.toFixed(2))
 }
 
 // watch(() => payload.value.sales_order_date, async (newVal) => {

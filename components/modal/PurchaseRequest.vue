@@ -194,13 +194,13 @@ const headers = ref([
 
 const dbClick = (e: MouseEvent, request: { item: PurchaseRequestAll }) => {
   if (!props.showSelect) {
-    console.log('emits dbClick', request.item)
+    // console.log('emits dbClick', request.item)
     emits('dbClick', e, request.item)
   }
 }
 
 const addSelected = () => {
-  console.log('selectedNeeds', selected.value)
+  // console.log('selectedNeeds', selected.value)
   emits('addSelected', selected.value)
 }
 

@@ -352,10 +352,11 @@ const pathMap = new Map<string, { title: string, subtitle: string }>([
   ],
   [
     'packing',
-    {
-      title: 'Delivery Management',
-      subtitle: 'Packing / Delivery Order • Register',
-    },
+    { title: 'Delivery Management', subtitle: 'Packing / Delivery Order • Register' },
+  ],
+  [
+    'inventories/material-requests',
+    { title: 'Inventory Management', subtitle: 'Material Request' },
   ],
 ])
 

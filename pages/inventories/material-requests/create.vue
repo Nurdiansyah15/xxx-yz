@@ -7,7 +7,7 @@
         {
           label: 'Save',
           icon: 'mdi-content-save',
-          color: 'teal',
+          color: 'success',
           click: save,
           disabled: !formValid,
           loading: loading,
@@ -48,16 +48,22 @@ const save = async () => {
     return
   }
 
-  if (payload.value.material_request_details.length == 0) {
+  if (payload.value.req_material_detail.length == 0) {
     toast.error('Validation', 'Please add at least one product')
     return
   }
 
-  if (payload.value.material_request_details.every(d => d.po_request_detail_consumption_qty <= 0)) {
+  if (payload.value.req_material_detail.every(d => d.req_material_detail_con_qty <= 0)) {
     toast.error('Validation', 'Please add at least one quantity')
     return
   }
 
   await materialRequestStore.save()
 }
+
+onMounted(() => {
+  payload.value.req_material_detail = []
+  formRef.value?.resetValidation()
+  formRef.value?.reset()
+})
 </script>

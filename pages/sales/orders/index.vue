@@ -425,7 +425,7 @@ const dbClick = (_e: MouseEvent, row: DbClick) => {
 }
 
 const handleFilterShowContentChange = (value: boolean) => {
-  console.log('handleFilterShowContentChange', value)
+  // console.log('handleFilterShowContentChange', value)
   showFilterCard.value = value
 }
 

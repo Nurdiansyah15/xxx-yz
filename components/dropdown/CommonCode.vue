@@ -89,7 +89,7 @@ const fetchOptions = async (keyword?: string) => {
   try {
     const params = {
       common_code_name: keyword || undefined,
-      common_category_code: props.categoryCode,
+      common_category_code: props.categoryCode?.toUpperCase(),
       limit: 100,
       page: 1,
     }

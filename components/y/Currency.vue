@@ -60,6 +60,7 @@ const props = defineProps({
 
 const emit = defineEmits<{
   (e: 'update:modelValue', value: number): void
+  (e: 'change', value: number | null): void
 }>()
 
 const { inputRef, formattedValue, numberValue, setValue } = useCurrencyInput({

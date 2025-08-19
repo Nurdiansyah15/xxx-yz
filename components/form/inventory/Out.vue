@@ -147,7 +147,7 @@
                 class="pr-3 pb-2"
               >
                 <p class="text-zinc-700 dark:text-zinc-300 mb-1">
-                  Doc Destination Information
+                  Doc. Dest. Information
                 </p>
                 <y-autocomplete
                   :required="true"

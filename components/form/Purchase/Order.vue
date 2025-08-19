@@ -382,7 +382,7 @@
     >
       <template #content>
         <modal-purchase-request
-          :selected-request="[...new Set(payload.purchase_order_details.map((d: { req_id: number | null }) => d?.req_id || 0))]"
+          :selected-request="Array.from(new Set(payload.purchase_order_details.map((d: { req_id: number | null }) => d?.req_id || 0)))"
           @add-selected="addSelectedRequest"
         />
       </template>
@@ -609,7 +609,7 @@ watch(() => payload.value.vat_id, async (newVal) => {
   if (newVal) {
     const res = await commonCodeStore.getCommonCodeById(newVal)
 
-    console.log('commonCode', res)
+    // console.log('commonCode', res)
 
     vatPercentage.value = safeNumber(res?.numberValue1 || res?.numberValue2 || res?.numberValue3)
   }
@@ -622,7 +622,7 @@ watch(() => payload.value.pph_id, async (newVal) => {
   if (newVal) {
     const res = await commonCodeStore.getCommonCodeById(newVal)
 
-    console.log('commonCode', res)
+    // console.log('commonCode', res)
 
     pphPercentage.value = safeNumber(res?.numberValue1 || res?.numberValue2 || res?.numberValue3)
   }

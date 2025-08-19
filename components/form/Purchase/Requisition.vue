@@ -91,7 +91,7 @@
                 /> -->
                 <dropdown-common-code
                   v-model="payload.status_id"
-                  category-code="STATUSORDER"
+                  category-code="ORDERSTATUS"
                   label="Status"
                   :rules="[required('Status')]"
                   :loading="loading"

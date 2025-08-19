@@ -1,13 +1,5 @@
 <template>
   <main>
-    <y-tab
-      :tabs="[
-        { name: 'All', onClick: () => activeTabName = 'All' },
-        { name: 'Detail', onClick: () => activeTabName = 'Detail' },
-      ]"
-      :active-name="activeTabName"
-    />
-
     <!-- <y-breadcrumb
       title="Inventory In List"
       subtitle="List of inventory in"
@@ -29,23 +21,34 @@
       title="Inventory In List"
       subtitle="List of inventory in"
       :actions="[
-
+        {
+          label: 'Export',
+          icon: 'mdi-file-export',
+          color: 'teal',
+        },
         {
           label: 'Create',
           color: 'primary',
           icon: 'mdi-plus',
           to: '/inventories/ins/create',
         },
-        {
-          label: 'Export',
-          icon: 'mdi-file-export',
-          color: 'teal',
-        },
       ]"
     />
 
     <v-row>
-      <v-col cols="12">
+      <v-col
+        cols="12"
+      >
+        <card-widget
+          :cols="5"
+          :data="summaryData"
+        />
+      </v-col>
+
+      <v-col
+        cols="12"
+        class="mt-[-15px]"
+      >
         <y-card
           title="Filter Search"
           class="mt-2"
@@ -181,19 +184,22 @@
         cols="12"
         class="mt-[-10px]"
       >
-        <card-widget
-          :cols="5"
-          :data="cardWidgetData"
+        <y-tab
+          :tabs="[
+            { name: 'All', onClick: () => activeTabName = 'All' },
+            { name: 'Detail', onClick: () => activeTabName = 'Detail' },
+          ]"
+          :active-name="activeTabName"
         />
       </v-col>
 
       <v-col
         v-if="activeTabName === 'All'"
         cols="12"
-        class="mt-[-10px]"
+        class="mt-[-15px]"
       >
         <y-card
-          title="List quotation"
+          title="List inventory in"
           :show-eye-icon="false"
         >
           <template #content>
@@ -224,7 +230,7 @@
         class="mt-[-10px]"
       >
         <y-card
-          title="List quotation"
+          title="List inventory in"
           :show-eye-icon="false"
         >
           <template #content>
@@ -296,12 +302,58 @@ const detailHeaders = ref([
   },
 ])
 
-const cardWidgetData = ref<CardWidget[]>([{ icon: 'mdi-cube', header: 'Total Inventory In', title: '56.009', subtitle: '10 Request' }])
+const summaryData = ref<CardWidget[]>([])
 
 const activeTabName = ref<ActiveTab>('All')
 
 const handleFilterShowContentChange = (value: boolean) => {
-  console.log('handleFilterShowContentChange', value)
+  // console.log('handleFilterShowContentChange', value)
   showFilterCard.value = value
 }
+
+onMounted(() => {
+  summaryData.value = [{
+    icon: 'mdi-note-text',
+    header: 'Total Sales Order',
+    // title: formatNumber(widget.value.total_price_sales_order),
+    // subtitle: `${formatNumber(widget.value.total_sales_order)} Sales`,
+    title: '56.009',
+    subtitle: '56.009 Inventory In',
+    color: 'bg-blue-500 dark:bg-blue-400',
+  },
+  {
+    icon: 'mdi-timer-sand',
+    header: 'In Progress',
+    // title: formatNumber(widget.value.total_price_in_progress),
+    // subtitle: `${formatNumber(widget.value.total_in_progress)} Sales`,
+    title: '56.009',
+    subtitle: '56.009 Inventory In',
+    color: 'bg-yellow-500 dark:bg-yellow-400',
+  },
+  { icon: 'mdi-check',
+    header: 'Approved',
+    // title: formatNumber(widget.value.total_price_approved),
+    // subtitle: `${formatNumber(widget.value.total_approved)} Sales`,
+    title: '56.009',
+    subtitle: '56.009 Inventory In',
+    color: 'bg-green-500 dark:bg-green-400',
+  },
+  {
+    icon: 'mdi-stop',
+    header: 'Hold',
+    // title: formatNumber(widget.value.total_price_on_hold),
+    // subtitle: `${formatNumber(widget.value.total_on_hold)} Sales`,
+    title: '56.009',
+    subtitle: '56.009 Inventory In',
+  },
+  {
+    icon: 'mdi-close',
+    header: 'Cancelled',
+    // title: formatNumber(widget.value.total_price_cancelled),
+    // subtitle: `${formatNumber(widget.value.total_cancelled)} Sales`,
+    title: '56.009',
+    subtitle: '56.009 Inventory In',
+    color: 'bg-red-600 dark:bg-red-500',
+  }]
+})
 </script>
