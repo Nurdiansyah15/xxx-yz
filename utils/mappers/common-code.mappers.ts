@@ -28,7 +28,7 @@ export const commonCodeMapper = (raw: Record<string, unknown>): CommonCode => ({
 })
 
 export const toCommonCodePayload = (form: CommonCodePayload): Record<string, unknown> => ({
-  common_category_id: form.categoryId,
+  common_category_code: form.categoryCode,
   common_code_name: form.name,
   common_code_desc: form.description,
   is_common_code_active: form.isActive,
