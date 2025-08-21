@@ -191,7 +191,7 @@ export const useSalesStore = defineStore('sales', () => {
     await api.post<ApiResponse<null>>(endpoint, { data: await mapPayload() })
       .then((res) => {
         toast.success('Success', res?.message || 'Sales Order created successfully')
-        navigateTo('/sales/orders')
+        navigateTo('/order/sales-orders')
       })
       .catch(err => toast.error('Error', err?.message || err?.response?.data?.message || 'Something went wrong'))
       .finally(() => loading.value = false)
@@ -202,7 +202,7 @@ export const useSalesStore = defineStore('sales', () => {
     await api.put<ApiResponse<null>>(`${endpoint}/${id}`, { data: await mapPayload() })
       .then((res) => {
         toast.success('Success', res?.message || 'Sales Order updated successfully')
-        navigateTo('/sales/orders')
+        navigateTo('/order/sales-orders')
       })
       .catch(err => toast.error('Error', err?.message || err?.response?.data?.message || 'Something went wrong'))
       .finally(() => loading.value = false)

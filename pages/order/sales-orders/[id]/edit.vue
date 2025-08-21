@@ -19,7 +19,7 @@
           label: 'Cancel',
           icon: 'mdi-arrow-left',
           color: 'grey',
-          to: '/sales/orders',
+          to: '/order/sales-orders',
         },
       ]"
     />

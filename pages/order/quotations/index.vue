@@ -15,7 +15,7 @@
           label: 'Create',
           color: 'primary',
           icon: 'mdi-plus',
-          to: '/sales/quotations/create',
+          to: '/order/quotations/create',
         },
 
       ]"
@@ -495,7 +495,7 @@ watch(activeTabName, () => {
 
 const dbClick = (_e: MouseEvent, row: DbClick) => {
   if (row.item?.quo_id) {
-    navigateTo(`/sales/quotations/${row.item.quo_id}/edit`)
+    navigateTo(`/order/quotations/${row.item.quo_id}/edit`)
   }
 }
 
