@@ -22,52 +22,49 @@
       ]"
     />
 
-    <v-form
-      ref="formRef"
-      v-model="formValid"
-      @submit.prevent
-    >
+    <v-form ref="formRef" v-model="formValid" @submit.prevent>
       <form-quotation />
     </v-form>
   </main>
 </template>
 
 <script lang="ts" setup>
-import { VForm } from 'vuetify/components'
-import { useQuotationStore } from '~/stores/sales/quotation.store'
+import { VForm } from "vuetify/components";
+import { useQuotationStore } from "~/stores/sales/quotation.store";
 
-const quoStore = useQuotationStore()
-const { payload, loading } = storeToRefs(quoStore)
-const formRef = ref<InstanceType<typeof VForm>>()
-const formValid = ref(false)
-const toast = useToast()
+const quoStore = useQuotationStore();
+const { payload, loading } = storeToRefs(quoStore);
+const formRef = ref<InstanceType<typeof VForm>>();
+const formValid = ref(false);
+const toast = useToast();
 
 const onSave = async () => {
-  const result = await formRef.value?.validate()
+  const result = await formRef.value?.validate();
 
   if (result?.valid) {
-    const detailLength = payload.value.quotation_details.length
-    const hasQty = payload.value.quotation_details.every(d => d.quo_detail_qty > 0)
+    const detailLength = payload.value.quotation_details.length;
+    const hasQty = payload.value.quotation_details.every(
+      (d) => d.quo_detail_qty > 0
+    );
 
     if (detailLength == 0) {
-      toast.error('Validation', 'Please add at least one product')
-      return
+      toast.error("Validation", "Please add at least one product");
+      return;
     }
 
     if (!hasQty) {
-      toast.error('Validation', 'Please add at least one quantity')
-      return
+      toast.error("Validation", "Please add at least one quantity");
+      return;
     }
 
-    await quoStore.save()
+    await quoStore.save();
+  } else {
+    toast.error("Validation", "Please input all required fields");
   }
-  else {
-    toast.error('Validation', 'Please input all required fields')
-  }
-}
+};
 
 onMounted(() => {
-  formRef.value?.resetValidation()
+  formRef.value?.resetValidation();
 
   payload.value = {
     quo_no: null,
@@ -84,6 +81,6 @@ onMounted(() => {
     vat_id: null,
     quo_use_vat: false,
     status_id: null,
-  }
-})
+  };
+});
 </script>

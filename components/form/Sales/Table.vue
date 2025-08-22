@@ -1,21 +1,14 @@
 <template>
   <div>
-    <y-table
-      :thead="thead"
-      height="40vh"
-      class="mb-[-10px]"
-    >
+    <y-table :thead="thead" height="40vh" class="mb-[-10px]">
       <template #tbody>
         <template v-if="payload.sales_order_details.length > 0">
-          <tr
-            v-for="(d, i) in payload.sales_order_details"
-            :key="i"
-          >
+          <tr v-for="(d, i) in payload.sales_order_details" :key="i">
             <td class="whitespace-nowrap">
               {{ i + 1 }}
             </td>
             <td class="whitespace-nowrap">
-              {{ d?.quo_detail_id ? 'Quotation' : 'Product' }}
+              {{ d?.quo_detail_id ? "Quotation" : "Product" }}
             </td>
             <td class="whitespace-nowrap">
               <y-input
@@ -142,10 +135,10 @@
               />
             </td>
             <td width="120">
-              <p>{{ d.product_seal_tape ? 'Y' : 'N' }}</p>
+              <p>{{ d.product_seal_tape ? "Y" : "N" }}</p>
             </td>
             <td width="120">
-              <p>{{ d.product_sheet_double ? 'Y' : 'N' }}</p>
+              <p>{{ d.product_sheet_double ? "Y" : "N" }}</p>
             </td>
             <td width="120">
               <y-currency
@@ -160,7 +153,11 @@
               />
             </td>
             <td class="whitespace-nowrap">
-              {{ formatNumber(salesStore.countConKG(d, setUnitNameById(d.unit_id))) }}
+              {{
+                formatNumber(
+                  salesStore.countConKG(d, setUnitNameById(d.unit_id))
+                )
+              }}
             </td>
             <td width="120">
               <y-currency
@@ -225,7 +222,11 @@
                 :clearable="false"
                 :precision="4"
               /> -->
-              {{ formatNumber(salesStore.countPriceModal(d, setUnitNameById(d.unit_id))) }}
+              {{
+                formatNumber(
+                  salesStore.countPriceModal(d, setUnitNameById(d.unit_id))
+                )
+              }}
             </td>
             <td width="120">
               <y-currency
@@ -252,7 +253,11 @@
               />
             </td>
             <td width="120">
-              {{ formatNumber(salesStore.countSubtotal(d, setUnitNameById(d.unit_id))) }}
+              {{
+                formatNumber(
+                  salesStore.countSubtotal(d, setUnitNameById(d.unit_id))
+                )
+              }}
             </td>
             <td width="120">
               <y-currency
@@ -267,7 +272,11 @@
               />
             </td>
             <td class="whitespace-nowrap">
-              {{ formatNumber(salesStore.countTotalPrice(d, setUnitNameById(d.unit_id))) }}
+              {{
+                formatNumber(
+                  salesStore.countTotalPrice(d, setUnitNameById(d.unit_id))
+                )
+              }}
             </td>
             <td width="120">
               <y-input
@@ -321,12 +330,7 @@
         </template>
         <template v-else>
           <tr>
-            <td
-              colspan="32"
-              class="text-center"
-            >
-              No Data.
-            </td>
+            <td colspan="32" class="text-center">No Data.</td>
           </tr>
         </template>
       </template>
@@ -339,89 +343,123 @@
       @close-modal="editProductModal = false"
     >
       <template #content>
-        <modal-product
-          :show-select="false"
-          @db-click="dbClick"
-        />
+        <modal-product :show-select="false" @db-click="dbClick" />
       </template>
     </y-modal>
   </div>
 </template>
 
 <script lang="ts" setup>
-import { useProductStore } from '~/stores/master/product.store'
-import { useSalesStore } from '~/stores/sales/sales.store'
-import type { Product } from '~/types/master/product.types'
-import type { Unit } from '~/types/sales/sales.types'
+import { useProductStore } from "~/stores/master/product.store";
+import { useSalesStore } from "~/stores/sales/sales.store";
+import type { Product } from "~/types/master/product.types";
+import type { Unit } from "~/types/sales/sales.types";
 
-const salesStore = useSalesStore()
-const { payload, deletedDetailIds } = storeToRefs(salesStore)
-const { required } = useValidationRules()
-const editProductModal = ref(false)
-const productStore = useProductStore()
-const editedIdxProduct = ref(0)
+const salesStore = useSalesStore();
+const { payload, deletedDetailIds } = storeToRefs(salesStore);
+const { required } = useValidationRules();
+const editProductModal = ref(false);
+const productStore = useProductStore();
+const editedIdxProduct = ref(0);
 
 const props = defineProps({
   units: {
-    type: Array as PropType<Array<{ id: number, name: string }>>,
+    type: Array as PropType<Array<{ id: number; name: string }>>,
     default: () => [],
   },
-})
+});
 
 const showEditProductModal = (i: number) => {
-  editedIdxProduct.value = i
-  editProductModal.value = true
-}
+  editedIdxProduct.value = i;
+  editProductModal.value = true;
+};
 
 const dbClick = async (_e: MouseEvent, product: Product) => {
-  await productStore.getProductById(product.product_id)
-  const i = editedIdxProduct.value
-  const detail = payload.value.sales_order_details[i]
+  await productStore.getProductById(product.product_id);
+  const i = editedIdxProduct.value;
+  const detail = payload.value.sales_order_details[i];
 
-  if (product.product_id === detail.product_id) return
+  if (product.product_id === detail.product_id) return;
 
-  detail.product_id = product.product_id
-  detail.product_code = product.product_code
-  detail.product_name = product.product_name
-  detail.product_plastic_type = product?.plastic_type?.common_code_name
-  detail.product_seal_tape = product.product_seal_tape
-  detail.product_sheet_double = product.product_double
-  detail.product_unit = product?.unit?.common_code_name
+  detail.product_id = product.product_id;
+  detail.product_code = product.product_code;
+  detail.product_name = product.product_name;
+  detail.product_plastic_type = product?.plastic_type?.common_code_name;
+  detail.product_seal_tape = product.product_seal_tape;
+  detail.product_sheet_double = product.product_double;
+  detail.product_unit = product?.unit?.common_code_name;
 
-  editProductModal.value = false
-}
+  editProductModal.value = false;
+};
 
 const thead = [
-  '#', 'Reference', 'Buyer Style',
+  "#",
+  "Reference",
+  "Buyer Style",
   {
-    text: 'Product Information',
-    children: ['Product Code', 'Product Name', 'Unit'],
-  }, 'Print Info', 'Plastic Masa',
-  {
-    text: 'Spec.',
-    children: ['Thick', 'Width', 'Gusset', 'Length', 'Flap', 'Under Gusset', 'Tape', 'Sheet/Double', 'Print'],
-  }, 'Con/KG',
-  {
-    text: 'Consumption/Modal',
-    children: ['Basic Price/KG', 'Price Tape', 'Price Print', 'Additional Price'],
+    text: "Product Information",
+    children: ["Product Code", "Product Name", "Unit"],
   },
-  'Price Modal', 'Unit Price', 'Disc.', 'Subtotal', 'Qty', 'Total Price', 'Remark', 'Attachment', 'Action',
-]
+  "Print Info",
+  "Plastic Masa",
+  {
+    text: "Spec.",
+    children: [
+      "Thick",
+      "Width",
+      "Gusset",
+      "Length",
+      "Flap",
+      "Under Gusset",
+      "Tape",
+      "Sheet/Double",
+      "Print",
+    ],
+  },
+  "Con/KG",
+  {
+    text: "Consumption/Modal",
+    children: [
+      "Basic Price/KG",
+      "Price Tape",
+      "Price Print",
+      "Additional Price",
+    ],
+  },
+  "Price Modal",
+  "Unit Price",
+  "Disc.",
+  "Subtotal",
+  "Qty",
+  "Total Price",
+  "Remark",
+  "Attachment",
+  "Action",
+];
 
 const removeDetail = (i: number) => {
   if (payload.value.sales_order_details[i]?.so_detail_id) {
-    deletedDetailIds.value.push(payload.value.sales_order_details[i]?.so_detail_id)
+    deletedDetailIds.value.push(
+      payload.value.sales_order_details[i]?.so_detail_id
+    );
   }
-  payload.value.sales_order_details.splice(i, 1)
+  payload.value.sales_order_details.splice(i, 1);
 
   if (payload.value.sales_order_details.length === 0) {
-    payload.value.quo_id = null
+    payload.value.quo_id = null;
   }
-}
+};
 
 const setUnitNameById = (id: number) => {
-  return props.units.find(d => d.id === id)?.name?.toLocaleLowerCase() as Unit
-}
+  return props.units
+    .find((d) => d.id === id)
+    ?.name?.toLocaleLowerCase() as Unit;
+};
 
-const duplicateDetail = (i: number) => payload.value.sales_order_details.splice(i + 1, 0, { ...payload.value.sales_order_details[i], key: randomString(), so_detail_id: null })
+const duplicateDetail = (i: number) =>
+  payload.value.sales_order_details.splice(i + 1, 0, {
+    ...payload.value.sales_order_details[i],
+    key: randomString(),
+    so_detail_id: null,
+  });
 </script>

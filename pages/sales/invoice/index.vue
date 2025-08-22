@@ -26,7 +26,7 @@
           label: 'Register',
           icon: 'mdi-plus',
           color: 'primary',
-          to: '/invoice/create',
+          to: '/sales/invoice/create',
         },
       ]"
     />
