@@ -23,25 +23,13 @@
       </v-col>
 
       <y-col cols="3">
-        <y-input
-          v-model="name"
-          label="Name"
-          :rules="nameRules"
-        />
+        <y-input v-model="name" label="Name" :rules="nameRules" />
       </y-col>
       <y-col cols="3">
-        <y-input
-          v-model="username"
-          label="Username"
-          :rules="usernameRules"
-        />
+        <y-input v-model="username" label="Username" :rules="usernameRules" />
       </y-col>
       <y-col cols="3">
-        <y-input
-          v-model="email"
-          label="Email"
-          :rules="emailRules"
-        />
+        <y-input v-model="email" label="Email" :rules="emailRules" />
       </y-col>
       <y-col cols="3">
         <y-password
@@ -76,22 +64,13 @@
         />
       </y-col>
       <y-col cols="3">
-        <y-date-picker
-          v-model="registrationDate"
-          label="Registration Date"
-        />
+        <y-date-picker v-model="registrationDate" label="Registration Date" />
       </y-col>
       <y-col cols="3">
-        <y-date-picker
-          v-model="expirationDate"
-          label="Expired Date"
-        />
+        <y-date-picker v-model="expirationDate" label="Expired Date" />
       </y-col>
       <y-col cols="3">
-        <y-radio
-          v-model="isActive"
-          :required="true"
-        />
+        <y-radio v-model="isActive" :required="true" />
       </y-col>
     </y-row>
   </v-form>
@@ -99,22 +78,22 @@
 
 <script lang="ts" setup>
 // import { useRoleStore } from '~/stores/master/role.store'
-import { VForm } from 'vuetify/components'
-import type { CommonCode } from '~/types/master/common-code.types'
-import type { Role } from '~/types/master/role.types'
-import type { User, UserPayload } from '~/types/master/user.types'
+import { VForm } from "vuetify/components";
+import type { CommonCode } from "~/types/master/common-code.types";
+import type { Role } from "~/types/master/role.types";
+import type { User, UserPayload } from "~/types/master/user.types";
 
-const { required, minLength, validEmail, match } = useValidationRules()
-const nameRules = [required('Name'), minLength(3, 'Name')]
-const usernameRules = [required('Username'), minLength(3, 'Username')]
-const emailRules = [required('Email'), validEmail]
-const passwordRules = [required('Password'), minLength(6, 'Password')]
+const { required, minLength, validEmail, match } = useValidationRules();
+const nameRules = [required("Name"), minLength(3, "Name")];
+const usernameRules = [required("Username"), minLength(3, "Username")];
+const emailRules = [required("Email"), validEmail];
+const passwordRules = [required("Password"), minLength(6, "Password")];
 const passwordConfirmationRules = [
-  required('Password Confirmation'),
-  (v: string) => match(password.value, 'Password')(v),
-]
-const roleRules = [required('Role')]
-const workplaceRules = [required('Workplace')]
+  required("Password Confirmation"),
+  (v: string) => match(password.value, "Password")(v),
+];
+const roleRules = [required("Role")];
+const workplaceRules = [required("Workplace")];
 
 // const roleStore = useRoleStore()
 // const roleOptions = computed(() => roleStore.roles)
@@ -124,60 +103,61 @@ const props = defineProps({
     type: Object as PropType<Partial<User>>,
     default: () => ({}),
   },
-})
+});
 
 // Form fields
-const name = ref('')
-const username = ref('')
-const email = ref('')
-const password = ref('')
-const passwordConfirmation = ref('')
-const role = ref<Role | null>(null)
-const workplace = ref<CommonCode | null>(null)
-const registrationDate = ref('')
-const expirationDate = ref('')
-const isActive = ref(true)
-const photo = ref<File | null>(null)
-const avatarPreview = ref('https://cdn.vuetifyjs.com/images/parallax/material.jpg')
+const name = ref("");
+const username = ref("");
+const email = ref("");
+const password = ref("");
+const passwordConfirmation = ref("");
+const role = ref<Role | null>(null);
+const workplace = ref<CommonCode | null>(null);
+const registrationDate = ref("");
+const expirationDate = ref("");
+const isActive = ref(true);
+const photo = ref<File | null>(null);
+const avatarPreview = ref(
+  "https://cdn.vuetifyjs.com/images/parallax/material.jpg"
+);
 
 // Sync form with modelValue (edit mode)
 watch(
   () => props.modelValue,
   (val) => {
-    if (!val) return
-    name.value = val.name || ''
-    username.value = val.username || ''
-    email.value = val.email || ''
-    password.value = ''
-    passwordConfirmation.value = ''
-    role.value = val.role || null
-    workplace.value = val.workplace || null
-    registrationDate.value = val.registrationDate || ''
-    expirationDate.value = val.expirationDate || ''
-    isActive.value = val.isActive ?? true
+    if (!val) return;
+    name.value = val.name || "";
+    username.value = val.username || "";
+    email.value = val.email || "";
+    password.value = "";
+    passwordConfirmation.value = "";
+    role.value = val.role || null;
+    workplace.value = val.workplace || null;
+    registrationDate.value = val.registrationDate || "";
+    expirationDate.value = val.expirationDate || "";
+    isActive.value = val.isActive ?? true;
     // if (val.avatar) {
     //   avatarPreview.value = val.avatar
     // }
   },
-  { immediate: true },
-)
+  { immediate: true }
+);
 
 // Handle file input
 const onFileChange = (file: File | File[] | Event) => {
   if (file instanceof Event) {
-    const input = file.target as HTMLInputElement
-    const f = input?.files?.[0]
+    const input = file.target as HTMLInputElement;
+    const f = input?.files?.[0];
     if (f) {
-      photo.value = f
-      avatarPreview.value = URL.createObjectURL(f)
+      photo.value = f;
+      avatarPreview.value = URL.createObjectURL(f);
     }
+  } else {
+    const f = Array.isArray(file) ? file[0] : file;
+    photo.value = f;
+    avatarPreview.value = URL.createObjectURL(f);
   }
-  else {
-    const f = Array.isArray(file) ? file[0] : file
-    photo.value = f
-    avatarPreview.value = URL.createObjectURL(f)
-  }
-}
+};
 
 // Final payload getter
 const getFormData = (): UserPayload => ({
@@ -193,14 +173,14 @@ const getFormData = (): UserPayload => ({
   isActive: isActive.value,
   avatar: avatarPreview.value,
   photo: photo.value || null,
-})
-const form = ref<InstanceType<typeof VForm>>()
+});
+const form = ref<InstanceType<typeof VForm>>();
 
 const validate = async () => {
-  const valid = await form.value?.validate()
-  if (!valid) return
+  const valid = await form.value?.validate();
+  if (!valid) return;
 
-  return valid
-}
-defineExpose({ getFormData, validate })
+  return valid;
+};
+defineExpose({ getFormData, validate });
 </script>

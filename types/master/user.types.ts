@@ -51,9 +51,9 @@ export interface UserPayload {
 // }
 
 export interface UserFilter {
-  role_id?: number
-  workplace_id?: number
-  status?: boolean
-  search?: string
+  role_id?: number;
+  work_place_id?: number;
+  is_user_active?: boolean;
+  search?: string;
 }
 export interface UserQueryParams extends UserFilter, Pick<Pagination, 'page' | 'perPage'> {}

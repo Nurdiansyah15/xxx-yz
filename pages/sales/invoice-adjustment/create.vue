@@ -304,7 +304,6 @@ const onSave = async () => {
   // Logic to save the invoice adjustment
   const isValid = await formRef.value?.validate?.();
   if (!isValid) return;
-  loading.value = true
   const formData = formRef.value.getFormData();
   toast.success("Success", "Invoice Adjustment saved successfully");
 

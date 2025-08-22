@@ -18,10 +18,7 @@
 
     <v-row>
       <v-col cols="12">
-        <y-card
-          title="Filter Search"
-          class="mt-2"
-        >
+        <y-card title="Filter Search" class="mt-2">
           <template #content>
             <div class="flex flex-row flex-wrap gap-2">
               <input-master-drop-down
@@ -33,14 +30,15 @@
                 :return-object="false"
               />
               <dropdown-common-code
-                v-model="filter.workplace_id"
+                v-model="filter.work_place_id"
                 label="Workplace"
                 item-value="id"
+                :return-object="false"
                 :hide-details="true"
                 category-code="WORKPLACE"
               />
               <y-autocomplete
-                v-model="filter.status"
+                v-model="filter.is_user_active"
                 label="Status"
                 :items="['Active', 'Inactive']"
               />
@@ -73,14 +71,8 @@
         </y-card>
       </v-col>
 
-      <v-col
-        cols="12"
-        class="mt-[-10px]"
-      >
-        <y-card
-          title="List Users"
-          :show-eye-icon="false"
-        >
+      <v-col cols="12" class="mt-[-10px]">
+        <y-card title="List Users" :show-eye-icon="false">
           <template #content>
             <v-data-table-server
               density="compact"
@@ -92,7 +84,6 @@
               :row-props="{
                 class: 'whitespace-nowrap border-b border-zinc-200',
               }"
-
               hover
               height="53vh"
               :headers="headers"
@@ -120,10 +111,7 @@
             >
               <template #[`item.photo`]="{ item }">
                 <v-avatar size="32">
-                  <img
-                    :src="item.photo ?? undefined"
-                    alt="photo"
-                  >
+                  <img :src="item.photo ?? undefined" alt="photo" />
                 </v-avatar>
               </template>
               <template #[`item.isActive`]="{ item }">
@@ -167,58 +155,58 @@
 </template>
 
 <script lang="ts" setup>
-import { useUserStore } from '@/stores/master/user.store'
-import { useRoleStore } from '~/stores/master/role.store'
+import { useUserStore } from "@/stores/master/user.store";
+import { useRoleStore } from "~/stores/master/role.store";
 
-const userStore = useUserStore()
-const roleStore = useRoleStore()
-const { roles } = storeToRefs(roleStore)
-const { users, loading, filter } = storeToRefs(userStore)
-const { pagination } = userStore
+const userStore = useUserStore();
+const roleStore = useRoleStore();
+const { roles } = storeToRefs(roleStore);
+const { users, loading, filter } = storeToRefs(userStore);
+const { pagination } = userStore;
 const headerActions = ref([
   {
-    label: 'Create User',
-    to: '/master/users/create',
-    icon: 'mdi-account-plus',
-    color: 'primary',
-    roles: ['super_admin'],
-    permission: { module: 'master', action: 'create' },
+    label: "Create User",
+    to: "/master/users/create",
+    icon: "mdi-account-plus",
+    color: "primary",
+    roles: ["super_admin"],
+    permission: { module: "master", action: "create" },
   },
-])
+]);
 const headers = ref([
-  { title: 'Photo', key: 'photo' },
-  { title: 'Name', key: 'name' },
-  { title: 'Username', key: 'username' },
-  { title: 'Email', key: 'email' },
-  { title: 'Role', key: 'role.name' },
-  { title: 'Registration Date', key: 'registrationDate' },
-  { title: 'Expiration Date', key: 'expirationDate' },
-  { title: 'Workplace', key: 'workplace.name' },
-  { title: 'Is Active', key: 'isActive' },
-  { title: 'Action', key: 'action' },
-])
+  { title: "Photo", key: "photo" },
+  { title: "Name", key: "name" },
+  { title: "Username", key: "username" },
+  { title: "Email", key: "email" },
+  { title: "Role", key: "role.name" },
+  { title: "Registration Date", key: "registrationDate" },
+  { title: "Expiration Date", key: "expirationDate" },
+  { title: "Workplace", key: "workplace.name" },
+  { title: "Is Active", key: "isActive" },
+  { title: "Action", key: "action" },
+]);
 const onDelete = (id: number) => {
-  userStore.deleteUser(id)
-}
+  userStore.deleteUser(id);
+};
 const getUsersPdf = async () => {
-  await userStore.getUsersPdf()
-}
+  await userStore.getUsersPdf();
+};
 function search() {
-  pagination.page = 1
-  userStore.getUsers()
+  pagination.page = 1;
+  userStore.getUsers();
 }
 
 function clear() {
-  filter.value.role_id = undefined
-  filter.value.workplace_id = undefined
-  filter.value.status = undefined
-  filter.value.search = ''
-  pagination.page = 1
-  userStore.getUsers()
+  filter.value.role_id = undefined;
+  filter.value.work_place_id = undefined;
+  filter.value.is_user_active = undefined;
+  filter.value.search = "";
+  pagination.page = 1;
+  userStore.getUsers();
 }
 
 onMounted(() => {
-  userStore.getUsers()
-  roleStore.getRoles()
-})
+  userStore.getUsers();
+  roleStore.getRoles();
+});
 </script>
