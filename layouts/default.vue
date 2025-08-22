@@ -59,15 +59,16 @@
             :thickness="3"
             color="gray"
           /> -->
-
+          <sidebar-title title="Dashboard" :expanded="isExpanded"/>
           <sidebar-menu
             to="/"
             icon="mdi-gauge"
-            title="Dashboard"
+            title="Overview"
           />
 
           <sidebar-divider />
 
+          <sidebar-title title="Master Data" :expanded="isExpanded"/>
           <sidebar-menu
             to="/master/company"
             icon="mdi-database"
@@ -96,17 +97,15 @@
             :exact="false"
             :active-class="activeClass"
           /> -->
-
+          <sidebar-title title="Management" :expanded="isExpanded"/>
           <sidebar-group
             group="order-management"
             :hover="hover"
-            :active="'/sales'"
+            :active="'/order'"
             :submenus="orderSubMenus"
             title="Order Management"
             icon="mdi-basket"
           />
-
-          <sidebar-divider />
 
           <sidebar-group
             group="purchase"
@@ -141,16 +140,22 @@
             :exact="false"
             :active-class="activeClass"
           />
-          <sidebar-menu
-            to="/invoice"
+          <sidebar-group
+            group="invoice"
+            :hover="hover"
+            :active="'/invoice'"
+            :submenus="invoiceSubMenus"
+            title="Sales"
             icon="mdi-file-document-outline"
-            title="Invoice"
-            :active="route.path.includes('/invoice')"
-            :exact="false"
-            :active-class="activeClass"
           />
-          <sidebar-divider />
         </v-list>
+          <template #append>
+            <SidebarProfileVue
+              :expanded="isExpanded"
+              name="Indirawati"
+              role="Admin"
+            />
+          </template>
       </v-navigation-drawer>
       <!-- 🔵 SCROLLABLE CONTENT AREA -->
       <div class="flex-1 overflow-y-auto px-4 py-4 custom-scroll">
@@ -161,23 +166,26 @@
 </template>
 
 <script setup lang="ts">
+import SidebarProfileVue from '~/components/SidebarProfile.vue.vue'
+
 const route = useRoute()
 const theme = useTheme()
 const hover = ref(false)
 const activeClass = 'v-list-item--active'
+const isExpanded = ref(true)
 
 const orderSubMenus = ref([
   {
-    to: '/sales/quotations',
+    to: '/order/quotations',
     icon: 'mdi-quora',
     title: 'Quotation',
-    active: '/sales/quotations',
+    active: '/order/quotations',
   },
   {
-    to: '/sales/orders',
+    to: '/order/sales-orders',
     icon: 'mdi-cart',
     title: 'Sales Order',
-    active: '/sales/orders',
+    active: '/order/sales-orders',
   },
 ])
 
@@ -234,6 +242,21 @@ const productionManagementSubMenus = ref([
     icon: 'mdi-progress-check',
     title: 'Work In Progress',
     active: '/product-management/work-in-progress',
+  },
+])
+
+const invoiceSubMenus = ref([
+  {
+    to: '/sales/invoice',
+    icon: 'mdi-circle-small',
+    title: 'Invoice',
+    active: '/inventories/material-requests',
+  },
+  {
+    to: '/sales/invoice-adjustment',
+    icon: 'mdi-circle-medium',
+    title: 'Invoice Adjustment',
+    active: '/inventories/ins',
   },
 ])
 
@@ -323,8 +346,8 @@ const pathMap = new Map<string, { title: string, subtitle: string }>([
     'master/common/customer-types',
     { title: 'Master Data', subtitle: 'Common • Customer Type' },
   ],
-  ['sales/quotations', { title: 'Sales', subtitle: 'Quotation' }],
-  ['sales/orders', { title: 'Sales', subtitle: 'Sales Order' }],
+  ['order/quotations', { title: 'Sales', subtitle: 'Quotation' }],
+  ['order/sales-orders', { title: 'Sales', subtitle: 'Sales Order' }],
   ['purchases/orders', { title: 'Purchase', subtitle: 'Purchase Order' }],
   [
     'purchases/requisitions',
@@ -387,7 +410,7 @@ const setNavbarTitleAndSubtitle = computed(() => {
 
   return {
     title: 'Dashboard',
-    subtitle: (normalizedPath || 'Dashboard') + suffix,
+    subtitle: (normalizedPath || 'Overview') + suffix,
   }
 })
 </script>

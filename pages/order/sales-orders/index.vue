@@ -14,7 +14,7 @@
           label: 'Create',
           color: 'primary',
           icon: 'mdi-plus',
-          to: '/sales/orders/create',
+          to: '/order/sales-orders/create',
         },
       ]"
     />
@@ -420,7 +420,7 @@ const exportExcel = async () => {
 
 const dbClick = (_e: MouseEvent, row: DbClick) => {
   if (row.item?.so_id) {
-    navigateTo(`/sales/orders/${row.item.so_id}/edit`)
+    navigateTo(`/order/sales-orders/${row.item.so_id}/edit`)
   }
 }
 

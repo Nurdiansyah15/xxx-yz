@@ -228,7 +228,7 @@ export const useQuotationStore = defineStore('quotations', () => {
     await api.post<ApiResponse<null>>(endpoint, { data: formatPayload() })
       .then((res) => {
         toast.success('Success', res?.message || 'Quotation created successfully')
-        navigateTo('/sales/quotations')
+        navigateTo('/order/quotations')
       })
       .catch(err => toast.error('Error', err?.message || err?.response?.data?.message || 'Something went wrong'))
       .finally(() => loading.value = false)
@@ -239,7 +239,7 @@ export const useQuotationStore = defineStore('quotations', () => {
     await api.put<ApiResponse<null>>(`${endpoint}/${id}`, { data: formatPayload() })
       .then((res) => {
         toast.success('Success', res?.message || 'Quotation updated successfully')
-        navigateTo('/sales/quotations')
+        navigateTo('/order/quotations')
       })
       .catch(err => toast.error('Error', err?.message || err?.response?.data?.message || 'Something went wrong'))
       .finally(() => loading.value = false)
