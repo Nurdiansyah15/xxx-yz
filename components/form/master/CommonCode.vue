@@ -24,6 +24,13 @@
               :rules="codeRules"
             />
           </y-col>
+            <!-- <y-col cols="3">
+            <y-input
+              v-model="categoryCode"
+              label="Category Code"
+              readonly
+            />
+          </y-col> -->
           <y-col cols="3">
             <y-input
               v-model="description"
@@ -118,10 +125,10 @@ const props = defineProps({
 const commonCategoryStore = useCommonCategoryStore()
 const { selectedCategory } = storeToRefs(commonCategoryStore)
 
-// const categoryOptions = computed(() => commonCategoryStore.categories)
 const validate = () => form.value.validate()
 // Form state
 const categoryId = ref<number | null>(null)
+const categoryCode = ref('')
 const name = ref('')
 const description = ref('')
 const isActive = ref(true)
@@ -133,12 +140,12 @@ const numberValue2 = ref<number | null>(null)
 const numberValue3 = ref<number | null>(null)
 const sortOrder = ref<number | null>(null)
 
-// Watch for modelValue (edit mode)
 watch(
   () => selectedCategory.value,
   (val) => {
     if (!val) return
     categoryId.value = val.id ?? null
+    categoryCode.value = val.code ?? ''
   },
   { immediate: true },
 )
@@ -146,7 +153,7 @@ watch(
   () => props.modelValue,
   (val) => {
     if (!val) return
-    categoryId.value = val.categoryId ?? null
+    categoryCode.value = val.categoryCode ?? ''
     name.value = val.name ?? ''
     description.value = val.description ?? ''
     isActive.value = val.isActive ?? true
@@ -163,7 +170,7 @@ watch(
 
 // Expose form data
 const getFormData = (): CommonCodePayload => ({
-  categoryId: categoryId.value ?? 0,
+  categoryCode: categoryCode.value ?? '',
   name: name.value,
   description: description.value,
   isActive: isActive.value,
@@ -184,6 +191,8 @@ onMounted(() => {
   }
   if (selectedCategory.value) {
     categoryId.value = selectedCategory.value.id ?? null
+    categoryCode.value = selectedCategory.value.code ?? ''
   }
 })
+
 </script>

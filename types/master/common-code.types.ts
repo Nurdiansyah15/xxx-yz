@@ -35,7 +35,7 @@ export interface CommonCode {
 }
 
 export interface CommonCodePayload {
-  categoryId: number
+  categoryCode: string
   name: string
   description: string
   isActive: boolean
