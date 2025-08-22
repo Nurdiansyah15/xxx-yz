@@ -1,15 +1,9 @@
 <template>
   <v-col cols="12">
-    <y-card
-      title="Summary Information"
-      class="mt-[-10px]"
-    >
+    <y-card title="Summary Information" class="mt-[-10px]">
       <template #content>
         <y-row class="!pb-0">
-          <y-col
-            cols="12"
-            class="!pb-0"
-          >
+          <y-col cols="12" class="!pb-0">
             <template v-if="onlyShowUSDCurrency.length > 0">
               <div class="flex justify-end gap-3 w-full">
                 <div class="flex flex-col">
@@ -55,12 +49,8 @@
               </div>
             </template>
             <template v-else>
-              <div
-                class="grid grid-cols-1 gap-3"
-              >
-                <p class="text-center">
-                  Currency not found.
-                </p>
+              <div class="grid grid-cols-1 gap-3">
+                <p class="text-center">Currency not found.</p>
               </div>
             </template>
           </y-col>
@@ -73,15 +63,15 @@
 <script lang="ts" setup>
 // import { useCommonCodeStore } from '~/stores/master/common-code.store'
 // import { useExchangeRateStore } from '~/stores/master/exchange-rate.store'
-import { useSalesStore } from '~/stores/sales/sales.store'
+import { useSalesStore } from "~/stores/sales/sales.store";
 // import type { ExchangeRate } from '~/types'
 // import type { CommonCode } from '~/types/master/common-code.types'
-import type { Unit } from '~/types/sales/sales.types'
+import type { Unit } from "~/types/sales/sales.types";
 
-const salesStore = useSalesStore()
+const salesStore = useSalesStore();
 // const commonCodeStore = useCommonCodeStore()
 // const excRateStore = useExchangeRateStore()
-const { payload } = storeToRefs(salesStore)
+const { payload } = storeToRefs(salesStore);
 // const selectedRate = ref<ExchangeRate>({
 //   id: 0,
 //   rate: 1,
@@ -95,30 +85,39 @@ const { payload } = storeToRefs(salesStore)
 
 const props = defineProps({
   currencies: {
-    type: Array as PropType<Array<{ id: number, name: string }>>,
+    type: Array as PropType<Array<{ id: number; name: string }>>,
     default: () => [],
   },
   units: {
-    type: Array as PropType<Array<{ id: number, name: string }>>,
+    type: Array as PropType<Array<{ id: number; name: string }>>,
     default: () => [],
   },
-})
+});
 
 const onlyShowUSDCurrency = computed(() => {
   // get currency with name USD
-  const currencyUSDId = props.currencies.find(d => d.name?.toLocaleLowerCase() == 'usd')?.id
+  const currencyUSDId = props.currencies.find(
+    (d) => d.name?.toLocaleLowerCase() == "usd"
+  )?.id;
 
   // TODO: set ID
-  if (payload.value.currency_id === currencyUSDId || !payload.value.currency_id) {
-    return props.currencies.filter(d => d.name?.toLocaleLowerCase() == 'usd')
+  if (
+    payload.value.currency_id === currencyUSDId ||
+    !payload.value.currency_id
+  ) {
+    return props.currencies.filter((d) => d.name?.toLocaleLowerCase() == "usd");
   }
 
-  return props.currencies
-})
+  return props.currencies;
+});
 
 const totalQty = computed(() => {
-  return Number(payload.value.sales_order_details.reduce((acc, cur) => acc + cur.so_detail_qty, 0)?.toFixed(2))
-})
+  return Number(
+    payload.value.sales_order_details
+      .reduce((acc, cur) => acc + cur.so_detail_qty, 0)
+      ?.toFixed(2)
+  );
+});
 
 const totalDiscount = computed(() => {
   // let res = 0
@@ -129,11 +128,13 @@ const totalDiscount = computed(() => {
 
   // return Number(res?.toFixed(2))
 
-  return payload.value.sales_order_details.reduce((acc, cur) => acc + cur.so_detail_discount_amount, 0)?.toFixed(2)
-})
+  return payload.value.sales_order_details
+    .reduce((acc, cur) => acc + cur.so_detail_discount_amount, 0)
+    ?.toFixed(2);
+});
 
 const countSubtotal = (_currencyId: number) => {
-  let res = 0
+  let res = 0;
 
   // const selectedCurrencyId = payload.value.currency_id
   // const RATE = selectedRate.value.rate
@@ -141,8 +142,8 @@ const countSubtotal = (_currencyId: number) => {
   // const RATE = payload.value.sales_order_exchange_rate || 1
 
   payload.value.sales_order_details.forEach((d) => {
-    res += Number(salesStore.countTotalPrice(d, setUnitNameById(d.unit_id)))
-  })
+    res += Number(salesStore.countTotalPrice(d, setUnitNameById(d.unit_id)));
+  });
 
   // if (res > 0) {
   //   if (selectedCurrencyId != currencyId) {
@@ -154,8 +155,8 @@ const countSubtotal = (_currencyId: number) => {
 
   // console.log('countSubtotal', res)
 
-  return Number(res?.toFixed(2))
-}
+  return Number(res?.toFixed(2));
+};
 
 // watch(() => payload.value.sales_order_date, async (newVal) => {
 //   if (!newVal) {
@@ -184,40 +185,42 @@ const countSubtotal = (_currencyId: number) => {
 // })
 
 const countTotalVAT = () => {
-  let res = 0
+  let res = 0;
   // const RATE = Number(payload.value?.sales_order_exchange_rate || 1)
 
   payload.value.sales_order_details.forEach((d) => {
-    res += Number(salesStore.countTotalPrice(d, setUnitNameById(d.unit_id)))
-  })
+    res += Number(salesStore.countTotalPrice(d, setUnitNameById(d.unit_id)));
+  });
 
   // const VAT = res * RATE * ((selectedVAT.value?.numberValue1 || 1) / 100)
-  const VAT = payload.value.is_sales_order_use_vat ? res * (11 / 100) : 0
+  const VAT = payload.value.is_sales_order_use_vat ? res * (11 / 100) : 0;
 
-  return Number(VAT?.toFixed(2))
-}
+  return Number(VAT?.toFixed(2));
+};
 
 const countGrandTotal = (currencyId: number) => {
-  let res = 0
-  const selectedCurrencyId = payload.value.currency_id
+  let res = 0;
+  const selectedCurrencyId = payload.value.currency_id;
   // const RATE = selectedRate.value.rate
-  const RATE = Number(payload.value?.sales_order_exchange_rate || 0)
+  const RATE = Number(payload.value?.sales_order_exchange_rate || 0);
 
   payload.value.sales_order_details.forEach((d) => {
-    res += Number(salesStore.countTotalPrice(d, setUnitNameById(d.unit_id)))
-  })
+    res += Number(salesStore.countTotalPrice(d, setUnitNameById(d.unit_id)));
+  });
 
-  const VAT = countTotalVAT()
+  const VAT = countTotalVAT();
   // const VAT = 0
 
   if (selectedCurrencyId != currencyId) {
-    return Number(res + RATE + VAT)?.toFixed(2)
+    return Number(res + RATE + VAT)?.toFixed(2);
   }
 
-  return Number(res + VAT)?.toFixed(2)
-}
+  return Number(res + VAT)?.toFixed(2);
+};
 
 const setUnitNameById = (id: number) => {
-  return props.units.find(d => d.id === id)?.name?.toLocaleLowerCase() as Unit
-}
+  return props.units
+    .find((d) => d.id === id)
+    ?.name?.toLocaleLowerCase() as Unit;
+};
 </script>

@@ -101,15 +101,9 @@
               />
             </y-col>
             <y-col cols="2">
-              <y-input
-                v-model="params.search"
-                label="Search"
-              />
+              <y-input v-model="params.search" label="Search" />
             </y-col>
-            <y-col
-              cols="4"
-              class="pr-2 pb-0"
-            >
+            <y-col cols="4" class="pr-2 pb-0">
               <div class="flex justify-start gap-2">
                 <v-btn
                   color="grey-lighten-2"
@@ -148,22 +142,15 @@
       </y-card>
     </v-col>
 
-    <v-col
-      cols="12"
-      class="mt-[-15px]"
-    >
-      <y-card
-        title="List sales order"
-        :show-eye-icon="false"
-      >
+    <v-col cols="12" class="mt-[-15px]">
+      <y-card title="List sales order" :show-eye-icon="false">
         <template #content>
           <v-data-table-server
             v-model="selected"
             item-value="so_id"
             density="compact"
             :header-props="{
-              class:
-                'bg-primary !whitespace-nowrap text-zinc-100',
+              class: 'bg-primary !whitespace-nowrap text-zinc-100',
             }"
             :row-props="{
               class: 'whitespace-nowrap',
@@ -180,15 +167,15 @@
             @dblclick:row="dbClick"
             @update:page="
               (page) => {
-                params.page = page
-                salesStore.getAll()
+                params.page = page;
+                salesStore.getAll();
               }
             "
             @update:items-per-page="
               (n) => {
-                params.limit = n
-                params.page = 1
-                salesStore.getAll()
+                params.limit = n;
+                params.page = 1;
+                salesStore.getAll();
               }
             "
           >
@@ -197,7 +184,7 @@
                 :class="setStatusColor(item?.so_status)"
                 class="px-1 rounded text-zinc-900 text-xs font-mono font-semibold"
               >
-                {{ item?.so_status || 'IN PROGRESS' }}
+                {{ item?.so_status || "IN PROGRESS" }}
               </div>
             </template>
             <!-- <template #[`item.sales_order_date`]="{ item }">
@@ -229,13 +216,13 @@
 </template>
 
 <script lang="ts" setup>
-import { useCommonCodeStore } from '~/stores/master/common-code.store'
-import { useCustomerStore } from '~/stores/master/customer.store'
-import { useSalesStore } from '~/stores/sales/sales.store'
-import type { CommonCodeAutocomplete } from '~/types/master/common-code.types'
-import type { SalesOrder } from '~/types/sales/sales.types'
+import { useCommonCodeStore } from "~/stores/master/common-code.store";
+import { useCustomerStore } from "~/stores/master/customer.store";
+import { useSalesStore } from "~/stores/sales/sales.store";
+import type { CommonCodeAutocomplete } from "~/types/master/common-code.types";
+import type { SalesOrder } from "~/types/sales/sales.types";
 
-const emits = defineEmits(['addSelected', 'dbClick'])
+const emits = defineEmits(["addSelected", "dbClick"]);
 const props = defineProps({
   selectedSales: {
     type: Array as PropType<number[]>,
@@ -245,69 +232,82 @@ const props = defineProps({
     type: Boolean as PropType<boolean>,
     default: true,
   },
-})
+});
 
-const showFilterCard = ref(false)
-const salesStore = useSalesStore()
-const { salesOrders, loading, params } = storeToRefs(salesStore)
-const currencies = ref<Array<CommonCodeAutocomplete>>([])
-const workplaces = ref<Array<CommonCodeAutocomplete>>([])
-const orderTypes = ref<Array<CommonCodeAutocomplete>>([])
-const orderStatus = ref<Array<CommonCodeAutocomplete>>([])
-const commonCodeStore = useCommonCodeStore()
-const customerStore = useCustomerStore()
-const { customers } = storeToRefs(customerStore)
-const selected = ref<Array<number>>([])
+const showFilterCard = ref(false);
+const salesStore = useSalesStore();
+const { salesOrders, loading, params } = storeToRefs(salesStore);
+const currencies = ref<Array<CommonCodeAutocomplete>>([]);
+const workplaces = ref<Array<CommonCodeAutocomplete>>([]);
+const orderTypes = ref<Array<CommonCodeAutocomplete>>([]);
+const orderStatus = ref<Array<CommonCodeAutocomplete>>([]);
+const commonCodeStore = useCommonCodeStore();
+const customerStore = useCustomerStore();
+const { customers } = storeToRefs(customerStore);
+const selected = ref<Array<number>>([]);
 const headers = ref([
-  { title: 'Status', key: 'so_status', sortable: false },
-  { title: 'Buyer', key: 'so_customer_name', sortable: false },
-  { title: 'Brand', key: 'so_brand_name', sortable: false },
-  { title: 'Customer PO No.', key: 'so_customer_po_number', sortable: false },
-  { title: 'Order. No.', key: 'so_number', sortable: false },
-  { title: 'Order. Date', key: 'so_order_date', sortable: false },
-  { title: 'Delivery Date', key: 'so_delivery_date', sortable: false },
-  { title: 'Order Type', key: 'so_order_type', sortable: false },
-  { title: 'Workplace', key: 'so_work_place', sortable: false },
-  { title: 'Ship To', key: 'so_ship_to', sortable: false },
-  { title: 'Currency', key: 'so_currency', sortable: false },
-  { title: 'Exc. Rate', key: 'so_exchange_rate', sortable: false },
-  { title: 'Total', key: 'so_total_price', sortable: false },
-])
+  { title: "Status", key: "so_status", sortable: false },
+  { title: "Buyer", key: "so_customer_name", sortable: false },
+  { title: "Brand", key: "so_brand_name", sortable: false },
+  { title: "Customer PO No.", key: "so_customer_po_number", sortable: false },
+  { title: "Order. No.", key: "so_number", sortable: false },
+  { title: "Order. Date", key: "so_order_date", sortable: false },
+  { title: "Delivery Date", key: "so_delivery_date", sortable: false },
+  { title: "Order Type", key: "so_order_type", sortable: false },
+  { title: "Workplace", key: "so_work_place", sortable: false },
+  { title: "Ship To", key: "so_ship_to", sortable: false },
+  { title: "Currency", key: "so_currency", sortable: false },
+  { title: "Exc. Rate", key: "so_exchange_rate", sortable: false },
+  { title: "Total", key: "so_total_price", sortable: false },
+]);
 
 const dbClick = (e: MouseEvent, sales: { item: SalesOrder }) => {
   if (!props.showSelect) {
     // console.log('emits dbClick', sales.item)
-    emits('dbClick', e, sales.item)
+    emits("dbClick", e, sales.item);
   }
-}
+};
 
 const addSelected = () => {
   // console.log('addSelected', selected.value)
-  emits('addSelected', selected.value)
-}
+  emits("addSelected", selected.value);
+};
 
 const handleFilterShowContentChange = (value: boolean) => {
   // console.log('handleFilterShowContentChange', value)
-  showFilterCard.value = value
-}
+  showFilterCard.value = value;
+};
 
 onMounted(async () => {
-  const [_, _1, workplaceRes, currencyRes, orderTypeRes, orderStatusRes] = await Promise.all([
-    salesStore.clearFilter(),
-    customerStore.getCustomers(),
-    commonCodeStore.getCommonCodeByName('WORKPLACE'),
-    commonCodeStore.getCommonCodeByName('CURRENCY'),
-    commonCodeStore.getCommonCodeByName('ORDERTYPE'),
-    commonCodeStore.getCommonCodeByName('ORDERSTATUS'),
-  ])
+  const [_, _1, workplaceRes, currencyRes, orderTypeRes, orderStatusRes] =
+    await Promise.all([
+      salesStore.clearFilter(),
+      customerStore.getCustomers(),
+      commonCodeStore.getCommonCodeByName("WORKPLACE"),
+      commonCodeStore.getCommonCodeByName("CURRENCY"),
+      commonCodeStore.getCommonCodeByName("ORDERTYPE"),
+      commonCodeStore.getCommonCodeByName("ORDERSTATUS"),
+    ]);
 
-  await nextTick()
+  await nextTick();
 
-  workplaces.value = workplaceRes.map(d => ({ id: d.common_code_id, name: d.common_code_name }))
-  currencies.value = currencyRes.map(d => ({ id: d.common_code_id, name: d.common_code_name }))
-  orderTypes.value = orderTypeRes.map(d => ({ id: d.common_code_id, name: d.common_code_name }))
-  orderStatus.value = orderStatusRes.map(d => ({ id: d.common_code_id, name: d.common_code_name }))
+  workplaces.value = workplaceRes.map((d) => ({
+    id: d.common_code_id,
+    name: d.common_code_name,
+  }));
+  currencies.value = currencyRes.map((d) => ({
+    id: d.common_code_id,
+    name: d.common_code_name,
+  }));
+  orderTypes.value = orderTypeRes.map((d) => ({
+    id: d.common_code_id,
+    name: d.common_code_name,
+  }));
+  orderStatus.value = orderStatusRes.map((d) => ({
+    id: d.common_code_id,
+    name: d.common_code_name,
+  }));
 
-  selected.value = props.selectedSales
-})
+  selected.value = props.selectedSales;
+});
 </script>

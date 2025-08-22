@@ -1,1 +1,1 @@
-export type ActiveTab = 'All' | 'Detail' | 'Product' | 'Remark' | 'Minimum Stock' | 'Global Need'
+export type ActiveTab = 'All' | 'Detail' | 'Product' | 'Remark' | 'Minimum Stock' | 'Global Need' | 'Summary' | 'Invoice' | 'Packing' | 'Delivery' | 'Adjustment' | 'Payment' | 'Return' | 'Credit Note' | 'Balance Of Customer' | 'Sales Order' | 'Purchase Order' | 'Purchase Invoice' | 'Purchase Return' | 'Purchase Payment' | 'Purchase Credit Note' | 'Purchase Balance' | 'Stock Adjustment' | 'Stock Transfer' | 'Stock Opname';

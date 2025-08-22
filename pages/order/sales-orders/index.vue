@@ -37,14 +37,8 @@
     </y-breadcrumb> -->
 
     <v-row>
-      <v-col
-        cols="12"
-        class="mt-2 mb-[-10px]"
-      >
-        <card-widget
-          :cols="5"
-          :data="summaryData"
-        />
+      <v-col cols="12" class="mt-2 mb-[-10px]">
+        <card-widget :cols="5" :data="summaryData" />
       </v-col>
 
       <v-col cols="12">
@@ -146,15 +140,9 @@
                 />
               </y-col>
               <y-col cols="2">
-                <y-input
-                  v-model="params.search"
-                  label="Search"
-                />
+                <y-input v-model="params.search" label="Search" />
               </y-col>
-              <y-col
-                cols="4"
-                class="pr-2 pb-0"
-              >
+              <y-col cols="4" class="pr-2 pb-0">
                 <div class="flex justify-start gap-2">
                   <v-btn
                     color="grey-lighten-2"
@@ -182,16 +170,13 @@
         </y-card>
       </v-col>
 
-      <v-col
-        cols="12"
-        class="mt-[-10px]"
-      >
+      <v-col cols="12" class="mt-[-10px]">
         <v-row no-gutters>
           <v-col cols="8">
             <y-tab
               :tabs="[
-                { name: 'All', onClick: () => activeTabName = 'All' },
-                { name: 'Detail', onClick: () => activeTabName = 'Detail' },
+                { name: 'All', onClick: () => (activeTabName = 'All') },
+                { name: 'Detail', onClick: () => (activeTabName = 'Detail') },
               ]"
               :active-name="activeTabName"
             />
@@ -234,23 +219,15 @@
         <v-btn>Approve</v-btn>
       </v-col> -->
 
-      <v-col
-        v-if="activeTabName === 'All'"
-        cols="12"
-        class="mt-[-15px]"
-      >
-        <y-card
-          title="List sales order"
-          :show-eye-icon="false"
-        >
+      <v-col v-if="activeTabName === 'All'" cols="12" class="mt-[-15px]">
+        <y-card title="List sales order" :show-eye-icon="false">
           <template #content>
             <v-data-table-server
               v-model="selectedSales"
               item-value="so_id"
               density="compact"
               :header-props="{
-                class:
-                  'bg-primary !whitespace-nowrap text-zinc-100',
+                class: 'bg-primary !whitespace-nowrap text-zinc-100',
               }"
               :row-props="{
                 class: 'whitespace-nowrap',
@@ -267,15 +244,15 @@
               @dblclick:row="dbClick"
               @update:page="
                 (page) => {
-                  params.page = page
-                  salesStore.getAll()
+                  params.page = page;
+                  salesStore.getAll();
                 }
               "
               @update:items-per-page="
                 (n) => {
-                  params.limit = n
-                  params.page = 1
-                  salesStore.getAll()
+                  params.limit = n;
+                  params.page = 1;
+                  salesStore.getAll();
                 }
               "
             >
@@ -284,7 +261,7 @@
                   :class="setStatusColor(item?.so_status)"
                   class="px-1 rounded text-zinc-900 text-xs font-mono font-semibold"
                 >
-                  {{ item?.so_status || 'IN PROGRESS' }}
+                  {{ item?.so_status || "IN PROGRESS" }}
                 </div>
               </template>
               <!-- <template #[`item.sales_order_date`]="{ item }">
@@ -313,21 +290,13 @@
         </y-card>
       </v-col>
 
-      <v-col
-        v-if="activeTabName === 'Detail'"
-        cols="12"
-        class="mt-[-10px]"
-      >
-        <y-card
-          title="List sales order"
-          :show-eye-icon="false"
-        >
+      <v-col v-if="activeTabName === 'Detail'" cols="12" class="mt-[-10px]">
+        <y-card title="List sales order" :show-eye-icon="false">
           <template #content>
             <v-data-table-server
               density="compact"
               :header-props="{
-                class:
-                  'bg-primary !whitespace-nowrap text-zinc-100',
+                class: 'bg-primary !whitespace-nowrap text-zinc-100',
               }"
               :row-props="{
                 class: 'whitespace-nowrap',
@@ -348,137 +317,152 @@
 </template>
 
 <script lang="ts" setup>
-import { useCommonCodeStore } from '~/stores/master/common-code.store'
-import { useCustomerStore } from '~/stores/master/customer.store'
-import { useSalesStore } from '~/stores/sales/sales.store'
-import type { CommonCodeAutocomplete } from '~/types/master/common-code.types'
-import type { ActiveTab } from '~/types/ui/active-tab.types'
-import type { CardWidget } from '~/types/ui/card-widget.types'
-import type { DbClick } from '~/types/ui/dbclick.types'
+import { useCommonCodeStore } from "~/stores/master/common-code.store";
+import { useCustomerStore } from "~/stores/master/customer.store";
+import { useSalesStore } from "~/stores/sales/sales.store";
+import type { CommonCodeAutocomplete } from "~/types/master/common-code.types";
+import type { ActiveTab } from "~/types/ui/active-tab.types";
+import type { CardWidget } from "~/types/ui/card-widget.types";
+import type { DbClick } from "~/types/ui/dbclick.types";
 
-const showFilterCard = ref(false)
-const salesStore = useSalesStore()
-const { salesOrders, loading, params, widget } = storeToRefs(salesStore)
-const currencies = ref<Array<CommonCodeAutocomplete>>([])
-const workplaces = ref<Array<CommonCodeAutocomplete>>([])
-const orderTypes = ref<Array<CommonCodeAutocomplete>>([])
-const orderStatus = ref<Array<CommonCodeAutocomplete>>([])
-const commonCodeStore = useCommonCodeStore()
-const customerStore = useCustomerStore()
-const { customers } = storeToRefs(customerStore)
-const summaryData = ref<Array<CardWidget>>([])
-const selectedSales = ref<Array<number>>([])
-const activeTabName = ref<ActiveTab>('All')
+const showFilterCard = ref(false);
+const salesStore = useSalesStore();
+const { salesOrders, loading, params, widget } = storeToRefs(salesStore);
+const currencies = ref<Array<CommonCodeAutocomplete>>([]);
+const workplaces = ref<Array<CommonCodeAutocomplete>>([]);
+const orderTypes = ref<Array<CommonCodeAutocomplete>>([]);
+const orderStatus = ref<Array<CommonCodeAutocomplete>>([]);
+const commonCodeStore = useCommonCodeStore();
+const customerStore = useCustomerStore();
+const { customers } = storeToRefs(customerStore);
+const summaryData = ref<Array<CardWidget>>([]);
+const selectedSales = ref<Array<number>>([]);
+const activeTabName = ref<ActiveTab>("All");
 
 const headers = ref([
-  { title: 'Status', key: 'so_status', sortable: false },
-  { title: 'Buyer', key: 'so_customer_name', sortable: false },
-  { title: 'Brand', key: 'so_brand_name', sortable: false },
-  { title: 'Customer PO No.', key: 'so_customer_po_number', sortable: false },
-  { title: 'Order. No.', key: 'so_number', sortable: false },
-  { title: 'Order. Date', key: 'so_order_date', sortable: false },
-  { title: 'Delivery Date', key: 'so_delivery_date', sortable: false },
-  { title: 'Order Type', key: 'so_order_type', sortable: false },
-  { title: 'Workplace', key: 'so_work_place', sortable: false },
-  { title: 'Ship To', key: 'so_ship_to', sortable: false },
-  { title: 'Currency', key: 'so_currency', sortable: false },
-  { title: 'Exc. Rate', key: 'so_exchange_rate', sortable: false },
+  { title: "Status", key: "so_status", sortable: false },
+  { title: "Buyer", key: "so_customer_name", sortable: false },
+  { title: "Brand", key: "so_brand_name", sortable: false },
+  { title: "Customer PO No.", key: "so_customer_po_number", sortable: false },
+  { title: "Order. No.", key: "so_number", sortable: false },
+  { title: "Order. Date", key: "so_order_date", sortable: false },
+  { title: "Delivery Date", key: "so_delivery_date", sortable: false },
+  { title: "Order Type", key: "so_order_type", sortable: false },
+  { title: "Workplace", key: "so_work_place", sortable: false },
+  { title: "Ship To", key: "so_ship_to", sortable: false },
+  { title: "Currency", key: "so_currency", sortable: false },
+  { title: "Exc. Rate", key: "so_exchange_rate", sortable: false },
   // { title: 'Subtotal', key: 'so_order_sub_total_price', sortable: false },
   // { title: 'Disc.', key: 'so_order_discount', sortable: false },
   // { title: 'VAT', key: 'is_sales_order_use_vat', sortable: false },
-  { title: 'Total', key: 'so_total_price', sortable: false },
-])
+  { title: "Total", key: "so_total_price", sortable: false },
+]);
 
 const detailHeaders = ref([
-  { title: 'Customer', key: 'customer', sortable: false },
-  { title: 'Brand', key: 'Brand', sortable: false },
-  { title: 'Quo. No.', key: 'Brand', sortable: false },
-  { title: 'Quo. Date', key: 'Brand', sortable: false },
-  { title: 'Buyer Style', key: 'Brand', sortable: false },
-  { title: 'Product Code', key: 'Brand', sortable: false },
-  { title: 'Product Name', key: 'Brand', sortable: false },
-  { title: 'Unit', key: 'Brand', sortable: false },
-  { title: 'Print Info', key: 'Brand', sortable: false },
-  { title: 'Plastic Type', key: 'Brand', sortable: false },
-  { title: 'Spec.', key: 'Brand', sortable: false },
-  { title: 'Exp. Date', key: 'Brand', sortable: false },
-  { title: 'Currency', key: 'Brand', sortable: false },
-  { title: 'Exc. Rate', key: 'Brand', sortable: false },
-  { title: 'Subtotal', key: 'Brand', sortable: false },
-  { title: 'Disc.', key: 'Brand', sortable: false },
-  { title: 'VAT', key: 'Brand', sortable: false },
-  { title: 'Total', key: 'Brand', sortable: false },
-])
+  { title: "Customer", key: "customer", sortable: false },
+  { title: "Brand", key: "Brand", sortable: false },
+  { title: "Quo. No.", key: "Brand", sortable: false },
+  { title: "Quo. Date", key: "Brand", sortable: false },
+  { title: "Buyer Style", key: "Brand", sortable: false },
+  { title: "Product Code", key: "Brand", sortable: false },
+  { title: "Product Name", key: "Brand", sortable: false },
+  { title: "Unit", key: "Brand", sortable: false },
+  { title: "Print Info", key: "Brand", sortable: false },
+  { title: "Plastic Type", key: "Brand", sortable: false },
+  { title: "Spec.", key: "Brand", sortable: false },
+  { title: "Exp. Date", key: "Brand", sortable: false },
+  { title: "Currency", key: "Brand", sortable: false },
+  { title: "Exc. Rate", key: "Brand", sortable: false },
+  { title: "Subtotal", key: "Brand", sortable: false },
+  { title: "Disc.", key: "Brand", sortable: false },
+  { title: "VAT", key: "Brand", sortable: false },
+  { title: "Total", key: "Brand", sortable: false },
+]);
 
 const handleProcess = () => {
-  console.log('handleProcess', selectedSales.value)
-}
+  console.log("handleProcess", selectedSales.value);
+};
 
 const exportExcel = async () => {
-  await salesStore.exportExcel(activeTabName.value == 'All' ? 'all' : 'detail')
-}
+  await salesStore.exportExcel(activeTabName.value == "All" ? "all" : "detail");
+};
 
 const dbClick = (_e: MouseEvent, row: DbClick) => {
   if (row.item?.so_id) {
-    navigateTo(`/order/sales-orders/${row.item.so_id}/edit`)
+    navigateTo(`/order/sales-orders/${row.item.so_id}/edit`);
   }
-}
+};
 
 const handleFilterShowContentChange = (value: boolean) => {
   // console.log('handleFilterShowContentChange', value)
-  showFilterCard.value = value
-}
+  showFilterCard.value = value;
+};
 
 onMounted(async () => {
   const res = await Promise.all([
     salesStore.getAll(),
-    commonCodeStore.getCommonCodeByName('WORKPLACE'),
-    commonCodeStore.getCommonCodeByName('CURRENCY'),
-    commonCodeStore.getCommonCodeByName('ORDERTYPE'),
-    commonCodeStore.getCommonCodeByName('ORDERSTATUS'),
+    commonCodeStore.getCommonCodeByName("WORKPLACE"),
+    commonCodeStore.getCommonCodeByName("CURRENCY"),
+    commonCodeStore.getCommonCodeByName("ORDERTYPE"),
+    commonCodeStore.getCommonCodeByName("ORDERSTATUS"),
     customerStore.getCustomers(),
     salesStore.getWidgets(),
-  ])
+  ]);
 
-  await nextTick()
+  await nextTick();
 
-  workplaces.value = res[1].map(d => ({ id: d.common_code_id, name: d.common_code_name }))
-  currencies.value = res[2].map(d => ({ id: d.common_code_id, name: d.common_code_name }))
-  orderTypes.value = res[3].map(d => ({ id: d.common_code_id, name: d.common_code_name }))
-  orderStatus.value = res[3].map(d => ({ id: d.common_code_id, name: d.common_code_name }))
+  workplaces.value = res[1].map((d) => ({
+    id: d.common_code_id,
+    name: d.common_code_name,
+  }));
+  currencies.value = res[2].map((d) => ({
+    id: d.common_code_id,
+    name: d.common_code_name,
+  }));
+  orderTypes.value = res[3].map((d) => ({
+    id: d.common_code_id,
+    name: d.common_code_name,
+  }));
+  orderStatus.value = res[3].map((d) => ({
+    id: d.common_code_id,
+    name: d.common_code_name,
+  }));
 
-  summaryData.value = [{
-    icon: 'mdi-note-text',
-    header: 'Total Sales Order',
-    title: formatNumber(widget.value.total_price_sales_order),
-    subtitle: `${formatNumber(widget.value.total_sales_order)} Sales`,
-    color: 'bg-blue-500 dark:bg-blue-400',
-  },
-  {
-    icon: 'mdi-timer-sand',
-    header: 'In Progress',
-    title: formatNumber(widget.value.total_price_in_progress),
-    subtitle: `${formatNumber(widget.value.total_in_progress)} Sales`,
-    color: 'bg-yellow-500 dark:bg-yellow-400',
-  },
-  { icon: 'mdi-check',
-    header: 'Approved',
-    title: formatNumber(widget.value.total_price_approved),
-    subtitle: `${formatNumber(widget.value.total_approved)} Sales`,
-    color: 'bg-green-500 dark:bg-green-400',
-  },
-  {
-    icon: 'mdi-stop',
-    header: 'Hold',
-    title: formatNumber(widget.value.total_price_on_hold),
-    subtitle: `${formatNumber(widget.value.total_on_hold)} Sales`,
-  },
-  {
-    icon: 'mdi-close',
-    header: 'Cancelled',
-    title: formatNumber(widget.value.total_price_cancelled),
-    subtitle: `${formatNumber(widget.value.total_cancelled)} Sales`,
-    color: 'bg-red-600 dark:bg-red-500',
-  }]
-})
+  summaryData.value = [
+    {
+      icon: "mdi-note-text",
+      header: "Total Sales Order",
+      title: formatNumber(widget.value.total_price_sales_order),
+      subtitle: `${formatNumber(widget.value.total_sales_order)} Sales`,
+      color: "bg-blue-500 dark:bg-blue-400",
+    },
+    {
+      icon: "mdi-timer-sand",
+      header: "In Progress",
+      title: formatNumber(widget.value.total_price_in_progress),
+      subtitle: `${formatNumber(widget.value.total_in_progress)} Sales`,
+      color: "bg-yellow-500 dark:bg-yellow-400",
+    },
+    {
+      icon: "mdi-check",
+      header: "Approved",
+      title: formatNumber(widget.value.total_price_approved),
+      subtitle: `${formatNumber(widget.value.total_approved)} Sales`,
+      color: "bg-green-500 dark:bg-green-400",
+    },
+    {
+      icon: "mdi-stop",
+      header: "Hold",
+      title: formatNumber(widget.value.total_price_on_hold),
+      subtitle: `${formatNumber(widget.value.total_on_hold)} Sales`,
+    },
+    {
+      icon: "mdi-close",
+      header: "Cancelled",
+      title: formatNumber(widget.value.total_price_cancelled),
+      subtitle: `${formatNumber(widget.value.total_cancelled)} Sales`,
+      color: "bg-red-600 dark:bg-red-500",
+    },
+  ];
+});
 </script>

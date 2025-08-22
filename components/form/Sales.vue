@@ -2,16 +2,10 @@
   <div>
     <v-row>
       <v-col cols="12">
-        <y-card
-          title="Sales Information"
-          class="mt-2"
-        >
+        <y-card title="Sales Information" class="mt-2">
           <template #content>
             <y-row>
-              <y-col
-                cols="2"
-                class="pr-3 pb-0"
-              >
+              <y-col cols="2" class="pr-3 pb-0">
                 <p class="text-zinc-700 dark:text-zinc-200 mb-1">
                   Customer Information
                 </p>
@@ -26,10 +20,7 @@
                   :rules="[required('Customer')]"
                 />
               </y-col>
-              <y-col
-                cols="2"
-                class="pr-3 pb-0"
-              >
+              <y-col cols="2" class="pr-3 pb-0">
                 <!-- :items="customers.filter((item) => item.typeId == 77)" -->
                 <y-autocomplete
                   v-model="payload.brand_id"
@@ -42,10 +33,7 @@
                   :rules="[required('Brand')]"
                 />
               </y-col>
-              <y-col
-                cols="2"
-                class="pr-3 pb-0"
-              >
+              <y-col cols="2" class="pr-3 pb-0">
                 <y-input
                   v-model="payload.sales_order_customer_po_number"
                   label="Customer PO No."
@@ -54,10 +42,7 @@
                   :rules="[required('Customer PO No.')]"
                 />
               </y-col>
-              <y-col
-                cols="4"
-                class="pr-3 pb-0"
-              >
+              <y-col cols="4" class="pr-3 pb-0">
                 <y-input
                   v-model="payload.sales_order_ship_to"
                   label="Ship To"
@@ -66,10 +51,7 @@
                   :rules="[required('Ship To')]"
                 />
               </y-col>
-              <y-col
-                cols="2"
-                class="pr-3 pb-0"
-              >
+              <y-col cols="2" class="pr-3 pb-0">
                 <p class="text-zinc-700 dark:text-zinc-200 mb-1">
                   Workplace Information
                 </p>
@@ -98,22 +80,13 @@
                   :rules="[required('Workplace')]"
                 />
               </y-col>
-              <y-col
-                cols="2"
-                class="pr-3 pb-0"
-              >
+              <y-col cols="2" class="pr-3 pb-0">
                 <p class="text-zinc-700 dark:text-zinc-200 my-1">
                   Order Information
                 </p>
-                <y-input
-                  label="Order No."
-                  disabled
-                />
+                <y-input label="Order No." disabled />
               </y-col>
-              <y-col
-                cols="2"
-                class="pr-3 pb-0"
-              >
+              <y-col cols="2" class="pr-3 pb-0">
                 <y-date-picker
                   v-model="payload.sales_order_date"
                   label="Order Date"
@@ -122,10 +95,7 @@
                   :rules="[required('Order Date')]"
                 />
               </y-col>
-              <y-col
-                cols="2"
-                class="pr-3 pb-0"
-              >
+              <y-col cols="2" class="pr-3 pb-0">
                 <y-date-picker
                   v-model="payload.sales_order_delivery_date"
                   label="Delivery Date"
@@ -134,10 +104,7 @@
                   :rules="[required('Delivery Date')]"
                 />
               </y-col>
-              <y-col
-                cols="2"
-                class="pr-3 pb-0"
-              >
+              <y-col cols="2" class="pr-3 pb-0">
                 <!-- <y-autocomplete
                   v-model="payload.order_type_id"
                   label="Order Type"
@@ -158,10 +125,7 @@
                   class="mt-7"
                 />
               </y-col>
-              <y-col
-                cols="2"
-                class="pr-3 pb-0"
-              >
+              <y-col cols="2" class="pr-3 pb-0">
                 <!-- <y-autocomplete
                   v-model="payload.status_id"
                   label="Status"
@@ -182,10 +146,7 @@
                   class="mt-7"
                 />
               </y-col>
-              <y-col
-                cols="2"
-                class="pr-3 pb-0"
-              >
+              <y-col cols="2" class="pr-3 pb-0">
                 <p class="text-zinc-700 dark:text-zinc-300 my-1">
                   TAX Information
                 </p>
@@ -195,10 +156,7 @@
                   label="Use VAT"
                 />
               </y-col>
-              <y-col
-                cols="2"
-                class="pr-3 pb-0"
-              >
+              <y-col cols="2" class="pr-3 pb-0">
                 <p class="text-zinc-700 dark:text-zinc-300 my-1">
                   Currency Information
                 </p>
@@ -221,10 +179,7 @@
                   :rules="[required('Currency Sales')]"
                 />
               </y-col>
-              <y-col
-                cols="2"
-                class="pr-3 pb-0"
-              >
+              <y-col cols="2" class="pr-3 pb-0">
                 <!-- <dropdown-common-code
                   v-model="payload.currency_consumption_id"
                   :category-code="'CURRENCY'"
@@ -254,10 +209,7 @@
                   :rules="[required('Currency Consumption')]"
                 />
               </y-col>
-              <y-col
-                cols="2"
-                class="pr-3 pb-0"
-              >
+              <y-col cols="2" class="pr-3 pb-0">
                 <!-- <y-autocomplete
                   v-model="payload.sales_order_exchange_rate"
                   :items="exchangeRates"
@@ -276,10 +228,7 @@
                   :rules="[required('Exchange Rate')]"
                 />
               </y-col>
-              <y-col
-                cols="4"
-                class="pr-3 pb-0"
-              >
+              <y-col cols="4" class="pr-3 pb-0">
                 <y-input
                   v-model="payload.sales_order_remarks"
                   label="Remark"
@@ -292,21 +241,24 @@
       </v-col>
 
       <v-col cols="12">
-        <y-card
-          title="Product Information"
-          class="mt-[-10px]"
-        >
+        <y-card title="Product Information" class="mt-[-10px]">
           <template #content>
             <y-row>
               <y-col cols="12">
-                <div class="flex justify-between text-zinc-700 dark:text-zinc-300">
+                <div
+                  class="flex justify-between text-zinc-700 dark:text-zinc-300"
+                >
                   <p>Reference Data</p>
                   <div class="flex justify-end gap-3">
                     <v-btn
                       prepend-icon="mdi-cart"
                       density="compact"
                       :disabled="!!payload.quo_id"
-                      :color="theme.global.current.value.dark ? 'grey-darken-2' : 'grey-lighten-5'"
+                      :color="
+                        theme.global.current.value.dark
+                          ? 'grey-darken-2'
+                          : 'grey-lighten-5'
+                      "
                       elevation="0"
                       @click="productModal = true"
                     >
@@ -316,7 +268,11 @@
                     <v-btn
                       prepend-icon="mdi-quora"
                       density="compact"
-                      :color="theme.global.current.value.dark ? 'grey-darken-2' : 'grey-lighten-2'"
+                      :color="
+                        theme.global.current.value.dark
+                          ? 'grey-darken-2'
+                          : 'grey-lighten-2'
+                      "
                       elevation="0"
                       @click="quotationModal = true"
                     >
@@ -332,10 +288,7 @@
           </template>
         </y-card>
       </v-col>
-      <form-sales-summary
-        :currencies="currencies"
-        :units="units"
-      />
+      <form-sales-summary :currencies="currencies" :units="units" />
     </v-row>
 
     <y-modal
@@ -359,40 +312,38 @@
       @close-modal="quotationModal = false"
     >
       <template #content>
-        <modal-quotation
-          @select-quotation="selectQuotation"
-        />
+        <modal-quotation @select-quotation="selectQuotation" />
       </template>
     </y-modal>
   </div>
 </template>
 
 <script lang="ts" setup>
-import { useProductStore } from '~/stores/master/product.store'
-import { useCustomerStore } from '~/stores/master/customer.store'
-import { useExchangeRateStore } from '~/stores/master/exchange-rate.store'
-import { useSalesStore } from '~/stores/sales/sales.store'
-import { useCommonCodeStore } from '~/stores/master/common-code.store'
-import type { CommonCodeAutocomplete } from '~/types/master/common-code.types'
-import { useQuotationStore } from '~/stores/sales/quotation.store'
+import { useProductStore } from "~/stores/master/product.store";
+import { useCustomerStore } from "~/stores/master/customer.store";
+import { useExchangeRateStore } from "~/stores/master/exchange-rate.store";
+import { useSalesStore } from "~/stores/sales/sales.store";
+import { useCommonCodeStore } from "~/stores/master/common-code.store";
+import type { CommonCodeAutocomplete } from "~/types/master/common-code.types";
+import { useQuotationStore } from "~/stores/sales/quotation.store";
 
-const theme = useTheme()
-const productModal = ref(false)
-const quotationModal = ref(false)
-const productStore = useProductStore()
-const customerStore = useCustomerStore()
-const excRateStore = useExchangeRateStore()
-const salesStore = useSalesStore()
-const { required } = useValidationRules()
-const { customers } = storeToRefs(customerStore)
-const { payload } = storeToRefs(salesStore)
-const units = ref<Array<CommonCodeAutocomplete>>([])
-const currencies = ref<Array<CommonCodeAutocomplete>>([])
+const theme = useTheme();
+const productModal = ref(false);
+const quotationModal = ref(false);
+const productStore = useProductStore();
+const customerStore = useCustomerStore();
+const excRateStore = useExchangeRateStore();
+const salesStore = useSalesStore();
+const { required } = useValidationRules();
+const { customers } = storeToRefs(customerStore);
+const { payload } = storeToRefs(salesStore);
+const units = ref<Array<CommonCodeAutocomplete>>([]);
+const currencies = ref<Array<CommonCodeAutocomplete>>([]);
 // const workplaces = ref<Array<CommonCodeAutocomplete>>([])
 // const orderTypes = ref<Array<CommonCodeAutocomplete>>([])
 // const orderStatus = ref<Array<CommonCodeAutocomplete>>([])
-const commonCodeStore = useCommonCodeStore()
-const quoStore = useQuotationStore()
+const commonCodeStore = useCommonCodeStore();
+const quoStore = useQuotationStore();
 
 // watch(() => payload.value.buyer_id, async (newVal) => {
 //   if (newVal) {
@@ -405,11 +356,11 @@ const quoStore = useQuotationStore()
 // })
 
 const selectQuotation = async (id: number) => {
-  await quoStore.getById(id)
+  await quoStore.getById(id);
 
-  await nextTick()
+  await nextTick();
 
-  payload.value.sales_order_details = []
+  payload.value.sales_order_details = [];
 
   quoStore.payload.quotation_details.forEach((d) => {
     payload.value.sales_order_details.push({
@@ -437,11 +388,11 @@ const selectQuotation = async (id: number) => {
       so_detail_under_gusset: d.quo_detail_under_gusset,
       so_detail_width: d.quo_detail_width,
       unit_id: d.unit_id,
-      product_plastic_type: d?.product_plastic_type || '',
+      product_plastic_type: d?.product_plastic_type || "",
       so_detail_plastic: Number(d?.quo_detail_plastic || 0),
-      product_unit: '',
-      product_name: d?.product_name || '',
-      product_code: d?.product_code || '',
+      product_unit: "",
+      product_name: d?.product_name || "",
+      product_code: d?.product_code || "",
       product_sheet_double: d.product_sheet_double,
       product_seal_tape: d.product_seal_tape,
       product_print_info: `-`,
@@ -451,22 +402,26 @@ const selectQuotation = async (id: number) => {
       so_detail_print_info: d.quo_detail_print_info,
       so_detail_unit_price: d.quo_detail_unit_price,
       so_detail_qty_actual: d.quo_detail_qty,
-    })
-  })
+    });
+  });
 
-  payload.value.quo_id = id
+  payload.value.quo_id = id;
 
-  quotationModal.value = false
-}
+  quotationModal.value = false;
+};
 
 const addSelectedProduct = async (ids: number[]) => {
-  const uniqueIds = Array.from(new Set(ids))
+  const uniqueIds = Array.from(new Set(ids));
   const products = await Promise.all(
-    uniqueIds.map(id => productStore.getProductByIdData(id)),
-  )
+    uniqueIds.map((id) => productStore.getProductByIdData(id))
+  );
 
   products.forEach((product) => {
-    if (!payload.value.sales_order_details.some((d: { product_id: number }) => d.product_id === product.product_id)) {
+    if (
+      !payload.value.sales_order_details.some(
+        (d: { product_id: number }) => d.product_id === product.product_id
+      )
+    ) {
       payload.value.sales_order_details.push({
         key: randomString(),
         so_detail_id: null,
@@ -505,36 +460,42 @@ const addSelectedProduct = async (ids: number[]) => {
         so_detail_print_info: null,
         so_detail_unit_price: 0,
         so_detail_qty_actual: 0,
-      })
+      });
     }
-  })
+  });
 
-  await nextTick()
+  await nextTick();
 
-  productModal.value = false
-}
+  productModal.value = false;
+};
 
 onMounted(async () => {
-  customerStore.filter.page = 1
-  customerStore.filter.limit = 100
-  customerStore.filter.search = ''
+  customerStore.filter.page = 1;
+  customerStore.filter.limit = 100;
+  customerStore.filter.search = "";
 
   const [_, _1, resUnits, resCurrencies] = await Promise.all([
     customerStore.getCustomers(),
     excRateStore.fetchExchangeRates(),
-    commonCodeStore.getCommonCodeByName('UNIT'),
-    commonCodeStore.getCommonCodeByName('CURRENCY'),
+    commonCodeStore.getCommonCodeByName("UNIT"),
+    commonCodeStore.getCommonCodeByName("CURRENCY"),
     // commonCodeStore.getCommonCodeByName('WORKPLACE'),
     // commonCodeStore.getCommonCodeByName('ORDERTYPE'),
     // commonCodeStore.getCommonCodeByName('ORDERSTATUS'),
-  ])
+  ]);
 
-  await nextTick()
+  await nextTick();
 
   // workplaces.value = res[2].map(d => ({ id: d.common_code_id, name: d.common_code_name }))
-  units.value = resUnits.map(d => ({ id: d.common_code_id, name: d.common_code_name }))
-  currencies.value = resCurrencies.map(d => ({ id: d.common_code_id, name: d.common_code_name }))
+  units.value = resUnits.map((d) => ({
+    id: d.common_code_id,
+    name: d.common_code_name,
+  }));
+  currencies.value = resCurrencies.map((d) => ({
+    id: d.common_code_id,
+    name: d.common_code_name,
+  }));
   // orderTypes.value = res[5].map(d => ({ id: d.common_code_id, name: d.common_code_name }))
   // orderStatus.value = res[6].map(d => ({ id: d.common_code_id, name: d.common_code_name }))
-})
+});
 </script>

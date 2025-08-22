@@ -2,26 +2,17 @@
   <div>
     <v-row>
       <v-col cols="12">
-        <y-card
-          title="Request Information"
-          class="mt-2"
-        >
+        <y-card title="Request Information" class="mt-2">
           <template #content>
             <y-row>
-              <y-col
-                cols="2"
-                class="pr-3 pb-0"
-              >
+              <y-col cols="2" class="pr-3 pb-0">
                 <y-input
                   v-model="payload.req_material_no"
                   label="Req. Material No."
                   :required="true"
                 />
               </y-col>
-              <y-col
-                cols="2"
-                class="pr-3 pb-0"
-              >
+              <y-col cols="2" class="pr-3 pb-0">
                 <y-date-picker
                   v-model="payload.req_material_date"
                   label="Request Date"
@@ -29,10 +20,7 @@
                   :rules="[required('Request Date')]"
                 />
               </y-col>
-              <y-col
-                cols="2"
-                class="pr-3 pb-0"
-              >
+              <y-col cols="2" class="pr-3 pb-0">
                 <y-date-picker
                   v-model="payload.req_material_due_date"
                   label="Due Date"
@@ -40,10 +28,7 @@
                   :rules="[required('Due Date')]"
                 />
               </y-col>
-              <y-col
-                cols="2"
-                class="pr-3 pb-0"
-              >
+              <y-col cols="2" class="pr-3 pb-0">
                 <!-- <dropdown-common-code
                   v-model="payload.work_place_id"
                   category-code="WORKPLACE"
@@ -59,10 +44,7 @@
                   :rules="[required('Workplace')]"
                 />
               </y-col>
-              <y-col
-                cols="2"
-                class="pr-3 pb-0"
-              >
+              <y-col cols="2" class="pr-3 pb-0">
                 <!-- <y-input
                   v-model="userName"
                   label="Request Staff"
@@ -77,10 +59,7 @@
                   :rules="[required('Request Staff')]"
                 />
               </y-col>
-              <y-col
-                cols="2"
-                class="pr-3 pb-0"
-              >
+              <y-col cols="2" class="pr-3 pb-0">
                 <y-input
                   v-model="payload.req_material_to"
                   label="Request To"
@@ -88,10 +67,7 @@
                   :rules="[required('Request To')]"
                 />
               </y-col>
-              <y-col
-                cols="2"
-                class="pr-3 pb-0"
-              >
+              <y-col cols="2" class="pr-3 pb-0">
                 <infinite-autocomplete
                   v-model="payload.status_id"
                   endpoint="/api/v1/master/common-codes?common_category_code=ORDERSTATUS"
@@ -102,10 +78,7 @@
                   class="mt-3"
                 />
               </y-col>
-              <y-col
-                cols="4"
-                class="pr-3 pb-0"
-              >
+              <y-col cols="4" class="pr-3 pb-0">
                 <y-input
                   v-model="payload.req_material_remark"
                   label="Remark"
@@ -118,20 +91,23 @@
       </v-col>
 
       <v-col cols="12">
-        <y-card
-          title="Material Information"
-          class="mt-[-10px]"
-        >
+        <y-card title="Material Information" class="mt-[-10px]">
           <template #content>
             <y-row>
               <y-col cols="12">
-                <div class="flex justify-between text-zinc-700 dark:text-zinc-300">
+                <div
+                  class="flex justify-between text-zinc-700 dark:text-zinc-300"
+                >
                   <p>Reference Data</p>
                   <div class="flex justify-end gap-2">
                     <v-btn
                       prepend-icon="mdi-cart"
                       density="compact"
-                      :color="theme.global.current.value.dark ? 'grey-darken-2' : 'grey-lighten-2'"
+                      :color="
+                        theme.global.current.value.dark
+                          ? 'grey-darken-2'
+                          : 'grey-lighten-2'
+                      "
                       elevation="0"
                       @click="salesModal = true"
                     >
@@ -141,7 +117,11 @@
                     <v-btn
                       prepend-icon="mdi-cart"
                       density="compact"
-                      :color="theme.global.current.value.dark ? 'grey-darken-2' : 'grey-lighten-2'"
+                      :color="
+                        theme.global.current.value.dark
+                          ? 'grey-darken-2'
+                          : 'grey-lighten-2'
+                      "
                       elevation="0"
                       @click="materialModal = true"
                     >
@@ -151,11 +131,7 @@
                 </div>
               </y-col>
               <y-col cols="12">
-                <y-table
-                  :thead="thead"
-                  height="55vh"
-                  class="mb-[-10px]"
-                >
+                <y-table :thead="thead" height="55vh" class="mb-[-10px]">
                   <template #tbody>
                     <template v-if="payload.req_material_detail.length > 0">
                       <tr
@@ -166,13 +142,13 @@
                           {{ i + 1 }}
                         </td>
                         <td class="whitespace-nowrap">
-                          {{ d?.req_material_reff_no || 'Material' }}
+                          {{ d?.req_material_reff_no || "Material" }}
                         </td>
                         <td class="whitespace-nowrap">
-                          {{ d?.customer_po_no || '-' }}
+                          {{ d?.customer_po_no || "-" }}
                         </td>
                         <td class="whitespace-nowrap">
-                          {{ d?.customer_name || '-' }}
+                          {{ d?.customer_name || "-" }}
                         </td>
                         <td class="whitespace-nowrap">
                           {{ d.item_code }}
@@ -192,17 +168,20 @@
                             class="my-1"
                           />
                         </td>
-                        <td
-                          class="whitespace-nowrap"
-                          align="right"
-                        >
+                        <td class="whitespace-nowrap" align="right">
                           {{ formatNumber(d.req_material_detail_qty) }}
                         </td>
-                        <td
-                          class="whitespace-nowrap"
-                          align="right"
-                        >
-                          {{ formatNumber(d.req_material_detail_con_qty - d.req_material_detail_qty < 0 ? 0 : d.req_material_detail_con_qty - d.req_material_detail_qty) }}
+                        <td class="whitespace-nowrap" align="right">
+                          {{
+                            formatNumber(
+                              d.req_material_detail_con_qty -
+                                d.req_material_detail_qty <
+                                0
+                                ? 0
+                                : d.req_material_detail_con_qty -
+                                    d.req_material_detail_qty
+                            )
+                          }}
                         </td>
                         <td class="whitespace-nowrap">
                           <y-input
@@ -240,12 +219,7 @@
                     </template>
                     <template v-else>
                       <tr>
-                        <td
-                          colspan="12"
-                          class="text-center"
-                        >
-                          No Data
-                        </td>
+                        <td colspan="12" class="text-center">No Data</td>
                       </tr>
                     </template>
                   </template>
@@ -288,43 +262,50 @@
 </template>
 
 <script lang="ts" setup>
-import { useMaterialRequestStore } from '~/stores/inventory/material-request.store'
-import { useMaterialStore } from '~/stores/master/material.store'
-import { useProductStore } from '~/stores/master/product.store'
-import { useSalesStore } from '~/stores/sales/sales.store'
+import { useMaterialRequestStore } from "~/stores/inventory/material-request.store";
+import { useMaterialStore } from "~/stores/master/material.store";
+import { useProductStore } from "~/stores/master/product.store";
+import { useSalesStore } from "~/stores/sales/sales.store";
 
-const theme = useTheme()
-const materialModal = ref(false)
-const salesModal = ref(false)
-const materialRequestStore = useMaterialRequestStore()
-const materialStore = useMaterialStore()
-const salesStore = useSalesStore()
-const productStore = useProductStore()
-const { payload } = storeToRefs(materialRequestStore)
-const { required } = useValidationRules()
-const editIndex = ref(-1)
-const editMaterialModal = ref(false)
+const theme = useTheme();
+const materialModal = ref(false);
+const salesModal = ref(false);
+const materialRequestStore = useMaterialRequestStore();
+const materialStore = useMaterialStore();
+const salesStore = useSalesStore();
+const productStore = useProductStore();
+const { payload } = storeToRefs(materialRequestStore);
+const { required } = useValidationRules();
+const editIndex = ref(-1);
+const editMaterialModal = ref(false);
 const thead = [
-  '#', 'Reference', 'Customer PO No.', 'Customer Name',
-  { text: 'Material Information', children: ['Code', 'Name', 'Unit'] },
-  'Consumption Qty', 'Request Qty', 'Balance Qty', 'Remark', 'Action',
-]
+  "#",
+  "Reference",
+  "Customer PO No.",
+  "Customer Name",
+  { text: "Material Information", children: ["Code", "Name", "Unit"] },
+  "Consumption Qty",
+  "Request Qty",
+  "Balance Qty",
+  "Remark",
+  "Action",
+];
 
 const addSelectedMaterial = async (ids: number[]) => {
   const existingIds = payload.value.req_material_detail.map(
-    (d: { item_id: number | null }) => d.item_id,
-  )
+    (d: { item_id: number | null }) => d.item_id
+  );
 
-  const newIds = ids.filter(id => !existingIds.includes(id))
+  const newIds = ids.filter((id) => !existingIds.includes(id));
 
   if (newIds.length === 0) {
-    materialModal.value = false
-    return
+    materialModal.value = false;
+    return;
   }
 
   const materials = await Promise.all(
-    newIds.map(id => materialStore.getByIdData(id)),
-  )
+    newIds.map((id) => materialStore.getByIdData(id))
+  );
 
   materials.forEach((material) => {
     payload.value.req_material_detail.push({
@@ -346,38 +327,44 @@ const addSelectedMaterial = async (ids: number[]) => {
       customer_po_no: null,
       req_material_detail_discount: 0,
       customer_name: null,
-    })
-  })
+    });
+  });
 
-  await nextTick()
+  await nextTick();
 
-  materialModal.value = false
-}
+  materialModal.value = false;
+};
 
 const addSelectedSales = async (ids: number[]) => {
-  payload.value.req_material_detail = []
+  payload.value.req_material_detail = [];
 
   const promises = ids.map(async (id) => {
-    if (payload.value.req_material_detail.some((d: { sales_order_id: number | null }) => d.sales_order_id === id)) {
-      return null
+    if (
+      payload.value.req_material_detail.some(
+        (d: { sales_order_id: number | null }) => d.sales_order_id === id
+      )
+    ) {
+      return null;
     }
 
-    const sales = await salesStore.getByIdData(id)
-    const productIds = sales.sales_order_details.map((d: { product_id: number }) => d.product_id)
-    const uniqueProductIds = Array.from(new Set(productIds))
-    const products = await productStore.getMultiProductById(uniqueProductIds)
+    const sales = await salesStore.getByIdData(id);
+    const productIds = sales.sales_order_details.map(
+      (d: { product_id: number }) => d.product_id
+    );
+    const uniqueProductIds = Array.from(new Set(productIds));
+    const products = await productStore.getMultiProductById(uniqueProductIds);
 
-    return { sales, products }
-  })
+    return { sales, products };
+  });
 
-  const results = await Promise.all(promises)
+  const results = await Promise.all(promises);
 
-  await nextTick()
+  await nextTick();
 
   results.forEach((res) => {
-    if (!res) return
+    if (!res) return;
 
-    const { sales, products } = res
+    const { sales, products } = res;
 
     setTimeout(() => {
       sales.sales_order_details.forEach((s) => {
@@ -395,28 +382,40 @@ const addSelectedSales = async (ids: number[]) => {
           req_material_reff_no: sales.sales_order_number || null,
           sales_order_id: s.sales_order_id,
           so_detail_id: s.so_detail_id,
-          item_code: products.find(p => p.product_id === s?.product_id)?.product_code || null,
-          item_name: products.find(p => p.product_id === s?.product_id)?.product_name || null,
-          item_unit: products.find(p => p.product_id === s?.product_id)?.unit?.common_code_name || null,
+          item_code:
+            products.find((p) => p.product_id === s?.product_id)
+              ?.product_code || null,
+          item_name:
+            products.find((p) => p.product_id === s?.product_id)
+              ?.product_name || null,
+          item_unit:
+            products.find((p) => p.product_id === s?.product_id)?.unit
+              ?.common_code_name || null,
           customer_po_no: sales.sales_order_customer_po_number || null,
           req_material_detail_discount: 0,
           customer_name: sales?.buyer?.customer_name || null,
-        })
-      })
-    }, 500)
-  })
+        });
+      });
+    }, 500);
+  });
 
-  await nextTick()
+  await nextTick();
 
-  salesModal.value = false
-}
+  salesModal.value = false;
+};
 
 const showEditMaterialModal = (i: number) => {
-  editIndex.value = i
-  editMaterialModal.value = true
-}
+  editIndex.value = i;
+  editMaterialModal.value = true;
+};
 
-const removeDetail = (i: number) => payload.value.req_material_detail.splice(i, 1)
+const removeDetail = (i: number) =>
+  payload.value.req_material_detail.splice(i, 1);
 
-const duplicateDetail = (i: number) => payload.value.req_material_detail.splice(i + 1, 0, { ...payload.value.req_material_detail[i], key: randomString(), req_material_id: null })
+const duplicateDetail = (i: number) =>
+  payload.value.req_material_detail.splice(i + 1, 0, {
+    ...payload.value.req_material_detail[i],
+    key: randomString(),
+    req_material_id: null,
+  });
 </script>
