@@ -1,27 +1,28 @@
 export type ProductPayload = {
-  category_id: number | null
-  currency_id: number | null
-  group_id: number | null
-  hs_code_id: number | null
-  plastic_type_id: number | null
-  product_code: string | null
-  product_description: string | null
-  product_double: boolean
-  product_name: string | null
-  product_price: number | null
-  sub_group_id: number | null
-  type_id: number | null
-  unit_id: number | null
-  unit_convert_id: number | null
-  product_plastic: number | null
-  product_tape_price: number | null
-  is_product_active: boolean
-  product_seal_tape: boolean
-  product_zipper: boolean
-  product_unit?: string
-  product_plastic_type?: string
-  product_print?: string | number
-}
+  category_id: number | null;
+  currency_id: number | null;
+  group_id: number | null;
+  hs_code_id: number | null;
+  plastic_type_id: number | null;
+  product_code: string | null;
+  product_description: string | null;
+  product_double: boolean;
+  product_name: string | null;
+  product_price: number | null;
+  sub_group_id: number | null;
+  type_id: number | null;
+  unit_id: number | null;
+  unit_convert_id: number | null;
+  product_plastic: number | null;
+  product_tape_price: number | null;
+  is_product_active: boolean;
+  product_seal_tape: boolean;
+  product_zipper: boolean;
+  product_unit?: string;
+  product_plastic_type?: string;
+  product_print?: string | number;
+  product_bom: ProductBOMPayload[];
+};
 
 export type ProductBOMPayload = {
   bom_id?: number | null

@@ -1,13 +1,21 @@
-import type { ApiResponse } from '~/types'
-import type { Product, ProductBOM, ProductBOMPayload, ProductBOMs, ProductParam, ProductPayload, Products } from '~/types/master/product.types'
+import type { ApiResponse } from "~/types";
+import type {
+  Product,
+  ProductBOM,
+  ProductBOMPayload,
+  ProductBOMs,
+  ProductParam,
+  ProductPayload,
+  Products,
+} from "~/types/master/product.types";
 
-export const useProductStore = defineStore('product', () => {
-  const api = useApi()
-  const toast = useToast()
-  const loading = ref(false)
-  const productId = ref(0)
-  const endpoint = '/api/v1/master/products'
-  const deletedBOMIds = ref<number[]>([])
+export const useProductStore = defineStore("product", () => {
+  const api = useApi();
+  const toast = useToast();
+  const loading = ref(false);
+  const productId = ref(0);
+  const endpoint = "/api/v1/master/products";
+  const deletedBOMIds = ref<number[]>([]);
   const defaultParams = {
     type_id: null,
     category_id: null,
@@ -24,10 +32,10 @@ export const useProductStore = defineStore('product', () => {
     product_double: null,
     product_print: null,
     is_product_active: null,
-    search: '',
+    search: "",
     limit: 10,
     page: 1,
-  }
+  };
   const defaultPayloadProduct = {
     category_id: null,
     currency_id: null,
@@ -48,11 +56,12 @@ export const useProductStore = defineStore('product', () => {
     product_seal_tape: true,
     product_zipper: true,
     is_product_active: true,
-  }
+    product_bom: [],
+  };
   const products = ref<Products>({
-    status: 'success',
+    status: "success",
     status_code: 200,
-    message: 'success',
+    message: "success",
     data: [],
     meta: {
       current_page: 1,
@@ -60,31 +69,46 @@ export const useProductStore = defineStore('product', () => {
       total: 0,
       total_pages: 0,
     },
-  })
-  const payloadProduct = ref<ProductPayload>(defaultPayloadProduct)
-  const payloadBOM = ref<ProductBOMPayload[]>([])
-  const params = ref<ProductParam>(defaultParams)
+  });
+  const payloadProduct = ref<ProductPayload>(defaultPayloadProduct);
+  const payloadBOM = ref<ProductBOMPayload[]>([]);
+  const params = ref<ProductParam>(defaultParams);
 
   const getAllProducts = async () => {
-    loading.value = true
+    loading.value = true;
 
-    await api.get<Products>(endpoint, cleanFilter(params.value))
-      .then(res => products.value = res)
-      .catch(err => toast.error('Error', err?.message || err?.response?.data?.message || 'Something went wrong'))
-      .finally(() => loading.value = false)
-  }
+    await api
+      .get<Products>(endpoint, cleanFilter(params.value))
+      .then((res) => (products.value = res))
+      .catch((err) =>
+        toast.error(
+          "Error",
+          err?.message || err?.response?.data?.message || "Something went wrong"
+        )
+      )
+      .finally(() => (loading.value = false));
+  };
 
   const getAllProductBOMs = async (id: number) => {
-    loading.value = true
+    loading.value = true;
 
-    await api.get<Products>(`${endpoint}/${id}/product-boms`, cleanFilter(params.value))
-      .then(res => products.value = res)
-      .catch(err => toast.error('Error', err?.message || err?.response?.data?.message || 'Something went wrong'))
-      .finally(() => loading.value = false)
-  }
+    await api
+      .get<Products>(
+        `${endpoint}/${id}/product-boms`,
+        cleanFilter(params.value)
+      )
+      .then((res) => (products.value = res))
+      .catch((err) =>
+        toast.error(
+          "Error",
+          err?.message || err?.response?.data?.message || "Something went wrong"
+        )
+      )
+      .finally(() => (loading.value = false));
+  };
 
   const clear = async () => {
-    loading.value = true
+    loading.value = true;
     params.value = {
       type_id: null,
       category_id: null,
@@ -101,22 +125,29 @@ export const useProductStore = defineStore('product', () => {
       product_double: null,
       product_print: null,
       is_product_active: null,
-      search: '',
+      search: "",
       limit: 10,
       page: 1,
-    }
+    };
 
-    await api.get<Products>(endpoint)
-      .then(res => products.value = res)
-      .catch(err => toast.error('Error', err?.message || err?.response?.data?.message || 'Something went wrong'))
-      .finally(() => loading.value = false)
-  }
+    await api
+      .get<Products>(endpoint)
+      .then((res) => (products.value = res))
+      .catch((err) =>
+        toast.error(
+          "Error",
+          err?.message || err?.response?.data?.message || "Something went wrong"
+        )
+      )
+      .finally(() => (loading.value = false));
+  };
 
   const getProductById = async (id: number | string) => {
-    loading.value = true
-    payloadProduct.value = defaultPayloadProduct
+    loading.value = true;
+    payloadProduct.value = defaultPayloadProduct;
 
-    await api.get<ApiResponse<Product>>(`${endpoint}/${id}`)
+    await api
+      .get<ApiResponse<Product>>(`${endpoint}/${id}`)
       .then(async (res) => {
         payloadProduct.value = {
           category_id: res.data.category_id,
@@ -140,22 +171,28 @@ export const useProductStore = defineStore('product', () => {
           product_zipper: res.data.product_zipper,
           product_unit: res?.data?.unit?.common_code_name,
           product_plastic_type: res?.data?.plastic_type?.common_code_name,
-        }
+        };
 
-        productId.value = parseInt(id?.toString())
+        productId.value = parseInt(id?.toString());
 
-        await nextTick()
+        await nextTick();
 
-        await getProductBOMById(id)
+        await getProductBOMById(id);
       })
-      .catch(err => toast.error('Error', err?.message || err?.response?.data?.message || 'Something went wrong'))
-      .finally(() => loading.value = false)
-  }
+      .catch((err) =>
+        toast.error(
+          "Error",
+          err?.message || err?.response?.data?.message || "Something went wrong"
+        )
+      )
+      .finally(() => (loading.value = false));
+  };
 
   const getProductBOMById = async (id: number | string) => {
-    loading.value = true
+    loading.value = true;
 
-    await api.get<ProductBOMs>(`${endpoint}/${id}/product-boms`)
+    await api
+      .get<ProductBOMs>(`${endpoint}/${id}/product-boms`)
       .then((res) => {
         payloadBOM.value = res.data.map((b: ProductBOM) => {
           return {
@@ -168,70 +205,147 @@ export const useProductStore = defineStore('product', () => {
             item_code: b.bom_item.item_code,
             item_description: b.bom_item.item_description || null,
             item_price_buy: b.bom_item.item_price_buy,
-            item_unit: b?.bom_unit?.common_code_name || '-',
-          }
-        })
+            item_unit: b?.bom_unit?.common_code_name || "-",
+          };
+        });
 
-        payloadProduct.value.unit_convert_id = payloadBOM.value[0]?.unit_convert_id
+        payloadProduct.value.unit_convert_id =
+          payloadBOM.value[0]?.unit_convert_id;
       })
-      .catch(err => toast.error('Error', err?.message || err?.response?.data?.message || 'Something went wrong'))
-      .finally(() => loading.value = false)
-  }
+      .catch((err) =>
+        toast.error(
+          "Error",
+          err?.message || err?.response?.data?.message || "Something went wrong"
+        )
+      )
+      .finally(() => (loading.value = false));
+  };
+
+  // const saveProduct = async () => {
+  //   loading.value = true;
+
+  //   console.log("form valid", JSON.stringify(payloadProduct.value, null, 2));
+
+  //   await api
+  //     .post<ApiResponse<{ product_id: number; id: number }>>(endpoint, {
+  //       data: payloadProduct.value,
+  //     })
+  //     .then(async (res) => {
+  //       productId.value = res?.data?.product_id || res.data?.id || 0;
+
+  //       if (productId.value <= 0) {
+  //         toast.error("Error", res?.message || "Something went wrong");
+  //       }
+
+  //       payloadBOM.value.forEach(async (b) => {
+  //         await saveProductBOM(productId.value, {
+  //           item_id: b.item_id,
+  //           unit_id: payloadProduct.value.unit_id,
+  //           unit_convert_id: payloadProduct.value.unit_convert_id,
+  //           bom_percent: b.bom_percent,
+  //         });
+  //       });
+
+  //       await nextTick();
+
+  //       toast.success(
+  //         "Success",
+  //         res?.message || "Product updated successfully"
+  //       );
+
+  //       navigateTo("/master/products");
+  //     })
+  //     .catch((err) =>
+  //       toast.error(
+  //         "Error",
+  //         err?.message || err?.response?.data?.message || "Something went wrong"
+  //       )
+  //     )
+  //     .finally(() => (loading.value = false));
+  // };
 
   const saveProduct = async () => {
-    loading.value = true
+    loading.value = true;
 
-    await api.post<ApiResponse<{ product_id: number, id: number }>>(endpoint, { data: payloadProduct.value })
-      .then(async (res) => {
-        productId.value = res?.data?.product_id || res.data?.id || 0
+    // gabungkan BOM langsung ke payloadProduct
+    payloadProduct.value.product_bom = payloadBOM.value.map((b) => ({
+      bom_percent: b.bom_percent,
+      item_id: b.item_id,
+      unit_id: b.unit_id ?? payloadProduct.value.unit_id,
+      unit_convert_id:
+        b.unit_convert_id ?? payloadProduct.value.unit_convert_id,
+    }));
 
-        if (productId.value <= 0) {
-          toast.error('Error', res?.message || 'Something went wrong')
-        }
+    console.log(
+      "🚀 Final Payload",
+      JSON.stringify(payloadProduct.value, null, 2)
+    );
 
-        payloadBOM.value.forEach(async (b) => {
-          await saveProductBOM(productId.value, {
-            item_id: b.item_id,
-            unit_id: payloadProduct.value.unit_id,
-            unit_convert_id: payloadProduct.value.unit_convert_id,
-            bom_percent: b.bom_percent,
-          })
-        })
-
-        await nextTick()
-
-        toast.success('Success', res?.message || 'Product updated successfully')
-
-        navigateTo('/master/products')
+    await api
+      .post<ApiResponse<{ product_id: number; id: number }>>(endpoint, {
+        data: payloadProduct.value,
       })
-      .catch(err => toast.error('Error', err?.message || err?.response?.data?.message || 'Something went wrong'))
-      .finally(() => loading.value = false)
-  }
+      .then(async (res) => {
+        await nextTick();
 
-  const saveProductBOM = async (id: number, payload: Pick<ProductBOMPayload, 'item_id' | 'unit_id' | 'unit_convert_id' | 'bom_percent'>) => {
-    loading.value = true
+        toast.success(
+          "Success",
+          res?.message || "Product updated successfully"
+        );
 
-    await api.post<ApiResponse<null>>(`${endpoint}/${id}/product-boms`, { data: payload })
+        navigateTo("/master/products");
+      })
+      .catch((err) =>
+        toast.error(
+          "Error",
+          err?.message || err?.response?.data?.message || "Something went wrong"
+        )
+      )
+      .finally(() => (loading.value = false));
+  };
+
+  const saveProductBOM = async (
+    id: number,
+    payload: Pick<
+      ProductBOMPayload,
+      "item_id" | "unit_id" | "unit_convert_id" | "bom_percent"
+    >
+  ) => {
+    loading.value = true;
+
+    await api
+      .post<ApiResponse<null>>(`${endpoint}/${id}/product-boms`, {
+        data: payload,
+      })
       .then((res) => {
-        toast.success('Success', res?.message || 'Product BOM created successfully')
+        toast.success(
+          "Success",
+          res?.message || "Product BOM created successfully"
+        );
       })
       .catch(async (err) => {
-        await nextTick()
+        await nextTick();
 
-        deleteProductBOM(id)
+        deleteProductBOM(id);
 
-        toast.error('Error', err?.message || err?.response?.data?.message || 'Something went wrong')
+        toast.error(
+          "Error",
+          err?.message || err?.response?.data?.message || "Something went wrong"
+        );
       })
-      .finally(() => loading.value = false)
-  }
+      .finally(() => (loading.value = false));
+  };
 
   const updateProduct = async (id: number | string) => {
-    loading.value = true
+    loading.value = true;
 
-    await api.put<ApiResponse<null>>(`${endpoint}/${id}`, { data: payloadProduct.value })
+    await api
+      .put<ApiResponse<null>>(`${endpoint}/${id}`, {
+        data: payloadProduct.value,
+      })
       .then(async (res) => {
         if (productId.value <= 0) {
-          toast.error('Error', res?.message || 'Something went wrong')
+          toast.error("Error", res?.message || "Something went wrong");
         }
 
         payloadBOM.value.forEach(async (b) => {
@@ -241,86 +355,139 @@ export const useProductStore = defineStore('product', () => {
               unit_id: payloadProduct.value.unit_id,
               unit_convert_id: payloadProduct.value.unit_convert_id,
               bom_percent: b.bom_percent,
-            })
-          }
-          else {
+            });
+          } else {
             await updateProductBOM(parseInt(id?.toString()), b.bom_id, {
               item_id: b.item_id,
               unit_id: payloadProduct.value.unit_id,
               unit_convert_id: payloadProduct.value.unit_convert_id,
               bom_percent: b.bom_percent,
-            })
+            });
           }
-        })
+        });
 
         if (deletedBOMIds.value.length > 0) {
           deletedBOMIds.value.forEach(async (id) => {
-            await deleteProductBOM(id)
-          })
+            await deleteProductBOM(id);
+          });
         }
 
-        await nextTick()
+        await nextTick();
 
-        toast.success('Success', res?.message || 'Product updated successfully')
+        toast.success(
+          "Success",
+          res?.message || "Product updated successfully"
+        );
 
-        navigateTo('/master/products')
+        navigateTo("/master/products");
       })
-      .catch(err => toast.error('Error', err?.message || err?.response?.data?.message || 'Something went wrong'))
-      .finally(() => loading.value = false)
-  }
+      .catch((err) =>
+        toast.error(
+          "Error",
+          err?.message || err?.response?.data?.message || "Something went wrong"
+        )
+      )
+      .finally(() => (loading.value = false));
+  };
 
-  const updateProductBOM = async (productId: number | string, BOMId: number | string, payload: Pick<ProductBOMPayload, 'item_id' | 'unit_id' | 'unit_convert_id' | 'bom_percent'>) => {
-    loading.value = true
+  const updateProductBOM = async (
+    productId: number | string,
+    BOMId: number | string,
+    payload: Pick<
+      ProductBOMPayload,
+      "item_id" | "unit_id" | "unit_convert_id" | "bom_percent"
+    >
+  ) => {
+    loading.value = true;
 
-    await api.put<ApiResponse<null>>(`${endpoint}/${productId}/product-boms/${BOMId}`, { data: payload })
+    await api
+      .put<ApiResponse<null>>(
+        `${endpoint}/${productId}/product-boms/${BOMId}`,
+        { data: payload }
+      )
       .then((res) => {
-        toast.success('Success', res?.message || 'Product BOM updated successfully')
+        toast.success(
+          "Success",
+          res?.message || "Product BOM updated successfully"
+        );
       })
-      .catch(err => toast.error('Error', err?.message || err?.response?.data?.message || 'Something went wrong'))
-      .finally(() => loading.value = false)
-  }
+      .catch((err) =>
+        toast.error(
+          "Error",
+          err?.message || err?.response?.data?.message || "Something went wrong"
+        )
+      )
+      .finally(() => (loading.value = false));
+  };
 
   const deleteProduct = async (id: number | string) => {
-    loading.value = true
+    loading.value = true;
 
-    await api.del<ApiResponse<null>>(`${endpoint}/${id}`)
-      .then(res => toast.success('Success', res?.message || 'Product deleted successfully'))
-      .catch(err => toast.error('Error', err?.message || err?.response?.data?.message || 'Something went wrong'))
-      .finally(() => loading.value = false)
-  }
+    await api
+      .del<ApiResponse<null>>(`${endpoint}/${id}`)
+      .then((res) =>
+        toast.success("Success", res?.message || "Product deleted successfully")
+      )
+      .catch((err) =>
+        toast.error(
+          "Error",
+          err?.message || err?.response?.data?.message || "Something went wrong"
+        )
+      )
+      .finally(() => (loading.value = false));
+  };
 
   const deleteProductBOM = async (id: number | string) => {
-    loading.value = true
+    loading.value = true;
 
-    await api.del<ApiResponse<null>>(`${endpoint}/${id}/product-boms`)
-      .then(res => toast.success('Success', res?.message || 'Product BOM deleted successfully'))
-      .catch(err => toast.error('Error', err?.message || err?.response?.data?.message || 'Something went wrong'))
-      .finally(() => loading.value = false)
-  }
+    await api
+      .del<ApiResponse<null>>(`${endpoint}/${id}/product-boms`)
+      .then((res) =>
+        toast.success(
+          "Success",
+          res?.message || "Product BOM deleted successfully"
+        )
+      )
+      .catch((err) =>
+        toast.error(
+          "Error",
+          err?.message || err?.response?.data?.message || "Something went wrong"
+        )
+      )
+      .finally(() => (loading.value = false));
+  };
 
   const getMultiProductById = async (ids: number[]) => {
-    loading.value = true
-    const products: Product[] = []
+    loading.value = true;
+    const products: Product[] = [];
 
     ids.forEach(async (id) => {
-      await api.get<ApiResponse<Product>>(`${endpoint}/${id}`)
-        .then(res => products.push(res.data))
-        .catch(err => toast.error('Error', err?.message || err?.response?.data?.message || 'Something went wrong'))
-        .finally(() => loading.value = false)
-    })
+      await api
+        .get<ApiResponse<Product>>(`${endpoint}/${id}`)
+        .then((res) => products.push(res.data))
+        .catch((err) =>
+          toast.error(
+            "Error",
+            err?.message ||
+              err?.response?.data?.message ||
+              "Something went wrong"
+          )
+        )
+        .finally(() => (loading.value = false));
+    });
 
-    return products
-  }
+    return products;
+  };
 
   const getProductByIdData = async (id: number) => {
-    loading.value = true
+    loading.value = true;
 
-    const res = await api.get<ApiResponse<Product>>(`${endpoint}/${id}`)
+    const res = await api.get<ApiResponse<Product>>(`${endpoint}/${id}`);
 
-    await nextTick()
+    await nextTick();
 
-    return res.data
-  }
+    return res.data;
+  };
 
   return {
     endpoint,
@@ -344,9 +511,9 @@ export const useProductStore = defineStore('product', () => {
     deletedBOMIds,
     getMultiProductById,
     getProductByIdData,
-  }
-})
+  };
+});
 
 if (import.meta.hot) {
-  import.meta.hot.accept(acceptHMRUpdate(useProductStore, import.meta.hot))
+  import.meta.hot.accept(acceptHMRUpdate(useProductStore, import.meta.hot));
 }
