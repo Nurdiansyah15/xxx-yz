@@ -51,9 +51,9 @@
             <y-row>
               <y-col cols="2">
                 <y-autocomplete
+                :items="customers.filter((item) => item.typeId != 77)"
                   v-model="params.buyer_id"
                   label="Buyer"
-                  :items="customers.filter((item) => item.typeId != 77)"
                   item-title="name"
                   item-value="id"
                 />
@@ -408,6 +408,7 @@ onMounted(async () => {
     customerStore.getCustomers(),
     salesStore.getWidgets(),
   ]);
+  console.log("customers", customers.value[0]);
 
   await nextTick();
 

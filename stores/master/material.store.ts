@@ -315,7 +315,7 @@ export const useMaterialStore = defineStore('material', () => {
   }
 
   const save = async (): Promise<void> => {
-    loading.value = true
+    loading.value = true  
 
     await api.post<ApiResponse<null>>(endpoint, { data: payload.value })
       .then((res) => {

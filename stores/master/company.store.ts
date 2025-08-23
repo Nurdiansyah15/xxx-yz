@@ -109,7 +109,7 @@ export const useCompanyStore = defineStore('company', () => {
 
   const saveCompanyBranch = async (payload: CompanyBranchPayload): Promise<void> => {
     loading.value = true
-
+    
     await api.post<ApiResponse<null>, CompanyBranchPayload>(`${endpoint}/branches`, { data: payload })
       .then(res => toast.success('Success', res?.message || 'Company branch created successfully'))
       .catch(err => toast.error('Error', err?.message || err?.response?.data?.message || 'Something went wrong'))

@@ -24,10 +24,7 @@
 
     <v-row>
       <v-col cols="12">
-        <y-card
-          title="Company Profile"
-          class="mt-2"
-        >
+        <y-card title="Company Profile" class="mt-2">
           <template #content>
             <v-form>
               <y-row>
@@ -42,9 +39,7 @@
                         height="60"
                       />
                     </y-col>
-                    <y-col
-                      cols="5"
-                    >
+                    <y-col cols="5">
                       <y-file-input
                         v-model="logo"
                         label="Company Logo"
@@ -53,87 +48,52 @@
                     </y-col>
                   </y-row>
                 </v-col>
-                <y-col
-                  cols="3"
-                >
+                <y-col cols="3">
                   <y-input
                     v-model="company.company_name"
                     label="Company Name"
                   />
                 </y-col>
-                <y-col
-                  cols="3"
-                >
-                  <y-input
-                    v-model="company.company_city"
-                    label="City"
-                  />
+                <y-col cols="3">
+                  <y-input v-model="company.company_city" label="City" />
                 </y-col>
-                <y-col
-                  cols="3"
-                >
-                  <y-input
-                    v-model="company.company_phone"
-                    label="Phone 1"
-                  />
+                <y-col cols="3">
+                  <y-input v-model="company.company_phone" label="Phone 1" />
                 </y-col>
-                <y-col
-                  cols="3"
-                >
-                  <y-input
-                    v-model="company.company_phone2"
-                    label="Phone 2"
-                  />
+                <y-col cols="3">
+                  <y-input v-model="company.company_phone2" label="Phone 2" />
                 </y-col>
-                <y-col
-                  cols="3"
-                >
+                <y-col cols="3">
                   <y-input
                     v-model="company.company_email"
                     label="Email"
                     type="email"
                   />
                 </y-col>
-                <y-col
-                  cols="3"
-                >
+                <y-col cols="3">
                   <y-input
                     v-model="company.company_npwp"
                     label="NPWP"
                     type="number"
                   />
                 </y-col>
-                <y-col
-                  cols="3"
-                >
+                <y-col cols="3">
                   <y-input
                     v-model="company.company_president"
                     label="President Name"
                   />
                 </y-col>
-                <y-col
-                  cols="3"
-                >
+                <y-col cols="3">
                   <y-input
                     v-model="company.company_president_mail"
                     label="President Mail"
                   />
                 </y-col>
-                <y-col
-                  cols="3"
-                >
-                  <y-input
-                    v-model="company.company_website"
-                    label="Website"
-                  />
+                <y-col cols="3">
+                  <y-input v-model="company.company_website" label="Website" />
                 </y-col>
-                <y-col
-                  cols="9"
-                >
-                  <y-input
-                    v-model="company.company_address"
-                    label="Address"
-                  />
+                <y-col cols="9">
+                  <y-input v-model="company.company_address" label="Address" />
                 </y-col>
               </y-row>
             </v-form>
@@ -141,10 +101,7 @@
         </y-card>
       </v-col>
 
-      <v-col
-        cols="12"
-        class="mt-[-10px]"
-      >
+      <v-col cols="12" class="mt-[-10px]">
         <y-card title="Detail Information">
           <template #content>
             <div
@@ -159,10 +116,7 @@
                     tabDetail !== 'bank',
                 }"
               >
-                <button
-                  class="cursor-pointer"
-                  @click="tabDetail = 'bank'"
-                >
+                <button class="cursor-pointer" @click="tabDetail = 'bank'">
                   Bank
                 </button>
               </div>
@@ -175,10 +129,7 @@
                     tabDetail !== 'branch',
                 }"
               >
-                <button
-                  class="cursor-pointer"
-                  @click="tabDetail = 'branch'"
-                >
+                <button class="cursor-pointer" @click="tabDetail = 'branch'">
                   Branch
                 </button>
               </div>
@@ -191,10 +142,7 @@
                     tabDetail !== 'ceisa',
                 }"
               >
-                <button
-                  class="cursor-pointer"
-                  @click="tabDetail = 'ceisa'"
-                >
+                <button class="cursor-pointer" @click="tabDetail = 'ceisa'">
                   Ceisa
                 </button>
               </div>
@@ -211,7 +159,11 @@
                   <v-btn
                     prepend-icon="mdi-bank"
                     density="compact"
-                    :color="theme.global.current.value.dark ? 'grey-darken-2' : 'grey-lighten-2'"
+                    :color="
+                      theme.global.current.value.dark
+                        ? 'grey-darken-2'
+                        : 'grey-lighten-2'
+                    "
                     elevation="0"
                     @click="addBank"
                   >
@@ -219,17 +171,21 @@
                   </v-btn>
                 </div>
                 <y-table
-
                   height="27vh"
                   class="mt-2"
-                  :thead="['#', 'Bank Name', 'Bank Book Number', 'Bank Book Name', 'Currency', 'Swift Code', 'Action']"
+                  :thead="[
+                    '#',
+                    'Bank Name',
+                    'Bank Book Number',
+                    'Bank Book Name',
+                    'Currency',
+                    'Swift Code',
+                    'Action',
+                  ]"
                 >
                   <template #tbody>
                     <template v-if="companyBanks.length > 0">
-                      <tr
-                        v-for="(b, i) in companyBanks"
-                        :key="i"
-                      >
+                      <tr v-for="(b, i) in companyBanks" :key="i">
                         <td>{{ i + 1 }}</td>
                         <td>
                           <y-autocomplete
@@ -241,14 +197,10 @@
                           />
                         </td>
                         <td>
-                          <y-input
-                            v-model="b.company_bank_book_name"
-                          />
+                          <y-input v-model="b.company_bank_book_name" />
                         </td>
                         <td>
-                          <y-input
-                            v-model="b.company_bank_book_no"
-                          />
+                          <y-input v-model="b.company_bank_book_no" />
                         </td>
                         <td>
                           <y-autocomplete
@@ -259,9 +211,7 @@
                           />
                         </td>
                         <td>
-                          <y-input
-                            v-model="b.company_bank_swift"
-                          />
+                          <y-input v-model="b.company_bank_swift" />
                         </td>
                         <td>
                           <v-btn
@@ -275,12 +225,7 @@
                     </template>
                     <template v-else>
                       <tr>
-                        <td
-                          colspan="7"
-                          class="text-center"
-                        >
-                          No Data
-                        </td>
+                        <td colspan="7" class="text-center">No Data</td>
                       </tr>
                     </template>
                   </template>
@@ -297,7 +242,11 @@
                   <v-btn
                     prepend-icon="mdi-source-branch-plus"
                     density="compact"
-                    :color="theme.global.current.value.dark ? 'grey-darken-2' : 'grey-lighten-2'"
+                    :color="
+                      theme.global.current.value.dark
+                        ? 'grey-darken-2'
+                        : 'grey-lighten-2'
+                    "
                     elevation="0"
                     @click="addBranch"
                   >
@@ -307,14 +256,25 @@
                 <y-table
                   height="27vh"
                   class="mt-2"
-                  :thead="['#', 'Branch Name', 'Address', 'City', 'Phone 1', 'Phone 2', 'Email', 'NPWP', 'PIC Name', 'PIC Mail', 'Website', 'Action']"
+                  :thead="[
+                    '#',
+                    'Branch Name',
+                    'Address',
+                    'City',
+                    'Phone 1',
+                    'Phone 2',
+                    'Email',
+                    'NPWP',
+                    'Website',
+                    'PIC Name',
+                    'PIC Mail',
+                    'Workplace',
+                    'Action',
+                  ]"
                 >
                   <template #tbody>
                     <template v-if="companyBranches.length > 0">
-                      <template
-                        v-for="(b, i) in companyBranches"
-                        :key="i"
-                      >
+                      <template v-for="(b, i) in companyBranches" :key="i">
                         <tr>
                           <td>{{ i + 1 }}</td>
                           <td>
@@ -369,6 +329,13 @@
                           </td>
                           <td>
                             <y-input
+                              v-model="b.branch_website"
+                              class="my-2"
+                              label="Website"
+                            />
+                          </td>
+                          <td>
+                            <y-input
                               v-model="b.branch_pic_mail"
                               class="my-2"
                               label="PIC Mail"
@@ -382,10 +349,12 @@
                             />
                           </td>
                           <td>
-                            <y-input
-                              v-model="b.branch_website"
-                              class="my-2"
-                              label="Website"
+                            <dropdown-common-code
+                              v-model="workplace"
+                              label="Workplace"
+                              item-value="id"
+                              category-code="WORKPLACE"
+                              :rules="workplaceRules"
                             />
                           </td>
                           <td>
@@ -401,10 +370,7 @@
                     </template>
                     <template v-else>
                       <tr>
-                        <td
-                          colspan="12"
-                          class="text-center"
-                        >
+                        <td colspan="12" class="text-center">
                           <p>No Data</p>
                         </td>
                       </tr>
@@ -420,41 +386,31 @@
                   </h5>
 
                   <y-row>
-                    <y-col
-                      cols="3"
-                    >
+                    <y-col cols="3">
                       <y-input
                         v-model="company.company_ceisa_nib"
                         label="NIB"
                       />
                     </y-col>
-                    <y-col
-                      cols="3"
-                    >
+                    <y-col cols="3">
                       <y-input
                         v-model="company.company_ceisa_user_name"
                         label="Username"
                       />
                     </y-col>
-                    <y-col
-                      cols="3"
-                    >
+                    <y-col cols="3">
                       <y-password
                         v-model="company.company_ceisa_password"
                         label="Password"
                       />
                     </y-col>
-                    <y-col
-                      cols="3"
-                    >
+                    <y-col cols="3">
                       <y-password
                         v-model="company.company_ceisa_api_key"
                         label="API Key"
                       />
                     </y-col>
-                    <y-col
-                      cols="3"
-                    >
+                    <y-col cols="3">
                       <y-input
                         v-model="company.company_ceisa_prefix"
                         label="Prefix (4 digits)"
@@ -473,30 +429,44 @@
 </template>
 
 <script setup lang="ts">
-import { useCommonCodeStore } from '~/stores/master/common-code.store'
-import { useCompanyStore } from '~/stores/master/company.store'
-import type { CommonCode } from '~/types/master/common-code.types'
+import { useCommonCodeStore } from "~/stores/master/common-code.store";
+import { useCompanyStore } from "~/stores/master/company.store";
+import type { CommonCode } from "~/types/master/common-code.types";
 
-const tabDetail = ref<'bank' | 'branch' | 'ceisa'>('bank')
-const companyStore = useCompanyStore()
-const commonCodeStore = useCommonCodeStore()
-const theme = useTheme()
-const listCurrency = ref<CommonCode[]>([])
-const listBank = ref<CommonCode[]>([])
-const logoPreview = ref('https://cdn.vuetifyjs.com/images/parallax/material.jpg')
-const logo = ref<File | null>(null)
+const { required } = useValidationRules();
+const tabDetail = ref<"bank" | "branch" | "ceisa">("bank");
+const companyStore = useCompanyStore();
+const commonCodeStore = useCommonCodeStore();
+const theme = useTheme();
+const listCurrency = ref<CommonCode[]>([]);
+const listBank = ref<CommonCode[]>([]);
+const workplace = ref<CommonCode | null>(null);
+const workplaceRules = [required("Workplace")];
+const logoPreview = ref(
+  "https://cdn.vuetifyjs.com/images/parallax/material.jpg"
+);
+const logo = ref<File | null>(null);
 
-const { company, companyBanks, deletedCompanyBankIds, companyBranches, deletedCompanyBranchIds } = storeToRefs(companyStore)
+const {
+  company,
+  companyBanks,
+  deletedCompanyBankIds,
+  companyBranches,
+  deletedCompanyBranchIds,
+} = storeToRefs(companyStore);
 
-watch(() => logo.value, (val) => {
-  if (val) {
-    const reader = new FileReader()
-    reader.onload = () => {
-      logoPreview.value = reader.result as string
+watch(
+  () => logo.value,
+  (val) => {
+    if (val) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        logoPreview.value = reader.result as string;
+      };
+      reader.readAsDataURL(val);
     }
-    reader.readAsDataURL(val)
   }
-})
+);
 
 const onSave = async () => {
   if (companyBanks.value.length > 0) {
@@ -510,7 +480,7 @@ const onSave = async () => {
           company_bank_swift: b.company_bank_swift,
           currency_id: b.currency_id,
           is_company_bank_active: true,
-        })
+        });
       }
 
       // for new company bank
@@ -522,9 +492,9 @@ const onSave = async () => {
           company_bank_swift: b.company_bank_swift,
           currency_id: b?.currency_id || 0,
           is_company_bank_active: true,
-        })
+        });
       }
-    })
+    });
   }
 
   if (companyBranches.value.length > 0) {
@@ -538,14 +508,14 @@ const onSave = async () => {
           branch_name: b.branch_name,
           branch_npwp: b.branch_npwp,
           branch_phone: b.branch_phone,
+          branch_website: b.branch_website,
           branch_phone2: b.branch_phone2,
           branch_pic_mail: b.branch_pic_mail,
           branch_pic_name: b.branch_pic_name,
           branch_pic_phone: b.branch_pic_phone,
-          branch_website: b.branch_website,
           is_branch_active: true,
           work_place_id: b.work_place_id,
-        })
+        });
       }
 
       if (!b.branch_id) {
@@ -564,135 +534,137 @@ const onSave = async () => {
           branch_website: b.branch_website,
           is_branch_active: true,
           work_place_id: b.work_place_id,
-        })
+        });
       }
-    })
+    });
   }
 
   if (deletedCompanyBankIds.value.length > 0) {
-    deletedCompanyBankIds.value.forEach(async id => await companyStore.deleteCompanyBank(id))
+    deletedCompanyBankIds.value.forEach(
+      async (id) => await companyStore.deleteCompanyBank(id)
+    );
   }
 
   if (deletedCompanyBranchIds.value.length > 0) {
-    deletedCompanyBranchIds.value.forEach(async id => await companyStore.deleteCompanyBranch(id))
+    deletedCompanyBranchIds.value.forEach(
+      async (id) => await companyStore.deleteCompanyBranch(id)
+    );
   }
 
   if (logo.value) {
-    company.value.company_logo = logo.value
+    company.value.company_logo = logo.value;
+  } else {
+    company.value.company_logo = null;
   }
-  else {
-    company.value.company_logo = null
-  }
 
-  await companyStore.updateCompany()
+  await companyStore.updateCompany();
 
-  await nextTick()
+  await nextTick();
 
-  logo.value = null
-  companyBanks.value = []
-  companyBranches.value = []
-  deletedCompanyBankIds.value = []
+  logo.value = null;
+  companyBanks.value = [];
+  companyBranches.value = [];
+  deletedCompanyBankIds.value = [];
 
   await Promise.all([
     companyStore.getCompany(),
     companyStore.getCompanyBank(),
     companyStore.getCompanyBranch(),
-  ])
+  ]);
 
-  await nextTick()
+  await nextTick();
 
-  setPreviewImage()
-}
+  setPreviewImage();
+};
 
 const setPreviewImage = () => {
   if (company.value?.company_logo) {
-    const logo = company.value.company_logo
+    const logo = company.value.company_logo;
 
-    if (typeof logo === 'string') {
-      logoPreview.value = logo
+    if (typeof logo === "string") {
+      logoPreview.value = logo;
+    } else if (logo instanceof File) {
+      logoPreview.value = URL.createObjectURL(logo);
     }
-    else if (logo instanceof File) {
-      logoPreview.value = URL.createObjectURL(logo)
-    }
+  } else {
+    logoPreview.value =
+      "https://cdn.vuetifyjs.com/images/parallax/material.jpg";
   }
-  else {
-    logoPreview.value = 'https://cdn.vuetifyjs.com/images/parallax/material.jpg'
-  }
-}
+};
 
 const addBank = () => {
   companyBanks.value.push({
     company_bank_id: null,
     company_id: company.value.company_id,
     bank_id: null,
-    company_bank_book_no: '',
-    company_bank_book_name: '',
+    company_bank_book_no: "",
+    company_bank_book_name: "",
     currency_id: null,
-    company_bank_swift: '',
+    company_bank_swift: "",
     is_company_bank_active: true,
-  })
-}
+  });
+};
 
 const addBranch = () => {
   companyBranches.value.push({
     branch_id: null,
-    branch_address: '',
-    branch_city: '',
-    branch_email: '',
-    branch_name: '',
-    branch_npwp: '',
-    branch_phone: '',
-    branch_phone2: '',
-    branch_pic_mail: '',
-    branch_pic_name: '',
-    branch_pic_phone: '',
-    branch_website: '',
+    branch_address: "",
+    branch_city: "",
+    branch_email: "",
+    branch_name: "",
+    branch_npwp: "",
+    branch_phone: "",
+    branch_phone2: "",
+    branch_pic_mail: "",
+    branch_pic_name: "",
+    branch_pic_phone: "",
+    branch_website: "",
     is_branch_active: true,
     work_place_id: null,
-  })
-}
+  });
+};
 
 const removeBank = (i: number) => {
   if (companyBanks.value[i]?.company_bank_id) {
-    deletedCompanyBankIds.value.push(companyBanks.value[i].company_bank_id)
+    deletedCompanyBankIds.value.push(companyBanks.value[i].company_bank_id);
   }
 
-  companyBanks.value.splice(i, 1)
-}
+  companyBanks.value.splice(i, 1);
+};
 
 const removeBranch = (i: number) => {
   if (companyBranches.value[i]?.branch_id) {
-    deletedCompanyBankIds.value.push(companyBranches.value[i].branch_id)
+    deletedCompanyBankIds.value.push(companyBranches.value[i].branch_id);
   }
 
-  companyBranches.value.splice(i, 1)
-}
+  companyBranches.value.splice(i, 1);
+};
 
 // function onCancel() {
 //   console.log('cancel')
 // }
 
 onMounted(async () => {
-  companyBanks.value = []
-  companyBranches.value = []
-  deletedCompanyBankIds.value = []
+  companyBanks.value = [];
+  companyBranches.value = [];
+  deletedCompanyBankIds.value = [];
 
   await Promise.all([
     companyStore.getCompany(),
     companyStore.getCompanyBank(),
     companyStore.getCompanyBranch(),
-  ])
+  ]);
 
-  commonCodeStore.filter.common_category_code = 'CURRENCY'
-  await commonCodeStore.getCommonCodes()
-  listCurrency.value = commonCodeStore.codes
+  commonCodeStore.filter.common_category_code = "CURRENCY";
+  await commonCodeStore.getCommonCodes();
+  listCurrency.value = commonCodeStore.codes;
 
-  commonCodeStore.filter.common_category_code = 'BANK'
-  await commonCodeStore.getCommonCodes()
-  listBank.value = commonCodeStore.codes
+  commonCodeStore.filter.common_category_code = "BANK";
+  await commonCodeStore.getCommonCodes();
+  listBank.value = commonCodeStore.codes;
 
-  await nextTick()
+  await nextTick();
 
-  setPreviewImage()
-})
+  setPreviewImage();
+});
 </script>

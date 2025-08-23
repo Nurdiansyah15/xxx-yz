@@ -50,6 +50,7 @@
                 <dropdown-customer
                   v-model="payload.maker_id"
                   :return-object="false"
+                  :items="customers.filter((item) => item.typeId == 79)"
                   label="Maker"
                   :hide-details="true"
                 />
@@ -195,6 +196,7 @@ const materialStore = useMaterialStore()
 const customerStore = useCustomerStore()
 const { payload } = storeToRefs(materialStore)
 const { required } = useValidationRules()
+const { customers } = storeToRefs(customerStore);
 
 onMounted(() => {
   customerStore.filter.search = ''
