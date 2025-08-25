@@ -34,16 +34,27 @@
                       <v-img
                         cover
                         class="rounded"
-                        :src="logoPreview"
+                        :src="
+                          logoPreview ||
+                          'https://cdn.vuetifyjs.com/images/parallax/material.jpg'
+                        "
                         width="100"
                         height="60"
                       />
                     </y-col>
                     <y-col cols="5">
-                      <y-file-input
-                        v-model="logo"
+                      <!-- <y-file-input
+                        v-model="company.company_logo"
+                        accept="image/*"
                         label="Company Logo"
                         class="mt-2"
+                      /> -->
+                      <!-- :multiple="false" -->
+                      <v-file-input
+                        accept="image/*"
+                        label="Company Logo"
+                        class="mt-2"
+                        @update:model-value="onFileChange"
                       />
                     </y-col>
                   </y-row>
@@ -442,9 +453,7 @@ const listCurrency = ref<CommonCode[]>([]);
 const listBank = ref<CommonCode[]>([]);
 const workplace = ref<CommonCode | null>(null);
 const workplaceRules = [required("Workplace")];
-const logoPreview = ref(
-  "https://cdn.vuetifyjs.com/images/parallax/material.jpg"
-);
+const logoPreview = ref<string | null>(null);
 const logo = ref<File | null>(null);
 
 const {
@@ -455,18 +464,40 @@ const {
   deletedCompanyBranchIds,
 } = storeToRefs(companyStore);
 
+// watch(
+//   () => logo.value,
+//   (val) => {
+//     if (val) {
+//       const reader = new FileReader();
+//       reader.onload = () => {
+//         logoPreview.value = reader.result as string;
+//       };
+//       reader.readAsDataURL(val);
+//     }
+//   }
+// );
 watch(
-  () => logo.value,
+  () => company.value.company_logo,
   (val) => {
-    if (val) {
-      const reader = new FileReader();
-      reader.onload = () => {
-        logoPreview.value = reader.result as string;
-      };
-      reader.readAsDataURL(val);
+    if (typeof val === "string") {
+      logoPreview.value = val;
     }
-  }
+  },
+  { immediate: true }
 );
+
+function onFileChange(file: File | File[] | null) {
+  if (!file) {
+    company.value.company_logo = null;
+    logoPreview.value = null;
+    return;
+  }
+
+  const selectedFile = Array.isArray(file) ? file[0] : file;
+  company.value.company_logo = selectedFile;
+  logoPreview.value = URL.createObjectURL(selectedFile);
+  
+}
 
 const onSave = async () => {
   if (companyBanks.value.length > 0) {
@@ -551,11 +582,11 @@ const onSave = async () => {
     );
   }
 
-  if (logo.value) {
-    company.value.company_logo = logo.value;
-  } else {
-    company.value.company_logo = null;
-  }
+  // if (logo.value) {
+  //   company.value.company_logo = logo.value;
+  // } else {
+  //   company.value.company_logo = null;
+  // }
 
   await companyStore.updateCompany();
 

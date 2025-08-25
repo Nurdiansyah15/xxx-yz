@@ -43,6 +43,8 @@ export const useCommonCodeStore = defineStore('commonCode', () => {
 
   const createCommonCode = async (payload: CommonCodePayload): Promise<void> => {
     loading.value = true
+    console.log("🚀 Creating Common Code with payload:", payload);
+    
     try {
       const data = toCommonCodePayload(payload)
       await api.post(endpoint, { data })

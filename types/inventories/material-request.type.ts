@@ -8,29 +8,54 @@ export type MaterialRequestPayload = {
   req_material_to: string | null
   status_id: number | null
   work_place_id: number | null
-  req_material_detail: Array<MaterialRequestDetailPayload>
+    req_material_detail: Array<{
+    item_id: number | null;
+    product_id: number;
+    req_material_detail_balance: number;
+    req_material_detail_con_qty: number;
+    req_material_detail_qty: number;
+    req_material_detail_remarks: string | null;
+    req_material_detail_sort: number;
+    req_material_id: number | null;
+    req_material_reff_no: string;
+    sales_order_id: number;
+    so_detail_id: number;
+  }>;
 }
 
+// export type MaterialRequestDetailPayload = {
+//   key: string
+//   item_id: number | null
+//   product_id: number | null
+//   req_material_detail_balance?: number
+//   req_material_detail_con_qty: number
+//   req_material_detail_qty: number
+//   req_material_detail_remarks: string | null
+//   req_material_detail_sort: number
+//   req_material_id?: number | null
+//   req_material_reff_no: string | null
+//   sales_order_id: number | null
+//   so_detail_id: number | null
+//   item_code: string | null
+//   item_name: string | null
+//   item_unit: string | null
+//   customer_po_no: string | null
+//   customer_name: string | null
+//   req_material_detail_discount: number
+// }
 export type MaterialRequestDetailPayload = {
-  key: string
-  item_id: number | null
-  product_id: number | null
-  req_material_detail_balance?: number
-  req_material_detail_con_qty: number
-  req_material_detail_qty: number
-  req_material_detail_remarks: string | null
-  req_material_detail_sort: number
-  req_material_id?: number | null
-  req_material_reff_no: string | null
-  sales_order_id: number | null
-  so_detail_id: number | null
-  item_code: string | null
-  item_name: string | null
-  item_unit: string | null
-  customer_po_no: string | null
-  customer_name: string | null
-  req_material_detail_discount: number
-}
+  item_id: number | null;
+  product_id: number;
+  req_material_detail_balance: number;
+  req_material_detail_con_qty: number;
+  req_material_detail_qty: number;
+  req_material_detail_remarks: string | null;
+  req_material_detail_sort: number;
+  req_material_id: number | null;
+  req_material_reff_no: string;
+  sales_order_id: number;
+  so_detail_id: number;
+};
 
 export type MaterialRequestParams = {
   date_form: string | null
@@ -75,3 +100,5 @@ export type MaterialRequestDetail = {
   req_material_detail_con_qty: number
   req_material_detail_qty: number
 }
+
+
