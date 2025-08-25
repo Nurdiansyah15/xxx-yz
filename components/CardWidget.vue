@@ -1,8 +1,6 @@
 <template>
   <!-- :class="[`grid-cols-${cols}`]" -->
-  <div
-    class="flex gap-2 w-full"
-  >
+  <div class="flex gap-2 w-full">
     <div
       v-for="(d, i) in data"
       :key="i"
@@ -24,10 +22,14 @@
         <p class="mb-1 text-sm text-zinc-700 dark:text-zinc-100">
           {{ d.header }}
         </p>
-        <p class="mb-1 text-sm text-zinc-700 dark:text-zinc-100 font-semibold mt-[-2px]">
+        <p
+          class="mb-1 text-sm text-zinc-700 dark:text-zinc-100 font-semibold mt-[-2px]"
+        >
           {{ d.title }}
         </p>
-        <p class="mb-1 text-xs font-thin text-zinc-700 dark:text-zinc-100 mt-[-2px]">
+        <p
+          class="mb-1 text-xs font-thin text-zinc-700 dark:text-zinc-100 mt-[-2px]"
+        >
           {{ d.subtitle }}
         </p>
       </div>
@@ -36,7 +38,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { CardWidget } from '~/types/ui/card-widget.types'
+import type { CardWidget } from "~/types/ui/card-widget.types";
 
 defineProps({
   cols: {
@@ -47,5 +49,5 @@ defineProps({
     type: Array as PropType<CardWidget[]>,
     default: () => [],
   },
-})
+});
 </script>

@@ -9,7 +9,7 @@
                 <y-input
                   v-model="payload.req_material_no"
                   label="Req. Material No."
-                  :required="true"
+                  :disabled="true"
                 />
               </y-col>
               <y-col cols="2" class="pr-3 pb-0">
@@ -67,7 +67,7 @@
                   :rules="[required('Request To')]"
                 />
               </y-col>
-              <y-col cols="2" class="pr-3 pb-0">
+              <!-- <y-col cols="2" class="pr-3 pb-0">
                 <infinite-autocomplete
                   v-model="payload.status_id"
                   endpoint="/api/v1/master/common-codes?common_category_code=ORDERSTATUS"
@@ -77,7 +77,7 @@
                   :rules="[required('Status')]"
                   class="mt-3"
                 />
-              </y-col>
+              </y-col> -->
               <y-col cols="4" class="pr-3 pb-0">
                 <y-input
                   v-model="payload.req_material_remark"
