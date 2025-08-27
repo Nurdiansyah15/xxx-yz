@@ -1,7 +1,7 @@
 <template>
   <div
     :class="setStatusColor(status)"
-    class="px-1 rounded text-zinc-900 text-xs font-mono text-center"
+    class="px-1 rounded text-white text-xs font-mono text-center"
   >
     {{ status }}
   </div>
@@ -13,5 +13,5 @@ defineProps({
     type: String,
     required: true,
   },
-})
+});
 </script>

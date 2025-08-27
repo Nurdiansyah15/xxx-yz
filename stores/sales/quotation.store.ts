@@ -155,6 +155,7 @@ export const useQuotationStore = defineStore('quotations', () => {
     loading.value = true
     await api.get<ApiResponse<Quotation>>(`${endpoint}/${id}`)
       .then(async (res) => {
+
         const details = await Promise.all(
           res.data?.quotation_details?.map(async (d) => {
             const product = await productStore.getProductByIdData(d.product_id)
@@ -218,6 +219,7 @@ export const useQuotationStore = defineStore('quotations', () => {
           status_id: res.data?.status_id,
           quotation_details: details,
         }
+        
       })
       .catch(err => toast.error('Error', err?.message || err?.response?.data?.message || 'Something went wrong'))
       .finally(() => loading.value = false)

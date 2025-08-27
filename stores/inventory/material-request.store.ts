@@ -5,6 +5,9 @@ import type {
   MaterialRequestParams,
   MaterialRequestPayload,
   MaterialRequestWidget,
+  MaterialRequestDetailPayload,
+  ReqMaterialResponse,
+  ReqMaterialDetailResponse,
 } from "~/types/inventories/material-request.type";
 
 export const useMaterialRequestStore = defineStore("material-request", () => {
@@ -21,16 +24,23 @@ export const useMaterialRequestStore = defineStore("material-request", () => {
       total_pages: 0,
     },
   });
+  const materialRequestDetail = ref<NewAPIResponse<MaterialRequestDetail>>({
+    data: [],
+    meta: {
+      current_page: 1,
+      per_page: 10,
+      total: 0,
+      total_pages: 0,
+    },
+  });
   const payload = ref<MaterialRequestPayload>({
-    approval_id: null,
     req_material_date: null,
     req_material_due_date: null,
     req_material_no: null,
     req_material_remark: null,
-    req_material_staff: null,
     req_material_to: null,
-    status_id: null,
     work_place_id: null,
+    staff_id: null,
     req_material_detail: [],
   });
   const params = ref<MaterialRequestParams>({
@@ -42,7 +52,7 @@ export const useMaterialRequestStore = defineStore("material-request", () => {
     search: null,
     req_material_id: null,
     req_material_no: null,
-    req_material_staff: null,
+    staff_id: null,
     req_material_to: null,
     status_id: null,
     work_place_id: null,
@@ -58,9 +68,11 @@ export const useMaterialRequestStore = defineStore("material-request", () => {
     await api
       .get<NewAPIResponse<MaterialRequestAll>>(
         endpoint,
-        cleanFilter(params.value)
+        formatParams(cleanFilter(params.value))
       )
-      .then((res) => (materialRequestAll.value = res))
+      .then((res) => {
+        materialRequestAll.value = res; //;
+      })
       .catch((err) =>
         toast.error(
           "Error",
@@ -73,11 +85,13 @@ export const useMaterialRequestStore = defineStore("material-request", () => {
   const getAllDetails = async () => {
     loading.value = true;
     await api
-      .get<NewAPIResponse<MaterialRequestAll>>(
-        endpoint,
-        cleanFilter(params.value)
+      .get<NewAPIResponse<MaterialRequestDetail>>(
+        endpoint + "/details",
+        formatParams(cleanFilter(params.value))
       )
-      .then((res) => (materialRequestAll.value = res))
+      .then((res) => {
+        materialRequestDetail.value = res;
+      })
       .catch((err) =>
         toast.error(
           "Error",
@@ -92,7 +106,7 @@ export const useMaterialRequestStore = defineStore("material-request", () => {
     await api
       .get<{ data: MaterialRequestWidget }>(
         `${endpoint}/widgets`,
-        cleanFilter(params.value)
+        formatParams(cleanFilter(params.value))
       )
       .then((res) => (widget.value = res.data))
       .catch((err) =>
@@ -107,38 +121,39 @@ export const useMaterialRequestStore = defineStore("material-request", () => {
   const getById = async (id: number | string) => {
     loading.value = true;
     await api
-      .get<{ data: MaterialRequestDetail }>(`${endpoint}/${id}`)
-      .then((_res) => {
-        // payload.value = {
-        //   req_date: res.data.req_date,
-        //   req_remarks: res.data.req_remarks,
-        //   req_to: res.data.req_to,
-        //   staff_id: res.data.staff_id,
-        //   work_place_id: res.data.work_place_id,
-        //   req_due_date: res.data.req_due_date,
-        //   req_no: res.data.req_no,
-        //   status_id: res.data.status_id,
-        //   source_type_id: res.data.request_details[0].source_type_id,
-        //   req_customer_po_no: res.data.req_customer_po_number,
-        //   request_details: res.data.request_details.map((d) => {
-        //     return {
-        //       key: randomString(),
-        //       req_detail_id: d.req_detail_id,
-        //       item_id: d.item_id,
-        //       req_detail_note: d.req_detail_note,
-        //       req_detail_qty: d.req_detail_qty,
-        //       req_detail_qty_reff: d.req_detail_qty_reff,
-        //       sales_order_id: d.sales_order_id,
-        //       so_detail_id: d.so_detail_id,
-        //       source_type_id: d.source_type_id,
-        //       unit_id: d.unit_id,
-        //       material_name: d?.item?.item_name,
-        //       material_code: d?.item?.item_code,
-        //       material_unit: d?.unit?.common_code_name,
-        //       customer_po_no: res.data.req_customer_po_number,
-        //     }
-        //   }),
-        // }
+      .get<{ data: ReqMaterialResponse }>(`${endpoint}/${id}`)
+      .then((res) => {
+        const req_material_detail_payload: MaterialRequestDetailPayload[] =
+          res.data.req_material_details?.map(
+            (d: ReqMaterialDetailResponse): MaterialRequestDetailPayload => ({
+              key: randomString(),
+              req_material_detail_id: d.req_material_detail_id,
+              customer_name: d.so_detail_customer_name ?? null,
+              customer_po_no: d.so_detail_customer_po_number ?? null,
+              doc_ref_number: d.req_material_reff_no ?? null,
+              item_code: d.item_code,
+              item_id: d.item_id,
+              item_name: d.item_name,
+              item_unit: d.item_unit,
+              req_material_detail_qty: d.req_material_detail_qty,
+              req_material_detail_con_qty: d.req_material_detail_con_qty,
+              req_material_detail_remarks:
+                d.req_material_detail_remarks ?? null,
+              req_material_detail_sort: d.req_material_detail_sort,
+              so_detail_id: d.so_detail_id ?? null,
+            })
+          ) ?? [];
+
+        payload.value = {
+          req_material_date: res.data.req_material_date,
+          req_material_due_date: res.data.req_material_due_date,
+          req_material_no: res.data.req_material_no,
+          req_material_remark: res.data.req_material_remark ?? null,
+          req_material_to: res.data.req_material_to ?? null,
+          work_place_id: res.data.work_place_id,
+          staff_id: res.data.staff_id ?? null,
+          req_material_detail: req_material_detail_payload,
+        };
       })
       .catch((err) =>
         toast.error(
@@ -151,11 +166,11 @@ export const useMaterialRequestStore = defineStore("material-request", () => {
 
   const getByIdData = async (id: number | string) => {
     loading.value = true;
-    const _res = await api.get<{ data: MaterialRequestDetail }>(
+    const res = await api.get<{ data: MaterialRequestDetail }>(
       `${endpoint}/${id}`
     );
 
-    await nextTicck();
+    await nextTick();
 
     return {
       // req_id: id,
@@ -193,7 +208,7 @@ export const useMaterialRequestStore = defineStore("material-request", () => {
   const save = async () => {
     loading.value = true;
     await api
-      .post<ApiResponse<null>>(endpoint, { data: mapPayload() })
+      .post<ApiResponse<null>>(endpoint, { data: formatPayload(payload.value) })
       .then((res) => {
         toast.success(
           "Success",
@@ -213,7 +228,9 @@ export const useMaterialRequestStore = defineStore("material-request", () => {
   const update = async (id: number | string) => {
     loading.value = true;
     await api
-      .post<ApiResponse<null>>(`${endpoint}/${id}`, { data: mapPayload() })
+      .put<ApiResponse<null>>(`${endpoint}/${id}`, {
+        data: formatPayload(payload.value),
+      })
       .then((res) => {
         toast.success(
           "Success",
@@ -230,6 +247,35 @@ export const useMaterialRequestStore = defineStore("material-request", () => {
       .finally(() => (loading.value = false));
   };
 
+  const bulkApproval = async (ids: number[]) => {
+    loading.value = true;
+    try {
+      const results = await Promise.allSettled(
+        ids.map((id) =>
+          api.patch<ApiResponse<null>>(`${endpoint}/${id}/approval`, {
+            data: {},
+          })
+        )
+      );
+
+      const failed = results.filter((r) => r.status === "rejected");
+      if (failed.length === 0) {
+        toast.success("Success", "All purchase requisitions approved");
+      } else {
+        toast.error(
+          "Partial Error",
+          `${failed.length} of ${ids.length} approvals failed`
+        );
+      }
+
+      getAll();
+      getAllDetails();
+      getWidget();
+    } finally {
+      loading.value = false;
+    }
+  };
+
   const clear = async () => {
     params.value = {
       date_form: null,
@@ -240,7 +286,7 @@ export const useMaterialRequestStore = defineStore("material-request", () => {
       search: null,
       req_material_id: null,
       req_material_no: null,
-      req_material_staff: null,
+      staff_id: null,
       req_material_to: null,
       status_id: null,
       work_place_id: null,
@@ -249,33 +295,20 @@ export const useMaterialRequestStore = defineStore("material-request", () => {
     await getAll();
   };
 
-  const mapPayload = () => {
-    payload.value.req_material_date = formatDate(
-      payload.value.req_material_date
-    );
-    payload.value.req_material_due_date = formatDate(
-      payload.value.req_material_due_date
-    );
-    payload.value.req_material_staff = String(payload.value.req_material_staff);
+  const formatPayload = (payload: MaterialRequestPayload) => {
+    payload.req_material_date = formatDate(payload.req_material_date);
+    payload.req_material_due_date = formatDate(payload.req_material_due_date);
+    return payload;
+  };
 
-    payload.value.req_material_detail.forEach((d, _i) => {
-      d.req_material_detail_balance =
-        d.req_material_detail_con_qty - d.req_material_detail_qty;
-
-      if (d.req_material_detail_qty === 0) {
-        d.req_material_detail_qty = d.req_material_detail_con_qty;
-      }
-
-      // if (d.req_material_detail_balance <= 0) {
-      //   delete d.req_material_detail_balance
-      // }
-
-      // if (!d.req_material_id) {
-      //   delete d.req_material_id
-      // }
-    });
-
-    return payload.value;
+  const formatParams = (params: MaterialRequestParams) => {
+    if (params.date_form) {
+      params.date_form = formatDate(params.date_form);
+    }
+    if (params.date_to) {
+      params.date_to = formatDate(params.date_to);
+    }
+    return params;
   };
 
   const exportExcel = async (type: "all" | "summaries" | "detail" = "all") => {
@@ -298,7 +331,7 @@ export const useMaterialRequestStore = defineStore("material-request", () => {
     }
 
     await api
-      .get<ExportExcelResponse>(url)
+      .get<ExportExcelResponse>(url, cleanFilter(params.value))
       .then((res) => {
         toast.success("Success", "Downloading...");
         window.open(res.data.file_path, "_blank");
@@ -316,6 +349,7 @@ export const useMaterialRequestStore = defineStore("material-request", () => {
     loading,
     payload,
     materialRequestAll,
+    materialRequestDetail,
     widget,
     params,
     save,
@@ -323,6 +357,7 @@ export const useMaterialRequestStore = defineStore("material-request", () => {
     update,
     getById,
     getAllDetails,
+    bulkApproval,
     clear,
     getWidget,
     getByIdData,
