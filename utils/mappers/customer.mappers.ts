@@ -3,7 +3,7 @@ import { commonCodeMapper } from './common-code.mappers'
 
 import type { CustomerPayload } from '@/types'
 
-export function customerMapper(raw: RawCustomer): Customer {
+export function purchaseMinimumNeedsMapper(raw: RawCustomer): Customer {
   return {
     id: raw.customer_id,
     name: raw.customer_name,
@@ -30,7 +30,7 @@ export function customerMapper(raw: RawCustomer): Customer {
     createdAt: raw.created_at,
     updatedAt: raw.updated_at,
     shortName: raw.customer_name, // fallback, bisa disesuaikan nanti
-  }
+  };
 }
 
 export function toRawPayloadCustomer(payload: CustomerPayload) {
