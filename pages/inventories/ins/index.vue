@@ -303,7 +303,7 @@ const headers = ref([
   },
   {
     align: "center",
-    title: "Warehouse",
+    title: "Warehouse Name",
     key: "inv_in_warehouse_name",
     sortable: false,
   },
