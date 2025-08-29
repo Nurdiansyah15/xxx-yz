@@ -195,6 +195,10 @@ const dbClick = (e: MouseEvent, material: { item: Material }) => {
     emits("dbClick", e, material.item);
   }
 };
+const addSelectedMaterial = () => {
+  // console.log('selectedMaterial', selected.value)
+  emits("addSelectedMaterial", selected.value);
+};
 
 const headers = ref([
   {
@@ -239,15 +243,9 @@ const handleFilterShowContentChange = (value: boolean) => {
   showFilterCard.value = value;
 };
 
-const addSelectedMaterial = () => {
-  // console.log("selectedMaterial", selected.value);
-  emits("addSelectedMaterial", selected.value);
-};
-
 onMounted(async () => {
   selected.value = props.selectedMaterial;
 
   await materialStore.clear();
-  console.log("🔍 Modal opened - onMounted triggered", materials.value);
 });
 </script>

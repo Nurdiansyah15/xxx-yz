@@ -51,7 +51,7 @@
             <y-row>
               <y-col cols="2">
                 <y-autocomplete
-                :items="customers.filter((item) => item.typeId != 77)"
+                  :items="customers.filter((item) => item.typeId != 77)"
                   v-model="params.buyer_id"
                   label="Buyer"
                   item-title="name"

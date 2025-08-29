@@ -11,29 +11,6 @@ export const useMaterialStore = defineStore("material", () => {
   const toast = useToast();
   const loading = ref(false);
   const endpoint = "/api/v1/master/items";
-  const defaultParams = {
-    category_id: null,
-    color_id: null,
-    convert_unit_id: null,
-    currency_id: null,
-    group_id: null,
-    hs_code_id: null,
-    inventory_unit_id: null,
-    item_code: "",
-    item_convert_qty: null,
-    item_description: "",
-    item_minimum: null,
-    item_name: "",
-    item_price_buy: null,
-    item_price_sales: null,
-    maker_id: null,
-    purchase_unit_id: null,
-    sub_group_id: null,
-    type_id: null,
-    search: "",
-    limit: 10,
-    page: 1,
-  };
   const materials = ref<Materials>({
     status: "success",
     status_code: 200,
@@ -233,6 +210,29 @@ export const useMaterialStore = defineStore("material", () => {
     created_at: "",
     updated_at: "",
   });
+  const defaultParams = {
+    category_id: null,
+    color_id: null,
+    convert_unit_id: null,
+    currency_id: null,
+    group_id: null,
+    hs_code_id: null,
+    inventory_unit_id: null,
+    item_code: "",
+    item_convert_qty: null,
+    item_description: "",
+    item_minimum: null,
+    item_name: "",
+    item_price_buy: null,
+    item_price_sales: null,
+    maker_id: null,
+    purchase_unit_id: null,
+    sub_group_id: null,
+    type_id: null,
+    search: "",
+    limit: 10,
+    page: 1,
+  };
   const payload = ref<MaterialPayload>({
     category_id: null,
     color_id: null,
@@ -262,9 +262,7 @@ export const useMaterialStore = defineStore("material", () => {
 
     await api
       .get<Materials>(endpoint, cleanFilter(params.value))
-      .then((res) => {
-        materials.value = res;
-      })
+      .then((res) => (materials.value = res))
       .catch((err) =>
         toast.error(
           "Error",
@@ -280,10 +278,7 @@ export const useMaterialStore = defineStore("material", () => {
 
     await api
       .get<Materials>(endpoint)
-      .then((res) => {
-        materials.value = res;
-        console.log("clear", res);
-      })
+      .then((res) => (materials.value = res))
       .catch((err) =>
         toast.error(
           "Error",
@@ -331,6 +326,30 @@ export const useMaterialStore = defineStore("material", () => {
         )
       )
       .finally(() => (loading.value = false));
+  };
+
+  const getMaterialsByIds = async (ids: number[]) => {
+    loading.value = true;
+
+    try {
+      const results = await Promise.all(
+        ids.map((id) =>
+          api
+            .get<ApiResponse<Material>>(`/materials/${id}`)
+            .then((res) => res.data)
+        )
+      );
+
+      return results; // array Material[]
+    } catch (err: any) {
+      toast.error(
+        "Error",
+        err?.message || err?.response?.data?.message || "Something went wrong"
+      );
+      return [];
+    } finally {
+      loading.value = false;
+    }
   };
 
   const getByIdData = async (id: number | string) => {
@@ -485,6 +504,7 @@ export const useMaterialStore = defineStore("material", () => {
     getAll,
     getById,
     save,
+    getMaterialsByIds,
     update,
     deleteMaterial,
     clear,

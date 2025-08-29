@@ -2,225 +2,191 @@
   <div>
     <v-row>
       <v-col cols="12">
-        <y-card
-          title="Inventory In Information"
-          class="mt-2"
-        >
+        <y-card title="Inventory In Information" class="mt-2">
           <template #content>
             <y-row>
-              <y-col
-                cols="2"
-                class="pr-3 pb-2"
-              >
+              <y-col cols="2" class="pr-3 pb-2">
                 <p class="text-zinc-700 dark:text-zinc-200 mb-1">
                   Supplier Information
                 </p>
-                <y-autocomplete
+                <!-- <y-autocomplete label="Supplier" :items="[]" :required="true" /> -->
+                <infinite-autocomplete
+                  v-model="inventoryInPayload.supplier_id"
+                  endpoint="/api/v1/master/customers?customer_type=Supplier"
                   label="Supplier"
-                  :items="[]"
-                  :required="true"
+                  item-title="customer_name"
+                  item-value="customer_id"
+                  :rules="[required('Supplier')]"
                 />
               </y-col>
-              <y-col
-                cols="2"
-                class="pr-3 pb-2"
-              >
+              <y-col cols="2" class="pr-3 pb-2">
                 <p class="text-zinc-700 dark:text-zinc-200 mb-1">
                   Inventory In Information
                 </p>
                 <y-input
-                  label="In No."
+                  label="Ingoing No."
                   disabled
-                  :rules="[required('In No.')]"
+                  v-model="inventoryInPayload.inv_in_no"
                 />
               </y-col>
-              <y-col
-                cols="2"
-                class="pr-3 pb-2"
-              >
+              <y-col cols="2" class="pr-3 pb-2">
                 <y-date-picker
+                  v-model="inventoryInPayload.inv_in_date"
                   label="Ingoing Date"
                   :required="true"
                   class="mt-6"
                   :rules="[required('Ingoing Date')]"
                 />
               </y-col>
-              <y-col
-                cols="2"
-                class="pr-3 pb-2"
-              >
-                <y-autocomplete
-                  label="Ingoing Type"
-                  :required="true"
+              <y-col cols="2" class="pr-3 pb-2">
+                <infinite-autocomplete
+                  v-model="inventoryInPayload.io_type_id"
+                  endpoint="/api/v1/master/common-codes?common_category_code=IOTYPE&common_code_name=In"
+                  label="IO Type"
+                  item-title="common_code_name"
+                  item-value="common_code_id"
                   class="mt-6"
-                  :items="[]"
-                  :rules="[required('Ingoing Type')]"
+                  :rules="[required('IO Type')]"
                 />
               </y-col>
-              <y-col
-                cols="2"
-                class="pr-3 pb-2"
-              >
+              <y-col cols="2" class="pr-3 pb-2">
                 <p class="text-zinc-700 dark:text-zinc-200 mb-1">
                   DO Information
                 </p>
-                <y-autocomplete
+                <y-input
                   label="DO No."
-                  :items="[]"
-                  :required="true"
-                  :rules="[required('DO No.')]"
+                  v-model="inventoryInPayload.inv_in_do_no"
                 />
               </y-col>
-              <y-col
-                cols="2"
-                class="pr-3 pb-2"
-              >
+              <y-col cols="2" class="pr-3 pb-2">
                 <y-date-picker
                   label="DO Date"
-                  :required="true"
+                  v-model="inventoryInPayload.inv_in_do_date"
                   class="mt-6"
-                  :rules="[required('DO Date')]"
                 />
               </y-col>
-              <y-col
-                cols="2"
-                class="pr-3 pb-2"
-              >
+              <y-col cols="2" class="pr-3 pb-2">
                 <p class="text-zinc-700 dark:text-zinc-200 mb-1">
                   Invoice Information
                 </p>
                 <y-input
                   label="Invoice No."
-                  disabled
+                  v-model="inventoryInPayload.inv_in_invoice_no"
                 />
               </y-col>
-              <y-col
-                cols="2"
-                class="pr-3 pb-2"
-              >
+              <y-col cols="2" class="pr-3 pb-2">
                 <y-date-picker
                   label="Invoice Date"
-                  :required="true"
+                  v-model="inventoryInPayload.inv_in_invoice_date"
                   class="mt-6"
-                  :rules="[required('Invoice Date')]"
                 />
               </y-col>
-              <y-col
-                cols="2"
-                class="pr-3 pb-2"
-              >
+              <y-col cols="2" class="pr-3 pb-2">
                 <p class="text-zinc-700 dark:text-zinc-200 mb-1">
                   Document Information
                 </p>
                 <y-input
                   label="AJU No."
-                  disabled
+                  v-model="inventoryInPayload.inv_in_aju_no"
                 />
               </y-col>
-              <y-col
-                cols="2"
-                class="pr-3 pb-2"
-              >
+              <y-col cols="2" class="pr-3 pb-2">
                 <y-input
                   label="Document No."
-                  :required="true"
                   class="mt-6"
-                  :rules="[required('Document No.')]"
+                  v-model="inventoryInPayload.inv_in_doc_no"
                 />
               </y-col>
-              <y-col
-                cols="2"
-                class="pr-3 pb-2"
-              >
-                <dropdown-common-code
-                  category-code="DOCTYPE"
+              <y-col cols="2" class="pr-3 pb-2">
+                <infinite-autocomplete
+                  v-model="inventoryInPayload.document_type_id"
+                  endpoint="/api/v1/master/common-codes?common_category_code=DOCTYPE"
                   label="Document Type"
-                  :required="true"
                   class="mt-6"
-                  :rules="[required('Document Type')]"
+                  item-title="common_code_name"
+                  item-value="common_code_id"
                 />
               </y-col>
-              <y-col
-                cols="2"
-                class="pr-3 pb-2"
-              >
+              <y-col cols="2" class="pr-3 pb-2">
                 <y-date-picker
                   label="Document Date"
-                  :required="true"
                   class="mt-6"
-                  :rules="[required('Document Date')]"
+                  v-model="inventoryInPayload.inv_in_doc_date"
                 />
               </y-col>
-              <y-col
-                cols="2"
-                class="pr-3 pb-0"
-              >
+              <y-col cols="2" class="pr-3 pb-0">
                 <p class="text-zinc-700 dark:text-zinc-300 mb-1">
                   Doc. Dest. Information
                 </p>
-                <dropdown-common-code
-                  category-code="DOCDEST"
+                <infinite-autocomplete
+                  v-model="inventoryInPayload.destination_id"
+                  endpoint="/api/v1/master/common-codes?common_category_code=DOCDEST"
                   label="Doc. Destination"
+                  item-title="common_code_name"
+                  item-value="common_code_id"
                   :required="true"
                   :rules="[required('Doc. Destination')]"
                 />
               </y-col>
-              <y-col
-                cols="2"
-                class="pr-3 pb-0"
-              >
+              <y-col cols="2" class="pr-3 pb-0">
                 <infinite-autocomplete
                   endpoint="/api/v1/master/warehouses"
                   label="Warehouse"
                   :required="true"
                   class="mt-6"
+                  v-model="inventoryInPayload.warehouse_id"
                   :rules="[required('Warehouse')]"
                   item-title="warehouse_name"
                   item-value="warehouse_id"
                 />
               </y-col>
-              <y-col
-                cols="2"
-                class="pr-3 pb-0"
-              >
+              <y-col cols="2" class="pr-3 pb-0">
                 <dropdown-common-code
                   category-code="WORKPLACE"
                   label="Workplace"
                   :required="true"
+                  :return-object="false"
                   class="mt-6"
+                  v-model="inventoryInPayload.work_place_id"
                   :rules="[required('Workplace')]"
                 />
               </y-col>
-              <y-col
-                cols="2"
-                class="pr-3 pb-0"
-              >
+              <y-col cols="2" class="pr-3 pb-0">
                 <dropdown-common-code
                   category-code="CURRENCY"
                   label="Currency"
                   :required="true"
+                  :return-object="false"
                   class="mt-6"
+                  v-model="inventoryInPayload.currency_id"
                   :rules="[required('Currency')]"
                 />
               </y-col>
-              <y-col
-                cols="2"
-                class="pr-3 pb-0"
-              >
+              <y-col cols="2" class="pr-3 pb-2">
+                <y-currency
+                  v-model="inventoryInPayload.inv_in_exchange_rate"
+                  label="Exchange Rate"
+                  class="mt-6"
+                  :required="true"
+                  :rules="[required('Package')]"
+                  :hide-details="true"
+                  :clearable="false"
+                  :precision="3"
+                />
+              </y-col>
+              <y-col cols="2" class="pr-3 pb-0">
                 <y-input
                   label="Remark"
+                  v-model="inventoryInPayload.inv_in_remark"
                   class="mt-6"
                 />
               </y-col>
-              <y-col
-                cols="2"
-                class="pr-3 pb-0"
-              >
+              <y-col cols="2" class="pr-3 pb-0">
                 <p class="text-zinc-700 dark:text-zinc-300 mb-1">
                   TAX Information
                 </p>
                 <y-radio
-                  v-model="isActive"
+                  v-model="inventoryInPayload.is_inv_in_use_vat"
                   :required="true"
                   label="Use VAT"
                 />
@@ -242,8 +208,13 @@
 </template>
 
 <script lang="ts" setup>
-import { DropdownCommonCode } from '#components'
+import { DropdownCommonCode } from "#components";
+import { useInventoryInStore } from "~/stores/inventory/inventory-in.store";
 
-const isActive = ref(true)
-const { required } = useValidationRules()
+const invInStore = useInventoryInStore();
+const { inventoryInPayload } = storeToRefs(invInStore);
+
+const theme = useTheme();
+const isActive = ref(true);
+const { required } = useValidationRules();
 </script>

@@ -1,18 +1,8 @@
 <template>
-  <v-table
-    density="compact"
-    class="rounded"
-    hover
-    fixed-header
-  >
+  <v-table density="compact" class="rounded" hover fixed-header>
     <thead>
-      <tr
-        class="bg-primary text-white whitespace-nowrap border border-zinc-30"
-      >
-        <template
-          v-for="(th, index) in thead"
-          :key="'row1-' + index"
-        >
+      <tr class="bg-primary text-white whitespace-nowrap border border-zinc-30">
+        <template v-for="(th, index) in thead" :key="'row1-' + index">
           <th
             v-if="typeof th === 'string'"
             :rowspan="2"
@@ -29,13 +19,8 @@
           </th>
         </template>
       </tr>
-      <tr
-        class="bg-primary text-white whitespace-nowrap border border-zinc-30"
-      >
-        <template
-          v-for="(th, index) in thead"
-          :key="'row2-' + index"
-        >
+      <tr class="bg-primary text-white whitespace-nowrap border border-zinc-30">
+        <template v-for="(th, index) in thead" :key="'row2-' + index">
           <template v-if="typeof th !== 'string'">
             <th
               v-for="(child, cIdx) in th.children"
@@ -55,12 +40,12 @@
 </template>
 
 <script lang="ts" setup>
-import type { Thead } from '~/types/ui/thead-table.types'
+import type { Thead } from "~/types/ui/thead-table.types";
 
 defineProps({
   thead: {
     type: Array as PropType<(string | Thead)[]>,
     default: () => [],
   },
-})
+});
 </script>
