@@ -24,17 +24,6 @@
                 {{ d.product_name }}
               </td>
               <td width="140">
-                <!-- <dropdown-common-code
-                v-model="d.unit_id"
-                category-code="UNIT"
-                placeholder="Unit"
-                :required="true"
-                :rules="[required('Unit')]"
-                width="140"
-                class="my-1"
-                :return-object="false"
-                :hide-details="true"
-              /> -->
                 <y-autocomplete
                   v-model="d.unit_id"
                   :items="units"

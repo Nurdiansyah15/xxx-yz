@@ -1,9 +1,6 @@
 <template>
   <div>
-    <y-card
-      title="Material Information"
-      class="mt-[-10px]"
-    >
+    <y-card title="Material Information" class="mt-[-10px]">
       <template #content>
         <y-row>
           <y-col cols="12">
@@ -13,7 +10,11 @@
                 <v-btn
                   prepend-icon="mdi-cart"
                   density="compact"
-                  :color="theme.global.current.value.dark ? 'grey-darken-2' : 'grey-lighten-2'"
+                  :color="
+                    theme.global.current.value.dark
+                      ? 'grey-darken-2'
+                      : 'grey-lighten-2'
+                  "
                   elevation="0"
                   @click="purchaseOrderModal = true"
                 >
@@ -23,7 +24,11 @@
                 <v-btn
                   prepend-icon="mdi-package"
                   density="compact"
-                  :color="theme.global.current.value.dark ? 'grey-darken-2' : 'grey-lighten-2'"
+                  :color="
+                    theme.global.current.value.dark
+                      ? 'grey-darken-2'
+                      : 'grey-lighten-2'
+                  "
                   elevation="0"
                   @click="materialModal = true"
                 >
@@ -35,20 +40,155 @@
           <y-col cols="12">
             <y-table
               :thead="thead"
-              height="23vh"
+              style="min-height: 200px; max-height: 60vh; height: auto"
             >
               <template #tbody>
-                <tr
-                  v-for="i in 10"
-                  :key="i"
-                >
-                  <td
-                    v-for="j in thead.length"
-                    :key="j"
+                <template v-if="inventoryInPayload.inv_in_detail.length > 0">
+                  <tr
+                    v-for="(d, i) in inventoryInPayload.inv_in_detail"
+                    :key="i"
                   >
-                    {{ i }}
-                  </td>
-                </tr>
+                    <td class="whitespace-nowrap">
+                      {{ i + 1 }}
+                    </td>
+                    <td class="whitespace-nowrap">
+                      {{ d.static_payload?.doc_ref_number || "-" }}
+                    </td>
+                    <y-input
+                      v-model="d.inv_in_detail_customer_po_no"
+                      width="140"
+                      placeholder="Customer PO No"
+                      class="my-1"
+                      :disabled="
+                        d.static_payload?.doc_ref_number ? false : true
+                      "
+                      :hide-details="true"
+                      :clearable="false"
+                    />
+                    <td class="whitespace-nowrap">
+                      {{ d.static_payload?.product_code || "-" }}
+                    </td>
+                    <td class="whitespace-nowrap">
+                      {{ d.static_payload?.product_name || "-" }}
+                    </td>
+                    <td class="whitespace-nowrap">
+                      {{ d.static_payload?.product_unit || "-" }}
+                    </td>
+                    <td class="whitespace-nowrap">
+                      {{ d.static_payload?.item_code || "-" }}
+                    </td>
+                    <td class="whitespace-nowrap">
+                      {{ d.static_payload?.item_name || "-" }}
+                    </td>
+                    <td class="whitespace-nowrap">
+                      {{ d.static_payload?.item_description || "-" }}
+                    </td>
+                    <td class="whitespace-nowrap">
+                      {{ d.static_payload?.item_unit || "-" }}
+                    </td>
+                    <td width="140">
+                      <y-currency
+                        v-model="d.inv_in_detail_weight"
+                        width="130"
+                        placeholder="Weight"
+                        :required="true"
+                        :rules="[required('Weight')]"
+                        class="my-1"
+                        :hide-details="true"
+                        :clearable="false"
+                        :precision="3"
+                      />
+                    </td>
+                    <td width="140">
+                      <y-currency
+                        v-model="d.inv_in_detail_package"
+                        width="130"
+                        placeholder="Package"
+                        :required="true"
+                        :rules="[required('Package')]"
+                        class="my-1"
+                        :hide-details="true"
+                        :clearable="false"
+                        :precision="3"
+                      />
+                    </td>
+                    <td class="whitespace-nowrap">
+                      {{ d.static_payload?.ref_qty || "-" }}
+                    </td>
+                    <td width="140">
+                      <y-currency
+                        v-model="d.inv_in_detail_qty"
+                        width="130"
+                        placeholder="IN Qty"
+                        :required="true"
+                        :rules="[required('IN Qty')]"
+                        class="my-1"
+                        :hide-details="true"
+                        :clearable="false"
+                        :precision="3"
+                      />
+                    </td>
+                    <td class="whitespace-nowrap">
+                      {{ formatNumber(invInStore.calculateDetailBalance(d)) }}
+                    </td>
+                    <td width="140">
+                      <y-currency
+                        v-model="d.inv_in_detail_price"
+                        width="130"
+                        placeholder="Price Buy"
+                        :required="true"
+                        :rules="[required('Price Buy')]"
+                        class="my-1"
+                        :hide-details="true"
+                        :clearable="false"
+                        :precision="3"
+                        :disabled="
+                          d.static_payload?.doc_ref_number ? true : false
+                        "
+                      />
+                    </td>
+                    <td class="whitespace-nowrap">
+                      {{ formatNumber(invInStore.calculateDetailTotal(d)) }}
+                    </td>
+                    <y-input
+                      v-model="d.inv_in_detail_remark"
+                      width="140"
+                      placeholder="Remark"
+                      class="my-1"
+                      :hide-details="true"
+                      :clearable="false"
+                    />
+                    <td class="whitespace-nowrap">
+                      <div class="flex justify-between gap-3">
+                        <v-btn
+                          icon="mdi-close"
+                          density="compact"
+                          elevation="0"
+                          @click="removeDetail(i)"
+                        />
+                        <v-btn
+                          icon="mdi-content-copy"
+                          density="compact"
+                          elevation="0"
+                          :disabled="!!d.po_detail_id"
+                          @click="duplicateDetail(i)"
+                        />
+                        <!-- <v-btn
+                          icon="mdi-pencil"
+                          density="compact"
+                          elevation="0"
+                          :disabled="!!d.so_detail_id"
+                          @click="showEditMaterialModal(i)"
+                        /> -->
+                      </div>
+                    </td>
+                  </tr>
+                </template>
+                <template v-else>
+                  <tr>
+                    <td colspan="32" class="text-center">No Data.</td>
+                  </tr>
+                </template>
               </template>
             </y-table>
           </y-col>
@@ -86,43 +226,117 @@
 </template>
 
 <script lang="ts" setup>
-import { useMaterialStore } from '~/stores/master/material.store'
-import { usePurchaseOrderStore } from '~/stores/purchase/purchase-order.store'
-import type { Thead } from '~/types/ui/thead-table.types'
+import { useMaterialStore } from "~/stores/master/material.store";
+import { usePurchaseOrderStore } from "~/stores/purchase/purchase-order.store";
+import { useInventoryInStore } from "~/stores/inventory/inventory-in.store";
+import type { Thead } from "~/types/ui/thead-table.types";
 
-const materialStore = useMaterialStore()
-const purchaseOrderStore = usePurchaseOrderStore()
-const purchaseOrderModal = ref(false)
-const materialModal = ref(false)
-const theme = useTheme()
+const invInStore = useInventoryInStore();
+const { inventoryInPayload } = storeToRefs(invInStore);
+const materialStore = useMaterialStore();
+const purchaseOrderStore = usePurchaseOrderStore();
+const purchaseOrderModal = ref(false);
+const { required } = useValidationRules();
+const materialModal = ref(false);
+const theme = useTheme();
+const editIndex = ref(-1);
 const thead = ref<(string | Thead)[]>([
-  '#', 'Reference', 'Customer PO No.', 'Customer Name',
+  "#",
+  "Reference",
+  "Customer PO No.",
   {
-    text: 'Product Information',
-    children: ['Product Code', 'Product Name', 'Unit'],
+    text: "Product Information",
+    children: ["Product Code", "Product Name", "Unit"],
   },
   {
-    text: 'Material Information',
-    children: ['Item Code', 'Item Name', 'Unit'],
+    text: "Material Information",
+    children: ["Item Code", "Item Name", "Item Description", "Unit"],
   },
-  'Consumption', 'Request Qty', 'Balance Qty', 'Remark',
-])
+  "Weight",
+  "Package",
+  "Reference Qty",
+  "IN Qty",
+  "Balance Qty",
+  "Price Buy",
+  "Total",
+  "Remark",
+  "Action",
+]);
 
 const selectMaterial = async (ids: number[]) => {
-  const uniqueIds = Array.from(new Set(ids))
-  const promises = uniqueIds.map(id => materialStore.getByIdData(id))
+  const uniqueIds = Array.from(new Set(ids));
+  const promises = uniqueIds.map((id) => materialStore.getByIdData(id));
 
-  const materials = await Promise.all(promises)
-  console.log('materials', materials)
-  materialModal.value = false
-}
+  const materials = await Promise.all(promises);
+
+  console.log("materials", materials);
+
+  materials.forEach((material, i) => {
+    inventoryInPayload.value.inv_in_detail.push({
+      key: randomString(),
+      item_id: material.item_id,
+      unit_id: material.inventory_unit_id,
+      inv_in_detail_package: 0,
+      inv_in_detail_weight: 0,
+      inv_in_detail_price: 0,
+      inv_in_detail_qty: 0,
+      inv_in_detail_sort: i + 1,
+      static_payload: {
+        item_code: material.item_code,
+        item_name: material.item_name,
+        item_description: material.item_description,
+        item_unit: material?.inventory_unit?.common_code_name,
+      },
+    });
+  });
+
+  await nextTick();
+
+  materialModal.value = false;
+};
 
 const selectPurchaseOrder = async (ids: number[]) => {
-  const uniqueIds = Array.from(new Set(ids))
-  const promises = uniqueIds.map(id => purchaseOrderStore.getByIdData(id))
+  const uniqueIds = Array.from(new Set(ids));
+  const promises = uniqueIds.map((id) => purchaseOrderStore.getByIdData(id));
 
-  const purchaseOrders = await Promise.all(promises)
-  console.log('purchaseOrders', purchaseOrders)
-  purchaseOrderModal.value = false
-}
+  const purchaseOrders = await Promise.all(promises);
+  console.log("purchaseOrders", purchaseOrders);
+  purchaseOrders.forEach((purchaseOrder, i) => {
+    purchaseOrder.purchase_order_details.forEach((detail, j) => {
+      inventoryInPayload.value.inv_in_detail.push({
+        key: randomString(),
+        item_id: detail.item_id,
+        unit_id: detail.item.inventory_unit_id,
+        inv_in_detail_package: 0,
+        inv_in_detail_weight: 0,
+        inv_in_detail_sort: i + 1,
+        // info po
+        po_detail_id: detail.po_detail_id,
+        inv_in_detail_price: detail.po_detail_price,
+        inv_in_detail_qty: detail.po_detail_qty,
+        static_payload: {
+          item_code: detail.item.item_code,
+          item_name: detail.item.item_name,
+          item_description: detail.item.item_description,
+          item_unit: detail.item?.inventory_unit?.common_code_name,
+        },
+      });
+    });
+  });
+  purchaseOrderModal.value = false;
+};
+
+// const showEditMaterialModal = (i: number) => {
+//   editIndex.value = i;
+//   editMaterialModal.value = true;
+// };
+
+const removeDetail = (i: number) =>
+  inventoryInPayload.value.inv_in_detail.splice(i, 1);
+
+const duplicateDetail = (i: number) =>
+  inventoryInPayload.value.inv_in_detail.splice(i + 1, 0, {
+    ...inventoryInPayload.value.inv_in_detail[i],
+    key: randomString(),
+  });
 </script>

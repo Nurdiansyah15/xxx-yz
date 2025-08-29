@@ -1,71 +1,136 @@
 <template>
-  <y-card
-    title="Summary Information"
-    class="mt-[-10px]"
-  >
+  <y-card title="Summary Information" class="mt-[-10px]">
     <template #content>
       <div class="flex justify-end gap-3 w-full">
         <div class="flex flex-col">
           <card-summary
             title="Total Qty"
-            :value="formatNumber(countTotalQty)"
+            :value="formatNumber(invInStore.calculateTotalQty)"
           />
         </div>
-        <div
-          v-for="(d, i) in currencies"
-          :key="i"
-          class="flex flex-col gap-2"
-          :class="{ 'mb-2': i !== 2 }"
-        >
+        <!-- Kalau currency_id belum ada -->
+        <div v-if="!inventoryInPayload?.currency_id" class="flex flex-col">
           <card-summary
-            :title="`Subtotal (${d.name})`"
-            value="10"
+            title="Subtotal"
+            :value="formatNumber(invInStore.calculateSubTotal)"
           />
           <card-summary
-            :title="`Disc. (${d.name})`"
-            value="10"
+            title="Disc."
+            :value="formatNumber(invInStore.calculateDiscount)"
           />
           <card-summary
-            :title="`VAT (${d.name})`"
-            value="10"
+            title="VAT"
+            :value="formatNumber(invInStore.calculateVat)"
           />
+          <card-summary title="PPH" :value="formatNumber(0)" />
           <card-summary
-            :title="`PPH (${d.name})`"
-            value="10"
-          />
-          <card-summary
-            :title="`Grandtotal (${d.name})`"
-            value="101232"
+            title="Grandtotal"
+            :value="formatNumber(invInStore.calculateTotal)"
             variant="primary"
           />
         </div>
+
+        <!-- Kalau currency_id ada -->
+        <template v-else>
+          <!-- Foreign Currency -->
+          <div class="flex flex-col" v-if="currencyName !== 'IDR'">
+            <card-summary
+              :title="`Subtotal (${currencyName})`"
+              :value="formatNumber(invInStore.calculateSubTotal)"
+            />
+            <card-summary
+              :title="`Disc. (${currencyName})`"
+              :value="formatNumber(invInStore.calculateDiscount)"
+            />
+            <card-summary
+              :title="`VAT (${currencyName})`"
+              :value="formatNumber(invInStore.calculateVat)"
+            />
+            <card-summary
+              :title="`PPH (${currencyName})`"
+              :value="formatNumber(0)"
+            />
+            <card-summary
+              :title="`Grandtotal (${currencyName})`"
+              :value="formatNumber(invInStore.calculateTotal)"
+              variant="primary"
+            />
+          </div>
+          <!-- IDR -->
+          <div class="flex flex-col">
+            <card-summary
+              title="Subtotal (IDR)"
+              :value="
+                formatNumber(
+                  invInStore.calculateSubTotal *
+                    inventoryInPayload.inv_in_exchange_rate
+                )
+              "
+            />
+            <card-summary
+              title="Disc. (IDR)"
+              :value="
+                formatNumber(
+                  invInStore.calculateDiscount *
+                    inventoryInPayload.inv_in_exchange_rate
+                )
+              "
+            />
+            <card-summary
+              title="VAT (IDR)"
+              :value="
+                formatNumber(
+                  invInStore.calculateVat *
+                    inventoryInPayload.inv_in_exchange_rate
+                )
+              "
+            />
+            <card-summary title="PPH (IDR)" :value="formatNumber(0)" />
+            <card-summary
+              title="Grandtotal (IDR)"
+              :value="
+                formatNumber(
+                  invInStore.calculateTotal *
+                    inventoryInPayload.inv_in_exchange_rate
+                )
+              "
+              variant="primary"
+            />
+          </div>
+        </template>
       </div>
     </template>
   </y-card>
 </template>
 
 <script lang="ts" setup>
-import { useCommonCodeStore } from '~/stores/master/common-code.store'
+import { useCommonCodeStore } from "~/stores/master/common-code.store";
+import { useInventoryInStore } from "~/stores/inventory/inventory-in.store";
 
-const currencies = ref<Array<{ id: number, name: string }>>([])
-const commonCodeStore = useCommonCodeStore()
+const invInStore = useInventoryInStore();
+const { inventoryInPayload } = storeToRefs(invInStore);
+
+const currencies = ref<Array<{ id: number; name: string }>>([]);
+const currencyName = computed(() => {
+  if (!inventoryInPayload.value.currency_id) return "";
+  const found = currencies.value.find(
+    (c) => c.id === inventoryInPayload.value.currency_id
+  );
+  return found ? found.name : "";
+});
+const commonCodeStore = useCommonCodeStore();
 
 onMounted(async () => {
-  commonCodeStore.filter.common_category_code = 'CURRENCY'
-  commonCodeStore.filter.page = 1
-  commonCodeStore.filter.limit = 100
-  commonCodeStore.filter.global = ''
+  commonCodeStore.filter.common_category_code = "CURRENCY";
+  commonCodeStore.filter.page = 1;
+  commonCodeStore.filter.limit = 100;
+  commonCodeStore.filter.global = "";
 
-  await commonCodeStore.getCommonCodes()
+  await commonCodeStore.getCommonCodes();
 
-  currencies.value = commonCodeStore.codes
-    ?.filter(d => d?.id && d?.name)
-    ?.map(d => ({ id: d.id, name: d?.name || '' })) || []
-})
-
-const countTotalQty = computed(() => {
-  // TODO: get total qty
-
-  return 0
-})
+  currencies.value =
+    commonCodeStore.codes
+      ?.filter((d) => d?.id && d?.name)
+      ?.map((d) => ({ id: d.id, name: d?.name || "" })) || [];
+});
 </script>

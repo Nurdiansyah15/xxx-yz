@@ -2,10 +2,7 @@
   <main>
     <v-row>
       <v-col cols="12">
-        <y-card
-          title="Product Information"
-          class="mt-1"
-        >
+        <y-card title="Product Information" class="mt-1">
           <template #content>
             <y-row>
               <y-col cols="2">
@@ -121,14 +118,8 @@
         </y-card>
       </v-col>
 
-      <v-col
-        cols="12"
-        class="mt-[-15px]"
-      >
-        <y-card
-          title="Product Setting"
-          class="mt-1"
-        >
+      <v-col cols="12" class="mt-[-15px]">
+        <y-card title="Product Setting" class="mt-1">
           <template #content>
             <y-row>
               <y-col cols="2">
@@ -161,10 +152,7 @@
                   :rules="[required('Tape Price')]"
                 />
               </y-col>
-              <y-col
-                cols="6"
-                class="flex items-center justify-start gap-6"
-              >
+              <y-col cols="6" class="flex items-center justify-start gap-6">
                 <y-radio
                   v-model="payloadProduct.product_seal_tape"
                   label="Use Tape"
@@ -189,19 +177,19 @@
         </y-card>
       </v-col>
 
-      <v-col
-        cols="12"
-        class="mt-[-15px]"
-      >
-        <y-card
-          title="Detail Information"
-          class="mt-1"
-        >
+      <v-col cols="12" class="mt-[-15px]">
+        <y-card title="Detail Information" class="mt-1">
           <template #content>
             <y-tab
               :tabs="[
-                { name: 'Material', onClick: () => activeTabName = 'Material' },
-                { name: 'Conversion', onClick: () => activeTabName = 'Conversion' },
+                {
+                  name: 'Material',
+                  onClick: () => (activeTabName = 'Material'),
+                },
+                {
+                  name: 'Conversion',
+                  onClick: () => (activeTabName = 'Conversion'),
+                },
               ]"
               :active-name="activeTabName"
             />
@@ -215,7 +203,11 @@
                   <v-btn
                     prepend-icon="mdi-material-design"
                     density="compact"
-                    :color="theme.global.current.value.dark ? 'grey-darken-2' : 'grey-lighten-2'"
+                    :color="
+                      theme.global.current.value.dark
+                        ? 'grey-darken-2'
+                        : 'grey-lighten-2'
+                    "
                     elevation="0"
                     @click="materialDialog = true"
                   >
@@ -223,17 +215,24 @@
                   </v-btn>
                 </div>
                 <y-row>
-                  <y-col
-                    cols="12"
-                  >
+                  <y-col cols="12">
                     <y-table
-                      :thead="['#', 'Item Code', 'Item Name', 'Description', 'Unit', 'Price Buy', 'Percentage', 'Action']"
+                      :thead="[
+                        '#',
+                        'Item Code',
+                        'Item Name',
+                        'Description',
+                        'Unit',
+                        'Price Buy',
+                        'Percentage',
+                        'Action',
+                      ]"
                       height="24vh"
                     >
                       <template #tbody>
-                        <template v-if="payloadBOM.length > 0">
+                        <template v-if="payloadProduct.product_bom.length > 0">
                           <tr
-                            v-for="(b, i) in payloadBOM"
+                            v-for="(b, i) in payloadProduct.product_bom"
                             :key="i"
                           >
                             <td>{{ i + 1 }}</td>
@@ -276,12 +275,7 @@
                         </template>
                         <template v-else>
                           <tr>
-                            <td
-                              colspan="8"
-                              class="text-center"
-                            >
-                              No Data.
-                            </td>
+                            <td colspan="8" class="text-center">No Data.</td>
                           </tr>
                         </template>
                       </template>
@@ -297,9 +291,7 @@
                   Conversion Information
                 </h5>
                 <y-row>
-                  <y-col
-                    cols="2"
-                  >
+                  <y-col cols="2">
                     <dropdown-common-code
                       v-model="payloadProduct.unit_id"
                       :return-object="false"
@@ -309,9 +301,7 @@
                       :rules="[required('Unit')]"
                     />
                   </y-col>
-                  <y-col
-                    cols="2"
-                  >
+                  <y-col cols="2">
                     <dropdown-common-code
                       v-model="payloadProduct.unit_convert_id"
                       :return-object="false"
@@ -336,7 +326,7 @@
     >
       <template #content>
         <modal-material
-          :prop-selected-material="payloadBOM.map((m: { item_id: number }) => m.item_id)"
+          :prop-selected-material="payloadProduct.product_bom.map((m: { item_id: number }) => m.item_id)"
           @add-selected-material="addSelectedMaterial"
         />
       </template>
@@ -345,51 +335,63 @@
 </template>
 
 <script lang="ts" setup>
-import { useMaterialStore } from '~/stores/master/material.store'
-import { useProductStore } from '~/stores/master/product.store'
+import { useMaterialStore } from "~/stores/master/material.store";
+import { useProductStore } from "~/stores/master/product.store";
 
-const productStore = useProductStore()
-const { required } = useValidationRules()
-const materialStore = useMaterialStore()
-const theme = useTheme()
-const materialDialog = ref(false)
-const { payloadProduct, payloadBOM, deletedBOMIds, loading } = storeToRefs(productStore)
-const activeTabName = ref<'Material' | 'Conversion'>('Material')
+const productStore = useProductStore();
+const { required } = useValidationRules();
+const materialStore = useMaterialStore();
+const theme = useTheme();
+const materialDialog = ref(false);
+const { payloadProduct, deletedBOMIds, loading } = storeToRefs(productStore);
+const activeTabName = ref<"Material" | "Conversion">("Material");
 
 const removeMaterial = (i: number) => {
-  if (payloadBOM.value[i]?.bom_id) {
-    deletedBOMIds.value.push(payloadBOM.value[i].bom_id)
+  // if (payloadBOM.value[i]?.bom_id) {
+  //   deletedBOMIds.value.push(payloadBOM.value[i].bom_id);
+  // }
+
+  if (payloadProduct.value.product_bom[i]?.item_id) {
+    deletedBOMIds.value.push(payloadProduct.value.product_bom[i].item_id);
   }
 
-  payloadBOM.value.splice(i, 1)
-}
+  payloadProduct.value.product_bom.splice(i, 1);
+
+  // payloadBOM.value.splice(i, 1);
+};
 
 const addSelectedMaterial = (ids: number[]) => {
-  loading.value = true
+  loading.value = true;
 
   ids.forEach(async (id) => {
-    if (!payloadBOM.value.some((b: { item_id: number }) => b.item_id === id)) {
-      await materialStore.getById(id)
+    if (
+      !payloadProduct.value.product_bom.some(
+        (b: { item_id: number }) => b.item_id === id
+      )
+    ) {
+      await materialStore.getById(id);
 
-      await nextTick()
+      await nextTick();
 
-      payloadBOM.value.push({
+      payloadProduct.value.product_bom.push({
+        bom_id: null,
         bom_percent: 1,
         item_id: id,
         unit_convert_id: null,
         unit_id: null,
         item_name: materialStore.material.item_name,
         item_code: materialStore.material.item_code,
-        item_description: materialStore.material.item_description || '',
+        item_description: materialStore.material.item_description || "",
         item_price_buy: materialStore.material.item_price_buy || 0,
-        item_unit: materialStore.material?.item_inventory_unit?.common_code_name || '-',
-      })
+        item_unit:
+          materialStore.material?.item_inventory_unit?.common_code_name || "-",
+      });
     }
-  })
+  });
 
-  nextTick()
+  nextTick();
 
-  loading.value = false
-  materialDialog.value = false
-}
+  loading.value = false;
+  materialDialog.value = false;
+};
 </script>

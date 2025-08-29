@@ -9,7 +9,7 @@
                 <y-input
                   v-model="payload.req_material_no"
                   label="Req. Material No."
-                  :required="true"
+                  :disabled="true"
                 />
               </y-col>
               <y-col cols="2" class="pr-3 pb-0">
@@ -29,12 +29,6 @@
                 />
               </y-col>
               <y-col cols="2" class="pr-3 pb-0">
-                <!-- <dropdown-common-code
-                  v-model="payload.work_place_id"
-                  category-code="WORKPLACE"
-                  :rules="[required('Workplace')]"
-                  label="Workplace"
-                /> -->
                 <infinite-autocomplete
                   v-model="payload.work_place_id"
                   endpoint="/api/v1/master/common-codes?common_category_code=WORKPLACE"
@@ -45,13 +39,8 @@
                 />
               </y-col>
               <y-col cols="2" class="pr-3 pb-0">
-                <!-- <y-input
-                  v-model="userName"
-                  label="Request Staff"
-                  disabled
-                /> -->
                 <infinite-autocomplete
-                  v-model="payload.req_material_staff"
+                  v-model="payload.staff_id"
                   endpoint="/api/v1/master/users"
                   label="Request Staff"
                   item-title="user_name"
@@ -65,17 +54,6 @@
                   label="Request To"
                   :required="true"
                   :rules="[required('Request To')]"
-                />
-              </y-col>
-              <y-col cols="2" class="pr-3 pb-0">
-                <infinite-autocomplete
-                  v-model="payload.status_id"
-                  endpoint="/api/v1/master/common-codes?common_category_code=ORDERSTATUS"
-                  label="Status"
-                  item-title="common_code_name"
-                  item-value="common_code_id"
-                  :rules="[required('Status')]"
-                  class="mt-3"
                 />
               </y-col>
               <y-col cols="4" class="pr-3 pb-0">
@@ -142,7 +120,7 @@
                           {{ i + 1 }}
                         </td>
                         <td class="whitespace-nowrap">
-                          {{ d?.req_material_reff_no || "Material" }}
+                          {{ d?.doc_ref_number || "Material" }}
                         </td>
                         <td class="whitespace-nowrap">
                           {{ d?.customer_po_no || "-" }}
@@ -168,8 +146,15 @@
                             class="my-1"
                           />
                         </td>
-                        <td class="whitespace-nowrap" align="right">
-                          {{ formatNumber(d.req_material_detail_qty) }}
+                        <td class="whitespace-nowrap">
+                          <y-currency
+                            v-model="d.req_material_detail_qty"
+                            width="140"
+                            placeholder="Request Qty"
+                            :hide-details="true"
+                            class="my-1"
+                          />
+                          <!-- {{ formatNumber(d.req_material_detail_qty) }} -->
                         </td>
                         <td class="whitespace-nowrap" align="right">
                           {{
@@ -253,7 +238,7 @@
     >
       <template #content>
         <modal-sales
-          :selected-sales="Array.from(new Set(payload.req_material_detail?.map((m: { sales_order_id: number | null }) => m?.sales_order_id || 0)))"
+          :selected-sales="Array.from(new Set(payload.req_material_detail?.map((m:any) => m?.sales_order_id || 0)))"
           @add-selected="addSelectedSales"
         />
       </template>
@@ -266,6 +251,7 @@ import { useMaterialRequestStore } from "~/stores/inventory/material-request.sto
 import { useMaterialStore } from "~/stores/master/material.store";
 import { useProductStore } from "~/stores/master/product.store";
 import { useSalesStore } from "~/stores/sales/sales.store";
+import type { Product } from "~/types/master/product.types";
 
 const theme = useTheme();
 const materialModal = ref(false);
@@ -311,22 +297,18 @@ const addSelectedMaterial = async (ids: number[]) => {
     payload.value.req_material_detail.push({
       key: randomString(),
       item_id: material.item_id,
-      product_id: null,
-      req_material_detail_balance: 0,
       req_material_detail_con_qty: 0,
       req_material_detail_qty: 0,
       req_material_detail_remarks: null,
       req_material_detail_sort: 1,
-      req_material_id: null,
-      req_material_reff_no: null,
-      sales_order_id: null,
       so_detail_id: null,
       item_code: material.item_code || null,
       item_name: material.item_name || null,
       item_unit: material?.inventory_unit?.common_code_name || null,
       customer_po_no: null,
-      req_material_detail_discount: 0,
       customer_name: null,
+      doc_ref_number: null,
+      req_material_detail_id: null,
     });
   });
 
@@ -341,7 +323,7 @@ const addSelectedSales = async (ids: number[]) => {
   const promises = ids.map(async (id) => {
     if (
       payload.value.req_material_detail.some(
-        (d: { sales_order_id: number | null }) => d.sales_order_id === id
+        (d: any) => d.sales_order_id === id
       )
     ) {
       return null;
@@ -353,6 +335,11 @@ const addSelectedSales = async (ids: number[]) => {
     );
     const uniqueProductIds = Array.from(new Set(productIds));
     const products = await productStore.getMultiProductById(uniqueProductIds);
+    // const itemIds = products.flatMap((product: Product) =>
+    //   product.product_bom.map((bom) => bom.item_id)
+    // );
+    // const uniqueItemIds = Array.from(new Set(itemIds));
+    // const materials = await materialStore.getMaterialsByIds(uniqueItemIds);
 
     return { sales, products };
   });
@@ -367,34 +354,54 @@ const addSelectedSales = async (ids: number[]) => {
     const { sales, products } = res;
 
     setTimeout(() => {
-      sales.sales_order_details.forEach((s) => {
+      sales.sales_order_details.forEach((so, i) => {
         // console.log('p.product_id', s?.product_id, products.find(p => p.product_id === s?.product_id))
-        payload.value.req_material_detail.push({
-          key: randomString(),
-          item_id: s?.item_id || null,
-          product_id: s?.product_id || null,
-          req_material_detail_balance: 0,
-          req_material_detail_con_qty: s.so_detail_qty,
-          req_material_detail_qty: s.so_detail_qty,
-          req_material_detail_remarks: s?.so_detail_remark || null,
-          req_material_detail_sort: 1,
-          req_material_id: null,
-          req_material_reff_no: sales.sales_order_number || null,
-          sales_order_id: s.sales_order_id,
-          so_detail_id: s.so_detail_id,
-          item_code:
-            products.find((p) => p.product_id === s?.product_id)
-              ?.product_code || null,
-          item_name:
-            products.find((p) => p.product_id === s?.product_id)
-              ?.product_name || null,
-          item_unit:
-            products.find((p) => p.product_id === s?.product_id)?.unit
-              ?.common_code_name || null,
-          customer_po_no: sales.sales_order_customer_po_number || null,
-          req_material_detail_discount: 0,
-          customer_name: sales?.buyer?.customer_name || null,
+        const product = products.find((p) => p.product_id === so.product_id);
+        product?.product_bom.forEach((bom) => {
+          payload.value.req_material_detail.push({
+            key: randomString(),
+            item_id: bom.item_id,
+            customer_name: sales.buyer.customer_name,
+            customer_po_no: sales.sales_order_customer_po_number,
+            doc_ref_number: sales.sales_order_number,
+            item_code: bom.item.item_code,
+            item_name: bom.item.item_name,
+            item_unit: bom?.unit?.common_code_name || "-",
+            req_material_detail_con_qty: 0,
+            req_material_detail_qty: 0,
+            req_material_detail_remarks: null,
+            req_material_detail_sort: i + 1,
+            so_detail_id: so.so_detail_id,
+            req_material_detail_id: null,
+          });
         });
+
+        // payload.value.req_material_detail.push({
+        //   key: randomString(),
+        //   item_id: s?.item_id || null,
+        //   product_id: s?.product_id || null,
+        //   req_material_detail_balance: 0,
+        //   req_material_detail_con_qty: s.so_detail_qty,
+        //   req_material_detail_qty: s.so_detail_qty,
+        //   req_material_detail_remarks: s?.so_detail_remark || null,
+        //   req_material_detail_sort: 1,
+        //   req_material_id: null,
+        //   req_material_reff_no: sales.sales_order_number || null,
+        //   sales_order_id: s.sales_order_id,
+        //   so_detail_id: s.so_detail_id,
+        //   item_code:
+        //     products.find((p) => p.product_id === s?.product_id)
+        //       ?.product_code || null,
+        //   item_name:
+        //     products.find((p) => p.product_id === s?.product_id)
+        //       ?.product_name || null,
+        //   item_unit:
+        //     products.find((p) => p.product_id === s?.product_id)?.unit
+        //       ?.common_code_name || null,
+        //   customer_po_no: sales.sales_order_customer_po_number || null,
+        //   req_material_detail_discount: 0,
+        //   customer_name: sales?.buyer?.customer_name || null,
+        // });
       });
     }, 500);
   });
@@ -416,6 +423,5 @@ const duplicateDetail = (i: number) =>
   payload.value.req_material_detail.splice(i + 1, 0, {
     ...payload.value.req_material_detail[i],
     key: randomString(),
-    req_material_id: null,
   });
 </script>
