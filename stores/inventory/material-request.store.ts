@@ -44,7 +44,7 @@ export const useMaterialRequestStore = defineStore("material-request", () => {
     req_material_detail: [],
   });
   const params = ref<MaterialRequestParams>({
-    date_form: null,
+    date_from: null,
     date_to: null,
     date_type: null,
     limit: 10,
@@ -278,7 +278,7 @@ export const useMaterialRequestStore = defineStore("material-request", () => {
 
   const clear = async () => {
     params.value = {
-      date_form: null,
+      date_from: null,
       date_to: null,
       date_type: null,
       limit: 10,
@@ -302,8 +302,8 @@ export const useMaterialRequestStore = defineStore("material-request", () => {
   };
 
   const formatParams = (params: MaterialRequestParams) => {
-    if (params.date_form) {
-      params.date_form = formatDate(params.date_form);
+    if (params.date_from) {
+      params.date_from = formatDate(params.date_from);
     }
     if (params.date_to) {
       params.date_to = formatDate(params.date_to);

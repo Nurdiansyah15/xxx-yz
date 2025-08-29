@@ -38,9 +38,9 @@
 </template>
 
 <script setup lang="ts">
-const theme = useTheme()
+const theme = useTheme();
 
-const emit = defineEmits(['showContentChange'])
+const emit = defineEmits(["showContentChange"]);
 
 const props = defineProps({
   title: {
@@ -55,16 +55,16 @@ const props = defineProps({
     type: Boolean as PropType<boolean>,
     default: true,
   },
-})
+});
 
-const showContent = ref(props.defaultShowContent)
+const showContent = ref(props.defaultShowContent);
 
 watch(
   () => showContent.value,
   (val) => {
-    emit('showContentChange', val)
-  },
-)
+    emit("showContentChange", val);
+  }
+);
 </script>
 
 <style scoped>

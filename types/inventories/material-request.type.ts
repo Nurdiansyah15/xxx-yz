@@ -29,7 +29,7 @@ export type MaterialRequestDetailPayload = {
 };
 
 export type MaterialRequestParams = {
-  date_form: string | null;
+  date_from: string | null;
   date_to: string | null;
   date_type: string | null;
   limit: number;

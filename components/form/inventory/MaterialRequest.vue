@@ -308,6 +308,7 @@ const addSelectedMaterial = async (ids: number[]) => {
       customer_po_no: null,
       customer_name: null,
       doc_ref_number: null,
+      req_material_detail_id: null,
     });
   });
 
@@ -371,6 +372,7 @@ const addSelectedSales = async (ids: number[]) => {
             req_material_detail_remarks: null,
             req_material_detail_sort: i + 1,
             so_detail_id: so.so_detail_id,
+            req_material_detail_id: null,
           });
         });
 
@@ -421,6 +423,5 @@ const duplicateDetail = (i: number) =>
   payload.value.req_material_detail.splice(i + 1, 0, {
     ...payload.value.req_material_detail[i],
     key: randomString(),
-    req_material_id: null,
   });
 </script>

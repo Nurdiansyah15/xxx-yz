@@ -57,7 +57,7 @@
                 />
               </y-col>
               <y-col cols="2" class="pr-2 pb-0">
-                <y-date-picker v-model="params.date_form" label="Start Date" />
+                <y-date-picker v-model="params.date_from" label="Start Date" />
               </y-col>
               <y-col cols="2" class="pr-2 pb-0">
                 <y-date-picker v-model="params.date_to" label="End Date" />
