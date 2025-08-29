@@ -10,7 +10,7 @@ export function formatDate(
 
 export function formatDateTime(
   date: string | null | undefined,
-  format = 'YYYY-MM-DD HH:mm',
+  format = 'YYYY-MM-DD HH:mm:ss',
 ): string {
   if (!date) return '–'
   return dayjs(date).format(format)

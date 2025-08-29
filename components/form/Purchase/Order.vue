@@ -2,15 +2,10 @@
   <div>
     <v-row>
       <v-col cols="12">
-        <y-card
-          title="Purchase Information"
-          class="mt-2"
-        >
+        <y-card title="Purchase Information" class="mt-2">
           <template #content>
             <y-row>
-              <y-col
-                cols="2"
-              >
+              <y-col cols="2">
                 <p class="text-zinc-700 dark:text-zinc-300 mb-1">
                   Purchase Information
                 </p>
@@ -19,9 +14,7 @@
                   label="Purchase No."
                 />
               </y-col>
-              <y-col
-                cols="2"
-              >
+              <y-col cols="2">
                 <y-date-picker
                   v-model="payload.purchase_order_date"
                   label="Purchase Date"
@@ -30,9 +23,7 @@
                   :rules="[required('Purchase Date')]"
                 />
               </y-col>
-              <y-col
-                cols="2"
-              >
+              <y-col cols="2">
                 <y-date-picker
                   v-model="payload.purchase_order_delivery_date"
                   label="Delivery Date"
@@ -41,25 +32,32 @@
                   :rules="[required('Delivery Date')]"
                 />
               </y-col>
-              <y-col
-                cols="2"
-              >
+              <y-col cols="2">
+                <dropdown-common-code
+                  v-model="payload.type_id"
+                  category-code="PURCHASETYPE"
+                  label="PO Type"
+                  :rules="[required('PO Type')]"
+                  class="mt-6"
+                  :return-object="false"
+                />
+              </y-col>
+              <y-col cols="2">
                 <p class="text-zinc-700 dark:text-zinc-300 mb-1">
                   Supplier Information
                 </p>
-                <y-autocomplete
+                <infinite-autocomplete
                   v-model="payload.supplier_id"
+                  endpoint="/api/v1/master/customers?customer_type=Supplier"
                   label="Supplier"
-                  :items="customers"
                   :required="true"
-                  item-title="name"
-                  item-value="id"
+                  item-title="customer_name"
+                  item-value="customer_id"
+                  :return-object="false"
                   :rules="[required('Supplier')]"
                 />
               </y-col>
-              <y-col
-                cols="2"
-              >
+              <y-col cols="2">
                 <dropdown-common-code
                   v-model="payload.shipping_id"
                   category-code="SHIPPINGTO"
@@ -69,9 +67,7 @@
                   :return-object="false"
                 />
               </y-col>
-              <y-col
-                cols="2"
-              >
+              <y-col cols="2">
                 <dropdown-common-code
                   v-model="payload.work_place_id"
                   category-code="WORKPLACE"
@@ -81,10 +77,7 @@
                   :return-object="false"
                 />
               </y-col>
-              <y-col
-                cols="2"
-                class="pr-2 pb-0"
-              >
+              <y-col cols="2" class="pr-2 pb-0">
                 <p class="text-zinc-700 dark:text-zinc-300 mb-1">
                   Currency Information
                 </p>
@@ -96,11 +89,8 @@
                   :rules="[required('Currency')]"
                 />
               </y-col>
-              <y-col
-                cols="2"
-                class="pr-2 pb-0"
-              >
-                <y-autocomplete
+              <y-col cols="2" class="pr-2 pb-0">
+                <!-- <y-autocomplete
                   v-model="payload.purchase_order_exchange_rate_id"
                   label="Exchange Rate"
                   :items="exchangeRates"
@@ -108,12 +98,16 @@
                   class="mt-6"
                   item-title="rate"
                   item-value="id"
+                /> -->
+                <y-currency
+                  v-model="payload.purchase_order_exchange_rate"
+                  label="Exchange Rate"
+                  :required="true"
+                  class="mt-6"
+                  :rules="[required('Exchange Rate')]"
                 />
               </y-col>
-              <y-col
-                cols="2"
-                class="pr-2 pb-0"
-              >
+              <y-col cols="2" class="pr-2 pb-0">
                 <!-- <p class="text-zinc-700 dark:text-zinc-300 mb-1">
                   Payment Terms Information
                 </p> -->
@@ -126,10 +120,7 @@
                   :return-object="false"
                 />
               </y-col>
-              <y-col
-                cols="2"
-                class="pr-2 pb-0"
-              >
+              <y-col cols="2" class="pr-2 pb-0">
                 <p class="text-zinc-700 dark:text-zinc-300 mb-1">
                   TAX Information
                 </p>
@@ -141,23 +132,34 @@
                   :rules="[required('PPH')]"
                 />
               </y-col>
-              <y-col
-                cols="2"
-                class="pr-2 pb-0"
-              >
-                <!-- <y-radio
-                  v-model="isActive"
-                  :required="true"
-                  label="Use VAT"
-                  class="mt-5"
-                /> -->
-                <dropdown-common-code
+              <y-col cols="2" class="pr-2 pb-0">
+                <p class="text-zinc-700 dark:text-zinc-300 mb-1">
+                  VAT Information
+                </p>
+                <!-- <dropdown-common-code
                   v-model="payload.vat_id"
                   category-code="VAT"
                   label="VAT"
                   :return-object="false"
                   class="mt-6"
                   :rules="[required('VAT')]"
+                /> -->
+                <y-radio
+                  v-model="payload.is_purchase_order_use_vat"
+                  :options="vatOptions"
+                  :required="true"
+                  label="Use VAT"
+                  class="mt-3"
+                />
+              </y-col>
+              <y-col cols="2">
+                <dropdown-common-code
+                  v-model="payload.status_id"
+                  category-code="PURCHASESTATUS"
+                  label="Status"
+                  :rules="[required('Status')]"
+                  class="mt-6"
+                  :return-object="false"
                 />
               </y-col>
             </y-row>
@@ -166,20 +168,23 @@
       </v-col>
 
       <v-col cols="12">
-        <y-card
-          title="Product Information"
-          class="mt-[-10px]"
-        >
+        <y-card title="Product Information" class="mt-[-10px]">
           <template #content>
             <y-row>
               <y-col cols="12">
-                <div class="flex justify-between text-zinc-700 dark:text-zinc-300">
+                <div
+                  class="flex justify-between text-zinc-700 dark:text-zinc-300"
+                >
                   <p>Reference Data</p>
                   <div class="flex justify-end gap-3">
                     <v-btn
                       prepend-icon="mdi-air-purifier"
                       density="compact"
-                      :color="theme.global.current.value.dark ? 'grey-darken-2' : 'grey-lighten-2'"
+                      :color="
+                        theme.global.current.value.dark
+                          ? 'grey-darken-2'
+                          : 'grey-lighten-2'
+                      "
                       elevation="0"
                       @click="purchaseRequestModal = true"
                     >
@@ -189,9 +194,15 @@
                     <v-btn
                       prepend-icon="mdi-basket"
                       density="compact"
-                      :color="theme.global.current.value.dark ? 'grey-darken-2' : 'grey-lighten-2'"
+                      :color="
+                        theme.global.current.value.dark
+                          ? 'grey-darken-2'
+                          : 'grey-lighten-2'
+                      "
                       elevation="0"
-                      :disabled="!!payload.purchase_order_details[0]?.req_detail_id"
+                      :disabled="
+                        !!payload.purchase_order_details[0]?.req_detail_id
+                      "
                       @click="materialModal = true"
                     >
                       Add Material
@@ -199,15 +210,8 @@
                   </div>
                 </div>
               </y-col>
-              <y-col
-                cols="12"
-                class="pb-0"
-              >
-                <y-table
-                  :thead="thead"
-                  height="27vh"
-                  class="mb-0"
-                >
+              <y-col cols="12" class="pb-0">
+                <y-table :thead="thead" height="27vh" class="mb-0">
                   <template #tbody>
                     <template v-if="payload.purchase_order_details.length > 0">
                       <tr
@@ -218,10 +222,10 @@
                           {{ i + 1 }}
                         </td>
                         <td class="whitespace-nowrap">
-                          {{ d?.ref_no || 'Material' }}
+                          {{ d?.ref_no || "Material" }}
                         </td>
                         <td class="whitespace-nowrap">
-                          {{ d.customer_po_no ?? '-' }}
+                          <!-- {{ d.customer_po_no ?? "-" }} -->
                         </td>
                         <td class="whitespace-nowrap">
                           {{ d.material_code }}
@@ -232,9 +236,9 @@
                         <td class="whitespace-nowrap">
                           {{ d.material_unit }}
                         </td>
-                        <td align="right">
+                        <!-- <td align="right">
                           {{ formatNumber(d.po_detail_req_detail_qty) }}
-                        </td>
+                        </td> -->
                         <td width="140">
                           <y-currency
                             v-model="d.po_detail_qty"
@@ -263,7 +267,12 @@
                           />
                         </td>
                         <td class="whitespace-nowrap">
-                          {{ formatNumber(d.po_detail_qty * d.po_detail_price - d.po_detail_discount_nominal) }}
+                          {{
+                            formatNumber(
+                              d.po_detail_qty * d.po_detail_price -
+                                d.po_detail_discount_nominal
+                            )
+                          }}
                         </td>
                         <td class="whitespace-nowrap">
                           <div class="flex justify-between gap-3">
@@ -300,16 +309,10 @@
       </v-col>
 
       <v-col cols="12">
-        <y-card
-          title="Summary Information"
-          class="mt-[-10px]"
-        >
+        <y-card title="Summary Information" class="mt-[-10px]">
           <template #content>
             <y-row class="!pb-0">
-              <y-col
-                cols="12"
-                class="!pb-0"
-              >
+              <y-col cols="12" class="!pb-0">
                 <template v-if="currencies.length > 0">
                   <div class="flex justify-end gap-3 w-full">
                     <div class="flex flex-col">
@@ -359,12 +362,8 @@
                   </div>
                 </template>
                 <template v-else>
-                  <div
-                    class="grid grid-cols-1 gap-3"
-                  >
-                    <p class="text-center">
-                      Loading...
-                    </p>
+                  <div class="grid grid-cols-1 gap-3">
+                    <p class="text-center">Loading...</p>
                   </div>
                 </template>
               </y-col>
@@ -409,58 +408,70 @@
       @close-modal="editMaterialModal = false"
     >
       <template #content>
-        <modal-material
-          :show-select="false"
-          @db-click="updateMaterial"
-        />
+        <modal-material :show-select="false" @db-click="updateMaterial" />
       </template>
     </y-modal>
   </div>
 </template>
 
 <script lang="ts" setup>
-import { useCommonCodeStore } from '~/stores/master/common-code.store'
-import { useCustomerStore } from '~/stores/master/customer.store'
-import { useExchangeRateStore } from '~/stores/master/exchange-rate.store'
-import { useMaterialStore } from '~/stores/master/material.store'
-import { usePurchaseOrderStore } from '~/stores/purchase/purchase-order.store'
-import { usePurchaseRequestStore } from '~/stores/purchase/purchase-request.store'
-import type { CommonCodeAutocomplete } from '~/types/master/common-code.types'
-import type { Material } from '~/types/master/material.types'
+import dayjs from "dayjs";
+import { useCommonCodeStore } from "~/stores/master/common-code.store";
+import { useExchangeRateStore } from "~/stores/master/exchange-rate.store";
+import { useMaterialStore } from "~/stores/master/material.store";
+import { usePurchaseOrderStore } from "~/stores/purchase/purchase-order.store";
+import { usePurchaseRequestStore } from "~/stores/purchase/purchase-request.store";
+import type { CommonCodeAutocomplete } from "~/types/master/common-code.types";
+import type { Material } from "~/types/master/material.types";
 
-const theme = useTheme()
-const purchaseRequestModal = ref(false)
-const materialModal = ref(false)
-const purchaseOrderStore = usePurchaseOrderStore()
-const purchaseRequestStore = usePurchaseRequestStore()
-const currencies = ref<Array<CommonCodeAutocomplete>>([])
-const commonCodeStore = useCommonCodeStore()
-const materialStore = useMaterialStore()
-const excRateStore = useExchangeRateStore()
-const customerStore = useCustomerStore()
-const { exchangeRates } = storeToRefs(excRateStore)
-const { customers } = storeToRefs(customerStore)
-const { required } = useValidationRules()
-const { payload } = storeToRefs(purchaseOrderStore)
-const editMaterialModal = ref(false)
-const editIndex = ref(-1)
-const vatPercentage = ref(0)
-const rate = ref(0)
-const pphPercentage = ref(0)
+const theme = useTheme();
+const purchaseRequestModal = ref(false);
+const materialModal = ref(false);
+const purchaseOrderStore = usePurchaseOrderStore();
+const purchaseRequestStore = usePurchaseRequestStore();
+const currencies = ref<Array<CommonCodeAutocomplete>>([]);
+const commonCodeStore = useCommonCodeStore();
+const materialStore = useMaterialStore();
+const excRateStore = useExchangeRateStore();
+const { required } = useValidationRules();
+const { payload } = storeToRefs(purchaseOrderStore);
+const editMaterialModal = ref(false);
+const editIndex = ref(-1);
+const vatPercentage = ref(0);
+const rate = ref(0);
+const pphPercentage = ref(0);
+
+const vatOptions = [
+  { label: "Yes", value: true },
+  { label: "No", value: false },
+];
 
 const thead = [
-  '#', 'Reference ID', 'Customer PO No.', { text: 'Material Information', children: ['Code', 'Name', 'Unit'] }, 'Reference Qty', 'PO Qty', 'Price Buy', 'Disc.', 'Total', 'Action',
-]
+  "#",
+  "Reference ID",
+  "Customer PO No.",
+  { text: "Material Information", children: ["Code", "Name", "Unit"] },
+  "Reference Qty",
+  "PO Qty",
+  "Price Buy",
+  "Disc.",
+  "Total",
+  "Action",
+];
 
 const addSelectedMaterial = async (ids: number[]) => {
   ids.forEach(async (id) => {
-    if (payload.value.purchase_order_details.some((d: { item_id: number }) => d.item_id === id)) {
-      return
+    if (
+      payload.value.purchase_order_details.some(
+        (d: { item_id: number }) => d.item_id === id
+      )
+    ) {
+      return;
     }
 
-    const material = await materialStore.getByIdData(id)
+    const material = await materialStore.getByIdData(id);
 
-    await nextTick()
+    await nextTick();
 
     payload.value.purchase_order_details.push({
       key: randomString(),
@@ -478,30 +489,34 @@ const addSelectedMaterial = async (ids: number[]) => {
       customer_po_no: null,
       material_name: material.item_name,
       material_code: material.item_code,
-      material_unit: material?.inventory_unit?.common_code_name || '-',
+      material_unit: material?.inventory_unit?.common_code_name || "-",
       po_detail_discount: 0,
       po_detail_discount_percent: 0,
       po_detail_discount_nominal: 0,
       ref_no: null,
-    })
-  })
+    });
+  });
 
-  await nextTick()
+  await nextTick();
 
-  materialModal.value = false
-}
+  materialModal.value = false;
+};
 
 const addSelectedRequest = async (ids: number[]) => {
-  payload.value.purchase_order_details = []
+  payload.value.purchase_order_details = [];
 
   ids.forEach(async (id) => {
-    if (payload.value.purchase_order_details.some((d: { req_detail_id: number | null }) => d?.req_detail_id === id)) {
-      return
+    if (
+      payload.value.purchase_order_details.some(
+        (d: { req_detail_id: number | null }) => d?.req_detail_id === id
+      )
+    ) {
+      return;
     }
 
-    const res = await purchaseRequestStore.getByIdData(id)
+    const res = await purchaseRequestStore.getByIdData(id);
 
-    await nextTick()
+    await nextTick();
 
     res.request_details.forEach((d) => {
       payload.value.purchase_order_details.push({
@@ -525,64 +540,78 @@ const addSelectedRequest = async (ids: number[]) => {
         po_detail_discount: 0,
         po_detail_discount_percent: 0,
         po_detail_discount_nominal: 0,
-      })
-    })
-  })
+      });
+    });
+  });
 
-  await nextTick()
+  await nextTick();
 
-  purchaseRequestModal.value = false
-}
+  purchaseRequestModal.value = false;
+};
 
 const updateMaterial = (_e: MouseEvent, material: Material) => {
-  const i = editIndex.value
-  const detail = payload.value.purchase_order_details[i]
+  const i = editIndex.value;
+  const detail = payload.value.purchase_order_details[i];
 
-  if (material.item_id === detail?.item_id) return
+  if (material.item_id === detail?.item_id) return;
 
-  detail.item_id = material.item_id
-  detail.material_code = material.item_code
-  detail.material_name = material.item_name
-  detail.material_unit = material?.inventory_unit?.common_code_name || '-'
-  detail.unit_id = material?.inventory_unit_id
+  detail.item_id = material.item_id;
+  detail.material_code = material.item_code;
+  detail.material_name = material.item_name;
+  detail.material_unit = material?.inventory_unit?.common_code_name || "-";
+  detail.unit_id = material?.inventory_unit_id;
 
-  editMaterialModal.value = false
-}
+  editMaterialModal.value = false;
+};
 
 const countSubtotal = computed(() => {
-  let res = 0
+  let res = 0;
   payload.value.purchase_order_details.forEach((d) => {
     if (d.po_detail_qty > 0) {
-      res += Number(d.po_detail_qty * d.po_detail_price - d.po_detail_discount_nominal)
+      res += Number(
+        d.po_detail_qty * d.po_detail_price - d.po_detail_discount_nominal
+      );
     }
-  })
+  });
 
-  return res
-})
+  return res;
+});
 
 const countTotalDiscount = computed(() => {
-  return payload.value.purchase_order_details.reduce((acc, cur) => acc + cur.po_detail_discount_nominal, 0)?.toFixed(2)
-})
+  return payload.value.purchase_order_details
+    .reduce((acc, cur) => acc + cur.po_detail_discount_nominal, 0)
+    ?.toFixed(2);
+});
 
 const countTotalVat = computed(() => {
-  return Number(countSubtotal.value * (vatPercentage.value / 100))?.toFixed(2)
-})
+  return Number(countSubtotal.value * (vatPercentage.value / 100))?.toFixed(2);
+});
 
 const countTotalQty = computed(() => {
-  return payload.value.purchase_order_details.reduce((acc, cur) => acc + cur.po_detail_qty, 0)?.toFixed(2)
-})
+  return payload.value.purchase_order_details
+    .reduce((acc, cur) => acc + cur.po_detail_qty, 0)
+    ?.toFixed(2);
+});
 
 const countTotalPph = computed(() => {
-  return Number(countSubtotal.value * (pphPercentage.value / 100))?.toFixed(2)
-})
+  return Number(countSubtotal.value * (pphPercentage.value / 100))?.toFixed(2);
+});
 
 const countGrandTotal = (currencyId: number) => {
   if (payload.value.currency_id && currencyId !== payload.value.currency_id) {
-    return (countSubtotal.value * (rate.value || 1) + Number(countTotalVat.value) - Number(countTotalPph.value))?.toFixed(2)
+    return (
+      countSubtotal.value * (rate.value || 1) +
+      Number(countTotalVat.value) -
+      Number(countTotalPph.value)
+    )?.toFixed(2);
   }
 
-  return (countSubtotal.value + Number(countTotalVat.value) - Number(countTotalPph.value))?.toFixed(2)
-}
+  return (
+    countSubtotal.value +
+    Number(countTotalVat.value) -
+    Number(countTotalPph.value)
+  )?.toFixed(2);
+};
 
 // const selectRequest = async (_e: MouseEvent, request: PurchaseRequestAll) => {
 //   console.log('selectRequest', request)
@@ -597,69 +626,105 @@ const countGrandTotal = (currencyId: number) => {
 // }
 
 const showEditMaterialModal = (i: number) => {
-  editIndex.value = i
-  editMaterialModal.value = true
-}
+  editIndex.value = i;
+  editMaterialModal.value = true;
+};
 
-const removeDetail = (i: number) => payload.value.purchase_order_details.splice(i, 1)
+const removeDetail = (i: number) =>
+  payload.value.purchase_order_details.splice(i, 1);
 
-const duplicateDetail = (i: number) => payload.value.purchase_order_details.splice(i + 1, 0, { ...payload.value.purchase_order_details[i], key: randomString(), req_detail_id: null })
+const duplicateDetail = (i: number) =>
+  payload.value.purchase_order_details.splice(i + 1, 0, {
+    ...payload.value.purchase_order_details[i],
+    key: randomString(),
+    req_detail_id: null,
+  });
 
-watch(() => payload.value.vat_id, async (newVal) => {
-  if (newVal) {
-    const res = await commonCodeStore.getCommonCodeById(newVal)
+watch(
+  () => payload.value.is_purchase_order_use_vat,
+  async (newVal) => {
+    if (newVal) {
+      // const res = await commonCodeStore.getCommonCodeById(newVal);
+      const res = await commonCodeStore.getCommonCodeByName("VAT");
+      console.log("Use VAT", res);
 
-    // console.log('commonCode', res)
-
-    vatPercentage.value = safeNumber(res?.numberValue1 || res?.numberValue2 || res?.numberValue3)
+      vatPercentage.value = 11;
+    } else {
+      vatPercentage.value = 0;
+    }
   }
-  else {
-    vatPercentage.value = 0
+);
+
+watch(
+  () => payload.value.pph_id,
+  async (newVal) => {
+    if (newVal) {
+      const res = await commonCodeStore.getCommonCodeById(newVal);
+
+      // console.log('commonCode', res)
+
+      pphPercentage.value = safeNumber(
+        res?.numberValue1 || res?.numberValue2 || res?.numberValue3
+      );
+    } else {
+      pphPercentage.value = 0;
+    }
   }
-})
+);
 
-watch(() => payload.value.pph_id, async (newVal) => {
-  if (newVal) {
-    const res = await commonCodeStore.getCommonCodeById(newVal)
-
-    // console.log('commonCode', res)
-
-    pphPercentage.value = safeNumber(res?.numberValue1 || res?.numberValue2 || res?.numberValue3)
+watch(
+  () => payload.value.purchase_order_date,
+  (newVal) => {
+    payload.value.purchase_order_date = newVal ? formatDateTime(newVal) : null;
   }
-  else {
-    pphPercentage.value = 0
-  }
-})
+);
 
-watch(() => payload.value.purchase_order_exchange_rate_id, async (newVal) => {
-  if (newVal) {
-    const res = await excRateStore.fetchExchangeRateById(newVal)
-
-    console.log('fetchExchangeRateById', res)
-
-    rate.value = safeNumber(res?.rate)
-    payload.value.purchase_order_exchange_rate = safeNumber(res?.rate)
+watch(
+  () => payload.value.purchase_order_delivery_date,
+  (newVal) => {
+    payload.value.purchase_order_delivery_date = newVal
+      ? formatDateTime(newVal)
+      : null;
   }
-  else {
-    rate.value = 0
-    payload.value.purchase_order_exchange_rate = 0
+);
+
+// watch(
+//   () => payload.value.purchase_order_exchange_rate_id,
+//   async (newVal) => {
+//     if (newVal) {
+//       const res = await excRateStore.fetchExchangeRateById(newVal);
+
+//       console.log("fetchExchangeRateById", res);
+
+//       rate.value = safeNumber(res?.rate);
+//       payload.value.purchase_order_exchange_rate = safeNumber(res?.rate);
+//     } else {
+//       rate.value = 0;
+//       payload.value.purchase_order_exchange_rate = 0;
+//     }
+//   }
+// );
+watch(
+  () => payload.value.purchase_order_exchange_rate,
+  (newVal) => {
+    rate.value = safeNumber(newVal) || 0;
+    nextTick();
   }
-})
+);
 
 onMounted(async () => {
-  excRateStore.filter.search = ''
-  excRateStore.pagination.page = 1
-  excRateStore.pagination.perPage = 100
-
-  customerStore.filter.search = ''
-  customerStore.pagination.page = 1
-  customerStore.pagination.perPage = 100
+  excRateStore.filter.search = "";
+  excRateStore.pagination.page = 1;
+  excRateStore.pagination.perPage = 100;
 
   const res = await Promise.all([
-    commonCodeStore.getCommonCodeByName('CURRENCY'),
+    commonCodeStore.getCommonCodeByName("CURRENCY"),
     excRateStore.fetchExchangeRates(),
-    customerStore.getCustomers(),
-  ])
-  currencies.value = res[0].map(d => ({ id: d.common_code_id, name: d.common_code_name }))
-})
+  ]);
+
+  currencies.value = res[0].map((d) => ({
+    id: d.common_code_id,
+    name: d.common_code_name,
+  }));
+});
 </script>

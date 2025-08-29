@@ -1,9 +1,9 @@
-import type { Customer, RawCustomer } from '~/types/master/customer.types'
-import { commonCodeMapper } from './common-code.mappers'
+import type { Customer, RawCustomer } from "~/types/master/customer.types";
+import { commonCodeMapper } from "./common-code.mappers";
 
-import type { CustomerPayload } from '@/types'
+import type { CustomerPayload } from "@/types";
 
-export function purchaseMinimumNeedsMapper(raw: RawCustomer): Customer {
+export function customerMapper(raw: RawCustomer): Customer {
   return {
     id: raw.customer_id,
     name: raw.customer_name,
@@ -53,5 +53,5 @@ export function toRawPayloadCustomer(payload: CustomerPayload) {
     customer_swift: payload.swift,
     customer_type_id: Number(payload.typeId),
     is_customer_active: payload.isActive,
-  }
+  };
 }

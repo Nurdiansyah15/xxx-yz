@@ -91,6 +91,8 @@ export const useCommonCodeStore = defineStore('commonCode', () => {
       limit: 100,
       page: 1,
     })
+    console.log("🚀 Fetched Common Codes by Name:", res.data);
+    
 
     return res.data
   }
