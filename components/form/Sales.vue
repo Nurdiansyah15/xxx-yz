@@ -140,9 +140,9 @@
                   v-model="payload.status_id"
                   endpoint="/api/v1/master/common-codes?common_category_code=ORDERSTATUS"
                   label="Status"
+                  disabled
                   item-title="common_code_name"
                   item-value="common_code_id"
-                  :rules="[required('Status')]"
                   class="mt-7"
                 />
               </y-col>

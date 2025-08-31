@@ -20,21 +20,6 @@
         },
       ]"
     />
-    <!-- <y-breadcrumb
-      title="Quotation List"
-      subtitle="List of quotations"
-      type="list"
-      create-page="/quotations/create">
-      <template #prepend-button>
-        <v-btn
-          prepend-icon="mdi-file-export"
-          color="green-darken-2"
-          elevation="0"
-          variant="tonal">
-          Export
-        </v-btn>
-      </template>
-    </y-breadcrumb> -->
 
     <v-row>
       <v-col cols="12" class="mt-2 mb-0">
@@ -256,7 +241,6 @@
                 (page) => {
                   paramsDetail.page = page;
                   quoStore.getAllDetails();
-                  // console.log('@update:page=', page)
                 }
               "
               @update:items-per-page="
