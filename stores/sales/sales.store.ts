@@ -289,8 +289,8 @@ export const useSalesStore = defineStore("sales", () => {
       pph_id: payload.value.pph_id,
       sales_order_customer_po_number:
         payload.value.sales_order_customer_po_number,
-      sales_order_date: formatDate(payload.value.sales_order_date),
-      sales_order_delivery_date: formatDate(
+      sales_order_date: formatDateTime(payload.value.sales_order_date),
+      sales_order_delivery_date: formatDateTime(
         payload.value.sales_order_delivery_date
       ),
       sales_order_exchange_rate: payload.value.sales_order_exchange_rate,

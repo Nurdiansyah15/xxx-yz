@@ -37,7 +37,11 @@
                 <p class="text-zinc-700 dark:text-zinc-200 mb-1">
                   Quotation Information
                 </p>
-                <y-input v-model="payload.quo_no" label="Quotation No." />
+                <y-input
+                  v-model="payload.quo_no"
+                  label="Quotation No."
+                  disabled
+                />
               </y-col>
               <y-col cols="2" class="pr-3 pb-2">
                 <y-date-picker
@@ -58,34 +62,18 @@
                 />
               </y-col>
               <y-col cols="2" class="pr-3 pb-2">
-                <!-- <y-autocomplete
-                  v-model="payload.status_id"
-                  label="Status"
-                  :items="['IN PROGRESS', 'APPROVED', 'CANCELLED']"
-                  :required="true"
-                  class="mt-6"
-                  :rules="[required('Status')]"
-                /> -->
                 <dropdown-common-code
                   v-model="payload.status_id"
                   category-code="ORDERSTATUS"
-                  :rules="[required('Status')]"
                   label="Status"
                   class="mt-6"
-                  :return-object="false"
+                  disabled
                 />
               </y-col>
               <y-col cols="2" class="pr-3">
                 <p class="text-zinc-700 dark:text-zinc-300 mb-1">
                   Currency Information
                 </p>
-                <!-- <y-autocomplete
-                  v-model="payload.currency_id"
-                  label="Currency"
-                  :items="['IDR', 'USD']"
-                  :required="true"
-                  :rules="[required('Currency')]"
-                /> -->
                 <dropdown-common-code
                   v-model="payload.currency_id"
                   :category-code="'CURRENCY'"
@@ -94,35 +82,7 @@
                   :return-object="false"
                 />
               </y-col>
-              <!-- <y-col
-                cols="2"
-                class="pr-3"
-              >
-                <y-radio
-                  v-model="payload.quo_use_vat"
-                  :required="true"
-                  label="Use VAT"
-                  class="mt-6"
-                />
-                <dropdown-common-code
-                  v-model="payload.vat_id"
-                  :category-code="'VAT'"
-                  label="VAT"
-                  :return-object="false"
-                  class="mt-6"
-                />
-              </y-col> -->
               <y-col cols="2" class="pr-3">
-                <!-- <y-autocomplete
-                  v-model="payload.quo_rate"
-                  label="Exchange Rate"
-                  :items="exchangeRates"
-                  :required="true"
-                  :rules="[required('Exchange Rate')]"
-                  item-title="rate"
-                  item-value="id"
-                  class="mt-6"
-                /> -->
                 <y-currency
                   v-model="payload.quo_exchange_rate"
                   label="Exchange Rate"

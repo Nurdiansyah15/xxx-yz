@@ -308,9 +308,35 @@ const handleFilterShowContentChange = (value: boolean) => {
   showFilterCard.value = value;
 };
 
-const handleBulkApproval = () => {
-  materialRequestStore.bulkApproval(selectedReqMaterialIds.value);
+const handleBulkApproval = async () => {
+  await materialRequestStore.bulkApproval(selectedReqMaterialIds.value);
   selectedReqMaterialIds.value = [];
+
+  await nextTick();
+
+  cardWidgetData.value = [
+    {
+      icon: "mdi-note-text",
+      header: "Total Request Material",
+      title: formatNumber(widget.value?.total_req_material),
+      subtitle: "",
+      color: "bg-blue-500 dark:bg-blue-400",
+    },
+    {
+      icon: "mdi-timer-sand",
+      header: "Total Waiting",
+      title: formatNumber(widget.value?.total_waiting),
+      subtitle: "",
+      color: "bg-yellow-500 dark:bg-yellow-400",
+    },
+    {
+      icon: "mdi-check",
+      header: "Total Approved",
+      title: formatNumber(widget.value?.total_approved),
+      subtitle: "",
+      color: "bg-green-500 dark:bg-green-400",
+    },
+  ];
 };
 
 const handleBtnSearchClick = async () => {
