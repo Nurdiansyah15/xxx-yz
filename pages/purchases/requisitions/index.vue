@@ -283,12 +283,12 @@ const detailHeaders = ref([
       { title: "Item Code", key: "req_detail_item_code", sortable: false },
       { title: "Item Name", key: "req_detail_item_name", sortable: false },
       { title: "Description", key: "req_detail_item_desc", sortable: false },
-      { title: "Unit", key: "req_detail_unit", sortable: false },
+      { title: "Unit", key: "req_detail_item_unit", sortable: false },
     ],
   },
   { title: "Maker", key: "req_detail_item_maker", sortable: false },
   { title: "Req. Qty", key: "req_detail_qty", sortable: false },
-  { title: "Request Approval", key: "req_detail_approval", sortable: false },
+  { title: "Request Approval", key: "req_approval", sortable: false },
     { title: "Balance Qty", key: "req_detail_balance_qty", sortable: false },
 ]);
 
@@ -323,9 +323,9 @@ onMounted(async () => {
     },
     {
       icon: "mdi-timer-sand",
-      header: "In Progress",
-      title: formatNumber(widget.value?.total_in_progress),
-      subtitle: `${widget.value?.total_price_in_progress || 0} Requests`,
+      header: "Waiting",
+      title: formatNumber(widget.value?.total_waiting),
+      subtitle: `${widget.value?.total_waiting || 0} Requests`,
       color: "bg-yellow-500 dark:bg-yellow-400",
     },
     {
@@ -337,16 +337,9 @@ onMounted(async () => {
     },
     {
       icon: "mdi-stop",
-      header: "Hold",
-      title: formatNumber(widget.value?.total_on_hold),
-      subtitle: `${widget.value?.total_price_on_hold || 0} Requests`,
-    },
-    {
-      icon: "mdi-close",
-      header: "Cancelled",
-      title: formatNumber(widget.value?.total_cancelled),
-      subtitle: `${widget.value?.total_price_cancelled || 0} Requests`,
-      color: "bg-red-600 dark:bg-red-500",
+      header: "Expired",
+      title: formatNumber(widget.value?.total_expired),
+      subtitle: `${widget.value?.total_expired || 0} Requests`,
     },
   ];
 });

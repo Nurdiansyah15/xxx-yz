@@ -20,6 +20,8 @@ export type PurchaseOrderPayload = {
 
 export type PurchaseOrderDetailPayload = {
   key: string;
+  so_id: number | null;
+  so_detail_id: number | null;
   item_id: number;
   po_detail_price: number;
   po_detail_qty: number;
@@ -30,7 +32,6 @@ export type PurchaseOrderDetailPayload = {
   req_detail_id: number | null;
   req_detail_sort: number | null;
   req_id: number | null;
-  unit_id: number | null;
   customer_po_no: string | null;
   material_name: string;
   material_code: string;
@@ -61,6 +62,29 @@ export type PurchaseOrderAll = {
   po_payment_term: string | null;
 };
 
+export type PurchaseOrderAllDetail = {
+  po_id: number;
+  po_status: string | null;
+  po_reff_no: string | null;
+  po_no: string;
+  po_supplier: string;
+  po_work_place: string;
+  po_payment_term: string;
+  po_date: string; // format "YYYY-MM-DD"
+  po_delivery_date: string; // format "YYYY-MM-DD"
+  po_type: string | null;
+  po_qty: number;
+  po_currency: string;
+  po_exchange_rate: number;
+  is_po_use_vat: boolean;
+  po_detail_id: number;
+  po_detail_maker: string;
+  po_detail_unit: string;
+  po_detail_qty: number;
+  po_detail_price: number;
+  po_detail_total_price: number;
+};
+
 export type PurchaseOrderParams = {
   work_place_id: number | null;
   req_date_to: string | null;
@@ -75,16 +99,16 @@ export type PurchaseOrderParams = {
 };
 
 export type PurchaseOrderWidget = {
-  total_request: number;
-  total_in_progress: number;
-  total_approved: number;
-  total_on_hold: number;
-  total_cancelled: number;
-  total_price_request: number;
-  total_price_in_progress: number;
-  total_price_approved: number;
-  total_price_on_hold: number;
-  total_price_cancelled: number;
+  total_purchase_order: number;
+  total_process: number;
+  total_finished: number;
+  total_partial: number;
+  total_canceled: number;
+  total_price_purchase_order: number;
+  total_price_process: number;
+  total_price_finished: number;
+  total_price_partial: number;
+  total_price_canceled: number;
 };
 
 export type PurchaseOrderDetail = {
@@ -378,6 +402,8 @@ export type PurchaseOrderDetail = {
       created_at: string;
       updated_at: string;
     };
+    sales_order_id: number | null;
+    so_detail_id: number | null;
     req_id: number | null;
     req_detail_id: number | null;
     req_detail_sort: number;

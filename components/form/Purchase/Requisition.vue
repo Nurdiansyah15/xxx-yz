@@ -9,36 +9,23 @@
                 <p class="text-zinc-700 dark:text-zinc-300 mb-1">
                   Request Information
                 </p>
-                <y-input v-model="payload.req_no" label="Request No" readonly />
-              </y-col>
-              <y-col cols="2">
                 <dropdown-common-code
                   v-model="payload.work_place_id"
                   category-code="WORKPLACE"
                   label="Workplace"
                   :rules="[required('Workplace')]"
+                  :required="true"
                   :loading="loading"
-                  class="mt-6"
                   :return-object="false"
                 />
               </y-col>
-              <!-- <y-col cols="2"> -->
-              <!-- <dropdown-common-code
-                  v-model="payload.source_type_id"
-                  category-code="SOURCETYPE"
-                  label="Source Type"
-                  :rules="[required('Source Type')]"
-                  :loading="loading"
-                  class="mt-6"
-                  :return-object="false"
-                /> -->
-              <!-- </y-col> -->
               <y-col cols="2">
                 <y-autocomplete
                   v-model="payload.staff_id"
                   label="Staff"
                   :rules="[required('Staff')]"
                   :items="users"
+                  :required="true"
                   item-title="name"
                   item-value="id"
                   class="mt-6"
@@ -62,42 +49,19 @@
                   :rules="[required('Due Date')]"
                 />
               </y-col>
-              <y-col cols="2" class="pt-6">
-                <!-- <y-autocomplete
-                  v-model="payload.req_status_id"
-                  label="Status"
-                  :items="['OPEN', 'CLOSE']"
-                  :rules="[required('Status')]"
-                /> -->
-                <dropdown-common-code
-                  v-model="payload.status_id"
-                  category-code="ORDERSTATUS"
-                  label="Status"
-                  :rules="[required('Status')]"
-                  :loading="loading"
-                  :return-object="false"
-                />
-              </y-col>
-              <y-col cols="2" class="pr-2 pb-0">
+              <y-col cols="2">
                 <y-input
                   v-model="payload.req_to"
+                  class="mt-6"
                   label="Request To"
-                  :required="true"
-                  :rules="[required('Request To')]"
                 />
               </y-col>
-              <!-- <y-col
-                cols="2" class="pr-2 pb-0"
-              >
+              <y-col cols="2">
                 <y-input
-                  v-model="payload.req_customer_po_no"
-                  label="Customer PO No."
-                  :required="true"
-                  :rules="[required('Customer PO No.')]"
+                  v-model="payload.req_remarks"
+                  class="mt-6"
+                  label="Remark"
                 />
-              </y-col> -->
-              <y-col cols="6" class="pr-2 pb-0">
-                <y-input v-model="payload.req_remarks" label="Remark" />
               </y-col>
             </y-row>
           </template>
@@ -177,46 +141,23 @@
                     <template v-if="payload.request_details.length > 0">
                       <template
                         v-for="(d, i) in payload.request_details"
-                        :key="d.key"
+                        :key="d.item_id"
                       >
                         <tr>
                           <td>{{ i + 1 }}</td>
-                          <td>{{ d?.so_detail_id ?? "-" }}</td>
+                          <td>
+                            {{ d.source_type }}
+                          </td>
+                          <td>{{ d.reff_no ?? "-" }}</td>
                           <td>{{ d.customer_po_no ?? "-" }}</td>
-                          <td class="whitespace-nowrap">
-                            {{ d.material_code }}
-                          </td>
-                          <td class="whitespace-nowrap">
-                            {{ d.material_name }}
-                          </td>
-                          <td class="whitespace-nowrap">
-                            {{ d.material_unit }}
-                          </td>
+                          <td>{{ d.material_code }}</td>
+                          <td>{{ d.material_name }}</td>
+                          <td>{{ d.material_unit }}</td>
                           <td align="right">
                             {{ formatNumber(d.req_detail_qty_reff) }}
                           </td>
-                          <td width="150">
-                            <!-- <dropdown-common-code
-                              v-model="d.source_type_id"
-                              category-code="SOURCETYPE"
-                              placeholder="Source Type"
-                              :rules="[required('Source Type')]"
-                              :loading="loading"
-                              class="my-1"
-                              width="150"
-                              :return-object="false"
-                            /> -->
-                            {{
-                              d.source_type_id === 92
-                                ? "Global Needs"
-                                : d.source_type_id === 93
-                                ? "Minimum Stocks"
-                                : d.source_type_id === 94
-                                ? "Manual"
-                                : "-"
-                            }}
-                          </td>
-                          <td width="140">
+
+                          <td>
                             <y-currency
                               v-model="d.req_detail_qty"
                               placeholder="Request Qty"
@@ -228,7 +169,7 @@
                               :rules="[required('Request Qty')]"
                             />
                           </td>
-                          <td width="140">
+                          <td>
                             <y-input
                               v-model="d.req_detail_note"
                               placeholder="Remark"
@@ -298,7 +239,8 @@
     >
       <template #content>
         <modal-global-need
-          @add-selected="(items: PurchaseItemNeedsGlobalNeeds[], selectedSourceTypeId: number) => addSelectedGlobalNeed(items, selectedSourceTypeId)"
+          @close="globalNeedModal = false"
+          @add-selected="handleAddSelectedGlobalNeed"
         />
       </template>
     </y-modal>
@@ -311,7 +253,8 @@
     >
       <template #content>
         <modal-global-need-per-order
-          @add-selected="(items: PurchaseItemNeedsGlobalNeedPerOrders[], selectedSourceTypeId: number) => addSelectedGlobalNeedPerOrder(items, selectedSourceTypeId)"
+          @close="globalNeedModalPerOrder = false"
+          @add-selected="handleAddSelectedGlobalNeedPerOrder"
         />
       </template>
     </y-modal>
@@ -323,9 +266,9 @@
       @close-modal="minimumStockModal = false"
     >
       <template #content>
-        <!-- :selected-stocks="payload.request_details " -->
         <modal-minimum-stock
-          @add-selected="(items: PurchaseItemNeedsMinimumStock[], selectedSourceTypeId: number) => addSelectedMinimumStock(items, selectedSourceTypeId)"
+          @close="minimumStockModal = false"
+          @add-selected="handleAddSelectedMinimumStock"
         />
       </template>
     </y-modal>
@@ -344,8 +287,10 @@
 </template>
 
 <script lang="ts" setup>
+import Toast from "~/components/y/Toast.vue";
 import { useMaterialStore } from "~/stores/master/material.store";
 import { useUserStore } from "~/stores/master/user.store";
+import { useMyPurchaseItemNeedsStore } from "~/stores/purchase/purchase-item-needs";
 import { usePurchaseRequestStore } from "~/stores/purchase/purchase-request.store";
 import type { Material } from "~/types/master/material.types";
 import type {
@@ -355,7 +300,6 @@ import type {
 } from "~/types/purchase/purchase-items-needs.types";
 
 const theme = useTheme();
-// const toast = useToast()
 const materialModal = ref(false);
 const globalNeedModal = ref(false);
 const globalNeedModalPerOrder = ref(false);
@@ -364,157 +308,33 @@ const editMaterialModal = ref(false);
 const editIndex = ref(-1);
 const materialStore = useMaterialStore();
 const requestStore = usePurchaseRequestStore();
+const toast = useToast();
 const userStore = useUserStore();
+const purchaseItemNeedsStore = useMyPurchaseItemNeedsStore();
+const {
+  selectedMinimumStocks,
+  selectedGlobalNeeds,
+  selectedGlobalNeedsPerOrder,
+  selectedSourceType,
+  selectedSourceTypeid,
+} = storeToRefs(purchaseItemNeedsStore);
 const { payload, loading } = storeToRefs(requestStore);
 const { users } = storeToRefs(userStore);
 const { required } = useValidationRules();
 const thead = [
   "#",
-  "Reference ID",
+  "Source Type",
+  "Reference No.",
   "Customer PO No.",
   {
     text: "Material Information",
     children: ["Code", "Name", "Unit"],
   },
   "Reference Qty",
-  "Source Type",
   "Request Qty",
   "Remark",
   "Action",
 ];
-
-const addSelectedMinimumStock = async (
-  items: PurchaseItemNeedsMinimumStock[],
-  selectedSourceTypeId: number
-) => {
-  items.forEach((item) => {
-    // cek apakah item sudah ada
-    if (
-      payload.value.request_details.some(
-        (d: { item_id: number }) => d.item_id === item.item_id
-      )
-    ) {
-      return;
-    }
-    console.log("addSelectedMinimumStock", selectedSourceTypeId);
-
-    // console.log("addSelectedMaterial", item);
-    // console.log("warehouseID", warehouseID);
-    // console.log(payload.value.request_details);
-
-    // await nextTick();
-
-    payload.value.request_details.push({
-      req_detail_id: null,
-      key: randomString(),
-      item_id: item.item_id,
-      req_detail_note: null,
-      req_detail_qty: 0,
-      req_detail_qty_reff: item.balance || 0,
-      sales_order_id: null,
-      so_detail_id: null,
-      source_type_id: selectedSourceTypeId,
-      unit_id: null,
-      material_code: item.item_code,
-      material_name: item.item_name,
-      material_unit: item.item_unit || "-",
-      customer_po_no: "-",
-    });
-  });
-
-  await nextTick();
-
-  minimumStockModal.value = false;
-};
-
-const addSelectedGlobalNeed = async (
-  items: PurchaseItemNeedsGlobalNeeds[],
-  selectedSourceTypeId: number
-) => {
-  items.forEach((item) => {
-    // cek apakah item sudah ada
-    if (
-      payload.value.request_details.some(
-        (d: { item_id: number }) => d.item_id === item.item_id
-      )
-    ) {
-      return;
-    }
-    console.log("addSelectedMinimumStock", selectedSourceTypeId);
-
-    // console.log("addSelectedMaterial", item);
-    // console.log("warehouseID", warehouseID);
-    // console.log(payload.value.request_details);
-
-    // await nextTick();
-
-    payload.value.request_details.push({
-      req_detail_id: null,
-      key: randomString(),
-      item_id: item.item_id,
-      req_detail_note: null,
-      req_detail_qty: 0,
-      req_detail_qty_reff: item.balance || 0,
-      sales_order_id: null,
-      so_detail_id: null,
-      source_type_id: selectedSourceTypeId,
-      unit_id: null,
-      material_code: item.item_code,
-      material_name: item.item_name,
-      material_unit: item.item_unit || "-",
-      customer_po_no: "-1",
-    });
-  });
-
-  await nextTick();
-
-  globalNeedModal.value = false;
-};
-
-const addSelectedGlobalNeedPerOrder = async (
-  items: PurchaseItemNeedsGlobalNeedPerOrders[],
-  selectedSourceTypeId: number
-) => {
-  items.forEach((item) => {
-    // cek apakah item sudah ada
-    if (
-      payload.value.request_details.some(
-        (d: { item_id: number }) => d.item_id === item.item_id
-      )
-    ) {
-      return;
-    }
-    console.log("addSelectedMinimumStock", selectedSourceTypeId);
-    console.log("item", item);
-
-    // console.log("addSelectedMaterial", item);
-    // console.log("warehouseID", warehouseID);
-    // console.log(payload.value.request_details);
-
-    // await nextTick();
-
-    payload.value.request_details.push({
-      req_detail_id: null,
-      key: randomString(),
-      item_id: item.item_id,
-      req_detail_note: null,
-      req_detail_qty: 0,
-      req_detail_qty_reff: item.balance || 0,
-      sales_order_id: item.so_id,
-      so_detail_id: item.so_detail_id,
-      source_type_id: selectedSourceTypeId,
-      unit_id: null,
-      material_code: item.item_code,
-      material_name: item.item_name,
-      material_unit: item.item_unit || "-",
-      customer_po_no: String(item.so_id) ?? "-",
-    });
-  });
-
-  await nextTick();
-
-  globalNeedModalPerOrder.value = false;
-};
 
 const addSelectedMaterial = async (ids: number[]) => {
   console.log("addSelectedMinimumStock", ids);
@@ -555,6 +375,110 @@ const addSelectedMaterial = async (ids: number[]) => {
   materialModal.value = false;
 };
 
+const handleAddSelectedMinimumStock = (
+  items: PurchaseItemNeedsMinimumStock[]
+) => {
+  selectedMinimumStocks.value = items;
+  addMinStock();
+};
+
+const addMinStock = async () => {
+  selectedMinimumStocks.value.forEach((item) => {
+    if (
+      payload.value.request_details.some(
+        (d: { item_id: number }) => d.item_id === item.item_id
+      )
+    ) {
+      return;
+    }
+    payload.value.request_details.push({
+      so_id: null,
+      so_detail_id: null,
+      product_id: null,
+      source_type_id: selectedSourceTypeid.value,
+      item_id: item.item_id,
+      reff_no: null,
+      customer_po_no: null,
+      material_name: item.item_name,
+      material_code: item.item_code,
+      material_unit: item.item_unit,
+      req_detail_qty_reff: item.balance || 0,
+      source_type: selectedSourceType.value,
+      req_detail_qty: 0,
+      req_detail_note: null,
+    });
+  });
+  await nextTick();
+};
+
+const handleAddSelectedGlobalNeed = (items: PurchaseItemNeedsGlobalNeeds[]) => {
+  selectedGlobalNeeds.value = items;
+  addMinGlobalNeed();
+};
+
+const addMinGlobalNeed = async () => {
+  selectedGlobalNeeds.value.forEach((item) => {
+    if (
+      payload.value.request_details.some(
+        (d: { item_id: number }) => d.item_id === item.item_id
+      )
+    ) {
+      return;
+    }
+    payload.value.request_details.push({
+      so_id: null,
+      so_detail_id: null,
+      product_id: null,
+      source_type_id: selectedSourceTypeid.value,
+      item_id: item.item_id,
+      reff_no: null,
+      customer_po_no: null,
+      material_name: item.item_name,
+      material_code: item.item_code,
+      material_unit: item.item_unit,
+      req_detail_qty_reff: item.balance || 0,
+      source_type: selectedSourceType.value,
+      req_detail_qty: 0,
+      req_detail_note: null,
+    });
+  });
+};
+
+const handleAddSelectedGlobalNeedPerOrder = (
+  items: PurchaseItemNeedsGlobalNeedPerOrders[]
+) => {
+  selectedGlobalNeedsPerOrder.value = items;
+  addMinGlobalNeedPerOrder();
+};
+
+const addMinGlobalNeedPerOrder = async () => {
+  selectedGlobalNeedsPerOrder.value.forEach((item) => {
+    if (
+      payload.value.request_details.some(
+        (d: { item_id: number }) => d.item_id === item.item_id
+      )
+    ) {
+      return;
+    }
+    payload.value.request_details.push({
+      so_id: item.so_id,
+      so_detail_id: item.so_detail_id,
+      product_id: item.product_id,
+      item_id: item.item_id,
+      source_type_id: selectedSourceTypeid.value,
+      reff_no: item.so_number,
+      customer_po_no: item.customer_po_number,
+      material_name: item.item_name,
+      material_code: item.item_code,
+      material_unit: item.item_unit,
+      req_detail_qty_reff: item.balance || 0,
+      source_type: selectedSourceType.value,
+      req_detail_qty: 0,
+      req_detail_note: null,
+    });
+  });
+};
+
 const dbClick = (_e: MouseEvent, material: Material) => {
   const i = editIndex.value;
   const detail = payload.value.request_details[i];
@@ -575,16 +499,25 @@ const showEditMaterialModal = (i: number) => {
   editMaterialModal.value = true;
 };
 
-const removeDetail = (i: number) => {
-  payload.value.request_details.splice(i, 1);
+const removeDetail = (index: number) => {
+  payload.value.request_details.splice(index, 1);
 };
 
-const duplicateDetail = (i: number) =>
-  payload.value.request_details.splice(i + 1, 0, {
-    ...payload.value.request_details[i],
-    key: randomString(),
-    req_detail_id: null,
-  });
+const duplicateDetail = (index: number) => {
+  const original = payload.value.request_details[index];
+
+  if (original.source_type !== "Manual") {
+    toast.error(
+      "Action Not Allowed",
+      "Duplikasi hanya diperbolehkan untuk source type 'Manual'"
+    );
+    return;
+  }
+
+  const copy = { ...original };
+  copy.item_id = Date.now(); // pastikan unique key
+  payload.value.request_details.splice(index + 1, 0, copy);
+};
 
 onMounted(async () => {
   userStore.filter.search = "";
@@ -592,5 +525,19 @@ onMounted(async () => {
   userStore.pagination.perPage = 100;
 
   await userStore.getUsers();
+
+  if (selectedMinimumStocks.value && selectedMinimumStocks.value.length > 0) {
+    await addMinStock();
+  } else if (
+    selectedGlobalNeeds.value &&
+    selectedGlobalNeeds.value.length > 0
+  ) {
+    await addMinGlobalNeed();
+  } else if (
+    selectedGlobalNeedsPerOrder.value &&
+    selectedGlobalNeedsPerOrder.value.length > 0
+  ) {
+    await addMinGlobalNeedPerOrder();
+  }
 });
 </script>

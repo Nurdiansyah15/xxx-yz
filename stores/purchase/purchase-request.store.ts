@@ -6,6 +6,7 @@ import type {
   PurchaseRequestPayload,
   PurchaseRequestWidget,
   PurchaseRequestAllDetail,
+  PurchaseRequestData,
 } from "~/types/purchase/purchase-request.types";
 
 export const usePurchaseRequestStore = defineStore("purchase-request", () => {
@@ -34,18 +35,15 @@ export const usePurchaseRequestStore = defineStore("purchase-request", () => {
     },
   });
   const payload = ref<PurchaseRequestPayload>({
-    req_date: null,
-    req_remarks: null,
+    work_place_id: 0,
+    staff_id: 0,
+    req_due_date: "",
+    req_date: "",
     req_to: null,
+    req_remarks: null,
     request_details: [],
-    staff_id: null,
-    work_place_id: null,
-    req_due_date: null,
-    req_no: null,
-    status_id: null,
-    source_type_id: null,
-    req_customer_po_no: null,
   });
+
   const params = ref<PurchaseRequestParams>({
     work_place_id: null,
     req_date_to: null,
@@ -64,6 +62,8 @@ export const usePurchaseRequestStore = defineStore("purchase-request", () => {
     total_approved: 0,
     total_on_hold: 0,
     total_cancelled: 0,
+    total_waiting: 0,
+    total_expired: 0,
     total_price_request: 0,
     total_price_in_progress: 0,
     total_price_approved: 0,
@@ -125,7 +125,7 @@ export const usePurchaseRequestStore = defineStore("purchase-request", () => {
   const getById = async (id: number | string) => {
     loading.value = true;
     await api
-      .get<{ data: PurchaseRequestDetail }>(`${endpoint}/${id}`)
+      .get<{ data: PurchaseRequestData }>(`${endpoint}/${id}`)
       .then((res) => {
         payload.value = {
           req_date: res.data.req_date,
@@ -134,26 +134,23 @@ export const usePurchaseRequestStore = defineStore("purchase-request", () => {
           staff_id: res.data.staff_id,
           work_place_id: res.data.work_place_id,
           req_due_date: res.data.req_due_date,
-          req_no: res.data.req_no,
-          status_id: res.data.status_id,
-          source_type_id: res.data.request_details[0].source_type_id,
-          req_customer_po_no: res.data.req_customer_po_number,
           request_details: res.data.request_details.map((d) => {
             return {
-              key: randomString(),
-              req_detail_id: d.req_detail_id,
+              product_id: d.so_product_id,
               item_id: d.item_id,
               req_detail_note: d.req_detail_note,
               req_detail_qty: d.req_detail_qty,
               req_detail_qty_reff: d.req_detail_qty_reff,
-              sales_order_id: d.sales_order_id,
+              so_id: d.so_id,
               so_detail_id: d.so_detail_id,
               source_type_id: d.source_type_id,
-              unit_id: d.unit_id,
-              material_name: d?.item?.item_name,
-              material_code: d?.item?.item_code,
-              material_unit: d?.unit?.common_code_name,
-              customer_po_no: res.data.req_customer_po_number,
+              material_name: d?.item_name,
+              material_code: d?.item_code,
+              material_unit: d?.item_unit,
+              customer_po_no: d.so_customer_po_no,
+              source_type: d.source_type,
+              reff_no: d.so_number,
+              req_id: d.req_id,
             };
           }),
         };
@@ -231,7 +228,7 @@ export const usePurchaseRequestStore = defineStore("purchase-request", () => {
   const update = async (id: number | string) => {
     loading.value = true;
     await api
-      .post<ApiResponse<null>>(`${endpoint}/${id}`, { data: mapPayload() })
+      .put<ApiResponse<null>>(`${endpoint}/${id}`, { data: mapPayload() })
       .then((res) => {
         toast.success(
           "Success",
@@ -266,10 +263,8 @@ export const usePurchaseRequestStore = defineStore("purchase-request", () => {
   };
 
   const mapPayload = () => {
-    payload.value.req_date = formatDate(payload.value.req_date);
-    payload.value.req_due_date = formatDate(payload.value.req_due_date);
-    console.log("payload", toRaw(payload.value));
-
+    payload.value.req_date = formatDateTime(payload.value.req_date);
+    payload.value.req_due_date = formatDateTime(payload.value.req_due_date);
     return payload.value;
   };
 

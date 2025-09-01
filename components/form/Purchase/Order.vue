@@ -136,30 +136,13 @@
                 <p class="text-zinc-700 dark:text-zinc-300 mb-1">
                   VAT Information
                 </p>
-                <!-- <dropdown-common-code
-                  v-model="payload.vat_id"
-                  category-code="VAT"
-                  label="VAT"
-                  :return-object="false"
-                  class="mt-6"
-                  :rules="[required('VAT')]"
-                /> -->
+
                 <y-radio
                   v-model="payload.is_purchase_order_use_vat"
                   :options="vatOptions"
                   :required="true"
                   label="Use VAT"
                   class="mt-3"
-                />
-              </y-col>
-              <y-col cols="2">
-                <dropdown-common-code
-                  v-model="payload.status_id"
-                  category-code="PURCHASESTATUS"
-                  label="Status"
-                  :rules="[required('Status')]"
-                  class="mt-6"
-                  :return-object="false"
                 />
               </y-col>
             </y-row>
@@ -225,7 +208,7 @@
                           {{ d?.ref_no || "Material" }}
                         </td>
                         <td class="whitespace-nowrap">
-                          <!-- {{ d.customer_po_no ?? "-" }} -->
+                          {{ d.customer_po_no ?? "-" }}
                         </td>
                         <td class="whitespace-nowrap">
                           {{ d.material_code }}
@@ -513,6 +496,7 @@ const addSelectedRequest = async (ids: number[]) => {
     ) {
       return;
     }
+    console.log(id);
 
     const res = await purchaseRequestStore.getByIdData(id);
 
@@ -521,6 +505,8 @@ const addSelectedRequest = async (ids: number[]) => {
     res.request_details.forEach((d) => {
       payload.value.purchase_order_details.push({
         key: randomString(),
+        so_id: d.so_id,
+        so_detail_id: d.so_detail_id,
         item_id: d.item_id,
         po_detail_price: 0,
         po_detail_qty: d.req_detail_qty,
@@ -531,8 +517,7 @@ const addSelectedRequest = async (ids: number[]) => {
         req_detail_id: d.req_detail_id,
         req_detail_sort: 1,
         req_id: res?.req_id ? Number(res.req_id) : null,
-        unit_id: d.unit_id,
-        customer_po_no: d?.customer_po_no || res?.req_customer_po_no || null,
+        customer_po_no: d.so_customer_po_no || null,
         material_name: d.material_name,
         material_code: d.material_code,
         material_unit: d.material_unit,
@@ -688,22 +673,6 @@ watch(
   }
 );
 
-// watch(
-//   () => payload.value.purchase_order_exchange_rate_id,
-//   async (newVal) => {
-//     if (newVal) {
-//       const res = await excRateStore.fetchExchangeRateById(newVal);
-
-//       console.log("fetchExchangeRateById", res);
-
-//       rate.value = safeNumber(res?.rate);
-//       payload.value.purchase_order_exchange_rate = safeNumber(res?.rate);
-//     } else {
-//       rate.value = 0;
-//       payload.value.purchase_order_exchange_rate = 0;
-//     }
-//   }
-// );
 watch(
   () => payload.value.purchase_order_exchange_rate,
   (newVal) => {

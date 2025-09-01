@@ -5,6 +5,7 @@ import type {
   PurchaseOrderDetail,
   PurchaseOrderPayload,
   PurchaseOrderWidget,
+  PurchaseOrderAllDetail,
 } from "~/types/purchase/purchase-order.types";
 import { usePurchaseRequestStore } from "./purchase-request.store";
 
@@ -15,6 +16,15 @@ export const usePurchaseOrderStore = defineStore("purchase-order", () => {
   const loading = ref(false);
   const purchaseRequestStore = usePurchaseRequestStore();
   const purchaseOrderAll = ref<NewAPIResponse<PurchaseOrderAll>>({
+    data: [],
+    meta: {
+      current_page: 1,
+      per_page: 10,
+      total: 0,
+      total_pages: 0,
+    },
+  });
+  const purchaseOrderAllDetail = ref<NewAPIResponse<PurchaseOrderAllDetail>>({
     data: [],
     meta: {
       current_page: 1,
@@ -54,16 +64,16 @@ export const usePurchaseOrderStore = defineStore("purchase-order", () => {
     per_page: 10,
   });
   const widget = ref<PurchaseOrderWidget>({
-    total_request: 0,
-    total_in_progress: 0,
-    total_approved: 0,
-    total_on_hold: 0,
-    total_cancelled: 0,
-    total_price_request: 0,
-    total_price_in_progress: 0,
-    total_price_approved: 0,
-    total_price_on_hold: 0,
-    total_price_cancelled: 0,
+    total_purchase_order: 0,
+    total_process: 0,
+    total_finished: 0,
+    total_partial: 0,
+    total_canceled: 0,
+    total_price_purchase_order: 0,
+    total_price_process: 0,
+    total_price_finished: 0,
+    total_price_partial: 0,
+    total_price_canceled: 0,
   });
 
   const getAll = async () => {
@@ -91,11 +101,11 @@ export const usePurchaseOrderStore = defineStore("purchase-order", () => {
   const getAllDetails = async () => {
     loading.value = true;
     await api
-      .get<NewAPIResponse<PurchaseOrderAll>>(
-        endpoint,
+      .get<NewAPIResponse<PurchaseOrderAllDetail>>(
+        `${endpoint}/details`,
         cleanFilter(params.value)
       )
-      .then((res) => (purchaseOrderAll.value = res))
+      .then((res) => (purchaseOrderAllDetail.value = res))
       .catch((err) =>
         toast.error(
           "Error",
@@ -165,6 +175,7 @@ export const usePurchaseOrderStore = defineStore("purchase-order", () => {
               );
               return {
                 key: randomString(),
+                so_id: d.so_id,
                 item_id: d.item_id,
                 po_detail_price: d.po_detail_price,
                 po_detail_qty: d.po_detail_qty,
@@ -233,7 +244,7 @@ export const usePurchaseOrderStore = defineStore("purchase-order", () => {
   const update = async (id: number | string) => {
     loading.value = true;
     await api
-      .post<ApiResponse<null>>(`${endpoint}/${id}`, { data: mapPayload() })
+      .put<ApiResponse<null>>(`${endpoint}/${id}`, { data: mapPayload() })
       .then((res) => {
         toast.success(
           "Success",
@@ -265,6 +276,7 @@ export const usePurchaseOrderStore = defineStore("purchase-order", () => {
     };
 
     await getAll();
+    await getAllDetails();
   };
 
   const mapPayload = () => {
@@ -328,6 +340,7 @@ export const usePurchaseOrderStore = defineStore("purchase-order", () => {
     loading,
     payload,
     purchaseOrderAll,
+    purchaseOrderAllDetail,
     widget,
     params,
     save,

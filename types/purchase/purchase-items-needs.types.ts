@@ -34,6 +34,7 @@ export type PurchaseItemNeedsGlobalNeeds = {
 
 export type PurchaseItemNeedsGlobalNeedPerOrders = {
   so_id: number;
+  so_number: string | null;
   order_date: string | null;
   delivery_date: string | null;
   customer_po_number: string | null;

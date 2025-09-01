@@ -175,7 +175,7 @@ const dbClick = (e: MouseEvent, request: { item: PurchaseRequestAll }) => {
 };
 
 const addSelected = () => {
-  // console.log('selectedNeeds', selected.value)
+  console.log("selectedNeeds", selected.value);
   emits("addSelected", selected.value);
 };
 

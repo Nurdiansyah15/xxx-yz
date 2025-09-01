@@ -16,9 +16,6 @@
                 />
               </y-col>
               <y-col cols="3">
-                <!-- v-model="payload.work_place_id"  -->
-                <!-- :rules="[required('Workplace')]" -->
-                <!-- class="mt-6" -->
                 <dropdown-common-code
                   v-model="selectedSourceType"
                   category-code="SOURCETYPE"
@@ -117,12 +114,9 @@
               @update:items-per-page="handleItemsPerPageChange"
               @update:sort-desc="handleSortChange"
             >
-              <!-- ✅ Custom format untuk Order Date -->
               <template #item.order_date="{ item }">
                 {{ formatDate(item.order_date) }}
               </template>
-
-              <!-- ✅ Custom format untuk Delivery Date -->
               <template #item.delivery_date="{ item }">
                 {{ formatDate(item.delivery_date) }}
               </template>
@@ -136,10 +130,14 @@
 
 <script lang="ts" setup>
 import { useMyPurchaseItemNeedsStore } from "~/stores/purchase/purchase-item-needs";
-import { toRaw } from "vue";
 import type { PurchaseItemNeedsGlobalNeedPerOrders } from "~/types/purchase/purchase-items-needs.types";
-const selectedSourceType = ref("Global Needs Per Order"); // default nama
-const selectedSourceTypeId = ref<number | null>(null); // untuk ID hasil emit
+const selectedSourceType = ref("Global Needs Per Order");
+const selectedSourceTypeId = ref<number | null>(null);
+const showFilterCard = ref(true);
+const purchaseItemNeedsStore = useMyPurchaseItemNeedsStore();
+const { payload, params, loading } = storeToRefs(purchaseItemNeedsStore);
+const { clear } = purchaseItemNeedsStore;
+const selected = ref<PurchaseItemNeedsGlobalNeedPerOrders[]>([]);
 
 const props = defineProps({
   selectedStocks: {
@@ -153,32 +151,14 @@ const props = defineProps({
 });
 
 const emits = defineEmits<{
-  (
-    e: "addSelected",
-    items: PurchaseItemNeedsGlobalNeedPerOrders[],
-    sourceType: number
-  ): void;
+  (e: "close"): void;
+  (e: "add-selected", items: PurchaseItemNeedsGlobalNeedPerOrders[]): void;
   (
     e: "dbClick",
     e2: MouseEvent,
     item: PurchaseItemNeedsGlobalNeedPerOrders
   ): void;
 }>();
-const showFilterCard = ref(true);
-const purchaseItemNeedsStore = useMyPurchaseItemNeedsStore();
-const { payload, params, loading } = storeToRefs(purchaseItemNeedsStore);
-const { clear } = purchaseItemNeedsStore;
-const selected = ref<PurchaseItemNeedsGlobalNeedPerOrders[]>([]);
-
-const dbClick = (
-  e: MouseEvent,
-  minimumStock: { item: PurchaseItemNeedsGlobalNeedPerOrders }
-) => {
-  if (!props.showSelect) {
-    console.log("emits dbClick", minimumStock.item);
-    emits("dbClick", e, minimumStock.item);
-  }
-};
 
 const headers = ref([
   { title: "SO Number", key: "so_id", sortable: true },
@@ -196,14 +176,24 @@ const headers = ref([
   { title: "Balance", key: "balance", sortable: true },
 ]);
 
+const dbClick = (
+  e: MouseEvent,
+  minimumStock: { item: PurchaseItemNeedsGlobalNeedPerOrders }
+) => {
+  if (!props.showSelect) {
+    console.log("emits dbClick", minimumStock.item);
+    emits("dbClick", e, minimumStock.item);
+  }
+};
+
 const addSelected = () => {
-  // console.log("Selected Source Type ID:", selectedSourceTypeId.value);
-  // if (selectedSourceTypeId.value == null) {
-  //   alert("Source Type belum dipilih");
-  //   return;
-  // }
-  emits("addSelected", selected.value, selectedSourceTypeId.value ?? 0);
-  // console.log("addSelectedMinimumStock", JSON.stringify(toRaw(selected.value), null, 2));
+  purchaseItemNeedsStore.setSelectedGlobalNeedsPerOrder(
+    selected.value,
+    selectedSourceTypeId.value ?? 0,
+    selectedSourceType.value
+  );
+  emits("add-selected", selected.value);
+  emits("close");
 };
 
 const fetchMinimumNeeds = () => {
@@ -211,7 +201,6 @@ const fetchMinimumNeeds = () => {
     alert("Please select a warehouse first");
     return;
   }
-  // console.log("fetchMinimumNeeds", params.value.warehouseID);
 
   purchaseItemNeedsStore.getGlobalNeedPerOrders(params.value.warehouseID);
 };
@@ -244,29 +233,15 @@ const clearMinimumNeeds = (id: number | string) => {
   clear();
   if (params.value.warehouseID) {
     purchaseItemNeedsStore.getGlobalNeedPerOrders(params.value.warehouseID);
-  } else {
-    console.warn("Warehouse ID is null, cannot fetch");
   }
 };
 
 onMounted(async () => {
-  console.log("🔍 Modal opened - onMounted triggered");
   selected.value = props.selectedStocks;
-
-  // Load data dengan warehouse ID yang tersedia
   if (params.value.warehouseID) {
-    console.log(
-      "🚀 Calling getGlobalNeedPerOrders with warehouseID:",
-      params.value.warehouseID
-    );
     await purchaseItemNeedsStore.getGlobalNeedPerOrders(
       params.value.warehouseID
     );
-    console.log("📊 Data loaded:", payload.value);
-
-    console.log(toRaw(payload.value));
-  } else {
-    console.log("❌ No warehouseID available");
   }
 });
 </script>

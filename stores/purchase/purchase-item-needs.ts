@@ -4,6 +4,7 @@ import type {
   PurchaseItemNeedsGlobalNeeds,
   PurchaseItemNeedsResponse,
   PurchaseItemNeedsRequestParams,
+  PurchaseItemNeedsMinimumStock,
 } from "~/types/purchase/purchase-items-needs.types";
 export const useMyPurchaseItemNeedsStore = defineStore(
   "purchase-item-needs",
@@ -47,6 +48,48 @@ export const useMyPurchaseItemNeedsStore = defineStore(
       end_date: null,
       start_date: null,
     });
+
+    const selectedMinimumStocks = ref<PurchaseItemNeedsMinimumStock[]>([]);
+    const selectedGlobalNeeds = ref<PurchaseItemNeedsGlobalNeeds[]>([]);
+    const selectedGlobalNeedsPerOrder = ref<
+      PurchaseItemNeedsGlobalNeedPerOrders[]
+    >([]);
+    const selectedSourceTypeid = ref<number>(0);
+    const selectedSourceType = ref<string>("");
+
+    const setSelectedMinimumStocks = (
+      items: PurchaseItemNeedsMinimumStock[],
+      sourceTypeId: number,
+      sourceType: string
+    ) => {
+      selectedMinimumStocks.value = items;
+      selectedSourceTypeid.value = sourceTypeId;
+      selectedSourceType.value = sourceType;
+    };
+
+    const setSelectedGlobalNeeds = (
+      items: PurchaseItemNeedsGlobalNeeds[],
+      sourceTypeId: number,
+      sourceType: string
+    ) => {
+      selectedGlobalNeeds.value = items;
+      selectedSourceTypeid.value = sourceTypeId;
+      selectedSourceType.value = sourceType;
+    };
+
+    const setSelectedGlobalNeedsPerOrder = (
+      items: PurchaseItemNeedsGlobalNeedPerOrders[],
+      sourceTypeId: number,
+      sourceType: string
+    ) => {
+      selectedGlobalNeedsPerOrder.value = items;
+      selectedSourceTypeid.value = sourceTypeId;
+      selectedSourceType.value = sourceType;
+    };
+
+    const clearSelectedMinimumStocks = () => {
+      selectedMinimumStocks.value = [];
+    };
 
     const clear = () => {
       payload.value = {
@@ -135,6 +178,15 @@ export const useMyPurchaseItemNeedsStore = defineStore(
       getMinimumNeeds,
       getGlobalNeeds,
       getGlobalNeedPerOrders,
+      selectedMinimumStocks,
+      selectedGlobalNeeds,
+      selectedGlobalNeedsPerOrder,
+      selectedSourceType,
+      selectedSourceTypeid,
+      setSelectedMinimumStocks,
+      setSelectedGlobalNeeds,
+      setSelectedGlobalNeedsPerOrder,
+      clearSelectedMinimumStocks,
     };
   }
 );

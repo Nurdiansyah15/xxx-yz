@@ -13,7 +13,7 @@
                 <y-autocomplete
                   v-model="payload.buyer_id"
                   label="Customer"
-                  :items="customers.filter((item) => item.typeId != 77)"
+                  :items="customers"
                   :required="true"
                   item-title="name"
                   item-value="id"
@@ -25,7 +25,7 @@
                 <y-autocomplete
                   v-model="payload.brand_id"
                   label="Brand"
-                  :items="customers.filter((item) => item.typeId == 77)"
+                  :items="customers"
                   :required="true"
                   class="mt-6"
                   item-title="name"
