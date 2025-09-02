@@ -21,3 +21,11 @@ export interface LoginResponse {
   token: string
   user: Profile
 }
+
+
+export interface User {
+  id: number;
+  name: string;
+  email: string;
+  role?: string;
+}

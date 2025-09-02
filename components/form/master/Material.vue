@@ -2,10 +2,7 @@
   <v-form>
     <v-row>
       <v-col cols="12">
-        <y-card
-          title="Material Information"
-          class="mt-2"
-        >
+        <y-card title="Material Information" class="mt-2">
           <template #content>
             <y-row>
               <y-col cols="2">
@@ -50,7 +47,7 @@
                 <dropdown-customer
                   v-model="payload.maker_id"
                   :return-object="false"
-                  :items="customers.filter((item) => item.typeId == 79)"
+                  :items="customers"
                   label="Maker"
                   :hide-details="true"
                 />
@@ -134,10 +131,7 @@
                   :required="true"
                   :hide-details="true"
                 /> -->
-                <y-input
-                  v-model="payload.item_color"
-                  label="Color"
-                />
+                <y-input v-model="payload.item_color" label="Color" />
               </y-col>
               <y-col cols="2">
                 <y-currency
@@ -189,16 +183,16 @@
 </template>
 
 <script lang="ts" setup>
-import { useCustomerStore } from '~/stores/master/customer.store'
-import { useMaterialStore } from '~/stores/master/material.store'
+import { useCustomerStore } from "~/stores/master/customer.store";
+import { useMaterialStore } from "~/stores/master/material.store";
 
-const materialStore = useMaterialStore()
-const customerStore = useCustomerStore()
-const { payload } = storeToRefs(materialStore)
-const { required } = useValidationRules()
+const materialStore = useMaterialStore();
+const customerStore = useCustomerStore();
+const { payload } = storeToRefs(materialStore);
+const { required } = useValidationRules();
 const { customers } = storeToRefs(customerStore);
 
 onMounted(() => {
-  customerStore.filter.search = ''
-})
+  customerStore.filter.search = "";
+});
 </script>

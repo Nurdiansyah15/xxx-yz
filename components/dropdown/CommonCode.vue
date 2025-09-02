@@ -1,5 +1,6 @@
 <template>
   <v-autocomplete
+    v-model="internalValue"
     :label="compLabel"
     :items="options"
     :loading="loading"
@@ -20,10 +21,9 @@
 </template>
 
 <script setup lang="ts">
-import { commonCodeMapper } from '@/utils/mappers/common-code.mappers'
-import type { ApiResponse } from '~/types'
-
-type RuleFn = (value: unknown) => true | string
+import { commonCodeMapper } from "@/utils/mappers/common-code.mappers";
+import type { ApiResponse } from "~/types";
+type RuleFn = (value: unknown) => true | string;
 // Langsung define props
 const props = defineProps({
   label: {
@@ -34,21 +34,23 @@ const props = defineProps({
     type: String,
     required: true,
   },
-  // modelValue: {
-  //   type: null,
-  //   required: false,
-  // },
+  modelValue: {
+    type: [String, Number, Object, null] as PropType<
+      string | number | Record<string, any> | null
+    >,
+    default: null,
+  },
   returnObject: {
     type: Boolean,
     default: true,
   },
   itemValue: {
     type: String,
-    default: 'id',
+    default: "id",
   },
   itemTitle: {
     type: String,
-    default: 'name',
+    default: "name",
   },
   clearable: {
     type: Boolean,
@@ -74,38 +76,69 @@ const props = defineProps({
     type: String,
     default: undefined,
   },
-})
+});
 
 // defineEmits(['update:modelValue'])
+const emit = defineEmits<{
+  (
+    e: "update:modelValue",
+    value: string | number | Record<string, any> | null
+  ): void;
+  (e: "update-id", id: number | null): void;
+}>();
 
-const api = useApi()
-const options = ref<unknown[]>([])
-const loading = ref(false)
+const api = useApi();
+const options = ref<unknown[]>([]);
+const loading = ref(false);
 // const search = ref('')
 // let timeout: ReturnType<typeof setTimeout>
+const internalValue = computed({
+  get: () => props.modelValue,
+  set: (val) => emit("update:modelValue", val),
+});
 
 const fetchOptions = async (keyword?: string) => {
-  loading.value = true
+  loading.value = true;
   try {
     const params = {
       common_code_name: keyword || undefined,
       common_category_code: props.categoryCode?.toUpperCase(),
       limit: 100,
       page: 1,
-    }
+    };
     const res = await api.get<ApiResponse<unknown[]>>(
-      '/api/v1/master/common-codes',
-      params,
-    )
-    options.value = res.data.map(commonCodeMapper)
+      "/api/v1/master/common-codes",
+      params
+    );
+    options.value = res.data.map(commonCodeMapper);
+
+    if (!props.returnObject && props.modelValue) {
+      const selected = (options.value as any[]).find(
+        (o) => o[props.itemTitle] === props.modelValue
+      );
+      if (selected) {
+        emit("update-id", selected[props.itemValue]);
+      }
+    } else if (props.returnObject && props.modelValue) {
+      emit("update-id", (props.modelValue as any)[props.itemValue] ?? null);
+    }
+  } catch (err) {
+    console.error("Failed fetching options", err);
+  } finally {
+    loading.value = false;
   }
-  catch (err) {
-    console.error('Failed fetching options', err)
+};
+
+watch(internalValue, (val) => {
+  if (props.returnObject) {
+    emit("update-id", val ? (val as any)[props.itemValue] ?? null : null);
+  } else {
+    const selected = (options.value as any[]).find(
+      (o) => o[props.itemTitle] === val
+    );
+    emit("update-id", selected ? selected[props.itemValue] : null);
   }
-  finally {
-    loading.value = false
-  }
-}
+});
 
 // const onSearch = (val: string) => {
 //   search.value = val
@@ -150,22 +183,24 @@ const fetchOptions = async (keyword?: string) => {
 // )
 
 const compLabel = computed(() => {
-  if (!props.label) return ''
+  if (!props.label) return "";
 
   if (props.required || (props.rules?.length || 0) > 0) {
-    return `*${props.label}`
+    return `*${props.label}`;
   }
 
-  return props.label
-})
+  return props.label;
+});
 
 onMounted(() => {
-  fetchOptions()
-})
+  fetchOptions();
+});
 </script>
 
 <style>
-.v-input__details, .v-messages, .v-messages__message {
+.v-input__details,
+.v-messages,
+.v-messages__message {
   @apply !p-0  !my-[-4px];
 }
 </style>

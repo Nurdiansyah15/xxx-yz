@@ -1,13 +1,20 @@
-import { commonCodeMapper, toCommonCodePayload } from '@/utils/mappers/common-code.mappers'
-import type { ApiResponse } from '~/types'
-import type { CommonCode, CommonCodeFilter, CommonCodePayload } from '~/types/master/common-code.types'
+import {
+  commonCodeMapper,
+  toCommonCodePayload,
+} from "@/utils/mappers/common-code.mappers";
+import type { ApiResponse } from "~/types";
+import type {
+  CommonCode,
+  CommonCodeFilter,
+  CommonCodePayload,
+} from "~/types/master/common-code.types";
 
-export const useCommonCodeStore = defineStore('commonCode', () => {
-  const api = useApi()
-  const toast = useToast()
+export const useCommonCodeStore = defineStore("commonCode", () => {
+  const api = useApi();
+  const toast = useToast();
 
-  const codes = ref<CommonCode[]>([])
-  const loading = ref(false)
+  const codes = ref<CommonCode[]>([]);
+  const loading = ref(false);
 
   const filter = reactive<CommonCodeFilter>({
     common_code_name: undefined,
@@ -17,87 +24,85 @@ export const useCommonCodeStore = defineStore('commonCode', () => {
     common_category_code: undefined,
     limit: 10,
     page: 1,
-    sort_by: 'common_code_name',
-    sort_type: 'asc',
-  })
-  const endpoint = '/api/v1/master/common-codes'
+    sort_by: "common_code_name",
+    sort_type: "asc",
+  });
+  const endpoint = "/api/v1/master/common-codes";
 
   const getCommonCodes = async (): Promise<void> => {
-    loading.value = true
+    loading.value = true;
     try {
-      const res = await api.get<ApiResponse<CommonCode[]>>(endpoint, filter)
-      codes.value = res.data.map(commonCodeMapper)
+      const res = await api.get<ApiResponse<CommonCode[]>>(endpoint, filter);
+      codes.value = res.data.map(commonCodeMapper);
+    } catch (error) {
+      console.error("Failed to fetch common codes:", error);
+    } finally {
+      loading.value = false;
     }
-    catch (error) {
-      console.error('Failed to fetch common codes:', error)
-    }
-    finally {
-      loading.value = false
-    }
-  }
+  };
 
   const getCommonCodeById = async (id: number): Promise<CommonCode> => {
-    const res = await api.get<ApiResponse<CommonCode>>(`${endpoint}/${id}`)
-    return commonCodeMapper(res.data)
-  }
+    const res = await api.get<ApiResponse<CommonCode>>(`${endpoint}/${id}`);
+    return commonCodeMapper(res.data);
+  };
 
-  const createCommonCode = async (payload: CommonCodePayload): Promise<void> => {
-    loading.value = true
+  const createCommonCode = async (
+    payload: CommonCodePayload
+  ): Promise<void> => {
+    loading.value = true;
     try {
-      const data = toCommonCodePayload(payload)
-      await api.post(endpoint, { data })
-      toast.success('Berhasil', 'Common code berhasil ditambahkan')
+      const data = toCommonCodePayload(payload);
+      await api.post(endpoint, { data });
+      toast.success("Berhasil", "Common code berhasil ditambahkan");
+    } catch (error) {
+      toast.error("Gagal", error?.message || "Gagal menambahkan common code");
+      throw error;
+    } finally {
+      loading.value = false;
     }
-    catch (error) {
-      toast.error('Gagal', error?.message || 'Gagal menambahkan common code')
-      throw error
-    }
-    finally {
-      loading.value = false
-    }
-  }
+  };
 
   const updateCommonCode = async (id: number, payload: CommonCodePayload) => {
     try {
-      const data = toCommonCodePayload(payload)
-      await api.put(`${endpoint}/${id}`, { data })
-      toast.success('Berhasil', 'Common code berhasil diperbarui')
+      const data = toCommonCodePayload(payload);
+      await api.put(`${endpoint}/${id}`, { data });
+      toast.success("Berhasil", "Common code berhasil diperbarui");
+    } catch (error) {
+      toast.error("Gagal", "Gagal memperbarui common code");
+      throw error;
     }
-    catch (error) {
-      toast.error('Gagal', 'Gagal memperbarui common code')
-      throw error
-    }
-  }
+  };
 
   const deleteCommonCode = async (id: number) => {
     try {
-      await api.del(`${endpoint}/${id}`)
-      toast.success('Berhasil', 'Common code berhasil dihapus')
-      await getCommonCodes()
+      await api.del(`${endpoint}/${id}`);
+      toast.success("Berhasil", "Common code berhasil dihapus");
+      await getCommonCodes();
+    } catch (error) {
+      toast.error("Gagal", "Gagal menghapus common code");
+      throw error;
     }
-    catch (error) {
-      toast.error('Gagal', 'Gagal menghapus common code')
-      throw error
-    }
-  }
+  };
 
   const getCommonCodeByName = async (name: string) => {
-    loading.value = true
+    loading.value = true;
 
-    const res = await api.get<ApiResponse<{ common_code_id: number, common_code_name: string }[]>>(endpoint, {
+    const res = await api.get<
+      ApiResponse<{ common_code_id: number; common_code_name: string }[]>
+    >(endpoint, {
       common_category_code: name,
       limit: 100,
       page: 1,
-    })
+    });
 
-    return res.data
-  }
+    return res.data;
+  };
 
   const resetStore = () => {
-    codes.value = []
-    loading.value = false
-    filter.page = 1
-  }
+    codes.value = [];
+    loading.value = false;
+    filter.page = 1;
+  };
 
   return {
     codes,
@@ -110,5 +115,5 @@ export const useCommonCodeStore = defineStore('commonCode', () => {
     deleteCommonCode,
     resetStore,
     getCommonCodeByName,
-  }
-})
+  };
+});

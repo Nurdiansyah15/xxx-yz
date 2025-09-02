@@ -126,6 +126,7 @@ export const useMaterialRequestStore = defineStore("material-request", () => {
               req_material_detail_qty: d.req_material_detail_qty,
               req_material_detail_sort: d.req_material_detail_sort,
               req_material_detail_remarks: d.req_material_detail_remarks,
+              // 
               additional_info: {
                 item_code: d.item_code,
                 item_name: d.item_name,

@@ -296,12 +296,13 @@ const addSelectedMaterial = async (ids: number[]) => {
   );
 
   materials.forEach((material) => {
+    let index = 1;
     payload.value.req_material_detail.push({
       key: randomString(),
       item_id: material.item_id,
       req_material_detail_con_qty: 0,
       req_material_detail_qty: 0,
-      req_material_detail_sort: 0,
+      req_material_detail_sort: index++,
       req_material_detail_remarks: null,
       additional_info: {
         item_code: material.item_code,
