@@ -9,37 +9,26 @@
                 <p class="text-zinc-700 dark:text-zinc-200 mb-1">
                   Customer Information
                 </p>
-                <y-autocomplete
+                <infinite-autocomplete
                   v-model="payload.buyer_id"
+                  endpoint="/api/v1/master/customers?customer_type=Customer"
+                  :return-object="false"
                   label="Buyer"
-                  :items="customers?.filter((item) => item.typeId != 77) || []"
-                  item-title="name"
-                  item-value="id"
+                  item-title="customer_name"
+                  item-value="customer_id"
                   :loading="loadingCustomer"
-                  :required="true"
-                  :rules="[required('Customer')]"
                 />
               </y-col>
               <y-col cols="2" class="pr-3 pb-2">
-                <!-- <y-autocomplete
-                  v-model="payload.brand_id"
-                  label="Brand"
-                  :required="true"
-                  class="mt-6"
-                  :items="customers?.filter((item) => item.typeId == 77) || []"
-                  item-title="name"
-                  item-value="id"
-                  :loading="loadingCustomer"
-                  :rules="[required('Brand')]"
-                /> -->
                 <infinite-autocomplete
                   v-model="payload.brand_id"
-                  endpoint="/api/v1/master/customers?customer_type=Brand"
-                  label="Brand"
                   class="mt-6"
+                  endpoint="/api/v1/master/customers?customer_type=Brand"
+                  :return-object="false"
+                  label="Brand"
                   item-title="customer_name"
                   item-value="customer_id"
-                  :rules="[required('Brand')]"
+                  :loading="loadingCustomer"
                 />
               </y-col>
               <y-col cols="2" class="pr-3 pb-2">

@@ -194,10 +194,10 @@ const purchaseSubMenus = ref([
     active: "/purchases/requisitions",
   },
   {
-    to: "/purchases/minimum-stocks",
+    to: "/purchases/stock-list",
     icon: "mdi-math-compass",
-    title: "Minimum Stocks",
-    active: "/purchases/minimum-stocks",
+    title: "Stock List",
+    active: "/purchases/stock-list",
   },
 ]);
 
@@ -349,6 +349,7 @@ const pathMap = new Map<string, { title: string; subtitle: string }>([
     "purchases/requisitions",
     { title: "Purchase", subtitle: "Purchase Requisition" },
   ],
+  ["purchases/stock-list", { title: "Purchase", subtitle: "Stock List" }],
   [
     "production/work-in-progress",
     { title: "Product Management", subtitle: "Work In Progress" },

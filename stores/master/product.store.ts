@@ -168,6 +168,8 @@ export const useProductStore = defineStore("product", () => {
       .finally(() => (loading.value = false));
   };
 
+  
+
   const saveProduct = async () => {
     loading.value = true;
 
