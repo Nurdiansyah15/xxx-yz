@@ -1,3 +1,194 @@
+<script lang="ts" setup>
+import { useMaterialRequestStore } from "~/stores/inventory/material-request.store";
+import type { ActiveTab } from "~/types/ui/active-tab.types";
+import type { CardWidget } from "~/types/ui/card-widget.types";
+import type { DbClick } from "~/types/ui/dbclick.types";
+
+const materialRequestStore = useMaterialRequestStore();
+const { params, materialRequestAll, materialRequestDetail, widget } =
+  storeToRefs(materialRequestStore);
+
+const showFilterCard = ref(true);
+const selectedReqMaterialIds = ref<Array<number>>([]);
+
+const cardWidgetData = ref<CardWidget[]>([]);
+const activeTabName = ref<ActiveTab>("All");
+const headers = ref([
+  { title: "Status", key: "req_material_status", sortable: false },
+  { title: "Req. Material No.", key: "req_material_no", sortable: false },
+  { title: "Req. Date", key: "req_material_date", sortable: false },
+  { title: "Workplace", key: "req_material_work_place", sortable: false },
+  { title: "Request Staff", key: "req_material_staff", sortable: false },
+  { title: "Request To", key: "req_material_to", sortable: false },
+  { title: "Approval", key: "req_approval", sortable: false },
+  // { title: "Action", key: "customer", sortable: false },
+]);
+
+const detailHeaders = ref([
+  { title: "Status", key: "req_material_status", sortable: false },
+  { title: "Req. Material No.", key: "req_material_no", sortable: false },
+  { title: "Request Date", key: "req_material_date", sortable: false },
+  { title: "Request Due Date", key: "req_material_due_date", sortable: false },
+  { title: "Workplace", key: "req_material_work_place", sortable: false },
+  { title: "Request Staff", key: "req_material_staff", sortable: false },
+  { title: "Request To", key: "req_material_to", sortable: false },
+  { title: "Reference", key: "rm_detail_doc_reff_number", sortable: false },
+  {
+    title: "Customer PO No.",
+    key: "rm_detail_customer_po_no",
+    sortable: false,
+  },
+  { title: "Customer Name", key: "rm_detail_customer_name", sortable: false },
+  {
+    title: "Product Information",
+    align: "center",
+    children: [
+      { title: "Product Code", key: "rm_detail_product_code", sortable: false },
+      { title: "Product Name", key: "rm_detail_product_name", sortable: false },
+      { title: "Unit", key: "rm_detail_product_unit", sortable: false },
+    ],
+  },
+  {
+    title: "Material Information",
+    align: "center",
+    children: [
+      { title: "Item Code", key: "rm_detail_item_code", sortable: false },
+      { title: "Item Name", key: "rm_detail_item_name", sortable: false },
+      {
+        title: "Item Description",
+        key: "rm_detail_item_desc",
+        sortable: false,
+      },
+      { title: "Item Unit", key: "rm_detail_item_unit", sortable: false },
+    ],
+  },
+  {
+    title: "Request Consumption Quantity",
+    key: "rm_detail_con_qty",
+    sortable: false,
+  },
+  { title: "Request Quantity", key: "rm_detail_qty", sortable: false },
+  {
+    title: "Request Balance",
+    key: "rm_detail_balance",
+    sortable: false,
+  },
+]);
+
+const handleFilterShowContentChange = (value: boolean) => {
+  showFilterCard.value = value;
+};
+
+const handleBulkApproval = async () => {
+  await materialRequestStore.bulkApproval(selectedReqMaterialIds.value);
+  selectedReqMaterialIds.value = [];
+
+  await nextTick();
+
+  cardWidgetData.value = [
+    {
+      icon: "mdi-note-text",
+      header: "Total Request Material",
+      title: formatNumber(widget.value?.total_req_material),
+      subtitle: "",
+      color: "bg-blue-500 dark:bg-blue-400",
+    },
+    {
+      icon: "mdi-timer-sand",
+      header: "Total Waiting",
+      title: formatNumber(widget.value?.total_waiting),
+      subtitle: "",
+      color: "bg-yellow-500 dark:bg-yellow-400",
+    },
+    {
+      icon: "mdi-check",
+      header: "Total Approved",
+      title: formatNumber(widget.value?.total_approved),
+      subtitle: "",
+      color: "bg-green-500 dark:bg-green-400",
+    },
+  ];
+};
+
+const handleBtnSearchClick = async () => {
+  params.value.page = 1;
+
+  await Promise.all([
+    materialRequestStore.getAll(),
+    materialRequestStore.getAllDetails(),
+    materialRequestStore.getWidget(),
+  ]);
+
+  await nextTick();
+
+  cardWidgetData.value = [
+    {
+      icon: "mdi-note-text",
+      header: "Total Request Material",
+      title: formatNumber(widget.value?.total_req_material),
+      subtitle: "",
+      color: "bg-blue-500 dark:bg-blue-400",
+    },
+    {
+      icon: "mdi-timer-sand",
+      header: "Total Waiting",
+      title: formatNumber(widget.value?.total_waiting),
+      subtitle: "",
+      color: "bg-yellow-500 dark:bg-yellow-400",
+    },
+    {
+      icon: "mdi-check",
+      header: "Total Approved",
+      title: formatNumber(widget.value?.total_approved),
+      subtitle: "",
+      color: "bg-green-500 dark:bg-green-400",
+    },
+  ];
+};
+
+const dbClick = (_e: MouseEvent, row: DbClick) => {
+  if (row.item?.req_material_id) {
+    navigateTo(
+      `/inventories/material-requests/${row.item.req_material_id}/edit`
+    );
+  }
+};
+
+onMounted(async () => {
+  await Promise.all([
+    materialRequestStore.getAll(),
+    materialRequestStore.getAllDetails(),
+    materialRequestStore.clear(),
+    materialRequestStore.getWidget(),
+  ]);
+
+  await nextTick();
+
+  cardWidgetData.value = [
+    {
+      icon: "mdi-note-text",
+      header: "Total Request Material",
+      title: formatNumber(widget.value?.total_req_material),
+      subtitle: "",
+      color: "bg-blue-500 dark:bg-blue-400",
+    },
+    {
+      icon: "mdi-timer-sand",
+      header: "Total Waiting",
+      title: formatNumber(widget.value?.total_waiting),
+      subtitle: "",
+      color: "bg-yellow-500 dark:bg-yellow-400",
+    },
+    {
+      icon: "mdi-check",
+      header: "Total Approved",
+      title: formatNumber(widget.value?.total_approved),
+      subtitle: "",
+      color: "bg-green-500 dark:bg-green-400",
+    },
+  ];
+});
+</script>
 <template>
   <main>
     <page-header
@@ -226,195 +417,3 @@
     </transition>
   </main>
 </template>
-
-<script lang="ts" setup>
-import { useMaterialRequestStore } from "~/stores/inventory/material-request.store";
-import type { ActiveTab } from "~/types/ui/active-tab.types";
-import type { CardWidget } from "~/types/ui/card-widget.types";
-import type { DbClick } from "~/types/ui/dbclick.types";
-
-const materialRequestStore = useMaterialRequestStore();
-const { params, materialRequestAll, materialRequestDetail, widget } =
-  storeToRefs(materialRequestStore);
-
-const showFilterCard = ref(true);
-const selectedReqMaterialIds = ref<Array<number>>([]);
-
-const cardWidgetData = ref<CardWidget[]>([]);
-const activeTabName = ref<ActiveTab>("All");
-const headers = ref([
-  { title: "Status", key: "req_material_status", sortable: false },
-  { title: "Req. Material No.", key: "req_material_no", sortable: false },
-  { title: "Req. Date", key: "req_material_date", sortable: false },
-  { title: "Workplace", key: "req_material_work_place", sortable: false },
-  { title: "Request Staff", key: "req_material_staff", sortable: false },
-  { title: "Request To", key: "req_material_to", sortable: false },
-  { title: "Approval", key: "req_approval", sortable: false },
-  // { title: "Action", key: "customer", sortable: false },
-]);
-
-const detailHeaders = ref([
-  { title: "Status", key: "req_material_status", sortable: false },
-  { title: "Req. Material No.", key: "req_material_no", sortable: false },
-  { title: "Request Date", key: "req_material_date", sortable: false },
-  { title: "Request Due Date", key: "req_material_due_date", sortable: false },
-  { title: "Workplace", key: "req_material_work_place", sortable: false },
-  { title: "Request Staff", key: "req_material_staff", sortable: false },
-  { title: "Request To", key: "req_material_to", sortable: false },
-  { title: "Reference", key: "rm_detail_doc_reff_number", sortable: false },
-  {
-    title: "Customer PO No.",
-    key: "rm_detail_customer_po_no",
-    sortable: false,
-  },
-  { title: "Customer Name", key: "rm_detail_customer_name", sortable: false },
-  {
-    title: "Product Information",
-    align: "center",
-    children: [
-      { title: "Product Code", key: "rm_detail_product_code", sortable: false },
-      { title: "Product Name", key: "rm_detail_product_name", sortable: false },
-      { title: "Unit", key: "rm_detail_product_unit", sortable: false },
-    ],
-  },
-  {
-    title: "Material Information",
-    align: "center",
-    children: [
-      { title: "Item Code", key: "rm_detail_item_code", sortable: false },
-      { title: "Item Name", key: "rm_detail_item_name", sortable: false },
-      {
-        title: "Item Description",
-        key: "rm_detail_item_desc",
-        sortable: false,
-      },
-      { title: "Item Unit", key: "rm_detail_item_unit", sortable: false },
-    ],
-  },
-  {
-    title: "Request Consumption Quantity",
-    key: "rm_detail_con_qty",
-    sortable: false,
-  },
-  { title: "Request Quantity", key: "rm_detail_qty", sortable: false },
-  {
-    title: "Request Balance",
-    key: "rm_detail_balance",
-    sortable: false,
-  },
-]);
-
-const handleFilterShowContentChange = (value: boolean) => {
-  showFilterCard.value = value;
-};
-
-const handleBulkApproval = async () => {
-  await materialRequestStore.bulkApproval(selectedReqMaterialIds.value);
-  selectedReqMaterialIds.value = [];
-
-  await nextTick();
-
-  cardWidgetData.value = [
-    {
-      icon: "mdi-note-text",
-      header: "Total Request Material",
-      title: formatNumber(widget.value?.total_req_material),
-      subtitle: "",
-      color: "bg-blue-500 dark:bg-blue-400",
-    },
-    {
-      icon: "mdi-timer-sand",
-      header: "Total Waiting",
-      title: formatNumber(widget.value?.total_waiting),
-      subtitle: "",
-      color: "bg-yellow-500 dark:bg-yellow-400",
-    },
-    {
-      icon: "mdi-check",
-      header: "Total Approved",
-      title: formatNumber(widget.value?.total_approved),
-      subtitle: "",
-      color: "bg-green-500 dark:bg-green-400",
-    },
-  ];
-};
-
-const handleBtnSearchClick = async () => {
-  params.value.page = 1;
-
-  await Promise.all([
-    materialRequestStore.getAll(),
-    materialRequestStore.getAllDetails(),
-    materialRequestStore.getWidget(),
-  ]);
-
-  await nextTick();
-
-  cardWidgetData.value = [
-    {
-      icon: "mdi-note-text",
-      header: "Total Request Material",
-      title: formatNumber(widget.value?.total_req_material),
-      subtitle: "",
-      color: "bg-blue-500 dark:bg-blue-400",
-    },
-    {
-      icon: "mdi-timer-sand",
-      header: "Total Waiting",
-      title: formatNumber(widget.value?.total_waiting),
-      subtitle: "",
-      color: "bg-yellow-500 dark:bg-yellow-400",
-    },
-    {
-      icon: "mdi-check",
-      header: "Total Approved",
-      title: formatNumber(widget.value?.total_approved),
-      subtitle: "",
-      color: "bg-green-500 dark:bg-green-400",
-    },
-  ];
-};
-
-const dbClick = (_e: MouseEvent, row: DbClick) => {
-  if (row.item?.req_material_id) {
-    navigateTo(
-      `/inventories/material-requests/${row.item.req_material_id}/edit`
-    );
-  }
-};
-
-onMounted(async () => {
-  await Promise.all([
-    materialRequestStore.getAll(),
-    materialRequestStore.getAllDetails(),
-    materialRequestStore.clear(),
-    materialRequestStore.getWidget(),
-  ]);
-
-  await nextTick();
-
-  cardWidgetData.value = [
-    {
-      icon: "mdi-note-text",
-      header: "Total Request Material",
-      title: formatNumber(widget.value?.total_req_material),
-      subtitle: "",
-      color: "bg-blue-500 dark:bg-blue-400",
-    },
-    {
-      icon: "mdi-timer-sand",
-      header: "Total Waiting",
-      title: formatNumber(widget.value?.total_waiting),
-      subtitle: "",
-      color: "bg-yellow-500 dark:bg-yellow-400",
-    },
-    {
-      icon: "mdi-check",
-      header: "Total Approved",
-      title: formatNumber(widget.value?.total_approved),
-      subtitle: "",
-      color: "bg-green-500 dark:bg-green-400",
-    },
-  ];
-});
-</script>

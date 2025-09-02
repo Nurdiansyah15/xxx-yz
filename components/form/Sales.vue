@@ -22,7 +22,7 @@
               </y-col>
               <y-col cols="2" class="pr-3 pb-0">
                 <!-- :items="customers.filter((item) => item.typeId == 77)" -->
-                <y-autocomplete
+                <!-- <y-autocomplete
                   v-model="payload.brand_id"
                   label="Brand"
                   :items="customers.filter((item) => item.typeId == 77)"
@@ -30,6 +30,15 @@
                   class="mt-6"
                   item-title="name"
                   item-value="id"
+                  :rules="[required('Brand')]"
+                /> -->
+                <infinite-autocomplete
+                  v-model="payload.brand_id"
+                  endpoint="/api/v1/master/customers?customer_type=Brand"
+                  label="Brand"
+                  class="mt-6"
+                  item-title="customer_name"
+                  item-value="customer_id"
                   :rules="[required('Brand')]"
                 />
               </y-col>

@@ -9,7 +9,10 @@ import type {
   ReqMaterialResponse,
   ReqMaterialDetailResponse,
 } from "~/types/inventories/material-request.type";
-import type { PayloadDetail } from "~/types/sales/quotation.types";
+// import type { PayloadDetail } from "~/types/sales/quotation.types";
+import { useSalesStore } from "../sales/sales.store";
+import { useMaterialStore } from "../master/material.store";
+import { useCustomerStore } from "../master/customer.store";
 
 export const useMaterialRequestStore = defineStore("material-request", () => {
   const api = useApi();
@@ -112,31 +115,56 @@ export const useMaterialRequestStore = defineStore("material-request", () => {
     loading.value = true;
     await api
       .get<{ data: ReqMaterialResponse }>(`${endpoint}/${id}`)
-      .then((res) => {
+      .then(async (res) => {
         const req_material_detail_payload: RequestMaterialPayloadDetail[] =
-          res.data.req_material_details?.map(
-            (d: ReqMaterialDetailResponse): RequestMaterialPayloadDetail => ({
-              key: randomString(),
-              item_id: d.item_id,
-              product_id: d.product_id,
-              sales_order_id: d.sales_order_id,
-              so_detail_id: d.so_detail_id,
-              req_material_detail_id: d.req_material_detail_id,
-              req_material_detail_con_qty: d.req_material_detail_con_qty,
-              req_material_detail_qty: d.req_material_detail_qty,
-              req_material_detail_sort: d.req_material_detail_sort,
-              req_material_detail_remarks: d.req_material_detail_remarks,
-              additional_info: {
-                item_code: d.item_code,
-                item_name: d.item_name,
-                item_unit: d.item_unit,
-                so_customer_name: d.sales_order_customer_name,
-                so_customer_po_no: d.sales_order_customer_po_no,
-                so_number: d.req_material_reff_no,
-                balance: d.req_material_detail_balance,
-              },
-            })
-          ) ?? [];
+          await Promise.all(
+            res.data.req_material_details?.map(
+              async (
+                d: ReqMaterialDetailResponse
+              ): Promise<RequestMaterialPayloadDetail> => {
+                const salesStore = useSalesStore();
+                const materialStore = useMaterialStore();
+                const customerStore = useCustomerStore();
+                const item = await materialStore.getByIdData(d.item_id);
+                const salesOrder =
+                  d.sales_order_id != null && d.sales_order_id > 0
+                    ? await salesStore.getByIdData(d.sales_order_id)
+                    : null;
+
+                if (salesOrder?.buyer_id) {
+                  const buyer = await customerStore.fetchCustomerById(
+                    salesOrder.buyer_id
+                  );
+                  salesOrder.buyer = {
+                    customer_name: buyer?.name ?? "",
+                  };
+                }
+
+                return {
+                  key: randomString(),
+                  item_id: d.item_id,
+                  product_id: d.product_id,
+                  sales_order_id: d.sales_order_id,
+                  so_detail_id: d.so_detail_id,
+                  req_material_detail_id: d.req_material_detail_id,
+                  req_material_detail_con_qty: d.req_material_detail_con_qty,
+                  req_material_detail_qty: d.req_material_detail_qty,
+                  req_material_detail_sort: d.req_material_detail_sort,
+                  req_material_detail_remarks: d.req_material_detail_remarks,
+                  additional_info: {
+                    item_code: item.item_code,
+                    item_name: item.item_name,
+                    item_unit: item.inventory_unit?.common_code_name,
+                    so_customer_name: salesOrder?.buyer.customer_name ?? "",
+                    so_customer_po_no:
+                      salesOrder?.sales_order_customer_po_number ?? "",
+                    so_number: salesOrder?.sales_order_number ?? "",
+                    balance: d.req_material_detail_balance,
+                  },
+                };
+              }
+            ) ?? []
+          );
 
         payload.value = {
           req_material_date: res.data.req_material_date,

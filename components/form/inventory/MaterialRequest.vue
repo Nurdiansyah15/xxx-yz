@@ -251,6 +251,7 @@ import { useMaterialRequestStore } from "~/stores/inventory/material-request.sto
 import { useMaterialStore } from "~/stores/master/material.store";
 import { useProductStore } from "~/stores/master/product.store";
 import { useSalesStore } from "~/stores/sales/sales.store";
+import { useCustomerStore } from "~/stores/master/customer.store";
 import type { Material } from "~/types/master/material.types";
 import type { Product } from "~/types/master/product.types";
 import type { SalesOrder } from "~/types/sales/sales.types";
@@ -259,6 +260,7 @@ const theme = useTheme();
 const materialModal = ref(false);
 const salesModal = ref(false);
 const materialRequestStore = useMaterialRequestStore();
+const customerStore = useCustomerStore();
 const materialStore = useMaterialStore();
 const salesStore = useSalesStore();
 const productStore = useProductStore();
@@ -351,6 +353,14 @@ const addSelectedSales = async (ids: number[]) => {
 
   const { salesOrders, products, items } = await fetchAllFromSalesOrders(ids);
 
+  salesOrders.forEach(async (so) => {
+    const buyer_id = so.buyer_id;
+    const buyer = await customerStore.fetchCustomerById(buyer_id);
+    so.buyer = {
+      customer_name: buyer.name ?? "",
+    };
+  });
+
   await nextTick();
 
   setTimeout(() => {
@@ -375,7 +385,7 @@ const addSelectedSales = async (ids: number[]) => {
               item_code: item?.item_code,
               item_name: item?.item_name,
               item_unit: item?.inventory_unit?.common_code_name,
-              so_customer_name: so.buyer.customer_name,
+              so_customer_name: so.buyer?.customer_name,
               so_customer_po_no: so.sales_order_customer_po_number,
               so_number: so.sales_order_number,
               balance: 0,

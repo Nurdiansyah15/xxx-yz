@@ -115,11 +115,11 @@
             icon="mdi-warehouse"
           />
           <sidebar-group
-            group="product-management"
+            group="production"
             :hover="hover"
-            :active="'/product-management'"
+            :active="'/production'"
             :submenus="productionManagementSubMenus"
-            title="Production Management"
+            title="Production"
             icon="mdi-cog-outline"
           />
 
@@ -223,16 +223,16 @@ const inventoriesSubMenus = ref([
 ]);
 const productionManagementSubMenus = ref([
   {
-    to: "/product-management/worksheet",
+    to: "/production/worksheet",
     icon: "mdi-shape-outline",
     title: "Worksheet",
-    active: "/product-management/worksheet",
+    active: "/production/worksheet",
   },
   {
-    to: "/product-management/work-in-progress",
+    to: "/production/work-in-progress",
     icon: "mdi-progress-check",
     title: "Work In Progress",
-    active: "/product-management/work-in-progress",
+    active: "/production/work-in-progress",
   },
 ]);
 
@@ -350,23 +350,23 @@ const pathMap = new Map<string, { title: string; subtitle: string }>([
     { title: "Purchase", subtitle: "Purchase Requisition" },
   ],
   [
-    "product-management/work-in-progress",
+    "production/work-in-progress",
     { title: "Product Management", subtitle: "Work In Progress" },
   ],
   [
-    "product-management/worksheet",
+    "production/worksheet",
     { title: "Product Management", subtitle: "Worksheet" },
   ],
   [
-    "product-management/worksheet/create",
+    "production/worksheet/create",
     { title: "Product Management", subtitle: "Worksheet" },
   ],
   [
-    "product-management/worksheet/edit",
+    "production/worksheet/edit",
     { title: "Product Management", subtitle: "Worksheet" },
   ],
   [
-    "product-management/worksheet/edit/:id",
+    "production/worksheet/edit/:id",
     { title: "Product Management", subtitle: "Worksheet" },
   ],
   [

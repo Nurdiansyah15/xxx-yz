@@ -524,6 +524,34 @@ export const useSalesStore = defineStore("sales", () => {
       .finally(() => (loading.value = false));
   };
 
+  const bulkApproval = async (ids: number[]) => {
+    loading.value = true;
+    try {
+      const results = await Promise.allSettled(
+        ids.map((id) =>
+          api.patch<ApiResponse<null>>(`${endpoint}/${id}/approval`, {
+            data: {},
+          })
+        )
+      );
+
+      const failed = results.filter((r) => r.status === "rejected");
+      if (failed.length === 0) {
+        toast.success("Success", "All sales order requisitions approved");
+      } else {
+        toast.error(
+          "Partial Error",
+          `${failed.length} of ${ids.length} approvals failed`
+        );
+      }
+
+      getAll();
+      getWidgets();
+    } finally {
+      loading.value = false;
+    }
+  };
+
   return {
     endpoint,
     loading,
@@ -547,6 +575,7 @@ export const useSalesStore = defineStore("sales", () => {
     getWidgets,
     exportExcel,
     getByIdData,
+    bulkApproval,
   };
 });
 

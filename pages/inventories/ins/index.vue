@@ -393,6 +393,7 @@ const headers = ref([
 ]);
 
 const detailHeaders = ref([
+  { align: "center", title: "Ingoing No.", key: "inv_in_no", sortable: false },
   { title: "Supplier", key: "inv_in_supplier_name", sortable: false },
   { title: "Warehouse", key: "inv_in_warehouse_name", sortable: false },
   { title: "Work Place", key: "inv_in_work_place_name", sortable: false },
@@ -449,8 +450,8 @@ const detailHeaders = ref([
   { title: "Package", key: "inv_in_detail_package", sortable: false },
   { title: "Ref Qty", key: "inv_in_detail_reff_qty", sortable: false },
   { title: "IN Qty", key: "inv_in_detail_qty", sortable: false },
-  { title: "Balance", key: "inv_in_detail_balance", sortable: false },
   { title: "Price", key: "inv_in_detail_price", sortable: false },
+  { title: "Balance", key: "inv_in_detail_balance", sortable: false },
 ]);
 
 const activeTabName = ref<ActiveTab>("All");

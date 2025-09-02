@@ -96,11 +96,13 @@ export type InventoryInDetailsResponse = {
 export type InventoryInDetailPayload = {
   key?: string;
   inv_in_detail_id?: number;
+  purchase_order_id?: number;
   po_detail_id?: number;
+  sales_order_id?: number;
+  so_detail_id?: number;
+  product_id?: number;
   item_id: number;
-  unit_id: number;
   document_type_id?: number;
-  inv_in_detail_customer_po_no?: string;
   inv_in_detail_aju_no?: string;
   inv_in_detail_doc_date?: string;
   inv_in_detail_doc_no?: string;
@@ -143,19 +145,23 @@ export type InventoryInPayload = {
 export type InventoryInDetailResponse = {
   inv_in_detail_id: number;
   inv_in_id: number;
-  po_detail_id?: number;
+  purchase_order_id?: number;
   po_number?: string;
-  po_detail_product_code?: string;
-  po_detail_product_name?: string;
-  po_detail_product_unit?: string;
+  po_detail_id?: number;
+  po_detail_qty?: number;
+  sales_order_id?: number;
+  so_customer_po_no?: string;
+  so_detail_id?: number;
+  product_id?: number;
+  product_code?: string;
+  product_name?: string;
+  product_unit?: string;
   item_id: number;
   item_code: string;
   item_name: string;
   item_unit: string;
   item_description?: string;
-  unit_id: number;
   document_type_id?: number;
-  inv_in_detail_customer_po_no?: string;
   inv_in_detail_aju_no?: string;
   inv_in_detail_doc_date?: string;
   inv_in_detail_doc_no?: string;
@@ -206,10 +212,11 @@ export type InventoryInResponse = {
 };
 
 export type StaticPayload = {
-  doc_ref_number?: string;
-  ref_qty?: number;
-  product_code?: string;
+  po_number?: string;
+  so_customer_po_no?: string;
+  po_detail_qty?: number;
   product_name?: string;
+  product_code?: string;
   product_unit?: string;
   item_name?: string;
   item_code?: string;

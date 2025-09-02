@@ -1,3 +1,198 @@
+<script lang="ts" setup>
+import { useCommonCodeStore } from "~/stores/master/common-code.store";
+import { useCustomerStore } from "~/stores/master/customer.store";
+import { useSalesStore } from "~/stores/sales/sales.store";
+import type { CommonCodeAutocomplete } from "~/types/master/common-code.types";
+import type { ActiveTab } from "~/types/ui/active-tab.types";
+import type { CardWidget } from "~/types/ui/card-widget.types";
+import type { DbClick } from "~/types/ui/dbclick.types";
+
+const showFilterCard = ref(false);
+const salesStore = useSalesStore();
+const { salesOrders, loading, params, widget } = storeToRefs(salesStore);
+const currencies = ref<Array<CommonCodeAutocomplete>>([]);
+const workplaces = ref<Array<CommonCodeAutocomplete>>([]);
+const orderTypes = ref<Array<CommonCodeAutocomplete>>([]);
+const orderStatus = ref<Array<CommonCodeAutocomplete>>([]);
+
+const commonCodeStore = useCommonCodeStore();
+const customerStore = useCustomerStore();
+const { customers } = storeToRefs(customerStore);
+const summaryData = ref<Array<CardWidget>>([]);
+const selectedSalesOrderIds = ref<Array<number>>([]);
+const activeTabName = ref<ActiveTab>("All");
+
+const headers = ref([
+  { title: "Status", key: "so_status", sortable: false },
+  { title: "Buyer", key: "so_customer_name", sortable: false },
+  { title: "Brand", key: "so_brand_name", sortable: false },
+  { title: "Customer PO No.", key: "so_customer_po_number", sortable: false },
+  { title: "Order. No.", key: "so_number", sortable: false },
+  { title: "Order. Date", key: "so_order_date", sortable: false },
+  { title: "Delivery Date", key: "so_delivery_date", sortable: false },
+  { title: "Order Type", key: "so_order_type", sortable: false },
+  { title: "Workplace", key: "so_work_place", sortable: false },
+  { title: "Ship To", key: "so_ship_to", sortable: false },
+  { title: "Currency", key: "so_currency", sortable: false },
+  { title: "Exc. Rate", key: "so_exchange_rate", sortable: false },
+  // { title: 'Subtotal', key: 'so_order_sub_total_price', sortable: false },
+  // { title: 'Disc.', key: 'so_order_discount', sortable: false },
+  // { title: 'VAT', key: 'is_sales_order_use_vat', sortable: false },
+  { title: "Total", key: "so_total_price", sortable: false },
+]);
+
+const detailHeaders = ref([
+  { title: "Customer", key: "customer", sortable: false },
+  { title: "Brand", key: "Brand", sortable: false },
+  { title: "Quo. No.", key: "Brand", sortable: false },
+  { title: "Quo. Date", key: "Brand", sortable: false },
+  { title: "Buyer Style", key: "Brand", sortable: false },
+  { title: "Product Code", key: "Brand", sortable: false },
+  { title: "Product Name", key: "Brand", sortable: false },
+  { title: "Unit", key: "Brand", sortable: false },
+  { title: "Print Info", key: "Brand", sortable: false },
+  { title: "Plastic Type", key: "Brand", sortable: false },
+  { title: "Spec.", key: "Brand", sortable: false },
+  { title: "Exp. Date", key: "Brand", sortable: false },
+  { title: "Currency", key: "Brand", sortable: false },
+  { title: "Exc. Rate", key: "Brand", sortable: false },
+  { title: "Subtotal", key: "Brand", sortable: false },
+  { title: "Disc.", key: "Brand", sortable: false },
+  { title: "VAT", key: "Brand", sortable: false },
+  { title: "Total", key: "Brand", sortable: false },
+]);
+
+const handleProcess = () => {
+  console.log("handleProcess", selectedSalesOrderIds.value);
+};
+
+const exportExcel = async () => {
+  await salesStore.exportExcel(activeTabName.value == "All" ? "all" : "detail");
+};
+
+const dbClick = (_e: MouseEvent, row: DbClick) => {
+  if (row.item?.so_id) {
+    navigateTo(`/order/sales-orders/${row.item.so_id}/edit`);
+  }
+};
+
+const handleFilterShowContentChange = (value: boolean) => {
+  // console.log('handleFilterShowContentChange', value)
+  showFilterCard.value = value;
+};
+
+const handleBulkApproval = async () => {
+  await salesStore.bulkApproval(selectedSalesOrderIds.value);
+  selectedSalesOrderIds.value = [];
+
+  await nextTick();
+
+  summaryData.value = [
+    {
+      icon: "mdi-note-text",
+      header: "Total Sales Order",
+      title: formatNumber(widget.value.total_price_sales_order),
+      subtitle: `${formatNumber(widget.value.total_sales_order)} Sales`,
+      color: "bg-blue-500 dark:bg-blue-400",
+    },
+    {
+      icon: "mdi-timer-sand",
+      header: "In Progress",
+      title: formatNumber(widget.value.total_price_in_progress),
+      subtitle: `${formatNumber(widget.value.total_in_progress)} Sales`,
+      color: "bg-yellow-500 dark:bg-yellow-400",
+    },
+    {
+      icon: "mdi-check",
+      header: "Approved",
+      title: formatNumber(widget.value.total_price_approved),
+      subtitle: `${formatNumber(widget.value.total_approved)} Sales`,
+      color: "bg-green-500 dark:bg-green-400",
+    },
+    {
+      icon: "mdi-stop",
+      header: "Hold",
+      title: formatNumber(widget.value.total_price_on_hold),
+      subtitle: `${formatNumber(widget.value.total_on_hold)} Sales`,
+    },
+    {
+      icon: "mdi-close",
+      header: "Cancelled",
+      title: formatNumber(widget.value.total_price_cancelled),
+      subtitle: `${formatNumber(widget.value.total_cancelled)} Sales`,
+      color: "bg-red-600 dark:bg-red-500",
+    },
+  ];
+};
+
+onMounted(async () => {
+  const res = await Promise.all([
+    salesStore.getAll(),
+    commonCodeStore.getCommonCodeByName("WORKPLACE"),
+    commonCodeStore.getCommonCodeByName("CURRENCY"),
+    commonCodeStore.getCommonCodeByName("ORDERTYPE"),
+    commonCodeStore.getCommonCodeByName("ORDERSTATUS"),
+    customerStore.getCustomers(),
+    salesStore.getWidgets(),
+  ]);
+
+  await nextTick();
+
+  workplaces.value = res[1].map((d) => ({
+    id: d.common_code_id,
+    name: d.common_code_name,
+  }));
+  currencies.value = res[2].map((d) => ({
+    id: d.common_code_id,
+    name: d.common_code_name,
+  }));
+  orderTypes.value = res[3].map((d) => ({
+    id: d.common_code_id,
+    name: d.common_code_name,
+  }));
+  orderStatus.value = res[3].map((d) => ({
+    id: d.common_code_id,
+    name: d.common_code_name,
+  }));
+
+  summaryData.value = [
+    {
+      icon: "mdi-note-text",
+      header: "Total Sales Order",
+      title: formatNumber(widget.value.total_price_sales_order),
+      subtitle: `${formatNumber(widget.value.total_sales_order)} Sales`,
+      color: "bg-blue-500 dark:bg-blue-400",
+    },
+    {
+      icon: "mdi-timer-sand",
+      header: "In Progress",
+      title: formatNumber(widget.value.total_price_in_progress),
+      subtitle: `${formatNumber(widget.value.total_in_progress)} Sales`,
+      color: "bg-yellow-500 dark:bg-yellow-400",
+    },
+    {
+      icon: "mdi-check",
+      header: "Approved",
+      title: formatNumber(widget.value.total_price_approved),
+      subtitle: `${formatNumber(widget.value.total_approved)} Sales`,
+      color: "bg-green-500 dark:bg-green-400",
+    },
+    {
+      icon: "mdi-stop",
+      header: "Hold",
+      title: formatNumber(widget.value.total_price_on_hold),
+      subtitle: `${formatNumber(widget.value.total_on_hold)} Sales`,
+    },
+    {
+      icon: "mdi-close",
+      header: "Cancelled",
+      title: formatNumber(widget.value.total_price_cancelled),
+      subtitle: `${formatNumber(widget.value.total_cancelled)} Sales`,
+      color: "bg-red-600 dark:bg-red-500",
+    },
+  ];
+});
+</script>
 <template>
   <main>
     <page-header
@@ -172,7 +367,7 @@
 
       <v-col cols="12" class="mt-[-10px]">
         <v-row no-gutters>
-          <v-col cols="8">
+          <v-col cols="12">
             <y-tab
               :tabs="[
                 { name: 'All', onClick: () => (activeTabName = 'All') },
@@ -181,34 +376,34 @@
               :active-name="activeTabName"
             />
           </v-col>
-          <v-col cols="4">
+          <!-- <v-col cols="4">
             <div class="flex justify-start gap-2">
               <v-btn
                 class="ml-2"
-                :disabled="!selectedSales.length"
+                :disabled="!selectedSalesOrderIds.length"
                 elevation="0"
               >
                 Approve
               </v-btn>
               <v-btn
                 color="primary"
-                :disabled="!selectedSales.length"
+                :disabled="!selectedSalesOrderIds.length"
                 elevation="0"
                 @click="handleProcess"
               >
-                ({{ selectedSales.length }}) Process
+                ({{ selectedSalesOrderIds.length }}) Process
               </v-btn>
               <v-btn
                 color="red"
                 variant="outlined"
                 elevation="0"
-                :disabled="!selectedSales.length"
-                @click="selectedSales = []"
+                :disabled="!selectedSalesOrderIds.length"
+                @click="selectedSalesOrderIds = []"
               >
                 Cancel
               </v-btn>
             </div>
-          </v-col>
+          </v-col> -->
         </v-row>
       </v-col>
 
@@ -223,7 +418,8 @@
         <y-card title="List sales order" :show-eye-icon="false">
           <template #content>
             <v-data-table-server
-              v-model="selectedSales"
+              v-model="selectedSalesOrderIds"
+              :item-selectable="(item) => !item.so_status.includes('Approved')"
               item-value="so_id"
               density="compact"
               :header-props="{
@@ -313,157 +509,29 @@
         </y-card>
       </v-col>
     </v-row>
+    <transition
+      enter-active-class="transition duration-300 ease-out"
+      enter-from-class="opacity-0 translate-y-8"
+      enter-to-class="opacity-100 translate-y-0"
+      leave-active-class="transition duration-300 ease-in"
+      leave-from-class="opacity-100 translate-y-0"
+      leave-to-class="opacity-0 translate-y-8"
+    >
+      <div
+        v-if="selectedSalesOrderIds.length > 0"
+        class="fixed bottom-20 left-1/2 -translate-x-1/2 flex items-center gap-3 bg-white border border-gray-300 shadow-lg rounded-xl px-6 py-3"
+      >
+        <span class="text-gray-700 font-medium">
+          {{ selectedSalesOrderIds.length }} Selected Request
+        </span>
+        <v-btn
+          color="blue"
+          variant="flat"
+          size="small"
+          @click="handleBulkApproval"
+          >Approval</v-btn
+        >
+      </div>
+    </transition>
   </main>
 </template>
-
-<script lang="ts" setup>
-import { useCommonCodeStore } from "~/stores/master/common-code.store";
-import { useCustomerStore } from "~/stores/master/customer.store";
-import { useSalesStore } from "~/stores/sales/sales.store";
-import type { CommonCodeAutocomplete } from "~/types/master/common-code.types";
-import type { ActiveTab } from "~/types/ui/active-tab.types";
-import type { CardWidget } from "~/types/ui/card-widget.types";
-import type { DbClick } from "~/types/ui/dbclick.types";
-
-const showFilterCard = ref(false);
-const salesStore = useSalesStore();
-const { salesOrders, loading, params, widget } = storeToRefs(salesStore);
-const currencies = ref<Array<CommonCodeAutocomplete>>([]);
-const workplaces = ref<Array<CommonCodeAutocomplete>>([]);
-const orderTypes = ref<Array<CommonCodeAutocomplete>>([]);
-const orderStatus = ref<Array<CommonCodeAutocomplete>>([]);
-const commonCodeStore = useCommonCodeStore();
-const customerStore = useCustomerStore();
-const { customers } = storeToRefs(customerStore);
-const summaryData = ref<Array<CardWidget>>([]);
-const selectedSales = ref<Array<number>>([]);
-const activeTabName = ref<ActiveTab>("All");
-
-const headers = ref([
-  { title: "Status", key: "so_status", sortable: false },
-  { title: "Buyer", key: "so_customer_name", sortable: false },
-  { title: "Brand", key: "so_brand_name", sortable: false },
-  { title: "Customer PO No.", key: "so_customer_po_number", sortable: false },
-  { title: "Order. No.", key: "so_number", sortable: false },
-  { title: "Order. Date", key: "so_order_date", sortable: false },
-  { title: "Delivery Date", key: "so_delivery_date", sortable: false },
-  { title: "Order Type", key: "so_order_type", sortable: false },
-  { title: "Workplace", key: "so_work_place", sortable: false },
-  { title: "Ship To", key: "so_ship_to", sortable: false },
-  { title: "Currency", key: "so_currency", sortable: false },
-  { title: "Exc. Rate", key: "so_exchange_rate", sortable: false },
-  // { title: 'Subtotal', key: 'so_order_sub_total_price', sortable: false },
-  // { title: 'Disc.', key: 'so_order_discount', sortable: false },
-  // { title: 'VAT', key: 'is_sales_order_use_vat', sortable: false },
-  { title: "Total", key: "so_total_price", sortable: false },
-]);
-
-const detailHeaders = ref([
-  { title: "Customer", key: "customer", sortable: false },
-  { title: "Brand", key: "Brand", sortable: false },
-  { title: "Quo. No.", key: "Brand", sortable: false },
-  { title: "Quo. Date", key: "Brand", sortable: false },
-  { title: "Buyer Style", key: "Brand", sortable: false },
-  { title: "Product Code", key: "Brand", sortable: false },
-  { title: "Product Name", key: "Brand", sortable: false },
-  { title: "Unit", key: "Brand", sortable: false },
-  { title: "Print Info", key: "Brand", sortable: false },
-  { title: "Plastic Type", key: "Brand", sortable: false },
-  { title: "Spec.", key: "Brand", sortable: false },
-  { title: "Exp. Date", key: "Brand", sortable: false },
-  { title: "Currency", key: "Brand", sortable: false },
-  { title: "Exc. Rate", key: "Brand", sortable: false },
-  { title: "Subtotal", key: "Brand", sortable: false },
-  { title: "Disc.", key: "Brand", sortable: false },
-  { title: "VAT", key: "Brand", sortable: false },
-  { title: "Total", key: "Brand", sortable: false },
-]);
-
-const handleProcess = () => {
-  console.log("handleProcess", selectedSales.value);
-};
-
-const exportExcel = async () => {
-  await salesStore.exportExcel(activeTabName.value == "All" ? "all" : "detail");
-};
-
-const dbClick = (_e: MouseEvent, row: DbClick) => {
-  if (row.item?.so_id) {
-    navigateTo(`/order/sales-orders/${row.item.so_id}/edit`);
-  }
-};
-
-const handleFilterShowContentChange = (value: boolean) => {
-  // console.log('handleFilterShowContentChange', value)
-  showFilterCard.value = value;
-};
-
-onMounted(async () => {
-  const res = await Promise.all([
-    salesStore.getAll(),
-    commonCodeStore.getCommonCodeByName("WORKPLACE"),
-    commonCodeStore.getCommonCodeByName("CURRENCY"),
-    commonCodeStore.getCommonCodeByName("ORDERTYPE"),
-    commonCodeStore.getCommonCodeByName("ORDERSTATUS"),
-    customerStore.getCustomers(),
-    salesStore.getWidgets(),
-  ]);
-  console.log("customers", customers.value[0]);
-
-  await nextTick();
-
-  workplaces.value = res[1].map((d) => ({
-    id: d.common_code_id,
-    name: d.common_code_name,
-  }));
-  currencies.value = res[2].map((d) => ({
-    id: d.common_code_id,
-    name: d.common_code_name,
-  }));
-  orderTypes.value = res[3].map((d) => ({
-    id: d.common_code_id,
-    name: d.common_code_name,
-  }));
-  orderStatus.value = res[3].map((d) => ({
-    id: d.common_code_id,
-    name: d.common_code_name,
-  }));
-
-  summaryData.value = [
-    {
-      icon: "mdi-note-text",
-      header: "Total Sales Order",
-      title: formatNumber(widget.value.total_price_sales_order),
-      subtitle: `${formatNumber(widget.value.total_sales_order)} Sales`,
-      color: "bg-blue-500 dark:bg-blue-400",
-    },
-    {
-      icon: "mdi-timer-sand",
-      header: "In Progress",
-      title: formatNumber(widget.value.total_price_in_progress),
-      subtitle: `${formatNumber(widget.value.total_in_progress)} Sales`,
-      color: "bg-yellow-500 dark:bg-yellow-400",
-    },
-    {
-      icon: "mdi-check",
-      header: "Approved",
-      title: formatNumber(widget.value.total_price_approved),
-      subtitle: `${formatNumber(widget.value.total_approved)} Sales`,
-      color: "bg-green-500 dark:bg-green-400",
-    },
-    {
-      icon: "mdi-stop",
-      header: "Hold",
-      title: formatNumber(widget.value.total_price_on_hold),
-      subtitle: `${formatNumber(widget.value.total_on_hold)} Sales`,
-    },
-    {
-      icon: "mdi-close",
-      header: "Cancelled",
-      title: formatNumber(widget.value.total_price_cancelled),
-      subtitle: `${formatNumber(widget.value.total_cancelled)} Sales`,
-      color: "bg-red-600 dark:bg-red-500",
-    },
-  ];
-});
-</script>

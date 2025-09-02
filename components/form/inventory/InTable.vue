@@ -52,19 +52,11 @@
                       {{ i + 1 }}
                     </td>
                     <td class="whitespace-nowrap">
-                      {{ d.static_payload?.doc_ref_number || "-" }}
+                      {{ d.static_payload?.po_number || "-" }}
                     </td>
-                    <y-input
-                      v-model="d.inv_in_detail_customer_po_no"
-                      width="140"
-                      placeholder="Customer PO No"
-                      class="my-1"
-                      :disabled="
-                        d.static_payload?.doc_ref_number ? false : true
-                      "
-                      :hide-details="true"
-                      :clearable="false"
-                    />
+                    <td class="whitespace-nowrap">
+                      {{ d.static_payload?.so_customer_po_no || "-" }}
+                    </td>
                     <td class="whitespace-nowrap">
                       {{ d.static_payload?.product_code || "-" }}
                     </td>
@@ -113,7 +105,7 @@
                       />
                     </td>
                     <td class="whitespace-nowrap">
-                      {{ d.static_payload?.ref_qty || "-" }}
+                      {{ d.static_payload?.po_detail_qty || "-" }}
                     </td>
                     <td width="140">
                       <y-currency
@@ -142,9 +134,7 @@
                         :hide-details="true"
                         :clearable="false"
                         :precision="3"
-                        :disabled="
-                          d.static_payload?.doc_ref_number ? true : false
-                        "
+                        :disabled="d.static_payload?.po_number ? true : false"
                       />
                     </td>
                     <td class="whitespace-nowrap">
@@ -275,7 +265,6 @@ const selectMaterial = async (ids: number[]) => {
     inventoryInPayload.value.inv_in_detail.push({
       key: randomString(),
       item_id: material.item_id,
-      unit_id: material.inventory_unit_id,
       inv_in_detail_package: 0,
       inv_in_detail_weight: 0,
       inv_in_detail_price: 0,
@@ -306,7 +295,6 @@ const selectPurchaseOrder = async (ids: number[]) => {
       inventoryInPayload.value.inv_in_detail.push({
         key: randomString(),
         item_id: detail.item_id,
-        unit_id: detail.item.inventory_unit_id,
         inv_in_detail_package: 0,
         inv_in_detail_weight: 0,
         inv_in_detail_sort: i + 1,

@@ -25,9 +25,8 @@ import { FormWorkSheet } from '../../../.nuxt/components';
           label: 'View List',
           icon: 'mdi-file-export',
           color: 'secondary',
-          to: '/product-management/worksheet',
+          to: '/production/worksheet',
         },
-
       ]"
     />
     <form-work-in-progress />

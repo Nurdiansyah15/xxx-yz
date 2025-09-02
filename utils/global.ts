@@ -74,6 +74,8 @@ const setStatusColor = (status: string | null | undefined) => {
       return "bg-blue-500 dark:bg-blue-400";
     case "waiting":
       return "bg-gray-500 dark:bg-gray-400";
+    case "unscheduled":
+      return "bg-gray-500 dark:bg-gray-400";
     default:
       return "bg-blue-500 dark:bg-blue-400";
   }

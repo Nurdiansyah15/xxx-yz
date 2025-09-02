@@ -86,7 +86,9 @@ export const useInventoryInStore = defineStore("inventory-ins", () => {
 
   const calculateDetailBalance = (detail: InventoryInDetailPayload) => {
     if (detail.po_detail_id) {
-      return detail.static_payload?.ref_qty || 0 - detail.inv_in_detail_qty;
+      return (
+        detail.static_payload?.po_detail_qty || 0 - detail.inv_in_detail_qty
+      );
     }
 
     return "-";
@@ -178,9 +180,13 @@ export const useInventoryInStore = defineStore("inventory-ins", () => {
         const inv_in_detail_update_payload: InventoryInDetailPayload[] =
           res.data.inv_in_detail?.map(
             (d: InventoryInDetailResponse): InventoryInDetailPayload => ({
-              inv_in_detail_id: d.inv_in_detail_id,
+              key: randomString(),
+              product_id: d.product_id,
+              purchase_order_id: d.purchase_order_id,
+              sales_order_id: d.sales_order_id,
+              so_detail_id: d.so_detail_id,
               item_id: d.item_id,
-              unit_id: d.unit_id,
+              inv_in_detail_id: d.inv_in_detail_id,
               inv_in_detail_qty: d.inv_in_detail_qty,
               inv_in_detail_package: d.inv_in_detail_package,
               inv_in_detail_price: d.inv_in_detail_price,
@@ -192,13 +198,13 @@ export const useInventoryInStore = defineStore("inventory-ins", () => {
               inv_in_detail_doc_no: d.inv_in_detail_doc_no,
               inv_in_detail_remark: d.inv_in_detail_remark,
               po_detail_id: d.po_detail_id,
-              inv_in_detail_customer_po_no: d.inv_in_detail_customer_po_no,
               static_payload: {
-                doc_ref_number: d.po_number,
-                ref_qty: d.inv_in_detail_reff_qty,
-                product_code: d.po_detail_product_code,
-                product_name: d.po_detail_product_name,
-                product_unit: d.po_detail_product_unit,
+                po_number: d.po_number,
+                so_customer_po_no: d.so_customer_po_no,
+                po_detail_qty: d.po_detail_qty,
+                product_code: d.product_code,
+                product_name: d.product_name,
+                product_unit: d.product_unit,
                 item_code: d.item_code,
                 item_description: d.item_description,
                 item_name: d.item_name,
