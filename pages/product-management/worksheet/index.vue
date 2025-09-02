@@ -137,13 +137,13 @@ const headers = ref([
     title: 'Delivery Date',
     key: 'deliveryDate',
   },
+    {
+    title: 'Customer Name',
+    key: 'customerName',
+  },
   {
     title: 'Customer PO No.',
     key: 'customerPONo',
-  },
-  {
-    title: 'Customer Name',
-    key: 'customerName',
   },
   {
     title: 'QTY Orders',

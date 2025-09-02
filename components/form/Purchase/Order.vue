@@ -12,6 +12,7 @@
                 <y-input
                   v-model="payload.purchase_order_no"
                   label="Purchase No."
+                  :disabled="true"
                 />
               </y-col>
               <y-col cols="2">
@@ -211,17 +212,26 @@
                           {{ d.customer_po_no ?? "-" }}
                         </td>
                         <td class="whitespace-nowrap">
-                          {{ d.material_code }}
+                          {{ d.product_code ?? "-" }}
                         </td>
                         <td class="whitespace-nowrap">
-                          {{ d.material_name }}
+                          {{ d.product_name ?? "-" }}
                         </td>
                         <td class="whitespace-nowrap">
-                          {{ d.material_unit }}
+                          {{ d.product_unit ?? "-" }}
                         </td>
-                        <!-- <td align="right">
+                        <td class="whitespace-nowrap">
+                          {{ d.material_code ?? "-" }}
+                        </td>
+                        <td class="whitespace-nowrap">
+                          {{ d.material_name ?? "-" }}
+                        </td>
+                        <td class="whitespace-nowrap">
+                          {{ d.material_unit ?? "-" }}
+                        </td>
+                        <td align="right">
                           {{ formatNumber(d.po_detail_req_detail_qty) }}
-                        </td> -->
+                        </td>
                         <td width="140">
                           <y-currency
                             v-model="d.po_detail_qty"
@@ -256,6 +266,15 @@
                                 d.po_detail_discount_nominal
                             )
                           }}
+                        </td>
+                        <td>
+                          <y-input
+                            v-model="d.po_detail_remark"
+                            placeholder="Remark"
+                            width="140"
+                            class="my-1"
+                            :hide-details="true"
+                          />
                         </td>
                         <td class="whitespace-nowrap">
                           <div class="flex justify-between gap-3">
@@ -398,7 +417,6 @@
 </template>
 
 <script lang="ts" setup>
-import dayjs from "dayjs";
 import { useCommonCodeStore } from "~/stores/master/common-code.store";
 import { useExchangeRateStore } from "~/stores/master/exchange-rate.store";
 import { useMaterialStore } from "~/stores/master/material.store";
@@ -433,12 +451,14 @@ const thead = [
   "#",
   "Reference ID",
   "Customer PO No.",
+  { text: "Product Information", children: ["Code", "Name", "Unit"] },
   { text: "Material Information", children: ["Code", "Name", "Unit"] },
   "Reference Qty",
   "PO Qty",
-  "Price Buy",
+  "Unit Price",
   "Disc.",
   "Total",
+  "Remark",
   "Action",
 ];
 
@@ -458,17 +478,19 @@ const addSelectedMaterial = async (ids: number[]) => {
 
     payload.value.purchase_order_details.push({
       key: randomString(),
+      so_id: null,
+      so_detail_id: null,
       item_id: id,
       po_detail_price: 0,
       po_detail_qty: 0,
       po_detail_remark: null,
       po_detail_req_detail_qty: 0,
+      product_name: null,
       product_id: null,
       product_unit_id: null,
       req_detail_id: null,
       req_detail_sort: 1,
       req_id: null,
-      unit_id: material.inventory_unit_id,
       customer_po_no: null,
       material_name: material.item_name,
       material_code: material.item_code,
@@ -501,27 +523,29 @@ const addSelectedRequest = async (ids: number[]) => {
     const res = await purchaseRequestStore.getByIdData(id);
 
     await nextTick();
+    console.log("res", res);
 
     res.request_details.forEach((d) => {
       payload.value.purchase_order_details.push({
         key: randomString(),
-        so_id: d.so_id,
-        so_detail_id: d.so_detail_id,
+        so_id: d.so_id ?? null,
+        so_detail_id: d.so_detail_id ?? null,
         item_id: d.item_id,
         po_detail_price: 0,
         po_detail_qty: d.req_detail_qty,
         po_detail_remark: null,
         po_detail_req_detail_qty: d.req_detail_qty,
-        product_id: null,
-        product_unit_id: null,
-        req_detail_id: d.req_detail_id,
+        product_name: d.so_product_name ?? null, // ✅ diambil dari request detail
+        product_id: d.so_product_id ?? null, // ✅
+        product_unit_id: null, // karena tidak ada di data awal
+        req_detail_id: d.req_detail_id ?? null,
         req_detail_sort: 1,
-        req_id: res?.req_id ? Number(res.req_id) : null,
-        customer_po_no: d.so_customer_po_no || null,
-        material_name: d.material_name,
-        material_code: d.material_code,
-        material_unit: d.material_unit,
-        ref_no: res.req_no,
+        req_id: res.req_id ? Number(res.req_id) : null,
+        customer_po_no: d.so_customer_po_no ?? null,
+        material_name: d.item_name, // ✅ sesuai tipe di PurchaseRequestDetail
+        material_code: d.item_code, // ✅
+        material_unit: d.item_unit ?? "", // ✅ kalau null jadikan string kosong
+        ref_no: res.req_no ?? null,
         po_detail_discount: 0,
         po_detail_discount_percent: 0,
         po_detail_discount_nominal: 0,

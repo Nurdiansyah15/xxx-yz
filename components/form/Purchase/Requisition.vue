@@ -239,6 +239,7 @@
     >
       <template #content>
         <modal-global-need
+          :already-selected="payload.request_details"
           @close="globalNeedModal = false"
           @add-selected="handleAddSelectedGlobalNeed"
         />
@@ -267,6 +268,7 @@
     >
       <template #content>
         <modal-minimum-stock
+          :already-selected="payload.request_details"
           @close="minimumStockModal = false"
           @add-selected="handleAddSelectedMinimumStock"
         />
@@ -413,10 +415,10 @@ const addMinStock = async () => {
 
 const handleAddSelectedGlobalNeed = (items: PurchaseItemNeedsGlobalNeeds[]) => {
   selectedGlobalNeeds.value = items;
-  addMinGlobalNeed();
+  addGlobalNeed();
 };
 
-const addMinGlobalNeed = async () => {
+const addGlobalNeed = async () => {
   selectedGlobalNeeds.value.forEach((item) => {
     if (
       payload.value.request_details.some(
@@ -448,18 +450,21 @@ const handleAddSelectedGlobalNeedPerOrder = (
   items: PurchaseItemNeedsGlobalNeedPerOrders[]
 ) => {
   selectedGlobalNeedsPerOrder.value = items;
-  addMinGlobalNeedPerOrder();
+  addGlobalNeedPerOrder();
 };
 
-const addMinGlobalNeedPerOrder = async () => {
+const addGlobalNeedPerOrder = async () => {
   selectedGlobalNeedsPerOrder.value.forEach((item) => {
-    if (
-      payload.value.request_details.some(
-        (d: { item_id: number }) => d.item_id === item.item_id
-      )
-    ) {
-      return;
-    }
+    const isExist = payload.value.request_details.some((d) => {
+      return (
+        d.so_id === item.so_id &&
+        d.so_detail_id === item.so_detail_id &&
+        d.product_id === item.product_id &&
+        d.item_id === item.item_id
+      );
+    });
+
+    if (isExist) return;
     payload.value.request_details.push({
       so_id: item.so_id,
       so_detail_id: item.so_detail_id,
@@ -532,12 +537,12 @@ onMounted(async () => {
     selectedGlobalNeeds.value &&
     selectedGlobalNeeds.value.length > 0
   ) {
-    await addMinGlobalNeed();
+    await addGlobalNeed();
   } else if (
     selectedGlobalNeedsPerOrder.value &&
     selectedGlobalNeedsPerOrder.value.length > 0
   ) {
-    await addMinGlobalNeedPerOrder();
+    await addGlobalNeedPerOrder();
   }
 });
 </script>

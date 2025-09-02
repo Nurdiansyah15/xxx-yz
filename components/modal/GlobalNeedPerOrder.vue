@@ -106,9 +106,12 @@
               :headers="headers"
               :items-per-page-options="[10, 20, 50, 100]"
               :items="payload.data ?? []"
-              :items-length="payload.meta.total ?? 0"
+              :items-length="payload.data.length ?? 0"
               :show-select="showSelect"
-              item-value="item_id"
+              :item-value="
+                (item) =>
+                  `${item.so_id}-${item.so_detail_id}-${item.product_id}-${item.item_id}`
+              "
               @dblclick:row="dbClick"
               @update:page="handlePageChange"
               @update:items-per-page="handleItemsPerPageChange"
@@ -161,7 +164,7 @@ const emits = defineEmits<{
 }>();
 
 const headers = ref([
-  { title: "SO Number", key: "so_id", sortable: true },
+  { title: "SO Number", key: "so_number", sortable: true },
   { title: "Order Date", key: "order_date", sortable: true },
   { title: "Delivery Date", key: "delivery_date", sortable: true },
   { title: "Customer PO Number", key: "customer_po_number", sortable: false },

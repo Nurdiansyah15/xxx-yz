@@ -35,22 +35,24 @@
           <template #content>
             <y-row>
               <y-col cols="2" class="pr-2 pb-3">
-                <y-autocomplete
+                <infinite-autocomplete
                   v-model="params.buyer_id"
+                  endpoint="/api/v1/master/customers?customer_type=Customer"
+                  :return-object="false"
                   label="Buyer"
-                  :items="customers"
-                  item-title="name"
-                  item-value="id"
+                  item-title="customer_name"
+                  item-value="customer_id"
                   :loading="loadingCustomer"
                 />
               </y-col>
               <y-col cols="2" class="pr-2 pb-3">
-                <y-autocomplete
+                <infinite-autocomplete
                   v-model="params.brand_id"
+                  endpoint="/api/v1/master/customers?customer_type=Brand"
+                  :return-object="false"
                   label="Brand"
-                  :items="customers"
-                  item-title="name"
-                  item-value="id"
+                  item-title="customer_name"
+                  item-value="customer_id"
                   :loading="loadingCustomer"
                 />
               </y-col>

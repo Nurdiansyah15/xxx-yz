@@ -24,7 +24,10 @@
         :items="payload.data ?? []"
         :items-length="payload.meta.total ?? 0"
         :show-select="showSelect"
-        item-value="item_id"
+        :item-value="
+          (item) =>
+            `${item.so_id}-${item.so_detail_id}-${item.product_id}-${item.item_id}`
+        "
         @dblclick:row="dbClick"
         @update:page="handlePageChange"
         @update:items-per-page="handleItemsPerPageChange"

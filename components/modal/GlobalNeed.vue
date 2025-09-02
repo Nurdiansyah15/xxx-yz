@@ -73,7 +73,7 @@
                     prepend-icon="mdi-plus"
                     elevation="0"
                     :loading="loading"
-                    :disabled="selected.length === 0"
+                    :disabled="validSelected.length === 0"
                     @click="addSelected"
                   >
                     Add Select
@@ -96,9 +96,7 @@
               :header-props="{
                 class: 'bg-primary !whitespace-nowrap text-zinc-100',
               }"
-              :row-props="{
-                class: 'whitespace-nowrap',
-              }"
+              :row-props="rowProps"
               fixed-header
               hover
               :loading="loading"
@@ -106,13 +104,14 @@
               :headers="headers"
               :items-per-page-options="[10, 20, 50, 100]"
               :items="payload.data ?? []"
-              :items-length="payload.meta.total ?? 0"
+              :items-length="payload.data.length ?? 0"
               :show-select="showSelect"
               item-value="item_id"
               @dblclick:row="dbClick"
               @update:page="handlePageChange"
               @update:items-per-page="handleItemsPerPageChange"
               @update:sort-desc="handleSortChange"
+              :item-disabled="isItemDisabled"
             />
           </template>
         </y-card>
@@ -140,6 +139,10 @@ const props = defineProps({
   showSelect: {
     type: Boolean as PropType<boolean>,
     default: true,
+  },
+  alreadySelected: {
+    type: Array as PropType<{ item_id: number }[]>,
+    default: () => [],
   },
 });
 
@@ -218,6 +221,21 @@ const clearMinimumNeeds = (id: number | string) => {
     purchaseItemNeedsStore.getGlobalNeeds(params.value.warehouseID);
   }
 };
+
+const isItemDisabled = (item: PurchaseItemNeedsGlobalNeeds) => {
+  return props.alreadySelected.some((d) => d.item_id === item.item_id);
+};
+
+// ✅ Highlight row yang disabled
+const rowProps = (item: PurchaseItemNeedsGlobalNeeds) => {
+  return {
+    class: isItemDisabled(item) ? "bg-gray-200 text-gray-500" : "",
+  };
+};
+
+const validSelected = computed(() => {
+  return selected.value.filter((item) => !isItemDisabled(item));
+});
 
 onMounted(async () => {
   selected.value = props.selectedStocks;

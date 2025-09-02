@@ -6,8 +6,13 @@ import type {
   PurchaseOrderPayload,
   PurchaseOrderWidget,
   PurchaseOrderAllDetail,
+  PurchaseOrder,
+  PurchaseOrderDetailPayload,
 } from "~/types/purchase/purchase-order.types";
 import { usePurchaseRequestStore } from "./purchase-request.store";
+import { useMaterialStore } from "../master/material.store";
+import { useProductStore } from "../master/product.store";
+import { useSalesStore } from "../sales/sales.store";
 
 export const usePurchaseOrderStore = defineStore("purchase-order", () => {
   const api = useApi();
@@ -15,6 +20,9 @@ export const usePurchaseOrderStore = defineStore("purchase-order", () => {
   const endpoint = "/api/v1/purchase/purchase-orders";
   const loading = ref(false);
   const purchaseRequestStore = usePurchaseRequestStore();
+  const materialStore = useMaterialStore();
+  const productStore = useProductStore();
+  const salesStore = useSalesStore();
   const purchaseOrderAll = ref<NewAPIResponse<PurchaseOrderAll>>({
     data: [],
     meta: {
@@ -132,81 +140,117 @@ export const usePurchaseOrderStore = defineStore("purchase-order", () => {
   const getById = async (id: number | string) => {
     loading.value = true;
 
-    await api
-      .get<{ data: PurchaseOrderDetail }>(`${endpoint}/${id}`)
-      .then((res) => {
-        const purchaseReqId = Array.from(
-          new Set(
-            res.data.purchase_order_details
-              .map((d) => d.req_id)
-              .filter((id): id is number => id !== null)
-          )
-        );
+    try {
+      // Ambil data PurchaseOrder dari API
+      const res = await api.get<{ data: PurchaseOrder }>(`${endpoint}/${id}`);
+      const data = res.data;
 
-        return Promise.all(
-          purchaseReqId.map((reqId) =>
-            purchaseRequestStore.getByIdData(reqId).then((reqRes) => ({
-              req_id: reqId,
-              reff_no: reqRes.req_no,
-              customer_po_no: reqRes.req_customer_po_no,
-            }))
-          )
-        ).then((purchaseRequests) => {
-          payload.value = {
-            currency_id: res.data.currency_id,
-            is_purchase_order_use_vat: res.data.is_purchase_order_use_vat,
-            payment_term_id: res.data.payment_term_id,
-            pph_id: res.data.pph_id,
-            purchase_order_date: res.data.purchase_order_date,
-            purchase_order_delivery_date: res.data.purchase_order_delivery_date,
-            purchase_order_exchange_rate: res.data.purchase_order_exchange_rate,
-            purchase_order_remarks: res.data.purchase_order_remarks,
-            shipping_id: res.data.shipping_id,
-            status_id: res.data.status_id,
-            supplier_id: res.data.supplier_id,
-            type_id: res.data.type_id,
-            vat_id: res.data.vat_id,
-            work_place_id: res.data.work_place_id,
-            purchase_order_exchange_rate_id: null,
-            purchase_order_no: res.data.purchase_order_no,
-            purchase_order_details: res.data.purchase_order_details.map((d) => {
-              const matchedReq = purchaseRequests.find(
-                (req) => req.req_id === d.req_id
-              );
-              return {
-                key: randomString(),
-                so_id: d.so_id,
-                item_id: d.item_id,
-                po_detail_price: d.po_detail_price,
-                po_detail_qty: d.po_detail_qty,
-                po_detail_remark: d.po_detail_remark,
-                po_detail_req_detail_qty: d.po_detail_req_detail_qty,
-                product_id: d?.product_id || null,
-                product_unit_id: d?.product_unit_id || null,
-                req_detail_id: d.req_detail_id,
-                req_detail_sort: d.req_detail_sort,
-                req_id: d.req_id,
-                unit_id: d.unit_id,
-                customer_po_no: matchedReq?.customer_po_no || null,
-                material_name: d.item.item_name,
-                material_code: d.item.item_code,
-                material_unit: d.item?.inventory_unit?.common_code_name,
-                po_detail_discount: 0,
-                po_detail_discount_percent: 0,
-                po_detail_discount_nominal: 0,
-                ref_no: matchedReq?.reff_no || null,
-              };
-            }),
-          };
-        });
-      })
-      .catch((err) =>
-        toast.error(
-          "Error",
-          err?.message || err?.response?.data?.message || "Something went wrong"
+      // Ambil semua req_id unik dari detail PO
+      const purchaseReqId = Array.from(
+        new Set(
+          data.purchase_order_details
+            .map((d) => d.req_id)
+            .filter((id): id is number => id !== null)
         )
-      )
-      .finally(() => (loading.value = false));
+      );
+
+      // Ambil data Purchase Request berdasarkan req_id
+      const purchaseRequests = await Promise.all(
+        purchaseReqId.map((reqId) =>
+          purchaseRequestStore.getByIdData(reqId).then((reqRes) => ({
+            req_id: reqId,
+            reff_no: reqRes.req_no,
+          }))
+        )
+      );
+
+      // Map purchase_order_details dengan fetch product/item
+      const purchaseOrderDetails = await Promise.all(
+        data.purchase_order_details.map(async (d) => {
+          const matchedReq = purchaseRequests.find(
+            (req) => req.req_id === d.req_id
+          );
+
+          let materialName = "";
+          let materialCode = "";
+          let materialUnit = "";
+          let productName = "";
+          let productCode = "";
+          let productUnit = "";
+          let customerPoNo = "";
+
+          if (d.product_id) {
+            const product = await productStore.getProductByIdData(d.product_id);
+            productName = product?.product_name || "";
+            productCode = product?.product_code || "";
+            productUnit = product?.unit?.common_code_name || "";
+            const sales = await salesStore.getByIdData(d.sales_order_id);
+            customerPoNo = sales?.sales_order_customer_po_number || "";
+          } else {
+            const item = await materialStore.getByIdData(d.item_id);
+            materialName = item?.item_name || "";
+            materialCode = item?.item_code || "";
+            materialUnit = item?.inventory_unit?.common_code_name || "";
+          }
+
+          return {
+            key: randomString(),
+            so_id: d.sales_order_id ?? null,
+            so_detail_id: d.so_detail_id ?? null,
+            item_id: d.item_id,
+            po_detail_price: d.po_detail_price,
+            po_detail_qty: d.po_detail_qty,
+            po_detail_remark: null, // Tidak ada di API → default null
+            po_detail_req_detail_qty: 0, // Tidak ada di API → default 0
+            product_name: productName ?? null, // Sesuai tipe
+            product_code: productCode ?? null, // Sesuai tipe
+            product_unit: productUnit ?? null, // Sesuai tipe
+            product_id: d.product_id ?? null,
+            product_unit_id: null, // Tidak ada di API → default null
+            req_detail_id: d.req_detail_id ?? null,
+            req_detail_sort: null, // Tidak ada di API → default null
+            req_id: d.req_id ?? null,
+            customer_po_no: customerPoNo ?? null, // Tidak ada di API → default null
+            material_name: materialName ?? null,
+            material_code: materialCode ?? null,
+            material_unit: materialUnit ?? null,
+            po_detail_discount: 0,
+            po_detail_discount_percent: 0,
+            po_detail_discount_nominal: 0,
+            ref_no: matchedReq?.reff_no ?? null,
+            po_detail_id: d.po_detail_id, // opsional
+          } as PurchaseOrderDetailPayload;
+        })
+      );
+
+      // Set payload utama
+      payload.value = {
+        currency_id: data.currency_id ?? null,
+        is_purchase_order_use_vat: data.is_purchase_order_use_vat ?? false,
+        payment_term_id: data.payment_term_id ?? null,
+        pph_id: data.pph_id ?? null,
+        purchase_order_date: data.purchase_order_date ?? null,
+        purchase_order_delivery_date: data.purchase_order_delivery_date ?? null,
+        purchase_order_exchange_rate: data.purchase_order_exchange_rate ?? 0,
+        purchase_order_remarks: data.purchase_order_remarks ?? null,
+        shipping_id: data.shipping_id ?? null,
+        status_id: data.status_id ?? null,
+        supplier_id: data.supplier_id ?? null,
+        type_id: data.type_id ?? null,
+        vat_id: data.vat_id ?? null,
+        work_place_id: data.work_place_id ?? null,
+        purchase_order_exchange_rate_id: null,
+        purchase_order_no: data.purchase_order_no ?? null,
+        purchase_order_details: purchaseOrderDetails,
+      } as PurchaseOrderPayload;
+    } catch (err: any) {
+      toast.error(
+        "Error",
+        err?.message || err?.response?.data?.message || "Something went wrong"
+      );
+    } finally {
+      loading.value = false;
+    }
   };
 
   const getByIdData = async (id: number | string) => {
