@@ -97,10 +97,10 @@ export type InventoryInDetailPayload = {
   key?: string;
   inv_in_detail_id?: number;
   purchase_order_id?: number;
-  po_detail_id?: number;
+  po_detail_id?: number | null;
   sales_order_id?: number;
-  so_detail_id?: number;
-  product_id?: number;
+  so_detail_id?: number | null;
+  product_id?: number | null;
   item_id: number;
   document_type_id?: number;
   inv_in_detail_aju_no?: string;
@@ -111,7 +111,7 @@ export type InventoryInDetailPayload = {
   inv_in_detail_package: number;
   inv_in_detail_qty: number;
   inv_in_detail_price: number;
-  inv_in_detail_remark?: string;
+  inv_in_detail_remark?: string | null;
   static_payload?: StaticPayload;
 };
 
@@ -150,7 +150,7 @@ export type InventoryInDetailResponse = {
   po_detail_id?: number;
   po_detail_qty?: number;
   sales_order_id?: number;
-  so_customer_po_no?: string;
+  so_customer_po_number?: string;
   so_detail_id?: number;
   product_id?: number;
   product_code?: string;

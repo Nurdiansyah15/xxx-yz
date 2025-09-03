@@ -174,6 +174,9 @@ export const useInventoryInStore = defineStore("inventory-ins", () => {
 
   const getById = async (id: number | string) => {
     loading.value = true;
+
+    console.log("🚀 ~ file: inventory-in.store.ts:100 ~ getById ~ id:", id);
+
     await api
       .get<{ data: InventoryInResponse }>(`${endpoint}/${id}`)
       .then((res) => {
@@ -200,7 +203,7 @@ export const useInventoryInStore = defineStore("inventory-ins", () => {
               po_detail_id: d.po_detail_id,
               static_payload: {
                 po_number: d.po_number,
-                so_customer_po_no: d.so_customer_po_no,
+                so_customer_po_no: d.so_customer_po_number,
                 po_detail_qty: d.po_detail_qty,
                 product_code: d.product_code,
                 product_name: d.product_name,
