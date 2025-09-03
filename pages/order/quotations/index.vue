@@ -57,42 +57,12 @@
                 />
               </y-col>
               <y-col cols="2" class="pr-2 pb-3">
-                <!-- <y-autocomplete
-                  v-model="params.currency_id"
-                  label="Currency"
-                  :items="[]"
-                /> -->
                 <dropdown-common-code
                   v-model="params.currency_id"
                   :return-object="false"
                   category-code="CURRENCY"
                   label="Currency"
                   :hide-details="true"
-                />
-              </y-col>
-              <!-- <y-col cols="2"  class="pr-2 pb-0">
-                <y-autocomplete
-                  label="Exchange Rate"
-                  :items="[]"
-                />
-              </y-col>
-              <y-col cols="2"  class="pr-2 pb-0">
-                <y-autocomplete
-                  label="Exchange Rate"
-                  :items="[]"
-                />
-              </y-col> -->
-              <y-col cols="2" class="pr-2 pb-3">
-                <y-autocomplete
-                  v-model="params.date_type"
-                  label="Date Type"
-                  :items="[
-                    { id: 'quo_date', name: 'Quotation Date' },
-                    { id: 'expire_date', name: 'Expiry Date' },
-                  ]"
-                  :hide-details="true"
-                  item-title="name"
-                  item-value="id"
                 />
               </y-col>
               <y-col cols="2" class="pr-2 pb-3">
