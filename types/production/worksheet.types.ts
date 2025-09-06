@@ -29,6 +29,7 @@ export interface UpdateWorksheetDto {
   work_place_id: number;
   sales_order_id: number;
   sales_order: SalesOrder;
+  status_id: number;
   worksheet_number?: string | null;
   worksheet_date?: string | null;
   worksheet_schedule_from?: string | null;
