@@ -381,6 +381,15 @@ const pathMap = new Map<string, { title: string; subtitle: string }>([
     "inventories/material-requests",
     { title: "Inventory Management", subtitle: "Material Request" },
   ],
+  [
+    "inventories/ins",
+    { title: "Inventory Management", subtitle: "Inventory In" },
+  ],
+  [
+    "inventories/outs",
+    { title: "Inventory Management", subtitle: "Inventory Outs" },
+  ],
+
   ["sales/invoice/", { title: "Sales", subtitle: "Invoice" }],
   [
     "sales/invoice-adjustment",

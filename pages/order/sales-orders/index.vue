@@ -9,7 +9,8 @@ import type { DbClick } from "~/types/ui/dbclick.types";
 
 const showFilterCard = ref(false);
 const salesStore = useSalesStore();
-const { salesOrders, loading, params, widget } = storeToRefs(salesStore);
+const { salesOrders, loading, params, widget, allSalesOrderDetail } =
+  storeToRefs(salesStore);
 const currencies = ref<Array<CommonCodeAutocomplete>>([]);
 const workplaces = ref<Array<CommonCodeAutocomplete>>([]);
 const orderTypes = ref<Array<CommonCodeAutocomplete>>([]);
@@ -24,7 +25,7 @@ const activeTabName = ref<ActiveTab>("All");
 
 const headers = ref([
   { title: "Status", key: "so_status", sortable: false },
-  { title: "Buyer", key: "so_customer_name", sortable: false },
+  { title: "Customer", key: "so_customer_name", sortable: false },
   { title: "Brand", key: "so_brand_name", sortable: false },
   { title: "Customer PO No.", key: "so_customer_po_number", sortable: false },
   { title: "Order. No.", key: "so_number", sortable: false },
@@ -42,24 +43,24 @@ const headers = ref([
 ]);
 
 const detailHeaders = ref([
-  { title: "Customer", key: "customer", sortable: false },
-  { title: "Brand", key: "Brand", sortable: false },
-  { title: "Quo. No.", key: "Brand", sortable: false },
-  { title: "Quo. Date", key: "Brand", sortable: false },
-  { title: "Buyer Style", key: "Brand", sortable: false },
-  { title: "Product Code", key: "Brand", sortable: false },
-  { title: "Product Name", key: "Brand", sortable: false },
-  { title: "Unit", key: "Brand", sortable: false },
-  { title: "Print Info", key: "Brand", sortable: false },
-  { title: "Plastic Type", key: "Brand", sortable: false },
-  { title: "Spec.", key: "Brand", sortable: false },
-  { title: "Exp. Date", key: "Brand", sortable: false },
-  { title: "Currency", key: "Brand", sortable: false },
-  { title: "Exc. Rate", key: "Brand", sortable: false },
-  { title: "Subtotal", key: "Brand", sortable: false },
-  { title: "Disc.", key: "Brand", sortable: false },
-  { title: "VAT", key: "Brand", sortable: false },
-  { title: "Total", key: "Brand", sortable: false },
+  { title: "Customer", key: "so_customer_name", sortable: false },
+  { title: "Brand", key: "so_brand_name", sortable: false },
+  { title: "Quo. No.", key: "so_detail_reff_number", sortable: false },
+  { title: "Quo. Date", key: "so_order_date", sortable: false },
+  { title: "Buyer Style", key: "so_detail_buyer_style", sortable: false }, // jika tidak ada, bisa dihapus
+  { title: "Product Code", key: "so_detail_product_code", sortable: false },
+  { title: "Product Name", key: "so_detail_product_name", sortable: false },
+  { title: "Unit", key: "so_detail_unit", sortable: false },
+  { title: "Print Info", key: "so_detail_print_info", sortable: false },
+  { title: "Plastic Type", key: "so_detail_plastic", sortable: false },
+  { title: "Spec.", key: "spec", sortable: false }, // nanti dihitung computed
+  { title: "Exp. Date", key: "so_delivery_date", sortable: false },
+  { title: "Currency", key: "so_currency", sortable: false },
+  { title: "Exc. Rate", key: "so_exchange_rate", sortable: false },
+  { title: "Subtotal", key: "so_detail_total_price", sortable: false },
+  { title: "Disc.", key: "discount", sortable: false }, // placeholder
+  { title: "VAT", key: "vat", sortable: false }, // placeholder
+  { title: "Total", key: "so_detail_total_price", sortable: false },
 ]);
 
 const handleProcess = () => {
@@ -128,6 +129,7 @@ const handleBulkApproval = async () => {
 onMounted(async () => {
   const res = await Promise.all([
     salesStore.getAll(),
+    salesStore.getAllDetail(),
     commonCodeStore.getCommonCodeByName("WORKPLACE"),
     commonCodeStore.getCommonCodeByName("CURRENCY"),
     commonCodeStore.getCommonCodeByName("ORDERTYPE"),
@@ -245,21 +247,23 @@ onMounted(async () => {
           <template #content>
             <y-row>
               <y-col cols="2">
-                <y-autocomplete
-                  :items="customers.filter((item) => item.typeId != 77)"
+                <infinite-autocomplete
                   v-model="params.buyer_id"
-                  label="Buyer"
-                  item-title="name"
-                  item-value="id"
+                  endpoint="/api/v1/master/customers?customer_type=Customer"
+                  :return-object="false"
+                  label="Customer"
+                  item-title="customer_name"
+                  item-value="customer_id"
                 />
               </y-col>
               <y-col cols="2">
-                <y-autocomplete
+                <infinite-autocomplete
                   v-model="params.brand_id"
+                  endpoint="/api/v1/master/customers?customer_type=Brand"
+                  :return-object="false"
                   label="Brand"
-                  :items="customers.filter((item) => item.typeId == 77)"
-                  item-title="name"
-                  item-value="id"
+                  item-title="customer_name"
+                  item-value="customer_id"
                 />
               </y-col>
               <y-col cols="2">
@@ -376,34 +380,6 @@ onMounted(async () => {
               :active-name="activeTabName"
             />
           </v-col>
-          <!-- <v-col cols="4">
-            <div class="flex justify-start gap-2">
-              <v-btn
-                class="ml-2"
-                :disabled="!selectedSalesOrderIds.length"
-                elevation="0"
-              >
-                Approve
-              </v-btn>
-              <v-btn
-                color="primary"
-                :disabled="!selectedSalesOrderIds.length"
-                elevation="0"
-                @click="handleProcess"
-              >
-                ({{ selectedSalesOrderIds.length }}) Process
-              </v-btn>
-              <v-btn
-                color="red"
-                variant="outlined"
-                elevation="0"
-                :disabled="!selectedSalesOrderIds.length"
-                @click="selectedSalesOrderIds = []"
-              >
-                Cancel
-              </v-btn>
-            </div>
-          </v-col> -->
         </v-row>
       </v-col>
 
@@ -501,9 +477,25 @@ onMounted(async () => {
               :height="!showFilterCard ? '49vh' : '38vh'"
               :headers="detailHeaders"
               :items-per-page-options="[10, 20, 50, 100]"
-              :items="[]"
-              :items-length="100"
+              :items="allSalesOrderDetail.data"
+              :items-length="allSalesOrderDetail.meta.total"
+              :loading="loading"
               class="mb-2 rounded"
+              show-select
+              @dblclick:row="dbClick"
+              @update:page="
+                (page) => {
+                  params.page = page;
+                  salesStore.getAllDetail();
+                }
+              "
+              @update:items-per-page="
+                (n) => {
+                  params.limit = n;
+                  params.page = 1;
+                  salesStore.getAllDetail();
+                }
+              "
             />
           </template>
         </y-card>

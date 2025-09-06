@@ -252,6 +252,15 @@ export const useInventoryInStore = defineStore("inventory-ins", () => {
       .finally(() => (loading.value = false));
   };
 
+  const getByIdData = async (id: number | string) => {
+    loading.value = true;
+    const res = await api.get<{ data: InventoryInResponse }>(
+      `${endpoint}/${id}`
+    );
+
+    return res.data;
+  };
+
   const save = async () => {
     loading.value = true;
     await api
@@ -371,6 +380,7 @@ export const useInventoryInStore = defineStore("inventory-ins", () => {
     getAll,
     getAllDetails,
     getById,
+    getByIdData,
     save,
     update,
     clear,

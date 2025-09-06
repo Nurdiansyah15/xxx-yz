@@ -144,6 +144,7 @@
                   :required="true"
                   label="Use VAT"
                   class="mt-3"
+                  :rules="[required('VAT')]"
                 />
               </y-col>
             </y-row>
@@ -690,6 +691,7 @@ onMounted(async () => {
   excRateStore.filter.search = "";
   excRateStore.pagination.page = 1;
   excRateStore.pagination.perPage = 100;
+  payload.value.is_purchase_order_use_vat = false;
 
   const res = await Promise.all([
     commonCodeStore.getCommonCodeByName("CURRENCY"),

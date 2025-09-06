@@ -38,6 +38,7 @@ const { inventoryInPayload } = storeToRefs(invInStore);
 
 const onSave = async () => {
   const valid = await formRef.value?.validate();
+  
 
   if (!valid) {
     toast.error("Validation", "Please fill all required fields");

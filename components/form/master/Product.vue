@@ -13,6 +13,7 @@
                   :required="true"
                   label="Category"
                   :rules="[required('Category')]"
+                  :disabled="true"
                 />
               </y-col>
               <y-col cols="2">
@@ -335,12 +336,14 @@
 </template>
 
 <script lang="ts" setup>
+import { useCommonCodeStore } from "~/stores/master/common-code.store";
 import { useMaterialStore } from "~/stores/master/material.store";
 import { useProductStore } from "~/stores/master/product.store";
 
 const productStore = useProductStore();
 const { required } = useValidationRules();
 const materialStore = useMaterialStore();
+const commonCodeStore = useCommonCodeStore();
 const theme = useTheme();
 const materialDialog = ref(false);
 const { payloadProduct, deletedBOMIds, loading } = storeToRefs(productStore);
@@ -394,4 +397,16 @@ const addSelectedMaterial = (ids: number[]) => {
   loading.value = false;
   materialDialog.value = false;
 };
+
+onMounted(async () => {
+  const categories = await commonCodeStore.getCommonCodeByCodeName(
+    "Product",
+    "CATEGORY"
+  );
+  payloadProduct.value.category_id = categories[0].common_code_id;
+
+  // if (categories.length > 0) {
+  //   payloadProduct.value.category_id = categories[0].common_code_id;
+  // }
+});
 </script>

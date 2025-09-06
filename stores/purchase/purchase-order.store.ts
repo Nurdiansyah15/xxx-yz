@@ -268,8 +268,7 @@ export const usePurchaseOrderStore = defineStore("purchase-order", () => {
   const getByIdData = async (id: number | string) => {
     loading.value = true;
 
-    const res = (await api.get<{ data: PurchaseOrder }>(`${endpoint}/${id}`))
-      .data;
+    const res = (await api.get<{ data: PurchaseOrder }>(`${endpoint}/${id}`)).data;
 
     return res;
   };

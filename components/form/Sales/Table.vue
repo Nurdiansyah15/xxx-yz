@@ -14,7 +14,7 @@
               <y-input
                 v-model="d.so_detail_buyer_style"
                 width="200"
-                placeholder="Buyer Style"
+                placeholder="Customer Style"
                 :hide-details="true"
                 class="my-1"
               />
@@ -395,7 +395,7 @@ const dbClick = async (_e: MouseEvent, product: Product) => {
 const thead = [
   "#",
   "Reference",
-  "Buyer Style",
+  "Customer Style",
   {
     text: "Product Information",
     children: ["Product Code", "Product Name", "Unit"],

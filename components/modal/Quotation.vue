@@ -11,7 +11,7 @@
             <y-col cols="2">
               <y-autocomplete
                 v-model="params.buyer_id"
-                label="Buyer"
+                label="Customer"
                 :items="customers"
                 item-title="name"
                 item-value="id"
@@ -167,7 +167,7 @@ const showFilterCard = ref(true);
 const headers = ref([
   { title: "Status", key: "quo_status", sortable: false },
   { title: "Quo. No.", key: "quo_no", sortable: false },
-  { title: "Buyer", key: "quo_customer_name", sortable: false },
+  { title: "Customer", key: "quo_customer_name", sortable: false },
   { title: "Brand", key: "quo_customer_brand", sortable: false },
   { title: "Quo. Date", key: "quo_date", sortable: false },
   { title: "Exp. Date", key: "quo_expired", sortable: false },

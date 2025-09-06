@@ -188,46 +188,14 @@ export const useMaterialRequestStore = defineStore("material-request", () => {
       .finally(() => (loading.value = false));
   };
 
-  // const getByIdData = async (id: number | string) => {
-  //   loading.value = true;
-  //   const res = await api.get<{ data: MaterialRequestDetail }>(
-  //     `${endpoint}/${id}`
-  //   );
+  const getByIdData = async (id: number | string) => {
+    loading.value = true;
+    const res = await api.get<{ data: ReqMaterialResponse }>(
+      `${endpoint}/${id}`
+    );
 
-  //   await nextTick();
-
-  //   return {
-  //     // req_id: id,
-  //     // req_date: res.data.req_date,
-  //     // req_remarks: res.data.req_remarks,
-  //     // req_to: res.data.req_to,
-  //     // staff_id: res.data.staff_id,
-  //     // work_place_id: res.data.work_place_id,
-  //     // req_due_date: res.data.req_due_date,
-  //     // req_no: res.data.req_no,
-  //     // status_id: res.data.status_id,
-  //     // source_type_id: res.data.request_details[0].source_type_id,
-  //     // req_customer_po_no: res.data.req_customer_po_number,
-  //     // request_details: res.data.request_details.map((d) => {
-  //     //   return {
-  //     //     key: randomString(),
-  //     //     req_detail_id: d.req_detail_id,
-  //     //     item_id: d.item_id,
-  //     //     req_detail_note: d.req_detail_note,
-  //     //     req_detail_qty: d.req_detail_qty,
-  //     //     req_detail_qty_reff: d.req_detail_qty_reff,
-  //     //     sales_order_id: d.sales_order_id,
-  //     //     so_detail_id: d.so_detail_id,
-  //     //     source_type_id: d.source_type_id,
-  //     //     unit_id: d.unit_id,
-  //     //     material_name: d?.item?.item_name,
-  //     //     material_code: d?.item?.item_code,
-  //     //     material_unit: d?.unit?.common_code_name,
-  //     //     customer_po_no: res.data.req_customer_po_number,
-  //     //   }
-  //     // }),
-  //   };
-  // };
+    return res.data;
+  };
 
   const save = async () => {
     loading.value = true;
@@ -386,7 +354,7 @@ export const useMaterialRequestStore = defineStore("material-request", () => {
     bulkApproval,
     clear,
     getWidget,
-    // getByIdData,
+    getByIdData,
     exportExcel,
   };
 });
