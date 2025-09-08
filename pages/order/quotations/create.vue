@@ -12,6 +12,7 @@
           roles: ['super_admin'],
           permission: { module: 'master', action: 'create' },
           loading: loading,
+          disabled: !formValid,
         },
         {
           label: 'Cancel',

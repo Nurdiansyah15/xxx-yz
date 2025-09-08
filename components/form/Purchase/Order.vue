@@ -144,6 +144,7 @@
                   :required="true"
                   label="Use VAT"
                   class="mt-3"
+                  :rules="[required('VAT')]"
                 />
               </y-col>
             </y-row>
@@ -250,21 +251,9 @@
                             class="my-1"
                           />
                         </td>
-                        <td width="140">
-                          <y-currency
-                            v-model="d.po_detail_discount_nominal"
-                            width="140"
-                            placeholder="Discount"
-                            :hide-details="true"
-                            class="my-1"
-                          />
-                        </td>
                         <td class="whitespace-nowrap">
                           {{
-                            formatNumber(
-                              d.po_detail_qty * d.po_detail_price -
-                                d.po_detail_discount_nominal
-                            )
+                            formatNumber(d.po_detail_qty * d.po_detail_price)
                           }}
                         </td>
                         <td>
@@ -324,28 +313,14 @@
                       />
                     </div>
                     <div
-                      v-for="(d, i) in currencies"
-                      :key="i"
+                      v-for="(d, i) in filteredCurrencies"
+                      :key="d.id"
                       class="flex flex-col gap-2"
                       :class="{ 'mb-2': i !== 2 }"
                     >
-                      <!-- <template v-if="i === 0">
-                        <card-summary
-                          title="Total Qty"
-                          :value="formatNumber(totalQty)"
-                        />
-                      </template>
-                      <template v-else>
-                        <div />
-                      </template> -->
-
                       <card-summary
                         :title="`Subtotal (${d.name})`"
                         :value="formatNumber(countSubtotal)"
-                      />
-                      <card-summary
-                        :title="`Disc. (${d.name})`"
-                        :value="formatNumber(countTotalDiscount)"
                       />
                       <card-summary
                         :title="`VAT (${d.name})`"
@@ -424,6 +399,7 @@ import { usePurchaseOrderStore } from "~/stores/purchase/purchase-order.store";
 import { usePurchaseRequestStore } from "~/stores/purchase/purchase-request.store";
 import type { CommonCodeAutocomplete } from "~/types/master/common-code.types";
 import type { Material } from "~/types/master/material.types";
+import type { PurchaseOrderDetailPayload } from "~/types/purchase/purchase-order.types";
 
 const theme = useTheme();
 const purchaseRequestModal = ref(false);
@@ -456,7 +432,7 @@ const thead = [
   "Reference Qty",
   "PO Qty",
   "Unit Price",
-  "Disc.",
+  // "Disc.",
   "Total",
   "Remark",
   "Action",
@@ -475,7 +451,6 @@ const addSelectedMaterial = async (ids: number[]) => {
     const material = await materialStore.getByIdData(id);
 
     await nextTick();
-
     payload.value.purchase_order_details.push({
       key: randomString(),
       so_id: null,
@@ -486,6 +461,8 @@ const addSelectedMaterial = async (ids: number[]) => {
       po_detail_remark: null,
       po_detail_req_detail_qty: 0,
       product_name: null,
+      product_code: null, // ✅ ditambahkan
+      product_unit: null, // ✅ ditambahkan
       product_id: null,
       product_unit_id: null,
       req_detail_id: null,
@@ -495,11 +472,9 @@ const addSelectedMaterial = async (ids: number[]) => {
       material_name: material.item_name,
       material_code: material.item_code,
       material_unit: material?.inventory_unit?.common_code_name || "-",
-      po_detail_discount: 0,
-      po_detail_discount_percent: 0,
-      po_detail_discount_nominal: 0,
       ref_no: null,
-    });
+      po_detail_id: undefined, // ✅ opsional
+    } as PurchaseOrderDetailPayload);
   });
 
   await nextTick();
@@ -531,25 +506,24 @@ const addSelectedRequest = async (ids: number[]) => {
         so_id: d.so_id ?? null,
         so_detail_id: d.so_detail_id ?? null,
         item_id: d.item_id,
-        po_detail_price: 0,
+        po_detail_price: 0, // default karena belum ada harga
         po_detail_qty: d.req_detail_qty,
-        po_detail_remark: null,
+        po_detail_remark: null, // default null
         po_detail_req_detail_qty: d.req_detail_qty,
-        product_name: d.so_product_name ?? null, // ✅ diambil dari request detail
-        product_id: d.so_product_id ?? null, // ✅
-        product_unit_id: null, // karena tidak ada di data awal
+        product_name: d.so_product_name ?? null, // dari request detail
+        product_code: d.so_product_code ?? null, // tambahkan sesuai type
+        product_unit: d.so_product_unit ?? null, // tambahkan sesuai type
+        product_id: d.so_product_id ?? null,
+        product_unit_id: null, // default karena tidak ada di data awal
         req_detail_id: d.req_detail_id ?? null,
-        req_detail_sort: 1,
+        req_detail_sort: 1, // default
         req_id: res.req_id ? Number(res.req_id) : null,
         customer_po_no: d.so_customer_po_no ?? null,
-        material_name: d.item_name, // ✅ sesuai tipe di PurchaseRequestDetail
-        material_code: d.item_code, // ✅
-        material_unit: d.item_unit ?? "", // ✅ kalau null jadikan string kosong
+        material_name: d.item_name ?? "", // pastikan string
+        material_code: d.item_code ?? "",
+        material_unit: d.item_unit ?? "",
         ref_no: res.req_no ?? null,
-        po_detail_discount: 0,
-        po_detail_discount_percent: 0,
-        po_detail_discount_nominal: 0,
-      });
+      } as PurchaseOrderDetailPayload);
     });
   });
 
@@ -568,7 +542,7 @@ const updateMaterial = (_e: MouseEvent, material: Material) => {
   detail.material_code = material.item_code;
   detail.material_name = material.item_name;
   detail.material_unit = material?.inventory_unit?.common_code_name || "-";
-  detail.unit_id = material?.inventory_unit_id;
+  // detail.unit_id = material?.inventory_unit_id;
 
   editMaterialModal.value = false;
 };
@@ -577,19 +551,11 @@ const countSubtotal = computed(() => {
   let res = 0;
   payload.value.purchase_order_details.forEach((d) => {
     if (d.po_detail_qty > 0) {
-      res += Number(
-        d.po_detail_qty * d.po_detail_price - d.po_detail_discount_nominal
-      );
+      res += Number(d.po_detail_qty * d.po_detail_price);
     }
   });
 
   return res;
-});
-
-const countTotalDiscount = computed(() => {
-  return payload.value.purchase_order_details
-    .reduce((acc, cur) => acc + cur.po_detail_discount_nominal, 0)
-    ?.toFixed(2);
 });
 
 const countTotalVat = computed(() => {
@@ -648,6 +614,22 @@ const duplicateDetail = (i: number) =>
     key: randomString(),
     req_detail_id: null,
   });
+
+import { computed } from "vue";
+
+const filteredCurrencies = computed(() => {
+  const list = currencies.value;
+  const selectedCurrencyId = payload.value.currency_id;
+
+  const selectedCurrency = list.find((c) => c.id === selectedCurrencyId);
+  const isSelectedUSD = selectedCurrency?.name === "USD";
+
+  if (isSelectedUSD) {
+    return list; // Jika pilih USD → tampilkan semua
+  } else {
+    return list.filter((c) => c.name === "IDR"); // Jika pilih IDR → hanya IDR
+  }
+});
 
 watch(
   () => payload.value.is_purchase_order_use_vat,
@@ -709,6 +691,7 @@ onMounted(async () => {
   excRateStore.filter.search = "";
   excRateStore.pagination.page = 1;
   excRateStore.pagination.perPage = 100;
+  payload.value.is_purchase_order_use_vat = false;
 
   const res = await Promise.all([
     commonCodeStore.getCommonCodeByName("CURRENCY"),

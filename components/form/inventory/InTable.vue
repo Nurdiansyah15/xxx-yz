@@ -192,8 +192,12 @@
       @close-modal="purchaseOrderModal = false"
     >
       <template #content>
-        <modal-purchase-order
+        <!-- <modal-purchase-order
           :selected-purchase-order="[]"
+          @add-selected="selectPurchaseOrder"
+        /> -->
+        <modal-purchase-order
+          :selected-purchase-order="selectedPurchaseOrders"
           @add-selected="selectPurchaseOrder"
         />
       </template>
@@ -220,11 +224,15 @@ import { useMaterialStore } from "~/stores/master/material.store";
 import { usePurchaseOrderStore } from "~/stores/purchase/purchase-order.store";
 import { useInventoryInStore } from "~/stores/inventory/inventory-in.store";
 import type { Thead } from "~/types/ui/thead-table.types";
+import { useProductStore } from "~/stores/master/product.store";
+import { useSalesStore } from "~/stores/sales/sales.store";
 
 const invInStore = useInventoryInStore();
 const { inventoryInPayload } = storeToRefs(invInStore);
 const materialStore = useMaterialStore();
 const purchaseOrderStore = usePurchaseOrderStore();
+const productStore = useProductStore();
+const salesStore = useSalesStore();
 const purchaseOrderModal = ref(false);
 const { required } = useValidationRules();
 const materialModal = ref(false);
@@ -290,27 +298,76 @@ const selectPurchaseOrder = async (ids: number[]) => {
 
   const purchaseOrders = await Promise.all(promises);
   console.log("purchaseOrders", purchaseOrders);
+
   purchaseOrders.forEach((purchaseOrder, i) => {
-    purchaseOrder.purchase_order_details.forEach((detail, j) => {
+    // Loop detail
+    purchaseOrder.purchase_order_details.forEach(async (detail, j) => {
+      const isDuplicate = inventoryInPayload.value.inv_in_detail.some(
+        (d) => d.po_detail_id === detail.po_detail_id
+      );
+      if (isDuplicate) return;
+      let materialName = "";
+      let materialCode = "";
+      let materialUnit = "";
+      let materialDesc = "";
+      let productName = "";
+      let productCode = "";
+      let productUnit = "";
+      let customerPoNo = "";
+
+      if (detail.product_id) {
+        const product = await productStore.getProductByIdData(
+          detail.product_id
+        );
+        productName = product?.product_name || "";
+        productCode = product?.product_code || "";
+        productUnit = product?.unit?.common_code_name || "";
+
+        const item = await materialStore.getByIdData(detail.item_id);
+        materialName = item?.item_name || "";
+        materialCode = item?.item_code || "";
+        materialUnit = item?.inventory_unit?.common_code_name || "";
+        materialDesc = item?.item_description || "";
+        const sales = await salesStore.getByIdData(detail.sales_order_id);
+        customerPoNo = sales?.sales_order_customer_po_number || "";
+      } else {
+        const item = await materialStore.getByIdData(detail.item_id);
+        materialName = item?.item_name || "";
+        materialCode = item?.item_code || "";
+        materialUnit = item?.inventory_unit?.common_code_name || "";
+        materialDesc = item?.item_description || "";
+      }
+
       inventoryInPayload.value.inv_in_detail.push({
         key: randomString(),
-        item_id: detail.item_id,
-        inv_in_detail_package: 0,
-        inv_in_detail_weight: 0,
-        inv_in_detail_sort: i + 1,
-        // info po
+        purchase_order_id: purchaseOrder.purchase_order_id,
         po_detail_id: detail.po_detail_id,
-        inv_in_detail_price: detail.po_detail_price,
+        sales_order_id: detail.sales_order_id,
+        so_detail_id: detail.so_detail_id,
+        product_id: detail.product_id,
+        item_id: detail.item_id,
+        inv_in_detail_sort: i + 1,
+        inv_in_detail_weight: 0,
+        inv_in_detail_package: 0,
         inv_in_detail_qty: detail.po_detail_qty,
+        inv_in_detail_price: detail.po_detail_price,
+        inv_in_detail_remark: detail.po_detail_remark,
         static_payload: {
-          item_code: detail.item.item_code,
-          item_name: detail.item.item_name,
-          item_description: detail.item.item_description,
-          item_unit: detail.item?.inventory_unit?.common_code_name,
+          po_number: purchaseOrder.purchase_order_no,
+          po_detail_qty: detail.po_detail_qty,
+          product_name: productName,
+          product_code: productCode,
+          product_unit: productUnit,
+          item_name: materialName,
+          item_code: materialCode,
+          item_unit: materialUnit,
+          item_description: materialDesc,
+          so_customer_po_no: customerPoNo,
         },
       });
     });
   });
+  // await nextTick();
   purchaseOrderModal.value = false;
 };
 
@@ -327,4 +384,14 @@ const duplicateDetail = (i: number) =>
     ...inventoryInPayload.value.inv_in_detail[i],
     key: randomString(),
   });
+
+const selectedPurchaseOrders = computed(() => {
+  return Array.from(
+    new Set(
+      inventoryInPayload.value.inv_in_detail
+        .map((d) => d.purchase_order_id)
+        .filter(Boolean)
+    )
+  ) as number[];
+});
 </script>

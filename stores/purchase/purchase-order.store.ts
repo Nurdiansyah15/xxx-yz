@@ -139,6 +139,7 @@ export const usePurchaseOrderStore = defineStore("purchase-order", () => {
 
   const getById = async (id: number | string) => {
     loading.value = true;
+    console.log(id);
 
     try {
       // Ambil data PurchaseOrder dari API
@@ -160,6 +161,7 @@ export const usePurchaseOrderStore = defineStore("purchase-order", () => {
           purchaseRequestStore.getByIdData(reqId).then((reqRes) => ({
             req_id: reqId,
             reff_no: reqRes.req_no,
+            request_details: reqRes.request_details || [],
           }))
         )
       );
@@ -170,6 +172,13 @@ export const usePurchaseOrderStore = defineStore("purchase-order", () => {
           const matchedReq = purchaseRequests.find(
             (req) => req.req_id === d.req_id
           );
+
+          const matchedReqDetail = matchedReq?.request_details.find(
+            (rd) => rd.req_detail_id === d.req_detail_id
+          );
+
+          // Ambil req_detail_qty_reff jika ada
+          const reqDetailQtyReff = matchedReqDetail?.req_detail_qty ?? 0;
 
           let materialName = "";
           let materialCode = "";
@@ -184,8 +193,14 @@ export const usePurchaseOrderStore = defineStore("purchase-order", () => {
             productName = product?.product_name || "";
             productCode = product?.product_code || "";
             productUnit = product?.unit?.common_code_name || "";
+
             const sales = await salesStore.getByIdData(d.sales_order_id);
             customerPoNo = sales?.sales_order_customer_po_number || "";
+
+            const item = await materialStore.getByIdData(d.item_id);
+            materialName = item?.item_name || "";
+            materialCode = item?.item_code || "";
+            materialUnit = item?.inventory_unit?.common_code_name || "";
           } else {
             const item = await materialStore.getByIdData(d.item_id);
             materialName = item?.item_name || "";
@@ -200,8 +215,8 @@ export const usePurchaseOrderStore = defineStore("purchase-order", () => {
             item_id: d.item_id,
             po_detail_price: d.po_detail_price,
             po_detail_qty: d.po_detail_qty,
-            po_detail_remark: null, // Tidak ada di API → default null
-            po_detail_req_detail_qty: 0, // Tidak ada di API → default 0
+            po_detail_remark: d.po_detail_remark ?? null, // Tidak ada di API → default null
+            po_detail_req_detail_qty: reqDetailQtyReff, // Tidak ada di API → default 0
             product_name: productName ?? null, // Sesuai tipe
             product_code: productCode ?? null, // Sesuai tipe
             product_unit: productUnit ?? null, // Sesuai tipe
@@ -214,9 +229,6 @@ export const usePurchaseOrderStore = defineStore("purchase-order", () => {
             material_name: materialName ?? null,
             material_code: materialCode ?? null,
             material_unit: materialUnit ?? null,
-            po_detail_discount: 0,
-            po_detail_discount_percent: 0,
-            po_detail_discount_nominal: 0,
             ref_no: matchedReq?.reff_no ?? null,
             po_detail_id: d.po_detail_id, // opsional
           } as PurchaseOrderDetailPayload;
@@ -256,9 +268,7 @@ export const usePurchaseOrderStore = defineStore("purchase-order", () => {
   const getByIdData = async (id: number | string) => {
     loading.value = true;
 
-    const res = (
-      await api.get<{ data: PurchaseOrderDetail }>(`${endpoint}/${id}`)
-    ).data;
+    const res = (await api.get<{ data: PurchaseOrder }>(`${endpoint}/${id}`)).data;
 
     return res;
   };
@@ -287,6 +297,8 @@ export const usePurchaseOrderStore = defineStore("purchase-order", () => {
 
   const update = async (id: number | string) => {
     loading.value = true;
+    console.log("payload", mapPayload());
+
     await api
       .put<ApiResponse<null>>(`${endpoint}/${id}`, { data: mapPayload() })
       .then((res) => {

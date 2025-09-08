@@ -59,6 +59,15 @@ const save = async () => {
     return;
   }
 
+  if (
+    payload.value.req_material_detail.every(
+      (d) => d.req_material_detail_qty <= 0
+    )
+  ) {
+    toast.error("Validation", "Please add at least one request quantity");
+    return;
+  }
+
   await materialRequestStore.save();
 };
 

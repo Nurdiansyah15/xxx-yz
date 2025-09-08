@@ -13,7 +13,7 @@
               <y-autocomplete
                 v-model="params.buyer_id"
                 :items="customers"
-                label="Buyer"
+                label="Customer"
                 item-title="name"
                 item-value="id"
               />
@@ -247,7 +247,7 @@ const { customers } = storeToRefs(customerStore);
 const selected = ref<Array<number>>([]);
 const headers = ref([
   { title: "Status", key: "so_status", sortable: false },
-  { title: "Buyer", key: "so_customer_name", sortable: false },
+  { title: "Customer", key: "so_customer_name", sortable: false },
   { title: "Brand", key: "so_brand_name", sortable: false },
   { title: "Customer PO No.", key: "so_customer_po_number", sortable: false },
   { title: "Order. No.", key: "so_number", sortable: false },

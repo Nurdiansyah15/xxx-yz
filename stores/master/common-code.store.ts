@@ -94,6 +94,22 @@ export const useCommonCodeStore = defineStore("commonCode", () => {
       limit: 100,
       page: 1,
     });
+    console.log(res);
+
+    return res.data;
+  };
+
+  const getCommonCodeByCodeName = async (name: string, category: string) => {
+    loading.value = true;
+    console.log(name, category);
+
+    const res = await api.get<ApiResponse<CommonCode[]>>(endpoint, {
+      common_code_name: name,
+      common_category_code: category,
+      limit: 100,
+      page: 1,
+    });
+    console.log(res);
 
     return res.data;
   };
@@ -108,6 +124,7 @@ export const useCommonCodeStore = defineStore("commonCode", () => {
     codes,
     loading,
     filter,
+    getCommonCodeByCodeName,
     getCommonCodes,
     getCommonCodeById,
     createCommonCode,

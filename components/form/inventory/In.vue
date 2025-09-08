@@ -168,7 +168,7 @@
                   label="Exchange Rate"
                   class="mt-6"
                   :required="true"
-                  :rules="[required('Package')]"
+                  :rules="[required('Exchange Rate')]"
                   :hide-details="true"
                   :clearable="false"
                   :precision="3"
@@ -189,6 +189,7 @@
                   v-model="inventoryInPayload.is_inv_in_use_vat"
                   :required="true"
                   label="Use VAT"
+                  :rules="[required('Exchange Rate')]"
                 />
               </y-col>
             </y-row>
@@ -213,8 +214,9 @@ import { useInventoryInStore } from "~/stores/inventory/inventory-in.store";
 
 const invInStore = useInventoryInStore();
 const { inventoryInPayload } = storeToRefs(invInStore);
-
-const theme = useTheme();
-const isActive = ref(true);
 const { required } = useValidationRules();
+
+onMounted(() => {
+  inventoryInPayload.value.is_inv_in_use_vat = false;
+});
 </script>

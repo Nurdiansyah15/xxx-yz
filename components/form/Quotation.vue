@@ -13,10 +13,12 @@
                   v-model="payload.buyer_id"
                   endpoint="/api/v1/master/customers?customer_type=Customer"
                   :return-object="false"
-                  label="Buyer"
+                  label="Customer"
                   item-title="customer_name"
                   item-value="customer_id"
                   :loading="loadingCustomer"
+                  :rules="[required('Customer')]"
+                  :required="true"
                 />
               </y-col>
               <y-col cols="2" class="pr-3 pb-2">
@@ -29,6 +31,8 @@
                   item-title="customer_name"
                   item-value="customer_id"
                   :loading="loadingCustomer"
+                  :rules="[required('Customer')]"
+                  :required="true"
                 />
               </y-col>
               <y-col cols="2" class="pr-3 pb-2">

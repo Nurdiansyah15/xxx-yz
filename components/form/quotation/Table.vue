@@ -12,7 +12,7 @@
                 <y-input
                   v-model="d.quo_detail_buyer_style"
                   width="200"
-                  placeholder="Buyer Style"
+                  placeholder="Customer Style"
                   :hide-details="true"
                   class="my-1"
                 />
@@ -356,7 +356,7 @@ const editedIdProduct = ref(0);
 
 const thead = [
   "#",
-  "Buyer Style",
+  "Customer Style",
   {
     text: "Product Information",
     children: ["Product Code", "Product Name", "Unit"],
