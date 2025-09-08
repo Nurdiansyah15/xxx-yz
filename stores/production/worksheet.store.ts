@@ -30,6 +30,7 @@ export const useWorksheetStore = defineStore("worksheet-store", () => {
   const payload = ref<UpdateWorksheetDto>({
     sales_order_id: 0,
     work_place_id: 0,
+    status_id: 0,
     sales_order: {
       buyer: { customer_name: "" },
       brand: { customer_name: "" },
@@ -133,6 +134,7 @@ export const useWorksheetStore = defineStore("worksheet-store", () => {
       payload.value = {
         sales_order_id: res.data.sales_order_id,
         work_place_id: res.data.work_place_id,
+        status_id: res.data.status_id,
         worksheet_number: res.data.worksheet_number,
         worksheet_date: res.data.worksheet_date,
         worksheet_machine_number: res.data.worksheet_machine_number,
@@ -225,7 +227,8 @@ export const useWorksheetStore = defineStore("worksheet-store", () => {
           "Success",
           res?.message || "Work sheet updated successfully"
         );
-        navigateTo("/production/worksheet");
+        // navigateTo("/production/worksheet");
+        getById(id);
       })
       .catch((err) =>
         toast.error(
@@ -265,9 +268,46 @@ export const useWorksheetStore = defineStore("worksheet-store", () => {
   //   }
   // };
 
+  const updateSchedule = async (id: number | string) => {
+    loading.value = true;
+    await api
+      .patch<ApiResponse<null>>(`${endpoint}/${id}/schedule`, {
+        data: formatPayload(payload.value),
+      })
+      .then((res) => {
+        toast.success(
+          "Success",
+          res?.message || "Work sheet schedule updated successfully"
+        );
+        getById(id);
+      })
+      .catch((err) =>
+        toast.error(
+          "Error",
+          err?.message || err?.response?.data?.message || "Something went wrong"
+        )
+      )
+      .finally(() => (loading.value = false));
+  };
+
   const clear = async () => {
     params.value = {};
     await getAll();
+  };
+
+  const clearUpdatePayload = (id: number) => {
+    payload.value = {
+      sales_order_id: 0,
+      work_place_id: 0,
+      status_id: 0,
+      sales_order: {
+        buyer: { customer_name: "" },
+        brand: { customer_name: "" },
+      } as SalesOrder,
+      worksheet_details: [],
+    };
+
+    getById(id);
   };
 
   const formatPayload = (payload: UpdateWorksheetDto) => {
@@ -334,8 +374,10 @@ export const useWorksheetStore = defineStore("worksheet-store", () => {
     getById,
     update,
     clear,
+    clearUpdatePayload,
     exportExcel,
     loading,
+    updateSchedule,
   };
 });
 
