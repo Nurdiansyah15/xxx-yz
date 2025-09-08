@@ -2,23 +2,24 @@ export interface WipProcessDto {
   wip_process_id?: number;
   wip_id: number;
   wip_detail_id: number;
-  so_detail_id: number;
+  // so_detail_id: number;
   process_type_id: number;
   wip_process_date: string;
   wip_qty: number;
 }
 
 export interface AllWipProcessesResponse {
-  wip_process_id: number;
-  wip_id: number;
-  wip_detail_id: number;
-  so_detail_id: number;
+  is_edit: boolean;
+  wip_process_id?: number | null;
+  wip_id?: number | null;
+  wip_detail_id?: number | null;
+  so_detail_id?: number | null;
   so_detail_product_code: string;
   so_detail_product_name: string;
   so_detail_unit: string;
-  process_type_id: number;
-  process_type: string;
-  wip_process_date: string;
+  process_type_id?: number | null;
+  process_type?: string | null;
+  wip_process_date?: string | null;
   wip_qty: number;
 }
 
@@ -32,11 +33,12 @@ export interface AllWipResponse {
   so_delivery_date: string;
   so_customer_name: string;
   so_customer_po_number?: string | null;
-  so_detail_product_id: number;
-  so_detail_product_code: string;
-  so_detail_product_name: string;
-  so_detail_unit: string;
-  so_detail_qty: number;
+  so_total_qty: number;
+  // so_detail_product_id: number;
+  // so_detail_product_code: string;
+  // so_detail_product_name: string;
+  // so_detail_unit: string;
+  // so_detail_qty: number;
 }
 
 export interface WipDetailsResponse {
@@ -132,6 +134,7 @@ export interface WipDetailResponse {
   so_detail_price_basic: number;
   so_detail_price_tape: number;
   so_detail_price_print: number;
+  so_detail_double_sheet: boolean;
   so_detail_additional_price: number;
   so_detail_total_con: number;
   so_detail_price_con_modal: number;
