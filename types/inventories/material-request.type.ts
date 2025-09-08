@@ -105,7 +105,7 @@ export type ReqMaterialResponse = {
   req_material_due_date: string;
   req_material_to: string | null;
   req_material_remark: string | null;
-  req_material_details?: ReqMaterialDetailResponse[];
+  req_material_details: ReqMaterialDetailResponse[];
 };
 
 export type ReqMaterialDetailResponse = {

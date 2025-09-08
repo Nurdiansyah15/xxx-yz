@@ -39,7 +39,7 @@
                   v-model="params.buyer_id"
                   endpoint="/api/v1/master/customers?customer_type=Customer"
                   :return-object="false"
-                  label="Buyer"
+                  label="Customer"
                   item-title="customer_name"
                   item-value="customer_id"
                   :loading="loadingCustomer"
@@ -57,42 +57,12 @@
                 />
               </y-col>
               <y-col cols="2" class="pr-2 pb-3">
-                <!-- <y-autocomplete
-                  v-model="params.currency_id"
-                  label="Currency"
-                  :items="[]"
-                /> -->
                 <dropdown-common-code
                   v-model="params.currency_id"
                   :return-object="false"
                   category-code="CURRENCY"
                   label="Currency"
                   :hide-details="true"
-                />
-              </y-col>
-              <!-- <y-col cols="2"  class="pr-2 pb-0">
-                <y-autocomplete
-                  label="Exchange Rate"
-                  :items="[]"
-                />
-              </y-col>
-              <y-col cols="2"  class="pr-2 pb-0">
-                <y-autocomplete
-                  label="Exchange Rate"
-                  :items="[]"
-                />
-              </y-col> -->
-              <y-col cols="2" class="pr-2 pb-3">
-                <y-autocomplete
-                  v-model="params.date_type"
-                  label="Date Type"
-                  :items="[
-                    { id: 'quo_date', name: 'Quotation Date' },
-                    { id: 'expire_date', name: 'Expiry Date' },
-                  ]"
-                  :hide-details="true"
-                  item-title="name"
-                  item-value="id"
                 />
               </y-col>
               <y-col cols="2" class="pr-2 pb-3">
@@ -307,7 +277,7 @@ const quoStore = useQuotationStore();
 const customerStore = useCustomerStore();
 const { quotations, params, loading, allQuotationDetail, paramsDetail } =
   storeToRefs(quoStore);
-const { customers, loading: loadingCustomer } = storeToRefs(customerStore);
+const { loading: loadingCustomer } = storeToRefs(customerStore);
 const showFilterCard = ref(false);
 
 const summaryData = ref<Array<CardWidget>>([]);
@@ -315,7 +285,7 @@ const summaryData = ref<Array<CardWidget>>([]);
 const headers = ref([
   { title: "Status", key: "quo_status", sortable: false },
   { title: "Quo. No.", key: "quo_no", sortable: false },
-  { title: "Buyer", key: "quo_customer_name", sortable: false },
+  { title: "Customer", key: "quo_customer_name", sortable: false },
   { title: "Brand", key: "quo_customer_brand", sortable: false },
   { title: "Quo. Date", key: "quo_date", sortable: false },
   { title: "Exp. Date", key: "quo_expired", sortable: false },
@@ -337,7 +307,7 @@ const detailHeaders = ref([
   { title: "Quo. No.", key: "quo_no", sortable: false },
   { title: "Date", key: "quo_date", sortable: false },
   { title: "Exp. Date", key: "quo_expired", sortable: false },
-  { title: "Buyer Style", key: "quo_detail_buyer_style", sortable: false },
+  { title: "Customer Style", key: "quo_detail_buyer_style", sortable: false },
   { title: "Product Code", key: "quo_detail_product_code", sortable: false },
   { title: "Product Name", key: "quo_detail_product_name", sortable: false },
   { title: "Unit", key: "quo_detail_unit", sortable: false },

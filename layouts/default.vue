@@ -94,7 +94,7 @@
             :hover="hover"
             :active="'/order/'"
             :submenus="orderSubMenus"
-            title="Order Management"
+            title="Order"
             icon="mdi-basket"
           />
 
@@ -182,22 +182,22 @@ const orderSubMenus = ref([
 
 const purchaseSubMenus = ref([
   {
-    to: "/purchases/orders",
-    icon: "mdi-relation-many-to-one-or-many",
-    title: "Purchase Order",
-    active: "/purchases/orders",
-  },
-  {
-    to: "/purchases/requisitions",
-    icon: "mdi-air-purifier",
-    title: "Purchase Requisitions",
-    active: "/purchases/requisitions",
-  },
-  {
     to: "/purchases/stock-list",
     icon: "mdi-math-compass",
     title: "Stock List",
     active: "/purchases/stock-list",
+  },
+  {
+    to: "/purchases/requisitions",
+    icon: "mdi-air-purifier",
+    title: "Purchase Request",
+    active: "/purchases/requisitions",
+  },
+  {
+    to: "/purchases/orders",
+    icon: "mdi-relation-many-to-one-or-many",
+    title: "Purchase Order",
+    active: "/purchases/orders",
   },
 ]);
 
@@ -381,6 +381,15 @@ const pathMap = new Map<string, { title: string; subtitle: string }>([
     "inventories/material-requests",
     { title: "Inventory Management", subtitle: "Material Request" },
   ],
+  [
+    "inventories/ins",
+    { title: "Inventory Management", subtitle: "Inventory In" },
+  ],
+  [
+    "inventories/outs",
+    { title: "Inventory Management", subtitle: "Inventory Outs" },
+  ],
+
   ["sales/invoice/", { title: "Sales", subtitle: "Invoice" }],
   [
     "sales/invoice-adjustment",

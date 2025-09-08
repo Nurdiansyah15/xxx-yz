@@ -195,6 +195,15 @@ const headers = ref([
 const addSelected = () => {
   emits('addSelected', selected.value)
 }
+// Sinkronkan setiap kali props berubah
+watch(
+  () => props.selectedPurchaseOrder,
+  (newVal) => {
+    selected.value = [...newVal]
+  },
+  { immediate: true }
+)
+
 
 onMounted(async () => {
   pagination.value.page = 1

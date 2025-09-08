@@ -39,9 +39,6 @@ export type PurchaseOrderDetailPayload = {
   material_name: string;
   material_code: string;
   material_unit: string;
-  po_detail_discount: number;
-  po_detail_discount_percent: number;
-  po_detail_discount_nominal: number;
   ref_no: string | null;
   po_detail_id?: number;
 };
@@ -127,6 +124,7 @@ export type PurchaseOrderDetail = {
   po_detail_qty: number;
   po_detail_price: number;
   po_detail_total_price: number;
+  po_detail_remark: string | null;
 };
 
 export type PurchaseOrder = {

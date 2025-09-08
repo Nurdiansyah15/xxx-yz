@@ -16,7 +16,7 @@
           disabled: !formValid,
           // roles: ['super_admin'],
           // permission: { module: 'master', action: 'create' },
-          // loading: loading,
+          loading: loading,
         },
         {
           label: 'Cancel',
@@ -43,7 +43,7 @@ const formRef = ref<InstanceType<typeof VForm>>();
 const toast = useToast();
 const formValid = ref(false);
 const purchaseStore = usePurchaseOrderStore();
-const { payload } = storeToRefs(purchaseStore);
+const { payload, loading } = storeToRefs(purchaseStore);
 
 const save = async () => {
   const result = await formRef.value?.validate();

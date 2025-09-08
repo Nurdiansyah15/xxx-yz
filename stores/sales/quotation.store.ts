@@ -124,6 +124,12 @@ export const useQuotationStore = defineStore("quotations", () => {
     params.value.quo_no =
       (params.value.quo_no?.length || 0) >= 3 ? params.value.quo_no : null;
 
+    const payload = {
+      ...params.value,
+      start_date: formatDateTime(params.value.start_date),
+      end_date: formatDateTime(params.value.end_date),
+    };
+
     await api
       .get<Quotations>(endpoint, cleanFilter(params.value))
       .then((res) => (quotations.value = res))

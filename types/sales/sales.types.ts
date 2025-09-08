@@ -288,6 +288,48 @@ export type SalesOrderDetail = {
   updated_at?: string;
 };
 
+export type AllSalesOrderDetail = {
+  so_id: number;
+  so_status: string;
+  so_number: string;
+  so_customer_name: string;
+  so_brand_name: string;
+  so_customer_po_number: string;
+  so_work_place: string;
+  so_order_type: string;
+  so_order_date: string; // format: YYYY-MM-DD
+  so_delivery_date: string; // format: YYYY-MM-DD
+  so_currency: string;
+  so_exchange_rate: number;
+  so_ship_to: string;
+
+  so_detail_id: number;
+  so_detail_product_code: string;
+  so_detail_product_name: string;
+  so_detail_unit: string;
+  so_detail_print_info: string | null;
+  so_detail_plastic: number;
+  so_detail_thick: number;
+  so_detail_width: number;
+  so_detail_gusset: number;
+  so_detail_length: number;
+  so_detail_flap: number;
+  so_detail_under_gusset: number;
+  so_detail_tape: boolean;
+  so_detail_print: number;
+  so_detail_con_kg: number;
+  so_detail_price_basic: number;
+  so_detail_price_tape: number;
+  so_detail_price_print: number;
+  so_detail_additional_price: number;
+  so_detail_price_con_modal: number;
+  so_detail_unit_price: number;
+  so_detail_price_sales: number;
+  so_detail_total_qty: number;
+  so_detail_total_price: number;
+  so_detail_reff_number: string | null;
+};
+
 export type Params = {
   buyer_id: number | null;
   brand_id: number | null;

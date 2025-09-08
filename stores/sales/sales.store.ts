@@ -1,4 +1,5 @@
 import type {
+  AllSalesOrderDetail,
   Params,
   Payload,
   PayloadDetail,
@@ -7,7 +8,7 @@ import type {
   Unit,
   Widget,
 } from "~/types/sales/sales.types";
-import type { ApiResponse, ExportExcelResponse } from "~/types";
+import type { ApiResponse, ExportExcelResponse, NewAPIResponse } from "~/types";
 import { useProductStore } from "../master/product.store";
 
 export const useSalesStore = defineStore("sales", () => {
@@ -70,6 +71,19 @@ export const useSalesStore = defineStore("sales", () => {
       total_pages: 0,
     },
   });
+
+  const allSalesOrderDetail = ref<NewAPIResponse<AllSalesOrderDetail[]>>({
+    status: "",
+    status_code: 200,
+    message: "",
+    data: [],
+    meta: {
+      current_page: 1,
+      per_page: 10,
+      total: 0,
+      total_pages: 0,
+    },
+  });
   const widget = ref<Widget>({
     total_sales_order: 0,
     total_in_progress: 0,
@@ -88,6 +102,23 @@ export const useSalesStore = defineStore("sales", () => {
     await api
       .get<SalesOrders>(endpoint, cleanFilter(params.value))
       .then((res) => (salesOrders.value = res))
+      .catch((err) =>
+        toast.error(
+          "Error",
+          err?.message || err?.response?.data?.message || "Something went wrong"
+        )
+      )
+      .finally(() => (loading.value = false));
+  };
+
+  const getAllDetail = async () => {
+    loading.value = true;
+    await api
+      .get<NewAPIResponse<AllSalesOrderDetail[]>>(
+        endpoint + "/details",
+        cleanFilter(params.value)
+      )
+      .then((res) => (allSalesOrderDetail.value = res))
       .catch((err) =>
         toast.error(
           "Error",
@@ -562,10 +593,12 @@ export const useSalesStore = defineStore("sales", () => {
     salesOrders,
     params,
     deletedDetailIds,
+    allSalesOrderDetail,
     save,
     update,
     getById,
     getAll,
+    getAllDetail,
     mapPayload,
     countConKG,
     countPriceModal,

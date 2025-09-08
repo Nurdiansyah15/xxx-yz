@@ -44,14 +44,15 @@ import { VForm } from "vuetify/components";
 
 const formValid = ref(false);
 const formRef = ref<InstanceType<typeof VForm>>();
+const toast = useToast();
 const productStore = useProductStore();
 const { productId, payloadProduct } = storeToRefs(productStore);
 const onSave = async () => {
-  // if (payloadBOM.value.length === 0) {
-  //   toast.warning('Warning', 'Detail Information is required')
+  if (payloadProduct.value.product_bom.length === 0) {
+    toast.warning("Warning", "Product BOM Information is required");
 
-  //   return
-  // }
+    return;
+  }
 
   // if (!payloadProduct.value.unit_convert_id) {
   //   toast.warning('Warning', 'Unit Conversion is required')
