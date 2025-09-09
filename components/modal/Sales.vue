@@ -78,15 +78,12 @@
             </y-col>
             <y-col cols="2">
               <y-date-picker
-                v-model="params.sales_order_date_from"
+                v-model="params.quo_date_from"
                 label="Start Date"
               />
             </y-col>
             <y-col cols="2">
-              <y-date-picker
-                v-model="params.sales_order_date_to"
-                label="End Date"
-              />
+              <y-date-picker v-model="params.quo_date_to" label="End Date" />
             </y-col>
             <y-col cols="2">
               <y-input
@@ -120,7 +117,7 @@
                   prepend-icon="mdi-refresh"
                   elevation="0"
                   :loading="loading"
-                  @click="salesStore.clearFilter()"
+                  @click="salesStore.clear()"
                 >
                   Clear
                 </v-btn>
@@ -156,6 +153,7 @@
               class: 'whitespace-nowrap',
             }"
             hover
+            :item-selectable="(item) => !item.so_status.includes('In Progress')"
             :height="showFilterCard ? '32vh' : '49vh'"
             :headers="headers"
             :items-per-page-options="[10, 20, 50, 100]"
@@ -281,7 +279,7 @@ const handleFilterShowContentChange = (value: boolean) => {
 onMounted(async () => {
   const [_, _1, workplaceRes, currencyRes, orderTypeRes, orderStatusRes] =
     await Promise.all([
-      salesStore.clearFilter(),
+      salesStore.clear(),
       customerStore.getCustomers(),
       commonCodeStore.getCommonCodeByName("WORKPLACE"),
       commonCodeStore.getCommonCodeByName("CURRENCY"),

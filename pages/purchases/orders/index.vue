@@ -21,27 +21,9 @@
         },
       ]"
     />
-       <v-col cols="12" class="mt-[-10px]">
-        <card-widget :cols="6" :data="cardWidgetData" />
-      </v-col>
-
-    <!-- <y-breadcrumb
-      title="Purchase Order List"
-      subtitle="List of purchase orders"
-      type="list"
-      create-page="/purchases/orders/create"
-    >
-      <template #prepend-button>
-        <v-btn
-          prepend-icon="mdi-file-export"
-          color="green-darken-2"
-          elevation="0"
-          variant="tonal"
-        >
-          Export
-        </v-btn>
-      </template>
-    </y-breadcrumb> -->
+    <v-col cols="12" class="mt-[-10px]">
+      <card-widget :cols="6" :data="cardWidgetData" />
+    </v-col>
 
     <v-row>
       <v-col cols="12">
@@ -54,63 +36,86 @@
           <template #content>
             <y-row>
               <y-col cols="2">
-                <y-autocomplete label="Supplier" :items="[]" />
+                <infinite-autocomplete
+                  v-model="params.supplier_id"
+                  endpoint="/api/v1/master/customers?customer_type=Supplier"
+                  label="Supplier"
+                  item-title="customer_name"
+                  item-value="customer_id"
+                />
+              </y-col>
+              <y-col cols="2">
+                <dropdown-common-code
+                  v-model="params.work_place_id"
+                  category-code="WORKPLACE"
+                  label="Workplace"
+                  :return-object="false"
+                />
               </y-col>
               <y-col cols="2">
                 <y-autocomplete
                   label="Date Type"
                   :items="[
-                    { id: 'po_date', name: 'PO Date' },
-                    { id: 'po_delivery_date', name: 'Delivery Date' },
+                    { id: 'purchase_order_date', name: 'PO Date' },
+                    {
+                      id: 'purchase_order_delivery_date',
+                      name: 'Delivery Date',
+                    },
                   ]"
                   item-title="name"
                   item-value="id"
                 />
               </y-col>
               <y-col cols="2">
+                <y-date-picker label="Start Date" v-model="params.date_from" />
+              </y-col>
+              <y-col cols="2">
+                <y-date-picker label="End Date" v-model="params.date_to" />
+              </y-col>
+              <y-col cols="2">
                 <dropdown-common-code
                   category-code="CURRENCY"
                   label="Currency"
+                  v-model="params.currency_id"
                 />
               </y-col>
               <y-col cols="2">
-                <y-autocomplete
+                <y-currency
+                  v-model="params.exchange_rate"
                   label="Exchange Rate"
-                  :items="exchangeRates"
-                  item-title="rate"
-                  item-value="id"
                 />
               </y-col>
               <y-col cols="2">
                 <dropdown-common-code
                   category-code="TERMOFPAYMENT"
-                  label="Term of Payment"
+                  label="Payment Term"
+                  v-model="params.payment_term_id"
                 />
               </y-col>
               <y-col cols="2">
-                <dropdown-common-code category-code="PPH" label="PPH" />
+                <dropdown-common-code
+                  category-code="PPH"
+                  label="PPH"
+                  v-model="params.pph_id"
+                />
               </y-col>
+
               <y-col cols="2">
-                <dropdown-common-code category-code="VAT" label="VAT" />
-              </y-col>
-              <y-col cols="2">
-                <y-date-picker label="Start Date" />
-              </y-col>
-              <y-col cols="2">
-                <y-date-picker label="End Date" />
-              </y-col>
-              <y-col cols="2">
-                <y-input label="Purchase Order No." />
+                <y-input
+                  label="Purchase Order No."
+                  v-model="params.purchase_order_no"
+                />
               </y-col>
               <y-col cols="4">
                 <y-input label="Search" />
               </y-col>
-              <y-col cols="3" class="pb-0">
+              <y-col cols="3" class="pb-0 pl-3">
                 <div class="flex justify-start gap-2">
                   <v-btn
                     color="grey-lighten-2"
                     prepend-icon="mdi-magnify"
                     elevation="0"
+                    @click="handleBtnSearchClick"
                   >
                     Search
                   </v-btn>
@@ -119,6 +124,7 @@
                     color="grey-darken-1"
                     prepend-icon="mdi-refresh"
                     elevation="0"
+                    @click="purchaseStore.clear()"
                   >
                     Clear
                   </v-btn>
@@ -144,7 +150,6 @@
         />
       </v-col>
 
-   
       <v-col v-if="activeTabName === 'Summary'" cols="12" class="mt-[-10px]">
         <y-card title="List purchase order" :show-eye-icon="false">
           <template #content>
@@ -166,23 +171,23 @@
               class="rounded"
               :loading="loading"
               @dblclick:row="dbClick"
-                         @update:page="
+              @update:page="
                 (page) => {
-                  params.current_page = page;
+                  params.page = page;
                   purchaseStore.getAll();
                 }
               "
               @update:items-per-page="
                 (n) => {
-                  params.per_page = n;
-                  params.current_page = 1;
+                  params.limit = n;
+                  params.page = 1;
                   purchaseStore.getAll();
                 }
               "
             >
-              <template #["item.no"]="{ index }">
-                 {{ (params.current_page - 1) * params.per_page + index + 1 }}
-              </template>
+              <!-- <template #["item.no"]="{ index }">
+                 {{ (params.page - 1) * params.limit + index + 1 }}
+              </template> -->
               <template #[`item.po_total_price`]="{ item }">
                 {{ formatNumber(item.po_total_price) }}
               </template>
@@ -221,27 +226,27 @@
               :items="purchaseOrderAllDetail.data"
               :items-length="purchaseOrderAllDetail.meta?.total || 0"
               class="mb-2 rounded"
-               @dblclick:row="dbClick"
-                  @update:page="
+              @dblclick:row="dbClick"
+              @update:page="
                 (page) => {
-                  params.current_page = page;
+                  params.page = page;
                   purchaseStore.getAllDetails();
                 }
               "
               @update:items-per-page="
                 (n) => {
-                  params.per_page = n;
-                  params.current_page = 1;
+                  params.limit = n;
+                  params.page = 1;
                   purchaseStore.getAllDetails();
                 }
               "
             >
-          <template #["item.no"]="{ index }">
+              <!-- <template #["item.no"]="{ index }">
                  {{ (params.current_page - 1) * params.per_page + index + 1 }}
                </template>
                             <template #["item.no"]="{ index }">
                  {{ (params.current_page - 1) * params.per_page + index + 1 }}
-              </template>
+              </template> -->
               <template #[`item.po_exchange_rate`]="{ item }">
                 {{ formatNumber(item.po_exchange_rate) }}
               </template>
@@ -249,7 +254,7 @@
                 {{ formatNumber(item.po_detail_total_price) }}
               </template>
               <template #[`item.is_po_use_vat`]="{ item }">
-                {{ item.is_po_use_vat ? 'Y' : 'N' }}
+                {{ item.is_po_use_vat ? "Y" : "N" }}
               </template>
               <template #[`item.po_status`]="{ item }">
                 <status-text :status="item?.po_status || 'Delivered'" />
@@ -274,12 +279,13 @@ const { exchangeRates, pagination } = storeToRefs(excRateStore);
 const cardWidgetData = ref<CardWidget[]>([]);
 const purchaseStore = usePurchaseOrderStore();
 const activeTabName = ref<"Summary" | "Detail">("Summary");
-const { loading, purchaseOrderAll, params, purchaseOrderAllDetail, widget } = storeToRefs(purchaseStore);
+const { loading, purchaseOrderAll, params, purchaseOrderAllDetail, widget } =
+  storeToRefs(purchaseStore);
 const handleFilterShowContentChange = (val: boolean) =>
   (showFilterCard.value = val);
 
 const headers = ref([
-  { title: "No", key: "no", sortable: false },
+  // { title: "No", key: "no", sortable: false },
   { title: "Status", key: "po_status", sortable: false },
   { title: "Supplier", key: "po_supplier", sortable: false },
   { title: "Delivery To", key: "po_delivery_date", sortable: false },
@@ -301,7 +307,7 @@ const headers = ref([
 ]);
 
 const detailHeaders = ref([
-  { title: "No", key: "no", sortable: false },
+  // { title: "No", key: "no", sortable: false },
   { title: "Status", key: "po_status", sortable: false },
   { title: "PO. No.", key: "po_no", sortable: false },
   { title: "Supplier", key: "po_supplier", sortable: false },
@@ -332,6 +338,11 @@ const dbClick = (_e: MouseEvent, row: DbClick) => {
   if (row.item?.po_id) {
     navigateTo(`/purchases/orders/${row.item.po_id}/edit`);
   }
+};
+
+const handleBtnSearchClick = async () => {
+  params.value.page = 1;
+  await Promise.all([purchaseStore.getAll(), purchaseStore.getAllDetails()]);
 };
 
 onMounted(async () => {

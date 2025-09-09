@@ -308,6 +308,7 @@ export const useInventoryInStore = defineStore("inventory-ins", () => {
   const clear = async () => {
     params.value = {};
     await getAll();
+    await getAllDetails();
   };
 
   const formatPayload = (payload: InventoryInPayload) => {

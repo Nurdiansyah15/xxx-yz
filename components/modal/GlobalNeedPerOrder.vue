@@ -28,25 +28,25 @@
                 />
               </y-col>
               <y-col cols="2">
-                <y-input
-                  v-model="params.item_code"
-                  label="Item Code"
-                  :hide-details="true"
+                <y-autocomplete
+                  v-model="params.date_type"
+                  label="Date Type"
+                  :items="[
+                    { id: 'order_date', name: 'Order Date' },
+                    { id: 'delivery_date', name: 'Delivery Date' },
+                  ]"
+                  item-title="name"
+                  item-value="id"
                 />
               </y-col>
               <y-col cols="2">
-                <y-input
-                  v-model="params.item_name"
-                  label="item Name"
-                  :hide-details="true"
-                />
+                <y-date-picker label="Start Date" v-model="params.start_date" />
               </y-col>
               <y-col cols="2">
-                <y-input
-                  v-model="params.search"
-                  label="Search"
-                  :hide-details="true"
-                />
+                <y-date-picker label="End Date" v-model="params.end_date" />
+              </y-col>
+              <y-col cols="2">
+                <y-input label="Search" v-model="params.search" />
               </y-col>
               <y-col cols="4" class="mb-0">
                 <div class="flex justify-start gap-2">
@@ -55,7 +55,7 @@
                     prepend-icon="mdi-magnify"
                     elevation="0"
                     :loading="loading"
-                    @click="fetchMinimumNeeds"
+                    @click="fetchData"
                   >
                     Search
                   </v-btn>
@@ -64,8 +64,8 @@
                     prepend-icon="mdi-refresh"
                     elevation="0"
                     :loading="loading"
+                    @click="handleClear"
                   >
-                    <!-- @click="materialStore.clear" -->
                     Clear
                   </v-btn>
                   <v-btn
@@ -106,7 +106,7 @@
               :headers="headers"
               :items-per-page-options="[10, 20, 50, 100]"
               :items="payload.data ?? []"
-              :items-length="payload.data.length ?? 0"
+              :items-length="payload.meta.total ?? 0"
               :show-select="showSelect"
               :item-value="
                 (item) =>
@@ -199,7 +199,7 @@ const addSelected = () => {
   emits("close");
 };
 
-const fetchMinimumNeeds = () => {
+const fetchData = () => {
   if (!params.value.warehouseID) {
     alert("Please select a warehouse first");
     return;
@@ -214,29 +214,25 @@ const handleSortChange = (sortDesc: boolean[]) => {
   } else {
     params.value.sort_type = null;
   }
-  fetchMinimumNeeds();
+  fetchData();
 };
 
 const handlePageChange = (page: number) => {
   params.value.page = page;
-  if (params.value.warehouseID) {
-    purchaseItemNeedsStore.getGlobalNeedPerOrders(params.value.warehouseID);
-  }
+  fetchData();
 };
 
 const handleItemsPerPageChange = (n: number) => {
   params.value.limit = n;
   params.value.page = 1;
-  if (params.value.warehouseID) {
-    purchaseItemNeedsStore.getGlobalNeedPerOrders(params.value.warehouseID);
-  }
+  fetchData();
 };
 
-const clearMinimumNeeds = (id: number | string) => {
-  clear();
-  if (params.value.warehouseID) {
-    purchaseItemNeedsStore.getGlobalNeedPerOrders(params.value.warehouseID);
-  }
+const handleClear = () => {
+  params.value = {
+    warehouseID: null,
+  };
+  purchaseItemNeedsStore.clear();
 };
 
 onMounted(async () => {

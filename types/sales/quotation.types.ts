@@ -225,21 +225,21 @@ export type Payload = {
 };
 
 export type Params = {
-  brand_id: number | null;
-  buyer_id: number | null;
-  currency_id: number | null;
-  limit: number;
-  page: number;
-  start_date: string | null;
-  end_date: string | null;
-  expired_from: string | null;
-  expired_to: string | null;
-  quo_no: string | null;
-  search: string | null;
-  sort_by: string | null;
-  sort_type: string | null;
-  vat_id: number | null;
-  date_type: string | null;
+  brand_id?: number | null;
+  buyer_id?: number | null;
+  currency_id?: number | null;
+  limit?: number;
+  page?: number;
+  quo_date_from?: string | null;
+  quo_date_to?: string | null;
+  expired_from?: string | null;
+  expired_to?: string | null;
+  quo_no?: string | null;
+  search?: string | null;
+  sort_by?: string | null;
+  sort_type?: string | null;
+  vat_id?: number | null;
+  date_type?: "quo_date" | "quo_expired" | null;
 };
 
 export type Widget = {

@@ -247,6 +247,7 @@
     </y-modal>
 
     <y-modal
+      class="global-need-modal"
       :show-modal="globalNeedModalPerOrder"
       title="Global Need List Per Order"
       icon="mdi-package"

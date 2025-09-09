@@ -32,7 +32,26 @@
         @update:page="handlePageChange"
         @update:items-per-page="handleItemsPerPageChange"
         @update:sort-desc="handleSortChange"
-      />
+      >
+        <template #[`item.qty_need`]="{ item }">
+          {{ formatNumber(item?.qty_need) }}
+        </template>
+        <template #[`item.balance`]="{ item }">
+          {{ formatNumber(item?.balance) }}
+        </template>
+        <template #[`item.qty_order`]="{ item }">
+          {{ formatNumber(item?.qty_order) }}
+        </template>
+        <template #[`item.wh_stock`]="{ item }">
+          {{ formatNumber(item?.wh_stock) }}
+        </template>
+        <template #[`item.order_date`]="{ item }">
+          {{ formatDate(item?.order_date) }}
+        </template>
+        <template #[`item.delivery_date`]="{ item }">
+          {{ formatDate(item?.delivery_date) }}
+        </template>
+      </v-data-table-server>
     </template>
   </y-card>
   <transition
@@ -117,7 +136,7 @@ const dbClick = (
 };
 
 const headers = ref([
-  { title: "SO Number", key: "so_id", sortable: true },
+  { title: "SO Number", key: "so_number", sortable: true },
   { title: "Order Date", key: "order_date", sortable: true },
   { title: "Delivery Date", key: "delivery_date", sortable: true },
   { title: "Customer PO Number", key: "customer_po_number", sortable: false },

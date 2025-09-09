@@ -1,8 +1,5 @@
 <template>
-  <y-card
-    :title="`Stock Date: ${new Date().toDateString()}`"
-    :show-eye-icon="false"
-  >
+  <y-card :title="`List Global Need`" :show-eye-icon="false">
     <template #content>
       <v-data-table-server
         v-model="selected"
@@ -29,7 +26,17 @@
         @update:page="handlePageChange"
         @update:items-per-page="handleItemsPerPageChange"
         @update:sort-desc="handleSortChange"
-      />
+      >
+        <template #[`item.qty_need`]="{ item }">
+          {{ formatNumber(item?.qty_need) }}
+        </template>
+        <template #[`item.balance`]="{ item }">
+          {{ formatNumber(item?.balance) }}
+        </template>
+        <template #[`item.wh_stock`]="{ item }">
+          {{ formatNumber(item?.wh_stock) }}
+        </template>
+      </v-data-table-server>
     </template>
   </y-card>
   <transition

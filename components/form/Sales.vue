@@ -9,29 +9,18 @@
                 <p class="text-zinc-700 dark:text-zinc-200 mb-1">
                   Customer Information
                 </p>
-                <!-- :items="customers.filter((item) => item.typeId != 77)" -->
-                <y-autocomplete
+                <infinite-autocomplete
                   v-model="payload.buyer_id"
+                  endpoint="/api/v1/master/customers?customer_type=Customer"
+                  :return-object="false"
                   label="Customer"
-                  :items="customers"
+                  item-title="customer_name"
+                  item-value="customer_id"
                   :required="true"
-                  item-title="name"
-                  item-value="id"
                   :rules="[required('Customer')]"
                 />
               </y-col>
               <y-col cols="2" class="pr-3 pb-0">
-                <!-- :items="customers.filter((item) => item.typeId == 77)" -->
-                <!-- <y-autocomplete
-                  v-model="payload.brand_id"
-                  label="Brand"
-                  :items="customers"
-                  :required="true"
-                  class="mt-6"
-                  item-title="name"
-                  item-value="id"
-                  :rules="[required('Brand')]"
-                /> -->
                 <infinite-autocomplete
                   v-model="payload.brand_id"
                   endpoint="/api/v1/master/customers?customer_type=Brand"
@@ -64,22 +53,6 @@
                 <p class="text-zinc-700 dark:text-zinc-200 mb-1">
                   Workplace Information
                 </p>
-                <!-- <dropdown-common-code
-                  v-model="payload.work_place_id"
-                  category-code="WORKPLACE"
-                  label="Workplace"
-                  :required="true"
-                  :rules="[required('Workplace')]"
-                /> -->
-                <!-- <y-autocomplete
-                  v-model="payload.work_place_id"
-                  :items="workplaces"
-                  label="Workplace"
-                  :required="true"
-                  item-title="name"
-                  item-value="id"
-                  :rules="[required('Workplace')]"
-                /> -->
                 <infinite-autocomplete
                   v-model="payload.work_place_id"
                   endpoint="/api/v1/master/common-codes?common_category_code=WORKPLACE"
@@ -114,16 +87,6 @@
                 />
               </y-col>
               <y-col cols="2" class="pr-3 pb-0">
-                <!-- <y-autocomplete
-                  v-model="payload.order_type_id"
-                  label="Order Type"
-                  :items="orderTypes"
-                  :required="true"
-                  class="mt-7"
-                  item-title="name"
-                  item-value="id"
-                  :rules="[required('Order Type')]"
-                /> -->
                 <infinite-autocomplete
                   v-model="payload.order_type_id"
                   endpoint="/api/v1/master/common-codes?common_category_code=ORDERTYPE"
@@ -135,16 +98,6 @@
                 />
               </y-col>
               <y-col cols="2" class="pr-3 pb-0">
-                <!-- <y-autocomplete
-                  v-model="payload.status_id"
-                  label="Status"
-                  :items="orderStatus"
-                  :required="true"
-                  class="mt-7"
-                  :rules="[required('Status')]"
-                  item-title="name"
-                  item-value="id"
-                /> -->
                 <infinite-autocomplete
                   v-model="payload.status_id"
                   endpoint="/api/v1/master/common-codes?common_category_code=ORDERSTATUS"
@@ -169,15 +122,6 @@
                 <p class="text-zinc-700 dark:text-zinc-300 my-1">
                   Currency Information
                 </p>
-                <!-- <y-autocomplete
-                  v-model="payload.currency_id"
-                  :items="currencies"
-                  label="Currency Sales"
-                  :required="true"
-                  item-title="name"
-                  item-value="id"
-                  :rules="[required('Currency Sales')]"
-                /> -->
                 <infinite-autocomplete
                   v-model="payload.currency_id"
                   endpoint="/api/v1/master/common-codes?common_category_code=CURRENCY"
@@ -189,24 +133,6 @@
                 />
               </y-col>
               <y-col cols="2" class="pr-3 pb-0">
-                <!-- <dropdown-common-code
-                  v-model="payload.currency_consumption_id"
-                  :category-code="'CURRENCY'"
-                  label="Currency Consumption"
-                  :required="true"
-                  class="mt-7"
-                  :rules="[required('Currency Sales')]"
-                /> -->
-                <!-- <y-autocomplete
-                  v-model="payload.currency_consumption_id"
-                  :items="currencies"
-                  label="Currency Consumption"
-                  :required="true"
-                  class="mt-7"
-                  item-title="name"
-                  item-value="id"
-                  :rules="[required('Currency Consumption')]"
-                /> -->
                 <infinite-autocomplete
                   v-model="payload.currency_consumption_id"
                   endpoint="/api/v1/master/common-codes?common_category_code=CURRENCY"
@@ -219,16 +145,6 @@
                 />
               </y-col>
               <y-col cols="2" class="pr-3 pb-0">
-                <!-- <y-autocomplete
-                  v-model="payload.sales_order_exchange_rate"
-                  :items="exchangeRates"
-                  label="Exchange Rate"
-                  :required="true"
-                  class="mt-7"
-                  item-title="rate"
-                  item-value="id"
-                  :rules="[required('Exchange Rate')]"
-                /> -->
                 <y-currency
                   v-model="payload.sales_order_exchange_rate"
                   label="Exchange Rate"

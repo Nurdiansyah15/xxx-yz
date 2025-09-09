@@ -30,23 +30,6 @@ export const useMyPurchaseItemNeedsStore = defineStore(
     const params = ref<PurchaseItemNeedsRequestParams>({
       warehouseID: null,
       search: null,
-      limit: 10,
-      page: 1,
-    });
-
-    const defaultParams = ref<PurchaseItemNeedsRequestParams>({
-      warehouseID: null,
-      date: null,
-      item_code: null,
-      item_id: null,
-      item_name: null,
-      limit: 10,
-      page: 1,
-      search: "",
-      sort_type: null,
-      date_type: null,
-      end_date: null,
-      start_date: null,
     });
 
     const selectedMinimumStocks = ref<PurchaseItemNeedsMinimumStock[]>([]);
@@ -87,10 +70,6 @@ export const useMyPurchaseItemNeedsStore = defineStore(
       selectedSourceType.value = sourceType;
     };
 
-    const clearSelectedMinimumStocks = () => {
-      selectedMinimumStocks.value = [];
-    };
-
     const clear = () => {
       payload.value = {
         status: "success",
@@ -104,7 +83,9 @@ export const useMyPurchaseItemNeedsStore = defineStore(
           total_pages: 0,
         },
       };
-      params.value = { ...defaultParams.value };
+      selectedMinimumStocks.value = [];
+      selectedGlobalNeeds.value = [];
+      selectedGlobalNeedsPerOrder.value = [];
     };
 
     const getMinimumNeeds = async (id: number | string): Promise<void> => {
@@ -113,7 +94,7 @@ export const useMyPurchaseItemNeedsStore = defineStore(
         await api
           .get<PurchaseItemNeedsResponse>(
             `${endpoint}/minimum-needs/${id}`,
-            params.value
+            formatParams(params.value)
           )
           .then((res) => {
             payload.value = res;
@@ -134,10 +115,11 @@ export const useMyPurchaseItemNeedsStore = defineStore(
         await api
           .get<PurchaseItemNeedsResponse>(
             `${endpoint}/global-needs/${id}`,
-            params.value
+            formatParams(params.value)
           )
           .then((res) => {
             payload.value = res;
+            console.log(payload.value);
           });
       } catch (err: any) {
         toast.error(
@@ -155,7 +137,7 @@ export const useMyPurchaseItemNeedsStore = defineStore(
         await api
           .get<PurchaseItemNeedsResponse>(
             `${endpoint}/global-needs-per-orders/${id}`,
-            params.value
+            formatParams(params.value)
           )
           .then((res) => {
             payload.value = res;
@@ -168,6 +150,17 @@ export const useMyPurchaseItemNeedsStore = defineStore(
       } finally {
         loading.value = false;
       }
+    };
+
+    const formatParams = (params: PurchaseItemNeedsRequestParams) => {
+      if (params.start_date) {
+        params.start_date = formatDate(params.start_date);
+      }
+      if (params.end_date) {
+        params.end_date = formatDate(params.end_date);
+      }
+
+      return params;
     };
 
     return {
@@ -186,7 +179,6 @@ export const useMyPurchaseItemNeedsStore = defineStore(
       setSelectedMinimumStocks,
       setSelectedGlobalNeeds,
       setSelectedGlobalNeedsPerOrder,
-      clearSelectedMinimumStocks,
     };
   }
 );

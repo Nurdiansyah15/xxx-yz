@@ -341,6 +341,7 @@ import { useInventoryOutStore } from "~/stores/inventory/inventory-out.store";
 import type { ActiveTab } from "~/types/ui/active-tab.types";
 import type { DbClick } from "~/types/ui/dbclick.types";
 
+const toast = useToast();
 const showFilterCard = ref(true);
 const invOutStore = useInventoryOutStore();
 const { allInventoryOuts, inventoryOutDetails, params } =
@@ -685,10 +686,6 @@ const handleFilterShowContentChange = (value: boolean) => {
   showFilterCard.value = value;
 };
 
-onMounted(async () => {
-  await Promise.all([invOutStore.getAll(), invOutStore.getAllDetails()]);
-});
-
 const dbClick = (_e: MouseEvent, row: DbClick) => {
   if (row.item?.inv_out_id) {
     navigateTo(`/inventories/outs/${row.item.inv_out_id}/edit`);
@@ -698,7 +695,43 @@ const dbClick = (_e: MouseEvent, row: DbClick) => {
 const handleBtnSearchClick = async () => {
   params.value.page = 1;
 
+  const { date_type, date_from, date_to } = params.value;
+  if (date_type && (!date_from || !date_to)) {
+    return toast.error(
+      "Error",
+      "Start Date dan End Date wajib diisi kalau memilih Date Type!"
+    );
+  }
+
+  if (date_from && (!date_type || !date_to)) {
+    return toast.error(
+      "Error",
+      "Jika Start Date diisi, maka Date Type dan End Date juga wajib diisi!"
+    );
+  }
+
+  if (date_to && (!date_type || !date_from)) {
+    return toast.error(
+      "Error",
+      "Jika End Date diisi, maka Date Type dan Start Date juga wajib diisi!"
+    );
+  }
+
   await Promise.all([invOutStore.getAll(), invOutStore.getAllDetails()]);
   await nextTick();
 };
+
+watch(activeTabName, (tab) => {
+  params.value.page = 1;
+  params.value.limit = 10;
+  if (tab === "All") {
+    invOutStore.getAll();
+  } else if (tab === "Detail") {
+    invOutStore.getAllDetails();
+  }
+});
+
+onMounted(async () => {
+  await Promise.all([invOutStore.getAll(), invOutStore.getAllDetails()]);
+});
 </script>

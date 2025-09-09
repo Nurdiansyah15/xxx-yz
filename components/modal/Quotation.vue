@@ -9,23 +9,23 @@
         <template #content>
           <y-row>
             <y-col cols="2">
-              <y-autocomplete
+              <infinite-autocomplete
                 v-model="params.buyer_id"
+                endpoint="/api/v1/master/customers?customer_type=Customer"
+                :return-object="false"
                 label="Customer"
-                :items="customers"
-                item-title="name"
-                item-value="id"
+                item-title="customer_name"
+                item-value="customer_id"
                 :loading="loadingCustomer"
               />
             </y-col>
             <y-col cols="2">
-              <y-autocomplete
+              <infinite-autocomplete
                 v-model="params.brand_id"
+                endpoint="/api/v1/master/customers?customer_type=Brand"
                 label="Brand"
-                :items="customers"
-                item-title="name"
-                item-value="id"
-                :loading="loadingCustomer"
+                item-title="customer_name"
+                item-value="customer_id"
               />
             </y-col>
             <y-col cols="2">
@@ -40,14 +40,27 @@
               <y-autocomplete
                 v-model="params.date_type"
                 label="Date Type"
-                :items="['ORDER DATA', 'EXPIRED DATE']"
+                :items="[
+                  { id: 'quo_date', name: 'Quotation Date' },
+                  { id: 'quo_expired', name: 'Quotation Expired' },
+                ]"
+                item-title="name"
+                item-value="id"
               />
             </y-col>
-            <y-col cols="2">
-              <y-date-picker v-model="params.start_date" label="Start Date" />
+            <y-col cols="2" class="pr-2 pb-3">
+              <y-date-picker
+                v-model="params.quo_date_from"
+                label="Start Date"
+                :hide-details="true"
+              />
             </y-col>
-            <y-col cols="2">
-              <y-date-picker v-model="params.end_date" label="End Date" />
+            <y-col cols="2" class="pr-2 pb-3">
+              <y-date-picker
+                v-model="params.quo_date_to"
+                label="End Date"
+                :hide-details="true"
+              />
             </y-col>
             <y-col cols="2">
               <y-input

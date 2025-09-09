@@ -18,26 +18,8 @@ export const useSalesStore = defineStore("sales", () => {
   const toast = useToast();
   const deletedDetailIds = ref<number[]>([]);
   const api = useApi();
-  const defaultFilter = {
-    buyer_id: null,
-    brand_id: null,
-    order_type_id: null,
-    currency_id: null,
-    work_place_id: null,
-    status: null,
-    status_id: null,
-    sales_order_date_from: null,
-    sales_order_date_to: null,
-    sales_order_delivery_date_from: null,
-    sales_order_delivery_date_to: null,
-    sales_order_number: null,
-    sales_order_customer_po_number: null,
-    page: 1,
-    limit: 10,
-    search: null,
-    date_type: null,
-  };
-  const params = ref<Params>(defaultFilter);
+
+  const params = ref<Params>({});
   const payload = ref<Payload>({
     brand_id: null,
     buyer_id: null,
@@ -84,6 +66,8 @@ export const useSalesStore = defineStore("sales", () => {
       total_pages: 0,
     },
   });
+  // const allSalesOrderDetail = ref<AllSalesOrderDetail[]>([]);
+
   const widget = ref<Widget>({
     total_sales_order: 0,
     total_in_progress: 0,
@@ -100,7 +84,21 @@ export const useSalesStore = defineStore("sales", () => {
   const getAll = async () => {
     loading.value = true;
     await api
-      .get<SalesOrders>(endpoint, cleanFilter(params.value))
+      .get<SalesOrders>(endpoint, formatParams(params.value))
+      .then((res) => (salesOrders.value = res))
+      .catch((err) =>
+        toast.error(
+          "Error",
+          err?.message || err?.response?.data?.message || "Something went wrong"
+        )
+      )
+      .finally(() => (loading.value = false));
+  };
+
+  const getAllSummary = async () => {
+    loading.value = true;
+    await api
+      .get<SalesOrders>(endpoint + "/summaries", formatParams(params.value))
       .then((res) => (salesOrders.value = res))
       .catch((err) =>
         toast.error(
@@ -116,9 +114,11 @@ export const useSalesStore = defineStore("sales", () => {
     await api
       .get<NewAPIResponse<AllSalesOrderDetail[]>>(
         endpoint + "/details",
-        cleanFilter(params.value)
+        formatParams(params.value)
       )
-      .then((res) => (allSalesOrderDetail.value = res))
+      .then((res) => {
+        allSalesOrderDetail.value = res;
+      })
       .catch((err) =>
         toast.error(
           "Error",
@@ -142,19 +142,10 @@ export const useSalesStore = defineStore("sales", () => {
       .finally(() => (loading.value = false));
   };
 
-  const clearFilter = async () => {
-    loading.value = true;
-    params.value = defaultFilter;
-    await api
-      .get<SalesOrders>(endpoint)
-      .then((res) => (salesOrders.value = res))
-      .catch((err) =>
-        toast.error(
-          "Error",
-          err?.message || err?.response?.data?.message || "Something went wrong"
-        )
-      )
-      .finally(() => (loading.value = false));
+  const clear = async () => {
+    params.value = {};
+    await getAll();
+    await getAllDetail();
   };
 
   const getById = async (id: number) => {
@@ -555,6 +546,17 @@ export const useSalesStore = defineStore("sales", () => {
       .finally(() => (loading.value = false));
   };
 
+  const formatParams = (params: Params) => {
+    if (params.quo_date_from) {
+      params.quo_date_from = formatDate(params.quo_date_from);
+    }
+    if (params.quo_date_to) {
+      params.quo_date_to = formatDate(params.quo_date_to);
+    }
+
+    return params;
+  };
+
   const bulkApproval = async (ids: number[]) => {
     loading.value = true;
     try {
@@ -599,12 +601,13 @@ export const useSalesStore = defineStore("sales", () => {
     getById,
     getAll,
     getAllDetail,
+    getAllSummary,
     mapPayload,
     countConKG,
     countPriceModal,
     countSubtotal,
     countTotalPrice,
-    clearFilter,
+    clear,
     getWidgets,
     exportExcel,
     getByIdData,
