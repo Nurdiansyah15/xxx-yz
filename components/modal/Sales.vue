@@ -9,32 +9,33 @@
         <template #content>
           <y-row>
             <y-col cols="2">
-              <!-- :items="customers.filter((item) => item.typeId != 77)" -->
-              <y-autocomplete
+              <infinite-autocomplete
                 v-model="params.buyer_id"
-                :items="customers"
+                endpoint="/api/v1/master/customers?customer_type=Customer"
+                :return-object="false"
                 label="Customer"
-                item-title="name"
-                item-value="id"
+                item-title="customer_name"
+                item-value="customer_id"
               />
             </y-col>
             <y-col cols="2">
-              <!-- :items="customers.filter((item) => item.typeId == 77)" -->
-              <y-autocomplete
+              <infinite-autocomplete
                 v-model="params.brand_id"
+                endpoint="/api/v1/master/customers?customer_type=Brand"
+                :return-object="false"
                 label="Brand"
-                :items="customers"
-                item-title="name"
-                item-value="id"
+                item-title="customer_name"
+                item-value="customer_id"
               />
             </y-col>
             <y-col cols="2">
-              <y-autocomplete
+              <infinite-autocomplete
                 v-model="params.order_type_id"
+                endpoint="/api/v1/master/common-codes?common_category_code=ORDERTYPE"
+                :return-object="false"
                 label="Order Type"
-                :items="orderTypes"
-                item-title="name"
-                item-value="id"
+                item-title="common_code_name"
+                item-value="common_code_id"
               />
             </y-col>
             <y-col cols="2">
@@ -42,52 +43,50 @@
                 v-model="params.date_type"
                 label="Date Type"
                 :items="[
-                  { id: 'so_date', name: 'Sales Date' },
-                  { id: 'so_delivery_date', name: 'Delivery Date' },
+                  { id: 'sales_order_date', name: 'Sales Date' },
+                  { id: 'sales_order_delivery_date', name: 'Delivery Date' },
                 ]"
                 item-title="name"
                 item-value="id"
               />
             </y-col>
             <y-col cols="2">
-              <y-autocomplete
-                v-model="params.currency_id"
-                label="Currency"
-                :items="currencies"
-                item-title="name"
-                item-value="id"
-              />
-            </y-col>
-            <y-col cols="2">
-              <y-autocomplete
-                v-model="params.work_place_id"
-                label="Workplace"
-                :items="workplaces"
-                item-title="name"
-                item-value="id"
-              />
-            </y-col>
-            <y-col cols="2">
-              <y-autocomplete
-                v-model="params.status_id"
-                label="Status"
-                :items="orderStatus"
-                item-title="name"
-                item-value="id"
-              />
-            </y-col>
-            <y-col cols="2">
               <y-date-picker
-                v-model="params.sales_order_date_from"
+                v-model="params.quo_date_from"
                 label="Start Date"
               />
             </y-col>
             <y-col cols="2">
-              <y-date-picker
-                v-model="params.sales_order_date_to"
-                label="End Date"
+              <y-date-picker v-model="params.quo_date_to" label="End Date" />
+            </y-col>
+            <y-col cols="2">
+              <infinite-autocomplete
+                v-model="params.currency_id"
+                endpoint="/api/v1/master/common-codes?common_category_code=CURRENCY"
+                label="Currency Sales"
+                item-title="common_code_name"
+                item-value="common_code_id"
               />
             </y-col>
+            <y-col cols="2">
+              <infinite-autocomplete
+                v-model="params.work_place_id"
+                endpoint="/api/v1/master/common-codes?common_category_code=WORKPLACE"
+                label="Workplace"
+                item-title="common_code_name"
+                item-value="common_code_id"
+              />
+            </y-col>
+            <y-col cols="2">
+              <infinite-autocomplete
+                v-model="params.status_id"
+                endpoint="/api/v1/master/common-codes?common_category_code=ORDERSTATUS"
+                label="Status"
+                item-title="common_code_name"
+                item-value="common_code_id"
+              />
+            </y-col>
+
             <y-col cols="2">
               <y-input
                 v-model="params.sales_order_number"
@@ -120,7 +119,7 @@
                   prepend-icon="mdi-refresh"
                   elevation="0"
                   :loading="loading"
-                  @click="salesStore.clearFilter()"
+                  @click="salesStore.clear()"
                 >
                   Clear
                 </v-btn>
@@ -156,6 +155,7 @@
               class: 'whitespace-nowrap',
             }"
             hover
+            :item-selectable="(item) => !item.so_status.includes('In Progress')"
             :height="showFilterCard ? '32vh' : '49vh'"
             :headers="headers"
             :items-per-page-options="[10, 20, 50, 100]"
@@ -281,7 +281,7 @@ const handleFilterShowContentChange = (value: boolean) => {
 onMounted(async () => {
   const [_, _1, workplaceRes, currencyRes, orderTypeRes, orderStatusRes] =
     await Promise.all([
-      salesStore.clearFilter(),
+      salesStore.clear(),
       customerStore.getCustomers(),
       commonCodeStore.getCommonCodeByName("WORKPLACE"),
       commonCodeStore.getCommonCodeByName("CURRENCY"),

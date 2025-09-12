@@ -1,6 +1,6 @@
 <template>
   <y-card
-    :title="`Stock Date: ${new Date().toDateString()}`"
+    :title="`List Global Need Per Order Date: ${new Date().toDateString()}`"
     :show-eye-icon="false"
   >
     <template #content>
@@ -32,7 +32,26 @@
         @update:page="handlePageChange"
         @update:items-per-page="handleItemsPerPageChange"
         @update:sort-desc="handleSortChange"
-      />
+      >
+        <template #[`item.qty_need`]="{ item }">
+          {{ formatNumber(item?.qty_need) }}
+        </template>
+        <template #[`item.balance`]="{ item }">
+          {{ formatNumber(item?.balance) }}
+        </template>
+        <template #[`item.qty_order`]="{ item }">
+          {{ formatNumber(item?.qty_order) }}
+        </template>
+        <template #[`item.wh_stock`]="{ item }">
+          {{ formatNumber(item?.wh_stock) }}
+        </template>
+        <template #[`item.order_date`]="{ item }">
+          {{ formatDate(item?.order_date) }}
+        </template>
+        <template #[`item.delivery_date`]="{ item }">
+          {{ formatDate(item?.delivery_date) }}
+        </template>
+      </v-data-table-server>
     </template>
   </y-card>
   <transition
@@ -54,8 +73,8 @@
         color="blue"
         variant="flat"
         size="small"
-        @click="handleBulkApproval"
-        >Approval</v-btn
+        @click="handleBulkSelectedItem"
+        >Add</v-btn
       >
     </div>
   </transition>
@@ -117,7 +136,7 @@ const dbClick = (
 };
 
 const headers = ref([
-  { title: "SO Number", key: "so_id", sortable: true },
+  { title: "SO Number", key: "so_number", sortable: true },
   { title: "Order Date", key: "order_date", sortable: true },
   { title: "Delivery Date", key: "delivery_date", sortable: true },
   { title: "Customer PO Number", key: "customer_po_number", sortable: false },
@@ -181,7 +200,7 @@ const handleItemsPerPageChange = (n: number) => {
   fetchGlobalNeedsPerOrder();
 };
 
-const handleBulkApproval = async () => {
+const handleBulkSelectedItem = async () => {
   try {
     filter.value.common_code_name = "Global Needs Per Order";
     filter.value.common_category_code = "SOURCETYPE";
@@ -197,7 +216,7 @@ const handleBulkApproval = async () => {
     );
     navigateTo("/purchases/requisitions/create");
   } catch (error) {
-    console.error("❌ Error di handleBulkApproval:", error);
+    console.error("❌ Error di handleBulkSelectedItem:", error);
   }
 };
 

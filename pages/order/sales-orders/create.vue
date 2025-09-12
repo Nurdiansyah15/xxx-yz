@@ -63,10 +63,7 @@ const onSave = async () => {
 
 onMounted(() => {
   formRef.value?.resetValidation();
-
   formRef.value?.reset();
-  payload.value.quo_id = null;
-  payload.value.sales_order_exchange_rate = 0;
   payload.value.sales_order_details = [];
 });
 </script>

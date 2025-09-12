@@ -65,16 +65,28 @@
                   :hide-details="true"
                 />
               </y-col>
+              <y-col cols="2">
+                <y-autocomplete
+                  v-model="params.date_type"
+                  label="Date Type"
+                  :items="[
+                    { id: 'quo_date', name: 'Quotation Date' },
+                    { id: 'quo_expired', name: 'Quotation Expired' },
+                  ]"
+                  item-title="name"
+                  item-value="id"
+                />
+              </y-col>
               <y-col cols="2" class="pr-2 pb-3">
                 <y-date-picker
-                  v-model="params.start_date"
+                  v-model="params.quo_date_from"
                   label="Start Date"
                   :hide-details="true"
                 />
               </y-col>
               <y-col cols="2" class="pr-2 pb-3">
                 <y-date-picker
-                  v-model="params.end_date"
+                  v-model="params.quo_date_to"
                   label="End Date"
                   :hide-details="true"
                 />
@@ -98,7 +110,7 @@
                     prepend-icon="mdi-magnify"
                     elevation="0"
                     :loading="loading"
-                    @click="quoStore.getAll"
+                    @click="handleSearch"
                   >
                     Search
                   </v-btn>
@@ -211,14 +223,14 @@
               @dblclick:row="dbClick"
               @update:page="
                 (page) => {
-                  paramsDetail.page = page;
+                  params.page = page;
                   quoStore.getAllDetails();
                 }
               "
               @update:items-per-page="
                 (perPage) => {
-                  paramsDetail.limit = perPage;
-                  paramsDetail.page = 1;
+                  params.limit = perPage;
+                  params.page = 1;
                   quoStore.getAllDetails();
                 }
               "
@@ -275,10 +287,11 @@ import type { DbClick } from "~/types/ui/dbclick.types";
 
 const quoStore = useQuotationStore();
 const customerStore = useCustomerStore();
-const { quotations, params, loading, allQuotationDetail, paramsDetail } =
+const { quotations, params, loading, allQuotationDetail } =
   storeToRefs(quoStore);
 const { loading: loadingCustomer } = storeToRefs(customerStore);
 const showFilterCard = ref(false);
+const toast = useToast();
 
 const summaryData = ref<Array<CardWidget>>([]);
 
@@ -446,7 +459,7 @@ watch(activeTabName, () => {
       quoStore.getAll();
       break;
     case "Detail":
-      paramsDetail.value.page = 1;
+      params.value.page = 1;
       quoStore.getAllDetails();
       break;
   }
@@ -456,6 +469,34 @@ const dbClick = (_e: MouseEvent, row: DbClick) => {
   if (row.item?.quo_id) {
     navigateTo(`/order/quotations/${row.item.quo_id}/edit`);
   }
+};
+
+const handleSearch = () => {
+  const { date_type, quo_date_from, quo_date_to } = params.value;
+
+  // validasi
+  if (date_type && (!quo_date_from || !quo_date_to)) {
+    return toast.error(
+      "Error",
+      "Start Date dan End Date wajib diisi kalau memilih Date Type!"
+    );
+  }
+
+  if (quo_date_from && (!date_type || !quo_date_to)) {
+    return toast.error(
+      "Error",
+      "Jika Start Date diisi, maka Date Type dan End Date juga wajib diisi!"
+    );
+  }
+
+  if (quo_date_to && (!date_type || !quo_date_from)) {
+    return toast.error(
+      "Error",
+      "Jika End Date diisi, maka Date Type dan Start Date juga wajib diisi!"
+    );
+  }
+  quoStore.getAll();
+  quoStore.getAllDetails();
 };
 
 onMounted(async () => {

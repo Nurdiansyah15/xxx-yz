@@ -331,23 +331,22 @@ export type AllSalesOrderDetail = {
 };
 
 export type Params = {
-  buyer_id: number | null;
-  brand_id: number | null;
-  order_type_id: number | null;
-  currency_id: number | null;
-  work_place_id: number | null;
-  status: string | null;
-  sales_order_date_from: string | null;
-  sales_order_date_to: string | null;
-  sales_order_delivery_date_from: string | null;
-  sales_order_delivery_date_to: string | null;
-  sales_order_number: string | null;
-  sales_order_customer_po_number: string | null;
-  page: number;
-  limit: number;
-  search: string | null;
-  status_id: number | null;
-  date_type: string | null;
+  buyer_id?: number | null;
+  brand_id?: number | null;
+  order_type_id?: number | null;
+  currency_id?: number | null;
+  work_place_id?: number | null;
+  status?: string | null;
+  quo_date_from?: string | null;
+  quo_date_to?: string | null;
+  quo_id?: number | null;
+  sales_order_customer_po_number?: string | null;
+  sales_order_number?: string | null;
+  page?: number;
+  limit?: number;
+  search?: string | null;
+  status_id?: number | null;
+  date_type?: "sales_order_date" | "sales_order_delivery_date";
 };
 
 export type Widget = {

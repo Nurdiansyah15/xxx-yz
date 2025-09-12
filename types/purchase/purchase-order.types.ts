@@ -87,16 +87,23 @@ export type PurchaseOrderAllDetail = {
 };
 
 export type PurchaseOrderParams = {
-  work_place_id: number | null;
-  req_date_to: string | null;
-  req_date_from: string | null;
-  search: string | null;
-  req_no: string | null;
-  req_to: string | null;
-  staff_id: number | null;
-  status_id: number | null;
-  current_page: number;
-  per_page: number;
+  work_place_id?: number | null;
+  date_to?: string | null;
+  date_from?: string | null;
+  search?: string | null;
+  req_no?: string | null;
+  req_to?: string | null;
+  staff_id?: number | null;
+  status_id?: number | null;
+  page?: number;
+  limit?: number;
+  currency_id?: number | null;
+  date_type?: "purchase_order_date" | "purchase_order_delivery_date";
+  exchange_rate?: number | null;
+  payment_term_id?: number | null;
+  pph_id?: number | null;
+  purchase_order_number?: string | null;
+  supplier_id?: number | null;
 };
 
 export type PurchaseOrderWidget = {

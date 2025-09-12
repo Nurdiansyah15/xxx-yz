@@ -7,60 +7,274 @@ import type { ActiveTab } from "~/types/ui/active-tab.types";
 import type { CardWidget } from "~/types/ui/card-widget.types";
 import type { DbClick } from "~/types/ui/dbclick.types";
 
+const toast = useToast();
 const showFilterCard = ref(false);
 const salesStore = useSalesStore();
 const { salesOrders, loading, params, widget, allSalesOrderDetail } =
   storeToRefs(salesStore);
-const currencies = ref<Array<CommonCodeAutocomplete>>([]);
-const workplaces = ref<Array<CommonCodeAutocomplete>>([]);
-const orderTypes = ref<Array<CommonCodeAutocomplete>>([]);
-const orderStatus = ref<Array<CommonCodeAutocomplete>>([]);
-
-const commonCodeStore = useCommonCodeStore();
-const customerStore = useCustomerStore();
-const { customers } = storeToRefs(customerStore);
 const summaryData = ref<Array<CardWidget>>([]);
 const selectedSalesOrderIds = ref<Array<number>>([]);
-const activeTabName = ref<ActiveTab>("All");
-
+const activeTabName = ref<ActiveTab>("Summary");
 const headers = ref([
-  { title: "Status", key: "so_status", sortable: false },
-  { title: "Customer", key: "so_customer_name", sortable: false },
-  { title: "Brand", key: "so_brand_name", sortable: false },
-  { title: "Customer PO No.", key: "so_customer_po_number", sortable: false },
-  { title: "Order. No.", key: "so_number", sortable: false },
-  { title: "Order. Date", key: "so_order_date", sortable: false },
-  { title: "Delivery Date", key: "so_delivery_date", sortable: false },
-  { title: "Order Type", key: "so_order_type", sortable: false },
-  { title: "Workplace", key: "so_work_place", sortable: false },
-  { title: "Ship To", key: "so_ship_to", sortable: false },
-  { title: "Currency", key: "so_currency", sortable: false },
-  { title: "Exc. Rate", key: "so_exchange_rate", sortable: false },
-  // { title: 'Subtotal', key: 'so_order_sub_total_price', sortable: false },
-  // { title: 'Disc.', key: 'so_order_discount', sortable: false },
-  // { title: 'VAT', key: 'is_sales_order_use_vat', sortable: false },
-  { title: "Total", key: "so_total_price", sortable: false },
+  { title: "Status", key: "so_status", sortable: false, align: "center" },
+  { title: "SO No.", key: "so_number", sortable: false, align: "center" },
+  {
+    title: "Customer",
+    key: "so_customer_name",
+    sortable: false,
+    align: "center",
+  },
+  { title: "Brand", key: "so_brand_name", sortable: false, align: "center" },
+  {
+    title: "Customer PO No.",
+    key: "so_customer_po_number",
+    sortable: false,
+    align: "center",
+  },
+  {
+    title: "Workplace",
+    key: "so_work_place",
+    sortable: false,
+    align: "center",
+  },
+  {
+    title: "Order Type",
+    key: "so_order_type",
+    sortable: false,
+    align: "center",
+  },
+  {
+    title: "Order. Date",
+    key: "so_order_date",
+    sortable: false,
+    align: "center",
+  },
+  {
+    title: "Delivery Date",
+    key: "so_delivery_date",
+    sortable: false,
+    align: "center",
+  },
+  { title: "Total Qty", key: "so_total_qty", sortable: false, align: "center" },
+  { title: "Currency", key: "so_currency", sortable: false, align: "center" },
+  {
+    title: "Exc. Rate",
+    key: "so_exchange_rate",
+    sortable: false,
+    align: "center",
+  },
+  {
+    title: "Grand Total (Currency)",
+    key: "so_total_currency",
+    sortable: false,
+    align: "center",
+  },
+  {
+    title: "Grand Total (IDR)",
+    key: "so_total_price",
+    sortable: false,
+    align: "center",
+  },
+  {
+    title: "Reference",
+    key: "so_reff_number",
+    sortable: false,
+    align: "center",
+  },
 ]);
 
 const detailHeaders = ref([
-  { title: "Customer", key: "so_customer_name", sortable: false },
-  { title: "Brand", key: "so_brand_name", sortable: false },
-  { title: "Quo. No.", key: "so_detail_reff_number", sortable: false },
-  { title: "Quo. Date", key: "so_order_date", sortable: false },
-  { title: "Buyer Style", key: "so_detail_buyer_style", sortable: false }, // jika tidak ada, bisa dihapus
-  { title: "Product Code", key: "so_detail_product_code", sortable: false },
-  { title: "Product Name", key: "so_detail_product_name", sortable: false },
-  { title: "Unit", key: "so_detail_unit", sortable: false },
-  { title: "Print Info", key: "so_detail_print_info", sortable: false },
-  { title: "Plastic Type", key: "so_detail_plastic", sortable: false },
-  { title: "Spec.", key: "spec", sortable: false }, // nanti dihitung computed
-  { title: "Exp. Date", key: "so_delivery_date", sortable: false },
-  { title: "Currency", key: "so_currency", sortable: false },
-  { title: "Exc. Rate", key: "so_exchange_rate", sortable: false },
-  { title: "Subtotal", key: "so_detail_total_price", sortable: false },
-  { title: "Disc.", key: "discount", sortable: false }, // placeholder
-  { title: "VAT", key: "vat", sortable: false }, // placeholder
-  { title: "Total", key: "so_detail_total_price", sortable: false },
+  { title: "Status", key: "so_status", sortable: false, align: "center" },
+  { title: "SO No.", key: "so_number", sortable: false, align: "center" },
+  {
+    title: "Customer",
+    key: "so_customer_name",
+    sortable: false,
+    align: "center",
+  },
+  { title: "Brand", key: "so_brand_name", sortable: false, align: "center" },
+  {
+    title: "Customer PO No.",
+    key: "so_customer_po_number",
+    sortable: false,
+    align: "center",
+  },
+  {
+    title: "Workplace",
+    key: "so_work_place",
+    sortable: false,
+    align: "center",
+  },
+  {
+    title: "Order Type",
+    key: "so_order_type",
+    sortable: false,
+    align: "center",
+  },
+  {
+    title: "Quo. Date",
+    key: "so_order_date",
+    sortable: false,
+    align: "center",
+  },
+  {
+    title: "Delivery Date",
+    key: "so_delivery_date",
+    sortable: false,
+    align: "center",
+  },
+  { title: "Ship To", key: "so_ship_to", sortable: false, align: "center" },
+  { title: "Currency", key: "so_currency", sortable: false, align: "center" },
+  {
+    title: "Exc. Rate",
+    key: "so_exchange_rate",
+    sortable: false,
+    align: "center",
+  },
+  {
+    title: "Buyer Style",
+    key: "so_detail_buyer_style",
+    sortable: false,
+    align: "center",
+  },
+  {
+    title: "Product Information",
+    align: "center",
+    children: [
+      {
+        title: "Type",
+        key: "so_detail_unit",
+        sortable: false,
+        align: "center",
+      },
+      {
+        title: "Product Code",
+        key: "so_detail_product_code",
+        sortable: false,
+        align: "center",
+      },
+      {
+        title: "Product Name",
+        key: "so_detail_product_name",
+        sortable: false,
+        align: "center",
+      },
+      {
+        title: "Unit",
+        key: "so_detail_unit",
+        sortable: false,
+        align: "center",
+      },
+      {
+        title: "Print Info",
+        key: "so_detail_print_info",
+        sortable: false,
+        align: "center",
+      },
+      {
+        title: "Plastic",
+        key: "so_detail_plastic",
+        sortable: false,
+        align: "center",
+      },
+      {
+        title: "Thick",
+        key: "so_detail_thick",
+        sortable: false,
+        align: "center",
+      },
+      {
+        title: "Width",
+        key: "so_detail_width",
+        sortable: false,
+        align: "center",
+      },
+      {
+        title: "Gusset",
+        key: "so_detail_gusset",
+        sortable: false,
+        align: "center",
+      },
+      {
+        title: "Length",
+        key: "so_detail_length",
+        sortable: false,
+        align: "center",
+      },
+      {
+        title: "Flap",
+        key: "so_detail_flap",
+        sortable: false,
+        align: "center",
+      },
+      {
+        title: "Under Gusset",
+        key: "so_detail_under_gusset",
+        sortable: false,
+        align: "center",
+      },
+      {
+        title: "Tape",
+        key: "so_detail_tape",
+        sortable: false,
+        align: "center",
+      },
+      {
+        title: "Print",
+        key: "so_detail_print",
+        sortable: false,
+        align: "center",
+      },
+    ],
+  },
+  {
+    title: "Con/Kg",
+    key: "so_detail_con_kg",
+    sortable: false,
+    align: "center",
+  },
+  {
+    title: "Price Sales",
+    key: "so_detail_price_sales",
+    sortable: false,
+    align: "center",
+  },
+  {
+    title: "Grand Total (Currency)",
+    key: "so_detail_sub_total",
+    sortable: false,
+    align: "center",
+  },
+  {
+    title: "Grand Total (IDR)",
+    key: "so_detail_sub_total",
+    sortable: false,
+    align: "center",
+  },
+  {
+    title: "Total",
+    key: "so_detail_total_price",
+    sortable: false,
+    align: "center",
+  },
+  {
+    title: "Reference",
+    key: "so_detail_reff_number",
+    sortable: false,
+    align: "center",
+  },
+  {
+    title: "Delivery Qty",
+    key: "so_detail_sub_total",
+    sortable: false,
+    align: "center",
+  },
+  {
+    title: "Balance Qty",
+    key: "so_detail_sub_total",
+    sortable: false,
+    align: "center",
+  },
 ]);
 
 const handleProcess = () => {
@@ -68,7 +282,7 @@ const handleProcess = () => {
 };
 
 const exportExcel = async () => {
-  await salesStore.exportExcel(activeTabName.value == "All" ? "all" : "detail");
+  await salesStore.exportExcel(activeTabName.value == "Summary" ? "all" : "detail");
 };
 
 const dbClick = (_e: MouseEvent, row: DbClick) => {
@@ -126,36 +340,42 @@ const handleBulkApproval = async () => {
   ];
 };
 
+const handleSearch = () => {
+  const { date_type, quo_date_from, quo_date_to } = params.value;
+
+  // validasi
+  if (date_type && (!quo_date_from || !quo_date_to)) {
+    return toast.error(
+      "Error",
+      "Start Date dan End Date wajib diisi kalau memilih Date Type!"
+    );
+  }
+
+  if (quo_date_from && (!date_type || !quo_date_to)) {
+    return toast.error(
+      "Error",
+      "Jika Start Date diisi, maka Date Type dan End Date juga wajib diisi!"
+    );
+  }
+
+  if (quo_date_to && (!date_type || !quo_date_from)) {
+    return toast.error(
+      "Error",
+      "Jika End Date diisi, maka Date Type dan Start Date juga wajib diisi!"
+    );
+  }
+  salesStore.getAll();
+  salesStore.getAllDetail();
+};
+
 onMounted(async () => {
   const res = await Promise.all([
     salesStore.getAll(),
     salesStore.getAllDetail(),
-    commonCodeStore.getCommonCodeByName("WORKPLACE"),
-    commonCodeStore.getCommonCodeByName("CURRENCY"),
-    commonCodeStore.getCommonCodeByName("ORDERTYPE"),
-    commonCodeStore.getCommonCodeByName("ORDERSTATUS"),
-    customerStore.getCustomers(),
     salesStore.getWidgets(),
   ]);
 
   await nextTick();
-
-  workplaces.value = res[1].map((d) => ({
-    id: d.common_code_id,
-    name: d.common_code_name,
-  }));
-  currencies.value = res[2].map((d) => ({
-    id: d.common_code_id,
-    name: d.common_code_name,
-  }));
-  orderTypes.value = res[3].map((d) => ({
-    id: d.common_code_id,
-    name: d.common_code_name,
-  }));
-  orderStatus.value = res[3].map((d) => ({
-    id: d.common_code_id,
-    name: d.common_code_name,
-  }));
 
   summaryData.value = [
     {
@@ -267,12 +487,13 @@ onMounted(async () => {
                 />
               </y-col>
               <y-col cols="2">
-                <y-autocomplete
+                <infinite-autocomplete
                   v-model="params.order_type_id"
+                  endpoint="/api/v1/master/common-codes?common_category_code=ORDERTYPE"
+                  :return-object="false"
                   label="Order Type"
-                  :items="orderTypes"
-                  item-title="name"
-                  item-value="id"
+                  item-title="common_code_name"
+                  item-value="common_code_id"
                 />
               </y-col>
               <y-col cols="2">
@@ -280,52 +501,50 @@ onMounted(async () => {
                   v-model="params.date_type"
                   label="Date Type"
                   :items="[
-                    { id: 'so_date', name: 'Sales Date' },
-                    { id: 'so_delivery_date', name: 'Delivery Date' },
+                    { id: 'sales_order_date', name: 'Sales Date' },
+                    { id: 'sales_order_delivery_date', name: 'Delivery Date' },
                   ]"
                   item-title="name"
                   item-value="id"
                 />
               </y-col>
               <y-col cols="2">
-                <y-autocomplete
-                  v-model="params.currency_id"
-                  label="Currency"
-                  :items="currencies"
-                  item-title="name"
-                  item-value="id"
-                />
-              </y-col>
-              <y-col cols="2">
-                <y-autocomplete
-                  v-model="params.work_place_id"
-                  label="Workplace"
-                  :items="workplaces"
-                  item-title="name"
-                  item-value="id"
-                />
-              </y-col>
-              <y-col cols="2">
-                <y-autocomplete
-                  v-model="params.status_id"
-                  label="Status"
-                  :items="orderStatus"
-                  item-title="name"
-                  item-value="id"
-                />
-              </y-col>
-              <y-col cols="2">
                 <y-date-picker
-                  v-model="params.sales_order_date_from"
+                  v-model="params.quo_date_from"
                   label="Start Date"
                 />
               </y-col>
               <y-col cols="2">
-                <y-date-picker
-                  v-model="params.sales_order_date_to"
-                  label="End Date"
+                <y-date-picker v-model="params.quo_date_to" label="End Date" />
+              </y-col>
+              <y-col cols="2">
+                <infinite-autocomplete
+                  v-model="params.currency_id"
+                  endpoint="/api/v1/master/common-codes?common_category_code=CURRENCY"
+                  label="Currency Sales"
+                  item-title="common_code_name"
+                  item-value="common_code_id"
                 />
               </y-col>
+              <y-col cols="2">
+                <infinite-autocomplete
+                  v-model="params.work_place_id"
+                  endpoint="/api/v1/master/common-codes?common_category_code=WORKPLACE"
+                  label="Workplace"
+                  item-title="common_code_name"
+                  item-value="common_code_id"
+                />
+              </y-col>
+              <y-col cols="2">
+                <infinite-autocomplete
+                  v-model="params.status_id"
+                  endpoint="/api/v1/master/common-codes?common_category_code=ORDERSTATUS"
+                  label="Status"
+                  item-title="common_code_name"
+                  item-value="common_code_id"
+                />
+              </y-col>
+
               <y-col cols="2">
                 <y-input
                   v-model="params.sales_order_number"
@@ -348,7 +567,7 @@ onMounted(async () => {
                     prepend-icon="mdi-magnify"
                     elevation="0"
                     :loading="loading"
-                    @click="salesStore.getAll()"
+                    @click="handleSearch"
                   >
                     Search
                   </v-btn>
@@ -358,7 +577,7 @@ onMounted(async () => {
                     prepend-icon="mdi-refresh"
                     elevation="0"
                     :loading="loading"
-                    @click="salesStore.clearFilter()"
+                    @click="salesStore.clear()"
                   >
                     Clear
                   </v-btn>
@@ -374,7 +593,7 @@ onMounted(async () => {
           <v-col cols="12">
             <y-tab
               :tabs="[
-                { name: 'All', onClick: () => (activeTabName = 'All') },
+                { name: 'Summary', onClick: () => (activeTabName = 'Summary') },
                 { name: 'Detail', onClick: () => (activeTabName = 'Detail') },
               ]"
               :active-name="activeTabName"
@@ -383,14 +602,7 @@ onMounted(async () => {
         </v-row>
       </v-col>
 
-      <!-- <v-col
-        cols="3"
-        class="mt-[-10px]"
-      >
-        <v-btn>Approve</v-btn>
-      </v-col> -->
-
-      <v-col v-if="activeTabName === 'All'" cols="12" class="mt-[-15px]">
+      <v-col v-if="activeTabName === 'Summary'" cols="12" class="mt-[-15px]">
         <y-card title="List sales order" :show-eye-icon="false">
           <template #content>
             <v-data-table-server
@@ -436,27 +648,24 @@ onMounted(async () => {
                   {{ item?.so_status || "IN PROGRESS" }}
                 </div>
               </template>
-              <!-- <template #[`item.sales_order_date`]="{ item }">
-                {{ formatDate(item?.sales_order_date) }}
-              </template>
-              <template #[`item.sales_order_delivery_date`]="{ item }">
-                {{ formatDate(item?.sales_order_delivery_date) }}
-              </template>
-              <template #[`item.sales_order_sub_total_price`]="{ item }">
-                {{ formatNumber(item?.sales_order_sub_total_price) }}
-              </template> -->
               <template #[`item.so_exchange_rate`]="{ item }">
                 {{ formatNumber(item?.so_exchange_rate) }}
               </template>
-              <!-- <template #[`item.sales_order_discount`]="{ item }">
-                {{ formatNumber(item?.sales_order_discount) }}
-              </template> -->
+              <template #[`item.so_total_currency`]="{ item }">
+                <span>
+                  {{
+                    item?.so_currency === "IDR"
+                      ? formatNumber(item?.so_total_price)
+                      : formatNumber(
+                          item?.so_total_price / item?.so_exchange_rate
+                        )
+                  }}
+                </span>
+              </template>
+
               <template #[`item.so_total_price`]="{ item }">
                 {{ formatNumber(item?.so_total_price) }}
               </template>
-              <!-- <template #[`item.is_sales_order_use_vat`]="{ item }">
-                <v-icon>{{ item?.is_sales_order_use_vat ? 'mdi-check' : 'mdi-close' }}</v-icon>
-              </template> -->
             </v-data-table-server>
           </template>
         </y-card>
@@ -466,6 +675,9 @@ onMounted(async () => {
         <y-card title="List sales order" :show-eye-icon="false">
           <template #content>
             <v-data-table-server
+              v-model="selectedSalesOrderIds"
+              :item-selectable="(item: any) => !item.so_status.includes('Approved')"
+              item-value="so_detail_id"
               density="compact"
               :header-props="{
                 class: 'bg-primary !whitespace-nowrap text-zinc-100',
@@ -496,7 +708,34 @@ onMounted(async () => {
                   salesStore.getAllDetail();
                 }
               "
-            />
+            >
+              <template #[`item.so_status`]="{ item }">
+                <div
+                  :class="setStatusColor(item.so_status)"
+                  class="px-1 rounded text-zinc-900 text-xs font-mono font-semibold"
+                >
+                  {{ item.so_status || "IN PROGRESS" }}
+                </div>
+              </template>
+              <template #[`item.so_exchange_rate`]="{ item }">
+                {{ formatNumber(item?.so_exchange_rate) }}
+              </template>
+              <template #[`item.inv_in_total_currency`]="{ item }">
+                <span>
+                  {{
+                    item?.so_currency === "IDR"
+                      ? formatNumber(item?.so_total_price)
+                      : formatNumber(
+                          item?.so_total_price / item?.so_exchange_rate
+                        )
+                  }}
+                </span>
+              </template>
+
+              <template #[`item.so_total_price`]="{ item }">
+                {{ formatNumber(item?.so_total_price) }}
+              </template>
+            </v-data-table-server>
           </template>
         </y-card>
       </v-col>

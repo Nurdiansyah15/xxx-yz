@@ -28,13 +28,28 @@
               />
             </y-col>
             <y-col cols="2">
-              <y-date-picker v-model="params.req_date_to" label="Start Date" />
+              <y-autocomplete
+                v-model="params.date_type"
+                label="Date Type"
+                :items="[
+                  { id: 'req_date', name: 'Request Date' },
+                  { id: 'req_due_date', name: 'Request Due Date' },
+                ]"
+                item-title="name"
+                item-value="id"
+              />
             </y-col>
             <y-col cols="2">
-              <y-date-picker v-model="params.req_date_from" label="End Date" />
+              <y-date-picker v-model="params.date_from" label="Start Date" />
+            </y-col>
+            <y-col cols="2">
+              <y-date-picker v-model="params.date_to" label="End Date" />
             </y-col>
             <y-col cols="2">
               <y-input v-model="params.req_no" label="Request No." />
+            </y-col>
+            <y-col cols="2">
+              <y-input v-model="params.req_to" label="Request To" />
             </y-col>
             <y-col cols="2">
               <y-input v-model="params.search" label="Search" />
@@ -46,7 +61,7 @@
                   prepend-icon="mdi-magnify"
                   elevation="0"
                   :loading="loading"
-                  @click="requestStore.getAll"
+                  @click="handleSearch"
                 >
                   Search
                 </v-btn>
@@ -60,7 +75,6 @@
                 >
                   Clear
                 </v-btn>
-
                 <v-btn
                   v-if="showSelect"
                   color="green-darken-2"
@@ -104,14 +118,14 @@
             @dblclick:row="dbClick"
             @update:page="
               (page) => {
-                params.current_page = page;
+                params.page = page;
                 requestStore.getAll();
               }
             "
             @update:items-per-page="
               (n) => {
-                params.per_page = n;
-                params.current_page = 1;
+                params.limit = n;
+                params.page = 1;
                 requestStore.getAll();
               }
             "
@@ -154,6 +168,7 @@ const requestStore = usePurchaseRequestStore();
 const userStore = useUserStore();
 const { loading, params, purchaseRequestAll } = storeToRefs(requestStore);
 const { users } = storeToRefs(userStore);
+const toast = useToast();
 const handleFilterShowContentChange = (v: boolean) =>
   (showFilterCard.value = v);
 const headers = ref([
@@ -177,6 +192,34 @@ const dbClick = (e: MouseEvent, request: { item: PurchaseRequestAll }) => {
 const addSelected = () => {
   console.log("selectedNeeds", selected.value);
   emits("addSelected", selected.value);
+};
+
+const handleSearch = () => {
+  const { date_type, date_from, date_to } = params.value;
+
+  // validasi
+  if (date_type && (!date_from || !date_to)) {
+    return toast.error(
+      "Error",
+      "Start Date dan End Date wajib diisi kalau memilih Date Type!"
+    );
+  }
+
+  if (date_from && (!date_type || !date_to)) {
+    return toast.error(
+      "Error",
+      "Jika Start Date diisi, maka Date Type dan End Date juga wajib diisi!"
+    );
+  }
+
+  if (date_to && (!date_type || !date_from)) {
+    return toast.error(
+      "Error",
+      "Jika End Date diisi, maka Date Type dan Start Date juga wajib diisi!"
+    );
+  }
+  requestStore.getAll();
+  requestStore.getAllDetails();
 };
 
 onMounted(async () => {

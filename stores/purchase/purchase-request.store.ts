@@ -44,18 +44,7 @@ export const usePurchaseRequestStore = defineStore("purchase-request", () => {
     request_details: [],
   });
 
-  const params = ref<PurchaseRequestParams>({
-    work_place_id: null,
-    req_date_to: null,
-    req_date_from: null,
-    search: null,
-    req_no: null,
-    current_page: 1,
-    req_to: null,
-    staff_id: null,
-    status_id: null,
-    per_page: 10,
-  });
+  const params = ref<PurchaseRequestParams>({});
   const widget = ref<PurchaseRequestWidget>({
     total_request: 0,
     total_in_progress: 0,
@@ -76,7 +65,7 @@ export const usePurchaseRequestStore = defineStore("purchase-request", () => {
     await api
       .get<NewAPIResponse<PurchaseRequestAll>>(
         endpoint,
-        cleanFilter(params.value)
+        formatParams(params.value)
       )
       .then((res) => (purchaseRequestAll.value = res))
       .catch((err) =>
@@ -93,7 +82,7 @@ export const usePurchaseRequestStore = defineStore("purchase-request", () => {
     await api
       .get<NewAPIResponse<PurchaseRequestAllDetail>>(
         `${endpoint}/details`,
-        cleanFilter(params.value)
+        formatParams(params.value)
       )
       .then((res) => (purchaseRequestAllDetail.value = res))
       .catch((err) =>
@@ -261,21 +250,34 @@ export const usePurchaseRequestStore = defineStore("purchase-request", () => {
       .finally(() => (loading.value = false));
   };
 
-  const clear = async () => {
-    params.value = {
-      work_place_id: null,
-      req_date_to: null,
-      req_date_from: null,
-      search: null,
-      req_no: null,
-      current_page: 1,
-      per_page: 10,
+  const clearPayload = () => {
+    payload.value = {
+      work_place_id: 0,
+      staff_id: 0,
+      req_due_date: "",
+      req_date: "",
       req_to: null,
-      staff_id: null,
-      status_id: null,
+      req_remarks: null,
+      request_details: [],
     };
+  };
 
+  const clear = async () => {
+    clearPayload();
+    params.value = {};
     await getAll();
+    await getAllDetails();
+  };
+
+  const formatParams = (params: PurchaseRequestParams) => {
+    if (params.date_from) {
+      params.date_from = formatDate(params.date_from);
+    }
+    if (params.date_to) {
+      params.date_to = formatDate(params.date_to);
+    }
+
+    return params;
   };
 
   const mapPayload = () => {
@@ -334,6 +336,7 @@ export const usePurchaseRequestStore = defineStore("purchase-request", () => {
     getWidget,
     getByIdData,
     exportExcel,
+    clearPayload,
   };
 });
 

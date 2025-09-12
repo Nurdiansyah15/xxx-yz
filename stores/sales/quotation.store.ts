@@ -72,40 +72,8 @@ export const useQuotationStore = defineStore("quotations", () => {
       total_pages: 0,
     },
   });
-  const params = ref<Params>({
-    brand_id: null,
-    buyer_id: null,
-    currency_id: null,
-    limit: 10,
-    page: 1,
-    start_date: null,
-    end_date: null,
-    expired_from: null,
-    expired_to: null,
-    quo_no: null,
-    search: null,
-    sort_by: null,
-    sort_type: null,
-    vat_id: null,
-    date_type: null,
-  });
-  const paramsDetail = ref<Params>({
-    brand_id: null,
-    buyer_id: null,
-    currency_id: null,
-    limit: 10,
-    page: 1,
-    start_date: null,
-    end_date: null,
-    expired_from: null,
-    expired_to: null,
-    quo_no: null,
-    search: null,
-    sort_by: null,
-    sort_type: null,
-    vat_id: null,
-    date_type: null,
-  });
+  const params = ref<Params>({});
+
   const allQuotationSummary = ref<NewAPIResponse<AllQuotationSummary[]>>({
     status: "success",
     message: "success",
@@ -121,17 +89,9 @@ export const useQuotationStore = defineStore("quotations", () => {
 
   const getAll = async () => {
     loading.value = true;
-    params.value.quo_no =
-      (params.value.quo_no?.length || 0) >= 3 ? params.value.quo_no : null;
-
-    const payload = {
-      ...params.value,
-      start_date: formatDateTime(params.value.start_date),
-      end_date: formatDateTime(params.value.end_date),
-    };
 
     await api
-      .get<Quotations>(endpoint, cleanFilter(params.value))
+      .get<Quotations>(endpoint, formatParams(params.value))
       .then((res) => (quotations.value = res))
       .catch((err) =>
         toast.error(
@@ -144,9 +104,6 @@ export const useQuotationStore = defineStore("quotations", () => {
 
   const getWidget = async () => {
     loading.value = true;
-    params.value.quo_no =
-      (params.value.quo_no?.length || 0) >= 3 ? params.value.quo_no : null;
-
     await api
       .get<Widget>(endpoint + "/widgets")
       .then((res) => (widget.value = res))
@@ -161,16 +118,11 @@ export const useQuotationStore = defineStore("quotations", () => {
 
   const getAllDetails = async () => {
     loading.value = true;
-    paramsDetail.value.quo_no =
-      (paramsDetail.value.quo_no?.length || 0) >= 3
-        ? paramsDetail.value.quo_no
-        : null;
-    // console.log('getAllDetail', {clean: cleanFilter(params.value), params: params.value})
 
     await api
       .get<NewAPIResponse<AllQuotationDetail[]>>(
         endpoint + "/details",
-        cleanFilter(paramsDetail.value)
+        cleanFilter(params.value)
       )
       .then((res) => (allQuotationDetail.value = res))
       .catch((err) =>
@@ -184,13 +136,10 @@ export const useQuotationStore = defineStore("quotations", () => {
 
   const getAllSummary = async () => {
     loading.value = true;
-    params.value.quo_no =
-      (params.value.quo_no?.length || 0) >= 3 ? params.value.quo_no : null;
-
     await api
       .get<NewAPIResponse<AllQuotationSummary[]>>(
         endpoint + "/details",
-        cleanFilter(params.value)
+        formatParams(params.value)
       )
       .then((res) => (allQuotationSummary.value = res))
       .catch((err) =>
@@ -325,33 +274,9 @@ export const useQuotationStore = defineStore("quotations", () => {
 
   const clear = async () => {
     loading.value = true;
-    params.value = {
-      brand_id: null,
-      buyer_id: null,
-      currency_id: null,
-      limit: 10,
-      page: 1,
-      start_date: null,
-      end_date: null,
-      expired_from: null,
-      expired_to: null,
-      quo_no: null,
-      search: null,
-      sort_by: null,
-      sort_type: null,
-      vat_id: null,
-      date_type: null,
-    };
-    await api
-      .get<Quotations>(endpoint)
-      .then((res) => (quotations.value = res))
-      .catch((err) =>
-        toast.error(
-          "Error",
-          err?.message || err?.response?.data?.message || "Something went wrong"
-        )
-      )
-      .finally(() => (loading.value = false));
+    params.value = {};
+    await getAll();
+    await getAllDetails();
   };
 
   const formatPayload = () => {
@@ -373,6 +298,17 @@ export const useQuotationStore = defineStore("quotations", () => {
     );
 
     return payload.value;
+  };
+
+  const formatParams = (params: Params) => {
+    if (params.quo_date_from) {
+      params.quo_date_from = formatDate(params.quo_date_from);
+    }
+    if (params.quo_date_to) {
+      params.quo_date_to = formatDate(params.quo_date_to);
+    }
+
+    return params;
   };
 
   const countConKG = (p: PayloadDetail, unit: Unit) => {
@@ -576,7 +512,6 @@ export const useQuotationStore = defineStore("quotations", () => {
     allQuotationDetail,
     getAllSummary,
     allQuotationSummary,
-    paramsDetail,
     exportExcel,
   };
 });

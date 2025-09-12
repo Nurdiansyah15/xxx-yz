@@ -101,6 +101,7 @@
                       "
                       elevation="0"
                       @click="globalNeedModal = true"
+                      :disabled="disableMinStock || hasQuoDetailAndProduct"
                     >
                       Global Need
                     </v-btn>
@@ -115,6 +116,7 @@
                       "
                       elevation="0"
                       @click="minimumStockModal = true"
+                      :disabled="disableMinStock || hasQuoDetailAndProduct"
                     >
                       Minimum Stock
                     </v-btn>
@@ -129,6 +131,7 @@
                       "
                       elevation="0"
                       @click="materialModal = true"
+                      :disabled="disableMinStock || hasQuoDetailAndProduct"
                     >
                       Material
                     </v-btn>
@@ -247,6 +250,7 @@
     </y-modal>
 
     <y-modal
+      class="global-need-modal"
       :show-modal="globalNeedModalPerOrder"
       title="Global Need List Per Order"
       icon="mdi-package"
@@ -338,6 +342,21 @@ const thead = [
   "Action",
 ];
 
+const disableMinStock = computed(() =>
+  payload.value.request_details.some(
+    (d) =>
+      d.source_type === "Global Needs" ||
+      d.source_type === "Global Needs Per Order"
+  )
+);
+
+const hasQuoDetailAndProduct = computed(() =>
+  payload.value.request_details.some(
+    (d) =>
+      d.source_type === "Global Needs" ||
+      d.source_type === "Global Needs Per Order"
+  )
+);
 const addSelectedMaterial = async (ids: number[]) => {
   console.log("addSelectedMinimumStock", ids);
   ids.forEach(async (id) => {
@@ -528,7 +547,6 @@ onMounted(async () => {
   userStore.filter.search = "";
   userStore.pagination.page = 1;
   userStore.pagination.perPage = 100;
-
   await userStore.getUsers();
 
   if (selectedMinimumStocks.value && selectedMinimumStocks.value.length > 0) {
@@ -544,5 +562,9 @@ onMounted(async () => {
   ) {
     await addGlobalNeedPerOrder();
   }
+
+  selectedGlobalNeeds.value = [];
+  selectedGlobalNeedsPerOrder.value = [];
+  selectedMinimumStocks.value = [];
 });
 </script>
