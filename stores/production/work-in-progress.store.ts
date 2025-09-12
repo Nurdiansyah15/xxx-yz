@@ -63,7 +63,7 @@ export const useWorkInProgressStore = defineStore("work-in-progress", () => {
     wip_process_id: 0,
     wip_id: 0,
     wip_detail_id: 0,
-    so_detail_id: 0,
+    // so_detail_id: 0,
     process_type_id: 0,
     wip_process_date: "",
     wip_qty: 0,
@@ -108,6 +108,24 @@ export const useWorkInProgressStore = defineStore("work-in-progress", () => {
       )
       .finally(() => (loading.value = false));
   };
+  const getAllWipProcesses = async (id: number) => {
+    loading.value = true;
+    await api
+      .get<NewAPIResponse<AllWipProcessesResponse>>(
+        `${endpoint}/${id}/processes`,
+        cleanFilter(wipParams.value)
+      )
+      .then((res) => {
+        wipProcesses.value = res;
+      })
+      .catch((err) =>
+        toast.error(
+          "Error",
+          err?.message || err?.response?.data?.message || "Something went wrong"
+        )
+      )
+      .finally(() => (loading.value = false));
+  };
   const getWipById = async (id: number) => {
     loading.value = true;
     await api
@@ -136,7 +154,10 @@ export const useWorkInProgressStore = defineStore("work-in-progress", () => {
         cleanFilter(wipParams.value)
       )
       .then((res) => {
-        wipProcesses.value = res;
+        wipProcesses.value = {
+          ...res,
+          data: res.data.map((item: any) => ({ ...item, is_edit: false })),
+        };
       })
       .catch((err) =>
         toast.error(
@@ -147,47 +168,91 @@ export const useWorkInProgressStore = defineStore("work-in-progress", () => {
       .finally(() => (loading.value = false));
   };
 
-  const saveWipProcess = async () => {
-    loading.value = true;
-    payloadWipProcess.value = formatPayload(payloadWipProcess.value);
-    await api
-      .post<ApiResponse<null>>(`${endpoint}/processes`, {
-        data: payloadWipProcess.value,
-      })
-      .then((res) => {
-        toast.success(
-          "Success",
-          res?.message || "Wip process created successfully"
-        );
+  const saveWipProcess = async (payload: WipProcessDto) => {
+    const formatted = formatPayload(payload);
 
-        getWipById(payloadWipProcess.value.wip_id);
-      })
-      .catch((err) =>
-        toast.error(
-          "Error",
-          err?.message || err?.response?.data?.message || "Something went wrong"
-        )
-      )
-      .finally(() => (loading.value = false));
+    // langsung return promise dari API
+    return api.post<ApiResponse<null>>(
+      `${endpoint}/${formatted.wip_id}/processes`,
+      { data: formatted }
+    );
   };
 
-  const updateWipProcess = async () => {
+  // const saveWipProcess = async (payload: WipProcessDto) => {
+  //   loading.value = true;
+  //   payload = formatPayload(payload);
+  //   await api
+  //     .post<ApiResponse<null>>(`${endpoint}/${payload.wip_id}/processes`, {
+  //       data: payload,
+  //     })
+  //     .then((res) => {
+  //       toast.success(
+  //         "Success",
+  //         res?.message || "Wip process created successfully"
+  //       );
+
+  //       getWipById(payload.wip_id);
+
+  //     })
+  //     .catch((err) =>
+  //       toast.error(
+  //         "Error",
+  //         err?.message || err?.response?.data?.message || "Something went wrong"
+  //       )
+  //     )
+  //     .finally(() => (loading.value = false));
+  // };
+
+  const updateWipProcess = async (id: number, payload: WipProcessDto) => {
+    const formatted = formatPayload(payload);
+    // langsung return promise dari API
+    return api.put<ApiResponse<null>>(
+      `${endpoint}/${formatted.wip_id}/processes/${id}`,
+      { data: formatted }
+    );
+  };
+
+  // const updateWipProcess = async (id: number, payload: WipProcessDto) => {
+  //   loading.value = true;
+  //   payload = formatPayload(payload);
+  //   await api
+  //     .put<ApiResponse<null>>(`${endpoint}/${payload.wip_id}/processes/${id}`, {
+  //       data: payload,
+  //     })
+  //     .then((res) => {
+  //       toast.success(
+  //         "Success",
+  //         res?.message || "Purchase requisitions created successfully"
+  //       );
+
+  //       getWipById(payload.wip_id);
+  //     })
+  //     .catch((err) =>
+  //       toast.error(
+  //         "Error",
+  //         err?.message || err?.response?.data?.message || "Something went wrong"
+  //       )
+  //     )
+  //     .finally(() => (loading.value = false));
+  // };
+
+  const deleteWipProcess = async (wipID: number, id: number) => {
     loading.value = true;
-    payloadWipProcess.value = formatPayload(payloadWipProcess.value);
     await api
-      .post<ApiResponse<null>>(
-        `${endpoint}/processes/${payloadWipProcess.value.wip_process_id}`,
-        {
-          data: payloadWipProcess.value,
-        }
-      )
+      .del<ApiResponse<null>>(`${endpoint}/${wipID}/processes/${id}`)
       .then((res) => {
         toast.success(
           "Success",
-          res?.message || "Purchase requisitions created successfully"
+          res?.message || "Wip process deleted successfully"
         );
 
-        getWipById(payloadWipProcess.value.wip_id);
+        // refresh data dari API
+        getWipById(wipID);
+
+        // hapus dari array tanpa index
+        wipProcesses.value.data = wipProcesses.value.data.filter(
+          (item: any) => item.wip_process_id !== id
+        );
       })
       .catch((err) =>
         toast.error(
@@ -229,7 +294,9 @@ export const useWorkInProgressStore = defineStore("work-in-progress", () => {
     getWipByIdData,
     wipParams,
     clear,
+    deleteWipProcess,
     loading,
+    getAllWipProcesses,
   };
 });
 
