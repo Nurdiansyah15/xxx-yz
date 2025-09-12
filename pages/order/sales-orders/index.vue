@@ -282,7 +282,7 @@ const handleProcess = () => {
 };
 
 const exportExcel = async () => {
-  await salesStore.exportExcel(activeTabName.value == "All" ? "all" : "detail");
+  await salesStore.exportExcel(activeTabName.value == "Summary" ? "all" : "detail");
 };
 
 const dbClick = (_e: MouseEvent, row: DbClick) => {

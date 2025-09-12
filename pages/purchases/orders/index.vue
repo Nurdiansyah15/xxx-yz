@@ -62,6 +62,7 @@
                       name: 'Delivery Date',
                     },
                   ]"
+                  v-model="params.date_type"
                   item-title="name"
                   item-value="id"
                 />
@@ -77,12 +78,9 @@
                   category-code="CURRENCY"
                   label="Currency"
                   v-model="params.currency_id"
-                />
-              </y-col>
-              <y-col cols="2">
-                <y-currency
-                  v-model="params.exchange_rate"
-                  label="Exchange Rate"
+                  item-title="name"
+                  item-value="id"
+                  :return-object="false"
                 />
               </y-col>
               <y-col cols="2">
@@ -90,6 +88,9 @@
                   category-code="TERMOFPAYMENT"
                   label="Payment Term"
                   v-model="params.payment_term_id"
+                  item-title="name"
+                  item-value="id"
+                  :return-object="false"
                 />
               </y-col>
               <y-col cols="2">
@@ -97,16 +98,19 @@
                   category-code="PPH"
                   label="PPH"
                   v-model="params.pph_id"
+                  item-title="name"
+                  item-value="id"
+                  :return-object="false"
                 />
               </y-col>
 
               <y-col cols="2">
                 <y-input
                   label="Purchase Order No."
-                  v-model="params.purchase_order_no"
+                  v-model="params.purchase_order_number"
                 />
               </y-col>
-              <y-col cols="4">
+              <y-col cols="3">
                 <y-input label="Search" />
               </y-col>
               <y-col cols="3" class="pb-0 pl-3">
@@ -185,9 +189,16 @@
                 }
               "
             >
-              <!-- <template #["item.no"]="{ index }">
-                 {{ (params.page - 1) * params.limit + index + 1 }}
-              </template> -->
+              <template #[`item.is_po_use_vat`]="{ item }">
+                <v-chip
+                  density="compact"
+                  :color="item.is_po_use_vat ? 'green' : 'red'"
+                  dark
+                  small
+                >
+                  {{ item.is_po_use_vat ? "Yes" : "No" }}
+                </v-chip>
+              </template>
               <template #[`item.po_total_price`]="{ item }">
                 {{ formatNumber(item.po_total_price) }}
               </template>
@@ -247,14 +258,21 @@
                             <template #["item.no"]="{ index }">
                  {{ (params.current_page - 1) * params.per_page + index + 1 }}
               </template> -->
-              <template #[`item.po_exchange_rate`]="{ item }">
+              <!-- <template #[`item.po_exchange_rate`]="{ item }">
                 {{ formatNumber(item.po_exchange_rate) }}
-              </template>
+              </template> -->
               <template #[`item.po_detail_total_price`]="{ item }">
                 {{ formatNumber(item.po_detail_total_price) }}
               </template>
               <template #[`item.is_po_use_vat`]="{ item }">
-                {{ item.is_po_use_vat ? "Y" : "N" }}
+                <v-chip
+                  density="compact"
+                  :color="item.is_po_use_vat ? 'green' : 'red'"
+                  dark
+                  small
+                >
+                  {{ item.is_po_use_vat ? "Yes" : "No" }}
+                </v-chip>
               </template>
               <template #[`item.po_status`]="{ item }">
                 <status-text :status="item?.po_status || 'Delivered'" />
@@ -275,7 +293,7 @@ import type { DbClick } from "~/types/ui/dbclick.types";
 
 const showFilterCard = ref(false);
 const excRateStore = useExchangeRateStore();
-const { exchangeRates, pagination } = storeToRefs(excRateStore);
+const { pagination } = storeToRefs(excRateStore);
 const cardWidgetData = ref<CardWidget[]>([]);
 const purchaseStore = usePurchaseOrderStore();
 const activeTabName = ref<"Summary" | "Detail">("Summary");
@@ -287,19 +305,19 @@ const handleFilterShowContentChange = (val: boolean) =>
 const headers = ref([
   // { title: "No", key: "no", sortable: false },
   { title: "Status", key: "po_status", sortable: false },
+  { title: "PO. No.", key: "po_no", sortable: false },
   { title: "Supplier", key: "po_supplier", sortable: false },
   { title: "Delivery To", key: "po_delivery_date", sortable: false },
   { title: "Workplace", key: "po_work_place", sortable: false },
-  { title: "PO. No.", key: "po_no", sortable: false },
   { title: "PO. Date", key: "po_date", sortable: false },
   { title: "Delivery Date", key: "po_delivery_date", sortable: false },
   { title: "PO Type", key: "po_type", sortable: false },
   { title: "PO Qty", key: "po_qty", sortable: false },
   { title: "Currency", key: "po_currency", sortable: false },
-  { title: "Payment Terms", key: "po_payment_term", sortable: false },
   { title: "Exc. Rate", key: "po_exchange_rate", sortable: false },
+  { title: "Payment Terms", key: "po_payment_term", sortable: false },
+  { title: "VAT Type", key: "is_po_use_vat", sortable: false },
   { title: "Subtotal", key: "po_sub_total_price", sortable: false },
-  // { title: 'Disc.', key: 'Brand', sortable: false },
   { title: "VAT", key: "po_vat_total", sortable: false },
   // { title: 'PPH', key: 'Brand', sortable: false },
   { title: "Total", key: "po_total_price", sortable: false },
@@ -344,6 +362,16 @@ const handleBtnSearchClick = async () => {
   params.value.page = 1;
   await Promise.all([purchaseStore.getAll(), purchaseStore.getAllDetails()]);
 };
+
+watch(activeTabName, (tab) => {
+  params.value.page = 1;
+  params.value.limit = 10;
+  if (tab === "Summary") {
+    purchaseStore.getAll();
+  } else if (tab === "Detail") {
+    purchaseStore.getAllDetails();
+  }
+});
 
 onMounted(async () => {
   pagination.value.page = 1;

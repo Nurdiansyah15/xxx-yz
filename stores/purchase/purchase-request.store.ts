@@ -250,7 +250,20 @@ export const usePurchaseRequestStore = defineStore("purchase-request", () => {
       .finally(() => (loading.value = false));
   };
 
+  const clearPayload = () => {
+    payload.value = {
+      work_place_id: 0,
+      staff_id: 0,
+      req_due_date: "",
+      req_date: "",
+      req_to: null,
+      req_remarks: null,
+      request_details: [],
+    };
+  };
+
   const clear = async () => {
+    clearPayload();
     params.value = {};
     await getAll();
     await getAllDetails();
@@ -323,6 +336,7 @@ export const usePurchaseRequestStore = defineStore("purchase-request", () => {
     getWidget,
     getByIdData,
     exportExcel,
+    clearPayload,
   };
 });
 

@@ -13,10 +13,6 @@
     />
 
     <v-row>
-      <v-col cols="12">
-        <card-widget :cols="1" :data="cardWidgetData" />
-      </v-col>
-
       <v-col cols="12" class="mt-[-10px]">
         <y-card
           title="Filter Search"
@@ -35,7 +31,7 @@
                   item-value="warehouse_id"
                 />
               </y-col>
-              <y-col cols="2">
+              <y-col cols="2" v-if="activeTabName === 'Global Need Per Order'">
                 <y-autocomplete
                   v-model="params.date_type"
                   label="Date Type"
@@ -47,11 +43,22 @@
                   item-value="id"
                 />
               </y-col>
-              <y-col cols="2">
+
+              <y-col cols="2" v-if="activeTabName === 'Global Need Per Order'">
                 <y-date-picker label="Start Date" v-model="params.start_date" />
               </y-col>
-              <y-col cols="2">
+
+              <y-col cols="2" v-if="activeTabName === 'Global Need Per Order'">
                 <y-date-picker label="End Date" v-model="params.end_date" />
+              </y-col>
+              <y-col cols="2">
+                <y-date-picker label="Date Stock" v-model="params.date_stock" />
+              </y-col>
+              <y-col cols="2">
+                <y-input label="Item Code" v-model="params.item_code" />
+              </y-col>
+              <y-col cols="2">
+                <y-input label="Item Name" v-model="params.item_name" />
               </y-col>
               <y-col cols="2">
                 <y-input label="Search" v-model="params.search" />
@@ -133,7 +140,7 @@ import { useMyPurchaseItemNeedsStore } from "~/stores/purchase/purchase-item-nee
 import type { CardWidget } from "~/types/ui/card-widget.types";
 
 const purchaseItemNeedsStore = useMyPurchaseItemNeedsStore();
-const { params } = storeToRefs(purchaseItemNeedsStore);
+const { params, payload } = storeToRefs(purchaseItemNeedsStore);
 const showFilterCard = ref(false);
 const activeTabName = ref<
   "Minimum Stock" | "Global Need" | "Global Need Per Order"
@@ -191,6 +198,7 @@ watch(activeTabName, () => {
 });
 
 onMounted(() => {
+  payload.value.data = [];
   cardWidgetData.value = [
     {
       icon: "mdi-note-text",

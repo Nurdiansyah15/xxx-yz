@@ -83,9 +83,15 @@ export const useMyPurchaseItemNeedsStore = defineStore(
           total_pages: 0,
         },
       };
+      params.value = {
+        warehouseID: null,
+        search: null,
+      };
       selectedMinimumStocks.value = [];
       selectedGlobalNeeds.value = [];
       selectedGlobalNeedsPerOrder.value = [];
+      selectedSourceTypeid.value = 0;
+      selectedSourceType.value = "";
     };
 
     const getMinimumNeeds = async (id: number | string): Promise<void> => {

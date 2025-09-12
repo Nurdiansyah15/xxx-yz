@@ -1,6 +1,6 @@
 <template>
   <y-card
-    :title="`Stock Date: ${new Date().toDateString()}`"
+    :title="`List Global Need Per Order Date: ${new Date().toDateString()}`"
     :show-eye-icon="false"
   >
     <template #content>
@@ -73,8 +73,8 @@
         color="blue"
         variant="flat"
         size="small"
-        @click="handleBulkApproval"
-        >Approval</v-btn
+        @click="handleBulkSelectedItem"
+        >Add</v-btn
       >
     </div>
   </transition>
@@ -200,7 +200,7 @@ const handleItemsPerPageChange = (n: number) => {
   fetchGlobalNeedsPerOrder();
 };
 
-const handleBulkApproval = async () => {
+const handleBulkSelectedItem = async () => {
   try {
     filter.value.common_code_name = "Global Needs Per Order";
     filter.value.common_category_code = "SOURCETYPE";
@@ -216,7 +216,7 @@ const handleBulkApproval = async () => {
     );
     navigateTo("/purchases/requisitions/create");
   } catch (error) {
-    console.error("❌ Error di handleBulkApproval:", error);
+    console.error("❌ Error di handleBulkSelectedItem:", error);
   }
 };
 

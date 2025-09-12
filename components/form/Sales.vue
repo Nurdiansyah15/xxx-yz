@@ -178,7 +178,6 @@
                     <v-btn
                       prepend-icon="mdi-cart"
                       density="compact"
-                      :disabled="!!payload.quo_id"
                       :color="
                         theme.global.current.value.dark
                           ? 'grey-darken-2'
@@ -186,6 +185,7 @@
                       "
                       elevation="0"
                       @click="productModal = true"
+                      :disabled="hasQuoDetail"
                     >
                       Add Product
                     </v-btn>
@@ -200,6 +200,7 @@
                       "
                       elevation="0"
                       @click="quotationModal = true"
+                      :disabled="hasQuoDetailAndProduct"
                     >
                       Add Quotation
                     </v-btn>
@@ -393,6 +394,16 @@ const addSelectedProduct = async (ids: number[]) => {
 
   productModal.value = false;
 };
+
+const hasQuoDetail = computed(() =>
+  payload.value.sales_order_details.some((d) => d.quo_detail_id !== null)
+);
+
+const hasQuoDetailAndProduct = computed(() =>
+  payload.value.sales_order_details.some(
+    (d) => d.quo_detail_id !== null || d.product_id !== null
+  )
+);
 
 onMounted(async () => {
   customerStore.filter.page = 1;

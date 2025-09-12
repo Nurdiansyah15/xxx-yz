@@ -44,12 +44,13 @@
                 />
               </y-col>
               <y-col cols="2">
-                <dropdown-customer
+                <infinite-autocomplete
                   v-model="payload.maker_id"
+                  endpoint="/api/v1/master/customers?customer_type=Maker"
                   :return-object="false"
-                  :items="customers"
                   label="Maker"
-                  :hide-details="true"
+                  item-title="customer_name"
+                  item-value="customer_id"
                 />
               </y-col>
               <y-col cols="2">

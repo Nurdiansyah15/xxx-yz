@@ -46,6 +46,15 @@
                 <y-date-picker label="End Date" v-model="params.end_date" />
               </y-col>
               <y-col cols="2">
+                <y-date-picker label="Date Stock" v-model="params.date_stock" />
+              </y-col>
+              <y-col cols="2">
+                <y-input label="Item Code" v-model="params.item_code" />
+              </y-col>
+              <y-col cols="2">
+                <y-input label="Item Name" v-model="params.item_name" />
+              </y-col>
+              <y-col cols="3">
                 <y-input label="Search" v-model="params.search" />
               </y-col>
               <y-col cols="4" class="mb-0">

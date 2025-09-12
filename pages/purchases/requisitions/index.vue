@@ -243,7 +243,7 @@ const toast = useToast();
 const headers = ref([
   { title: "Status", key: "req_status", align: "center", sortable: false },
   { title: "Req. No.", key: "req_no", align: "center", sortable: false },
-  { title: "Date", key: "req_date", align: "center", sortable: false },
+  { title: "Request Date", key: "req_date", align: "center", sortable: false },
   { title: "Due Date", key: "req_due_date", align: "center", sortable: false },
   {
     title: "Workplace",
@@ -260,7 +260,7 @@ const detailHeaders = ref([
   // { title: "No", key: "no", sortable: false },
   { title: "Status", key: "req_status", sortable: false },
   { title: "Req. No.", key: "req_no", sortable: false },
-  { title: "Date", key: "req_date", sortable: false },
+  { title: "Request Date", key: "req_date", sortable: false },
   { title: "Due Date", key: "req_due_date", sortable: false },
   { title: "Workplace", key: "req_work_place", sortable: false },
   {
@@ -283,7 +283,7 @@ const detailHeaders = ref([
         key: "req_detail_product_name",
         sortable: false,
       },
-      { title: "Unit", key: "req_detail_unit", sortable: false },
+      { title: "Unit", key: "req_detail_product_unit", sortable: false },
     ],
   },
   {

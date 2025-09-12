@@ -65,4 +65,5 @@ export type PurchaseItemNeedsRequestParams = {
   date_type?: "order_date" | "delivery_date" | null;
   end_date?: string | null;
   start_date?: string | null;
+  date_stock?: string | null;
 };

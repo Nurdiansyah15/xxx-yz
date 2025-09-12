@@ -98,11 +98,11 @@ export type PurchaseOrderParams = {
   page?: number;
   limit?: number;
   currency_id?: number | null;
-  date_type?: "purchase_order_date" | "purchase_order_delivery_date" | null;
+  date_type?: "purchase_order_date" | "purchase_order_delivery_date";
   exchange_rate?: number | null;
   payment_term_id?: number | null;
   pph_id?: number | null;
-  purchase_order_no?: string | null;
+  purchase_order_number?: string | null;
   supplier_id?: number | null;
 };
 

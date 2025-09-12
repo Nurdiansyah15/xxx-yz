@@ -1,5 +1,8 @@
 <template>
-  <y-card :title="`List Minimum Stock`" :show-eye-icon="false">
+  <y-card
+    :title="`List Minimum Stock Date: ${new Date().toDateString()}`"
+    :show-eye-icon="false"
+  >
     <template #content>
       <v-data-table-server
         v-model="selected"
@@ -58,8 +61,8 @@
         color="blue"
         variant="flat"
         size="small"
-        @click="handleBulkApproval"
-        >Approval</v-btn
+        @click="handleBulkSelectedItem"
+        >Add</v-btn
       >
     </div>
   </transition>
@@ -154,7 +157,7 @@ const handleItemsPerPageChange = (n: number) => {
   fetchMinimumNeeds();
 };
 
-const handleBulkApproval = async () => {
+const handleBulkSelectedItem = async () => {
   try {
     filter.value.common_code_name = "Minimum Stocks";
     filter.value.common_category_code = "SOURCETYPE";
@@ -170,7 +173,7 @@ const handleBulkApproval = async () => {
     );
     navigateTo("/purchases/requisitions/create");
   } catch (error) {
-    console.error("❌ Error di handleBulkApproval:", error);
+    console.error("❌ Error di handleBulkSelectedItem:", error);
   }
 };
 

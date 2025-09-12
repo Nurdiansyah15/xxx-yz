@@ -122,6 +122,12 @@ export const useWorkInProgressStore = defineStore("work-in-progress", () => {
       .finally(() => (loading.value = false));
   };
 
+  const getWipByIdData = async (id: number) => {
+    loading.value = true;
+    const res = await api.get<{ data: WipResponse }>(`${endpoint}/${id}`);
+    return res.data;
+  };
+
   const getWipProcessesByWipId = async (id: number) => {
     loading.value = true;
     await api
@@ -220,6 +226,7 @@ export const useWorkInProgressStore = defineStore("work-in-progress", () => {
     getWipById,
     saveWipProcess,
     updateWipProcess,
+    getWipByIdData,
     wipParams,
     clear,
     loading,
