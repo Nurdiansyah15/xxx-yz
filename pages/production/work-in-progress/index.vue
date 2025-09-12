@@ -18,24 +18,24 @@ const {
 
 const headers = ref([
   { title: "#", key: "no", align: "center" },
-  { title: "WO No.", key: "ws_number" },
+  { title: "Status", key: "wip_status" },
+  { title: "Worksheet Number", key: "ws_number" },
   { title: "Schedule Start Date", key: "ws_schedule_date_from" },
   { title: "Schedule End Date", key: "ws_schedule_date_to" },
   { title: "Order Date", key: "so_order_date" },
   { title: "Delivery Date", key: "so_delivery_date" },
   { title: "Customer PO No.", key: "so_customer_po_number" },
   { title: "Customer Name", key: "so_customer_name" },
-  { title: "Product Code", key: "so_detail_product_code" },
-  { title: "Product Name", key: "so_detail_product_name" },
-  { title: "Unit", key: "so_detail_unit" },
-  { title: "Qty Order", key: "so_detail_qty" },
-  { title: "Status", key: "wip_status" },
+  // { title: "Product Code", key: "so_detail_product_code" },
+  // { title: "Product Name", key: "so_detail_product_name" },
+  // { title: "Unit", key: "so_detail_unit" },
+  { title: "Qty Order", key: "so_total_qty" },
   { title: "Action", key: "action", sortable: false, align: "center" },
 ]);
 
 const headerDetails = ref([
   { title: "#", key: "no", align: "center" },
-  { title: "WIP Number", key: "ws_number" },
+  { title: "Worksheet Number", key: "ws_number" },
   { title: "Order Date", key: "so_order_date" },
   { title: "Customer PO No.", key: "so_customer_po_number" },
   { title: "Customer Name", key: "so_customer_name" },
@@ -93,7 +93,7 @@ const handleBtnSearchClick = async () => {
 
 const dbClick = (_e: MouseEvent, row: DbClick) => {
   if (row.item?.wip_id) {
-    navigateTo(`/production/work-in-progress/${row.item.wip_id}/edit`);
+    navigateTo(`/production/work-in-progress/${row.item.wip_id}`);
   }
 };
 
@@ -282,8 +282,12 @@ onMounted(async () => {
               }
             "
           >
+            <template #[`item.no`]="{ item, index }">
+              <div>
+                {{ index + 1 }}
+              </div>
+            </template>
             <template #[`item.wip_status`]="{ item }">
-              <!-- <status-text :status="item?.wip_status || 'IN PROGRESS'" /> -->
               <div
                 class="px-1 rounded bg-orange-400 text-white text-xs font-mono text-center"
               >
@@ -335,6 +339,11 @@ onMounted(async () => {
               }
             "
           >
+            <template #[`item.no`]="{ item, index }">
+              <div>
+                {{ index + 1 }}
+              </div>
+            </template>
           </v-data-table-server>
         </template>
       </y-card>

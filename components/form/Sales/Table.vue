@@ -39,17 +39,6 @@
                 :hide-details="true"
                 :clearable="false"
               />
-              <!-- <dropdown-common-code
-                v-model="d.unit_id"
-                :category-code="'UNIT'"
-                placeholder="Unit"
-                width="140"
-                :required="true"
-                :rules="[required('Unit')]"
-                :hide-details="true"
-                :clearable="false"
-                @update:model-value="updateUnit(d.unit_id)"
-              /> -->
             </td>
             <td width="140">
               <y-input
@@ -211,17 +200,6 @@
               />
             </td>
             <td width="120">
-              <!-- <y-currency
-                v-model="d.so_detail_price_basic"
-                width="120"
-                placeholder="Price Modal"
-                :required="true"
-                :rules="[required('Price Modal')]"
-                class="my-1"
-                :hide-details="true"
-                :clearable="false"
-                :precision="4"
-              /> -->
               {{
                 formatNumber(
                   salesStore.countPriceModal(d, setUnitNameById(d.unit_id))
