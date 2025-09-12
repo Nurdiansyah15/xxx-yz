@@ -44,12 +44,13 @@ export type PurchaseItemNeedsGlobalNeedPerOrders = {
   product_name: string | null;
   qty_order: number | null;
   item_id: number;
-  item_code: string ;
-  item_name: string ;
+  item_code: string;
+  item_name: string;
   item_unit: string | null;
   qty_need: number | null;
   wh_stock: number | null;
   balance: number | null;
+  so_detail_con_kg: number | null;
 };
 
 export type PurchaseItemNeedsRequestParams = {
@@ -62,8 +63,11 @@ export type PurchaseItemNeedsRequestParams = {
   page?: number | null;
   search?: string | null;
   sort_type?: "asc" | "desc" | null;
-  date_type?: "order_date" | "delivery_date" | null;
+  date_type?: "order_date" | "delivery_date";
   end_date?: string | null;
   start_date?: string | null;
   date_stock?: string | null;
+  so_number?: string | null;
+  product_code?: string | null;
+  product_name?: string | null;
 };

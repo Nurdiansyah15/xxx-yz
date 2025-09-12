@@ -143,6 +143,7 @@ const headers = ref([
   { title: "Product Code", key: "product_code", sortable: true },
   { title: "Product Name", key: "product_name", sortable: true },
   { title: "Qty Order", key: "qty_order", sortable: true },
+  { title: "Con / Kg", key: "so_detail_con_kg", sortable: false },
   { title: "Item Code", key: "item_code", sortable: true },
   { title: "Item Name", key: "item_name", sortable: true },
   { title: "Item Unit", key: "item_unit", sortable: false },

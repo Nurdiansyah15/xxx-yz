@@ -228,7 +228,54 @@
                 )
               }}
             </td>
-
+            <td width="120">
+              {{
+                formatNumber(
+                  salesStore.countTotalConsumption(
+                    d,
+                    setUnitNameById(d.unit_id)
+                  )
+                )
+              }}
+            </td>
+            <td width="120">
+              <y-currency
+                v-model="d.so_detail_qty"
+                width="120"
+                placeholder="Qty Order"
+                :required="true"
+                :rules="[required('Qty Order')]"
+                class="my-1"
+                :hide-details="true"
+                :clearable="false"
+                :disabled="!!d.so_detail_id"
+              />
+            </td>
+            <td width="120">
+              <y-currency
+                v-model="d.so_detail_qty_actual"
+                width="120"
+                placeholder="Qty Actual"
+                :required="true"
+                :rules="[required('Qty Actual')]"
+                class="my-1"
+                :hide-details="true"
+                :clearable="false"
+                :disabled="!d.so_detail_id"
+              />
+            </td>
+            <td width="120">
+              <y-currency
+                v-model="d.so_detail_unit_price"
+                width="120"
+                placeholder="Unit Price"
+                :required="true"
+                :rules="[required('Unit Price')]"
+                class="my-1"
+                :hide-details="true"
+                :clearable="false"
+              />
+            </td>
             <td width="120">
               <y-currency
                 v-model="d.so_detail_discount_amount"
@@ -249,30 +296,7 @@
                 )
               }}
             </td>
-            <td width="120">
-              <y-currency
-                v-model="d.so_detail_qty"
-                width="120"
-                placeholder="Qty"
-                :required="true"
-                :rules="[required('Qty')]"
-                class="my-1"
-                :hide-details="true"
-                :clearable="false"
-              />
-            </td>
-            <td width="120">
-              <y-currency
-                v-model="d.so_detail_unit_price"
-                width="120"
-                placeholder="Unit Price"
-                :required="true"
-                :rules="[required('Unit Price')]"
-                class="my-1"
-                :hide-details="true"
-                :clearable="false"
-              />
-            </td>
+
             <td class="whitespace-nowrap">
               {{
                 formatNumber(
@@ -429,10 +453,12 @@ const thead = [
     ],
   },
   "Price Modal",
-  "Disc.",
-  "Subtotal",
-  "Qty",
+  "Total  Consumption",
+  "Qty Order",
+  "Qty Actual",
   "Unit Price",
+  "Disc.",
+  "Price Sales",
   "Total Price",
   "Remark",
   "Attachment",
@@ -464,4 +490,19 @@ const duplicateDetail = (i: number) =>
     key: randomString(),
     so_detail_id: null,
   });
+
+watch(
+  () => payload.value.sales_order_details,
+  (newDetails) => {
+    newDetails.forEach((d) => {
+      if (
+        d.so_detail_qty != null &&
+        (d.so_detail_qty_actual == null || d.so_detail_id == null)
+      ) {
+        d.so_detail_qty_actual = d.so_detail_qty;
+      }
+    });
+  },
+  { deep: true }
+);
 </script>

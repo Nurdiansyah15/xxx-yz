@@ -231,8 +231,34 @@ const validSelected = computed(() => {
   return selected.value.filter((item) => !isItemDisabled(item));
 });
 
+watch(
+  () => payload.value.data,
+  (newItems) => {
+    if (!newItems) return;
+
+    const preselected = newItems.filter((item) =>
+      props.alreadySelected.some((d) => d.item_id === item.item_id)
+    );
+
+    // pakai "as" supaya TypeScript berhenti protes
+    selected.value = preselected as unknown as PurchaseItemNeedsMinimumStock[];
+  },
+  { immediate: true }
+);
+
 onMounted(async () => {
-  selected.value = props.selectedStocks;
+  params.value.limit = 10;
+  params.value.page = 1;
+  selected.value = [
+    ...props.selectedStocks, // kalau ada yang dari parent
+    ...props.alreadySelected.map((d) => {
+      return {
+        ...d,
+        // pastikan shape sesuai `PurchaseItemNeedsMinimumStock`
+        item_id: d.item_id,
+      } as PurchaseItemNeedsMinimumStock;
+    }),
+  ];
   if (params.value.warehouseID) {
     await purchaseItemNeedsStore.getMinimumNeeds(params.value.warehouseID);
   }

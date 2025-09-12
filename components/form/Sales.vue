@@ -372,7 +372,7 @@ const addSelectedProduct = async (ids: number[]) => {
         so_detail_under_gusset: 0,
         so_detail_width: 0,
         unit_id: product.unit_id,
-        product_plastic_type: product?.product_plastic_type?.common_code_name,
+        product_plastic_type: product?.plastic_type?.common_code_name || "",
         so_detail_plastic: product.product_plastic,
         product_unit: product.unit?.common_code_name,
         product_name: product.product_name,

@@ -88,6 +88,7 @@
                       "
                       elevation="0"
                       @click="globalNeedModalPerOrder = true"
+                      :disabled="disableGlobalNeedsPerOrder"
                     >
                       Global Need Per Order
                     </v-btn>
@@ -101,7 +102,7 @@
                       "
                       elevation="0"
                       @click="globalNeedModal = true"
-                      :disabled="disableMinStock || hasQuoDetailAndProduct"
+                      :disabled="disableGlobalNeeds"
                     >
                       Global Need
                     </v-btn>
@@ -116,7 +117,7 @@
                       "
                       elevation="0"
                       @click="minimumStockModal = true"
-                      :disabled="disableMinStock || hasQuoDetailAndProduct"
+                      :disabled="disableMinStock"
                     >
                       Minimum Stock
                     </v-btn>
@@ -131,7 +132,6 @@
                       "
                       elevation="0"
                       @click="materialModal = true"
-                      :disabled="disableMinStock || hasQuoDetailAndProduct"
                     >
                       Material
                     </v-btn>
@@ -258,6 +258,7 @@
     >
       <template #content>
         <modal-global-need-per-order
+          :already-selected="payload.request_details"
           @close="globalNeedModalPerOrder = false"
           @add-selected="handleAddSelectedGlobalNeedPerOrder"
         />
@@ -350,11 +351,18 @@ const disableMinStock = computed(() =>
   )
 );
 
-const hasQuoDetailAndProduct = computed(() =>
+const disableGlobalNeeds = computed(() =>
   payload.value.request_details.some(
     (d) =>
-      d.source_type === "Global Needs" ||
+      d.source_type === "Minimum Stocks" ||
       d.source_type === "Global Needs Per Order"
+  )
+);
+
+const disableGlobalNeedsPerOrder = computed(() =>
+  payload.value.request_details.some(
+    (d) =>
+      d.source_type === "Minimum Stocks" || d.source_type === "Global Needs"
   )
 );
 const addSelectedMaterial = async (ids: number[]) => {

@@ -160,6 +160,10 @@ const props = defineProps({
     type: Boolean as PropType<boolean>,
     default: true,
   },
+  alreadySelected: {
+    type: Array as PropType<PurchaseRequestDetailPayload[]>,
+    default: () => [],
+  },
 });
 
 const emits = defineEmits<{
@@ -244,8 +248,42 @@ const handleClear = () => {
   purchaseItemNeedsStore.clear();
 };
 
+watch(
+  () => payload.value.data,
+  (newItems) => {
+    if (!newItems) return;
+
+    const preselected = newItems.filter((item) =>
+      props.alreadySelected.some((d) => {
+        return (
+          d.so_id === item.so_id &&
+          d.so_detail_id === item.so_detail_id &&
+          d.product_id === item.product_id &&
+          d.item_id === item.item_id
+        );
+      })
+    );
+
+    // pakai "as" supaya TypeScript berhenti protes
+    selected.value =
+      preselected as unknown as PurchaseItemNeedsGlobalNeedPerOrders[];
+  },
+  { immediate: true }
+);
+
 onMounted(async () => {
-  selected.value = props.selectedStocks;
+  params.value.limit = 10;
+  params.value.page = 1;
+  selected.value = [
+    ...props.selectedStocks, // kalau ada yang dari parent
+    ...props.alreadySelected.map((d) => {
+      return {
+        ...d,
+        // pastikan shape sesuai `PurchaseItemNeedsMinimumStock`
+        so_id: d.so_id,
+      } as PurchaseItemNeedsGlobalNeedPerOrders;
+    }),
+  ];
   if (params.value.warehouseID) {
     await purchaseItemNeedsStore.getGlobalNeedPerOrders(
       params.value.warehouseID
