@@ -114,6 +114,7 @@ export interface WipDetailResponse {
   product_id: number;
   product_code: string;
   product_name: string;
+  product_hs_code: string;
   unit_id: number;
   unit_name: string;
   plastic_type_id: number;

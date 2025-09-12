@@ -124,10 +124,10 @@
           />
 
           <sidebar-menu
-            to="/packing"
+            to="/delivery"
             icon="mdi-truck-delivery-outline"
-            title="Packing"
-            :active="route.path.includes('/packing')"
+            title="Delivery"
+            :active="route.path.includes('/delivery')"
             :exact="false"
             :active-class="activeClass"
           />
@@ -371,7 +371,7 @@ const pathMap = new Map<string, { title: string; subtitle: string }>([
     { title: "Product Management", subtitle: "Worksheet" },
   ],
   [
-    "packing",
+    "delivery",
     {
       title: "Delivery Management",
       subtitle: "Packing / Delivery Order • Register",

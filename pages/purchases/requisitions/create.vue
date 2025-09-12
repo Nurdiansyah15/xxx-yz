@@ -66,8 +66,11 @@ const save = async () => {
 };
 
 onMounted(() => {
-  formRef.value?.resetValidation();
-  formRef.value?.reset();
-  payload.value.request_details = [];
+  requestStore.clearPayload();
+  nextTick(() => {
+    formRef.value?.resetValidation();
+    formRef.value?.reset();
+  });
 });
+
 </script>

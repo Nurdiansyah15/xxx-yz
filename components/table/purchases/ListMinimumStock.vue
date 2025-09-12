@@ -1,6 +1,6 @@
 <template>
   <y-card
-    :title="`Stock Date: ${new Date().toDateString()}`"
+    :title="`List Minimum Stock Date: ${new Date().toDateString()}`"
     :show-eye-icon="false"
   >
     <template #content>
@@ -29,7 +29,17 @@
         @update:page="handlePageChange"
         @update:items-per-page="handleItemsPerPageChange"
         @update:sort-desc="handleSortChange"
-      />
+      >
+        <template #[`item.qty_need`]="{ item }">
+          {{ formatNumber(item?.qty_need) }}
+        </template>
+        <template #[`item.balance`]="{ item }">
+          {{ formatNumber(item?.balance) }}
+        </template>
+        <template #[`item.wh_stock`]="{ item }">
+          {{ formatNumber(item?.wh_stock) }}
+        </template>
+      </v-data-table-server>
     </template>
   </y-card>
   <transition
@@ -51,8 +61,8 @@
         color="blue"
         variant="flat"
         size="small"
-        @click="handleBulkApproval"
-        >Approval</v-btn
+        @click="handleBulkSelectedItem"
+        >Add</v-btn
       >
     </div>
   </transition>
@@ -124,7 +134,6 @@ const fetchMinimumNeeds = async () => {
     console.warn("Please select a warehouse first");
     return;
   }
-
   await purchaseItemNeedsStore.getMinimumNeeds(props.filters.warehouseID);
 };
 
@@ -148,7 +157,7 @@ const handleItemsPerPageChange = (n: number) => {
   fetchMinimumNeeds();
 };
 
-const handleBulkApproval = async () => {
+const handleBulkSelectedItem = async () => {
   try {
     filter.value.common_code_name = "Minimum Stocks";
     filter.value.common_category_code = "SOURCETYPE";
@@ -157,10 +166,14 @@ const handleBulkApproval = async () => {
       throw new Error("ID not found in common codes");
     }
     const commonCodeId = codes.value[0].id;
-    purchaseItemNeedsStore.setSelectedMinimumStocks(selected.value, commonCodeId, "Minimum Stocks");
+    purchaseItemNeedsStore.setSelectedMinimumStocks(
+      selected.value,
+      commonCodeId,
+      "Minimum Stocks"
+    );
     navigateTo("/purchases/requisitions/create");
   } catch (error) {
-    console.error("❌ Error di handleBulkApproval:", error);
+    console.error("❌ Error di handleBulkSelectedItem:", error);
   }
 };
 
@@ -170,36 +183,19 @@ watch(
     fetchMinimumNeeds();
   }
 );
-
-// ✅ Watch perubahan filter.page/limit agar tabel update saat pagination berubah di parent (opsional)
 watch(
   () => props.filters.page,
   () => fetchMinimumNeeds()
 );
-
 watch(
   () => props.filters.limit,
   () => fetchMinimumNeeds()
 );
 
 onMounted(async () => {
-  console.log("🔍 Modal opened - onMounted triggered");
-  // selected.value = props.selectedStocks;
-  // params.value.warehouseID = 18;
   fetchMinimumNeeds();
-
-  // Load data dengan warehouse ID yang tersedia
   if (params.value.warehouseID) {
-    console.log(
-      "🚀 Calling getMinimumNeeds with warehouseID:",
-      params.value.warehouseID
-    );
     await purchaseItemNeedsStore.getMinimumNeeds(params.value.warehouseID);
-    console.log("📊 Data loaded:", payload.value);
-
-    console.log(toRaw(payload.value));
-  } else {
-    console.log("❌ No warehouseID available");
   }
 });
 </script>

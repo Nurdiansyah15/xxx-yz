@@ -59,18 +59,7 @@ export const usePurchaseOrderStore = defineStore("purchase-order", () => {
     purchase_order_no: null,
     purchase_order_details: [],
   });
-  const params = ref<PurchaseOrderParams>({
-    work_place_id: null,
-    req_date_to: null,
-    req_date_from: null,
-    search: null,
-    req_no: null,
-    current_page: 1,
-    req_to: null,
-    staff_id: null,
-    status_id: null,
-    per_page: 10,
-  });
+  const params = ref<PurchaseOrderParams>({});
   const widget = ref<PurchaseOrderWidget>({
     total_purchase_order: 0,
     total_process: 0,
@@ -89,7 +78,7 @@ export const usePurchaseOrderStore = defineStore("purchase-order", () => {
     await api
       .get<NewAPIResponse<PurchaseOrderAll>>(
         endpoint,
-        cleanFilter(params.value)
+        formatParams(cleanFilter(params.value))
       )
       .then((res) => {
         purchaseOrderAll.value = res;
@@ -111,7 +100,7 @@ export const usePurchaseOrderStore = defineStore("purchase-order", () => {
     await api
       .get<NewAPIResponse<PurchaseOrderAllDetail>>(
         `${endpoint}/details`,
-        cleanFilter(params.value)
+        formatParams(cleanFilter(params.value))
       )
       .then((res) => (purchaseOrderAllDetail.value = res))
       .catch((err) =>
@@ -268,7 +257,8 @@ export const usePurchaseOrderStore = defineStore("purchase-order", () => {
   const getByIdData = async (id: number | string) => {
     loading.value = true;
 
-    const res = (await api.get<{ data: PurchaseOrder }>(`${endpoint}/${id}`)).data;
+    const res = (await api.get<{ data: PurchaseOrder }>(`${endpoint}/${id}`))
+      .data;
 
     return res;
   };
@@ -318,18 +308,7 @@ export const usePurchaseOrderStore = defineStore("purchase-order", () => {
   };
 
   const clear = async () => {
-    params.value = {
-      work_place_id: null,
-      req_date_to: null,
-      req_date_from: null,
-      search: null,
-      req_no: null,
-      current_page: 1,
-      per_page: 10,
-      req_to: null,
-      staff_id: null,
-      status_id: null,
-    };
+    params.value = {};
 
     await getAll();
     await getAllDetails();
@@ -356,6 +335,16 @@ export const usePurchaseOrderStore = defineStore("purchase-order", () => {
       });
 
     return payload.value;
+  };
+
+  const formatParams = (params: PurchaseOrderParams) => {
+    if (params.date_from) {
+      params.date_from = formatDate(params.date_from);
+    }
+    if (params.date_to) {
+      params.date_to = formatDate(params.date_to);
+    }
+    return params;
   };
 
   const exportExcel = async (type: "all" | "summaries" | "detail" = "all") => {

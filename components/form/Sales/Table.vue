@@ -206,18 +206,7 @@
                 )
               }}
             </td>
-            <td width="120">
-              <y-currency
-                v-model="d.so_detail_unit_price"
-                width="120"
-                placeholder="Unit Price"
-                :required="true"
-                :rules="[required('Unit Price')]"
-                class="my-1"
-                :hide-details="true"
-                :clearable="false"
-              />
-            </td>
+
             <td width="120">
               <y-currency
                 v-model="d.so_detail_discount_amount"
@@ -230,6 +219,7 @@
                 :clearable="false"
               />
             </td>
+
             <td width="120">
               {{
                 formatNumber(
@@ -244,6 +234,18 @@
                 placeholder="Qty"
                 :required="true"
                 :rules="[required('Qty')]"
+                class="my-1"
+                :hide-details="true"
+                :clearable="false"
+              />
+            </td>
+            <td width="120">
+              <y-currency
+                v-model="d.so_detail_unit_price"
+                width="120"
+                placeholder="Unit Price"
+                :required="true"
+                :rules="[required('Unit Price')]"
                 class="my-1"
                 :hide-details="true"
                 :clearable="false"
@@ -405,10 +407,10 @@ const thead = [
     ],
   },
   "Price Modal",
-  "Unit Price",
   "Disc.",
   "Subtotal",
   "Qty",
+  "Unit Price",
   "Total Price",
   "Remark",
   "Attachment",

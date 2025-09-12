@@ -98,16 +98,17 @@ export type PurchaseRequestData = {
 };
 
 export type PurchaseRequestParams = {
-  work_place_id: number | null;
-  req_date_to: string | null;
-  req_date_from: string | null;
-  search: string | null;
-  req_no: string | null;
-  req_to: string | null;
-  staff_id: number | null;
-  status_id: number | null;
-  current_page: number;
-  per_page: number;
+  work_place_id?: number | null;
+  date_to?: string | null;
+  date_from?: string | null;
+  search?: string | null;
+  req_no?: string | null;
+  req_to?: string | null;
+  staff_id?: number | null;
+  status_id?: number | null;
+  page?: number;
+  limit?: number;
+  date_type?: "req_date" | "req_due_date" | null;
 };
 
 export type PurchaseRequestWidget = {

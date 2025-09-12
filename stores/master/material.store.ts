@@ -210,29 +210,7 @@ export const useMaterialStore = defineStore("material", () => {
     created_at: "",
     updated_at: "",
   });
-  const defaultParams = {
-    category_id: null,
-    color_id: null,
-    convert_unit_id: null,
-    currency_id: null,
-    group_id: null,
-    hs_code_id: null,
-    inventory_unit_id: null,
-    item_code: "",
-    item_convert_qty: null,
-    item_description: "",
-    item_minimum: null,
-    item_name: "",
-    item_price_buy: null,
-    item_price_sales: null,
-    maker_id: null,
-    purchase_unit_id: null,
-    sub_group_id: null,
-    type_id: null,
-    search: "",
-    limit: 10,
-    page: 1,
-  };
+
   const payload = ref<MaterialPayload>({
     category_id: null,
     color_id: null,
@@ -255,7 +233,7 @@ export const useMaterialStore = defineStore("material", () => {
     type_id: null,
     item_color: null,
   });
-  const params = ref<MaterialParam>(defaultParams);
+  const params = ref<MaterialParam>({});
 
   const getAll = async (): Promise<void> => {
     loading.value = true;
@@ -274,7 +252,7 @@ export const useMaterialStore = defineStore("material", () => {
 
   const clear = async (): Promise<void> => {
     loading.value = true;
-    params.value = defaultParams;
+    params.value = {};
 
     await api
       .get<Materials>(endpoint)

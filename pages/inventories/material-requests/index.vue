@@ -4,6 +4,7 @@ import type { ActiveTab } from "~/types/ui/active-tab.types";
 import type { CardWidget } from "~/types/ui/card-widget.types";
 import type { DbClick } from "~/types/ui/dbclick.types";
 
+const toast = useToast();
 const materialRequestStore = useMaterialRequestStore();
 const { params, materialRequestAll, materialRequestDetail, widget } =
   storeToRefs(materialRequestStore);
@@ -112,6 +113,29 @@ const handleBulkApproval = async () => {
 
 const handleBtnSearchClick = async () => {
   params.value.page = 1;
+  const { date_type, date_from, date_to } = params.value;
+
+  // validasi
+  if (date_type && (!date_from || !date_to)) {
+    return toast.error(
+      "Error",
+      "Start Date dan End Date wajib diisi kalau memilih Date Type!"
+    );
+  }
+
+  if (date_from && (!date_type || !date_to)) {
+    return toast.error(
+      "Error",
+      "Jika Start Date diisi, maka Date Type dan End Date juga wajib diisi!"
+    );
+  }
+
+  if (date_to && (!date_type || !date_from)) {
+    return toast.error(
+      "Error",
+      "Jika End Date diisi, maka Date Type dan Start Date juga wajib diisi!"
+    );
+  }
 
   await Promise.all([
     materialRequestStore.getAll(),
@@ -153,6 +177,16 @@ const dbClick = (_e: MouseEvent, row: DbClick) => {
     );
   }
 };
+
+watch(activeTabName, (tab) => {
+  params.value.page = 1;
+  params.value.limit = 10;
+  if (tab === "All") {
+    materialRequestStore.getAll();
+  } else if (tab === "Detail") {
+    materialRequestStore.getAllDetails();
+  }
+});
 
 onMounted(async () => {
   await Promise.all([

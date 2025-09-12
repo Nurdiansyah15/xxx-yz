@@ -296,10 +296,10 @@ export const useMaterialRequestStore = defineStore("material-request", () => {
 
   const formatParams = (params: ReqMaterialQueryParams) => {
     if (params.date_from) {
-      params.date_from = formatDateTime(params.date_from);
+      params.date_from = formatDate(params.date_from);
     }
     if (params.date_to) {
-      params.date_to = formatDateTime(params.date_to);
+      params.date_to = formatDate(params.date_to);
     }
     return params;
   };
