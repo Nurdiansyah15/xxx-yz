@@ -486,6 +486,12 @@ export const useSalesStore = defineStore("sales", () => {
         return 0;
     }
   };
+  const countTotalConsumption = (p: PayloadDetail, u: Unit) => {
+    // const margin = Number(p.so_detail_margin_percent) / 100
+    const conKg = countConKG(p, u);
+    const priceModal = countPriceModal(p, u);
+    return Number(conKg * priceModal).toFixed(2);
+  };
 
   const countSubtotal = (p: PayloadDetail, u: Unit) => {
     // const margin = Number(p.so_detail_margin_percent) / 100
@@ -502,7 +508,7 @@ export const useSalesStore = defineStore("sales", () => {
 
   const countTotalPrice = (p: PayloadDetail, u: Unit) => {
     const subtotal = countSubtotal(p, u);
-    const qty = Number(p.so_detail_qty);
+    const qty = Number(p.so_detail_qty_actual);
     const res = safeNumber(subtotal) * qty;
 
     // if (res < 0 || isNaN(res) || res == Infinity) {
@@ -607,6 +613,7 @@ export const useSalesStore = defineStore("sales", () => {
     countPriceModal,
     countSubtotal,
     countTotalPrice,
+    countTotalConsumption,
     clear,
     getWidgets,
     exportExcel,

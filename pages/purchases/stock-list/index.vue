@@ -31,25 +31,58 @@
                   item-value="warehouse_id"
                 />
               </y-col>
-              <y-col cols="2" v-if="activeTabName === 'Global Need Per Order'">
+              <y-col
+                cols="2"
+                v-if="
+                  ['Global Need Per Order', 'Global Need'].includes(
+                    activeTabName
+                  )
+                "
+              >
                 <y-autocomplete
                   v-model="params.date_type"
                   label="Date Type"
                   :items="[
-                    { id: 'order_date', name: 'Order Date' },
-                    { id: 'delivery_date', name: 'Delivery Date' },
+                    { id: 'sales_order_date', name: 'Sales Order Date' },
+                    {
+                      id: 'sales_order_delivery_date',
+                      name: 'Sales Order Delivery Date',
+                    },
                   ]"
                   item-title="name"
                   item-value="id"
                 />
               </y-col>
 
-              <y-col cols="2" v-if="activeTabName === 'Global Need Per Order'">
+              <y-col
+                cols="2"
+                v-if="
+                  ['Global Need Per Order', 'Global Need'].includes(
+                    activeTabName
+                  )
+                "
+              >
                 <y-date-picker label="Start Date" v-model="params.start_date" />
               </y-col>
 
-              <y-col cols="2" v-if="activeTabName === 'Global Need Per Order'">
+              <y-col
+                cols="2"
+                v-if="
+                  ['Global Need Per Order', 'Global Need'].includes(
+                    activeTabName
+                  )
+                "
+              >
                 <y-date-picker label="End Date" v-model="params.end_date" />
+              </y-col>
+              <y-col cols="2" v-if="activeTabName === 'Global Need Per Order'">
+                <y-input label="SO Number" v-model="params.so_number" />
+              </y-col>
+              <y-col cols="2" v-if="activeTabName === 'Global Need Per Order'">
+                <y-input label="Product Code" v-model="params.product_code" />
+              </y-col>
+              <y-col cols="2" v-if="activeTabName === 'Global Need Per Order'">
+                <y-input label="Product Name" v-model="params.product_name" />
               </y-col>
               <y-col cols="2">
                 <y-date-picker label="Date Stock" v-model="params.date_stock" />

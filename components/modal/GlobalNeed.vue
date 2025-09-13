@@ -32,8 +32,11 @@
                   v-model="params.date_type"
                   label="Date Type"
                   :items="[
-                    { id: 'order_date', name: 'Order Date' },
-                    { id: 'delivery_date', name: 'Delivery Date' },
+                    { id: 'sales_order_date', name: 'Sales Order Date' },
+                    {
+                      id: 'sales_order_delivery_date',
+                      name: 'Sales Order Delivery Date',
+                    },
                   ]"
                   item-title="name"
                   item-value="id"
@@ -88,6 +91,51 @@
       <v-col cols="12" class="mt-[-10px]">
         <y-card title="List Global Need" :show-eye-icon="false">
           <template #content>
+            <template
+              v-if="params.start_date || params.end_date || params.date_type"
+            >
+              <div class="mb-3 d-flex align-center gap-2">
+                <div>
+                  Date Stock:
+                  <v-chip color="primary" class="ma-1" variant="outlined">
+                    <v-icon start>mdi-calendar-range</v-icon>
+                    {{
+                      params.date_stock
+                        ? formatDate(params.date_stock)
+                        : formatDate(new Date().toDateString())
+                    }}
+                  </v-chip>
+                </div>
+
+                <div>
+                  {{
+                    params.date_type === "sales_order_delivery_date"
+                      ? "Periode Delivery Order"
+                      : "Periode Order"
+                  }}:
+                  <v-chip color="primary" class="ma-1" variant="outlined">
+                    <v-icon start>mdi-calendar-range</v-icon>
+                    {{ formatDate(params.start_date) }} -
+                    {{ formatDate(params.end_date) }}
+                  </v-chip>
+                </div>
+              </div>
+            </template>
+            <template v-else class="mb-2">
+              <div class="mb-3">
+                <div>
+                  Order Date Stock:
+                  <v-chip color="primary" class="ma-1" variant="outlined">
+                    <v-icon start>mdi-calendar-range</v-icon>
+                    {{
+                      params.date_stock
+                        ? formatDate(params.date_stock)
+                        : formatDate(new Date().toDateString())
+                    }}
+                  </v-chip>
+                </div>
+              </div>
+            </template>
             <v-data-table-server
               v-model="selected"
               return-object
@@ -233,8 +281,34 @@ const validSelected = computed(() => {
   return selected.value.filter((item) => !isItemDisabled(item));
 });
 
+watch(
+  () => payload.value.data,
+  (newItems) => {
+    if (!newItems) return;
+
+    const preselected = newItems.filter((item) =>
+      props.alreadySelected.some((d) => d.item_id === item.item_id)
+    );
+
+    // pakai "as" supaya TypeScript berhenti protes
+    selected.value = preselected as unknown as PurchaseItemNeedsGlobalNeeds[];
+  },
+  { immediate: true }
+);
+
 onMounted(async () => {
-  selected.value = props.selectedStocks;
+  params.value.limit = 10;
+  params.value.page = 1;
+  selected.value = [
+    ...props.selectedStocks, // kalau ada yang dari parent
+    ...props.alreadySelected.map((d) => {
+      return {
+        ...d,
+        // pastikan shape sesuai `PurchaseItemNeedsMinimumStock`
+        item_id: d.item_id,
+      } as PurchaseItemNeedsGlobalNeeds;
+    }),
+  ];
   if (params.value.warehouseID) {
     await purchaseItemNeedsStore.getGlobalNeeds(params.value.warehouseID);
   }

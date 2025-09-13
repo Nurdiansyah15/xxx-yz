@@ -88,6 +88,17 @@
       <v-col cols="12" class="mt-[-10px]">
         <y-card title="List Minimum Stock" :show-eye-icon="false">
           <template #content>
+            <div class="mb-3">
+              Date Stock:
+              <v-chip color="primary" class="ma-1" variant="outlined">
+                <v-icon start>mdi-calendar-range</v-icon>
+                {{
+                  params.date_stock
+                    ? formatDate(params.date_stock)
+                    : formatDate(new Date().toDateString())
+                }}
+              </v-chip>
+            </div>
             <v-data-table-server
               v-model="selected"
               return-object
@@ -231,8 +242,34 @@ const validSelected = computed(() => {
   return selected.value.filter((item) => !isItemDisabled(item));
 });
 
+watch(
+  () => payload.value.data,
+  (newItems) => {
+    if (!newItems) return;
+
+    const preselected = newItems.filter((item) =>
+      props.alreadySelected.some((d) => d.item_id === item.item_id)
+    );
+
+    // pakai "as" supaya TypeScript berhenti protes
+    selected.value = preselected as unknown as PurchaseItemNeedsMinimumStock[];
+  },
+  { immediate: true }
+);
+
 onMounted(async () => {
-  selected.value = props.selectedStocks;
+  params.value.limit = 10;
+  params.value.page = 1;
+  selected.value = [
+    ...props.selectedStocks, // kalau ada yang dari parent
+    ...props.alreadySelected.map((d) => {
+      return {
+        ...d,
+        // pastikan shape sesuai `PurchaseItemNeedsMinimumStock`
+        item_id: d.item_id,
+      } as PurchaseItemNeedsMinimumStock;
+    }),
+  ];
   if (params.value.warehouseID) {
     await purchaseItemNeedsStore.getMinimumNeeds(params.value.warehouseID);
   }

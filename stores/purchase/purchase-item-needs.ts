@@ -160,10 +160,13 @@ export const useMyPurchaseItemNeedsStore = defineStore(
 
     const formatParams = (params: PurchaseItemNeedsRequestParams) => {
       if (params.start_date) {
-        params.start_date = formatDate(params.start_date);
+        params.start_date = formatDateTime(params.start_date);
       }
       if (params.end_date) {
-        params.end_date = formatDate(params.end_date);
+        params.end_date = formatDateTime(params.end_date);
+      }
+      if (params.date_stock) {
+        params.date_stock = formatDateTime(params.date_stock);
       }
 
       return params;

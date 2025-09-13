@@ -20,11 +20,14 @@
               </y-col>
               <y-col cols="2">
                 <dropdown-common-code
-                  v-model="params.type_id"
+                  v-model="selectedSourceType"
+                  category-code="SOURCETYPE"
+                  :item-value="'id'"
+                  :item-title="'name'"
                   :return-object="false"
-                  category-code="CATEGORY"
-                  label="Type"
-                  :hide-details="true"
+                  @update-id="selectedSourceTypeId = $event"
+                  label="Minimum Stock"
+                  :disabled="true"
                 />
               </y-col>
               <y-col cols="2">
@@ -154,12 +157,12 @@
               <template #[`item.item_minimum`]="{ item }">
                 {{ formatNumber(item.item_minimum) }}
               </template>
-              <template #[`item.item_wh`]="{ item }">
+              <!-- <template #[`item.item_wh`]="{ item }">
                 {{ formatNumber(item?.item_wh || 0) }}
               </template>
               <template #[`item.item_balance`]="{ item }">
                 {{ formatNumber(item?.item_balance || 0) }}
-              </template>
+              </template> -->
             </v-data-table-server>
           </template>
         </y-card>
@@ -188,6 +191,8 @@ const showFilterCard = ref(true);
 const materialStore = useMaterialStore();
 const { materials, params, loading } = storeToRefs(materialStore);
 const selected = ref<number[]>([]);
+const selectedSourceType = ref("Manual");
+const selectedSourceTypeId = ref<number | null>(null);
 
 const dbClick = (e: MouseEvent, material: { item: Material }) => {
   if (!props.showSelect) {

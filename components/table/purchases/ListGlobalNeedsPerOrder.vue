@@ -1,9 +1,50 @@
 <template>
-  <y-card
-    :title="`List Global Need Per Order Date: ${new Date().toDateString()}`"
-    :show-eye-icon="false"
-  >
+  <y-card :title="`List Global Need Per Order`" :show-eye-icon="false">
     <template #content>
+      <template v-if="params.start_date || params.end_date || params.date_type">
+        <div class="mb-3 d-flex align-center gap-2">
+          <div>
+            Date Stock:
+            <v-chip color="primary" class="ma-1" variant="outlined">
+              <v-icon start>mdi-calendar-range</v-icon>
+              {{
+                params.date_stock
+                  ? formatDate(params.date_stock)
+                  : formatDate(new Date().toDateString())
+              }}
+            </v-chip>
+          </div>
+
+          <div>
+            {{
+              params.date_type === "sales_order_delivery_date"
+                ? "Periode Delivery Order"
+                : "Periode Order"
+            }}:
+            <v-chip color="primary" class="ma-1" variant="outlined">
+              <v-icon start>mdi-calendar-range</v-icon>
+              {{ formatDate(params.start_date) }} -
+              {{ formatDate(params.end_date) }}
+            </v-chip>
+          </div>
+        </div>
+      </template>
+
+      <template v-else class="mb-2">
+        <div class="mb-3">
+          <div>
+            Sales Order Date Stock:
+            <v-chip color="primary" class="ma-1" variant="outlined">
+              <v-icon start>mdi-calendar-range</v-icon>
+              {{
+                params.date_stock
+                  ? formatDate(params.date_stock)
+                  : formatDate(new Date().toDateString())
+              }}
+            </v-chip>
+          </div>
+        </div>
+      </template>
       <v-data-table-server
         v-model="selected"
         return-object
@@ -143,6 +184,7 @@ const headers = ref([
   { title: "Product Code", key: "product_code", sortable: true },
   { title: "Product Name", key: "product_name", sortable: true },
   { title: "Qty Order", key: "qty_order", sortable: true },
+  { title: "Con / Kg", key: "so_detail_con_kg", sortable: false },
   { title: "Item Code", key: "item_code", sortable: true },
   { title: "Item Name", key: "item_name", sortable: true },
   { title: "Item Unit", key: "item_unit", sortable: false },
