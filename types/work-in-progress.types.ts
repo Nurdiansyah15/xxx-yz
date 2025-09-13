@@ -148,4 +148,5 @@ export interface WipDetailResponse {
   so_detail_total_price: number;
   so_detail_remark: string;
   so_detail_attachment: string;
+  wip_process_sealing_qty?: number | null;
 }

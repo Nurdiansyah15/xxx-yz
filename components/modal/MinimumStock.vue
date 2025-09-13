@@ -88,6 +88,17 @@
       <v-col cols="12" class="mt-[-10px]">
         <y-card title="List Minimum Stock" :show-eye-icon="false">
           <template #content>
+            <div class="mb-3">
+              Date Stock:
+              <v-chip color="primary" class="ma-1" variant="outlined">
+                <v-icon start>mdi-calendar-range</v-icon>
+                {{
+                  params.date_stock
+                    ? formatDate(params.date_stock)
+                    : formatDate(new Date().toDateString())
+                }}
+              </v-chip>
+            </div>
             <v-data-table-server
               v-model="selected"
               return-object

@@ -105,6 +105,7 @@ export type StaticPayload = {
   hs_code?: string;
   so_customer_po_number?: string | null;
   reff_number?: string | null;
+  wip_process_sealing_qty?: number | null;
 };
 
 // 🔹 PackingCreateRequest

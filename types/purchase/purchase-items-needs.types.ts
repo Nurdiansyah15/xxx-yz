@@ -63,7 +63,7 @@ export type PurchaseItemNeedsRequestParams = {
   page?: number | null;
   search?: string | null;
   sort_type?: "asc" | "desc" | null;
-  date_type?: "order_date" | "delivery_date";
+  date_type?:  "sales_order_date" | "sales_order_delivery_date" | null;
   end_date?: string | null;
   start_date?: string | null;
   date_stock?: string | null;

@@ -43,8 +43,11 @@
                   v-model="params.date_type"
                   label="Date Type"
                   :items="[
-                    { id: 'order_date', name: 'Order Date' },
-                    { id: 'delivery_date', name: 'Delivery Date' },
+                    { id: 'sales_order_date', name: 'Sales Order Date' },
+                    {
+                      id: 'sales_order_delivery_date',
+                      name: 'Sales Order Delivery Date',
+                    },
                   ]"
                   item-title="name"
                   item-value="id"
@@ -59,14 +62,7 @@
                   )
                 "
               >
-                <y-date-picker
-                  label="Start Date"
-                  v-if="
-                    ['Global Need Per Order', 'Global Need'].includes(
-                      activeTabName
-                    )
-                  "
-                />
+                <y-date-picker label="Start Date" v-model="params.start_date" />
               </y-col>
 
               <y-col

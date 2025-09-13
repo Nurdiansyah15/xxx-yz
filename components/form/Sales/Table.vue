@@ -479,8 +479,13 @@ watch(
       ) {
         d.so_detail_qty_actual = d.so_detail_qty;
       }
+      const unitName = setUnitNameById(d.unit_id);
+      if (unitName) {
+        d.so_detail_unit_price = salesStore.countPriceModal(d, unitName);
+      }
     });
   },
   { deep: true }
 );
+
 </script>

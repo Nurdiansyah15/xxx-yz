@@ -120,7 +120,7 @@
                 {{ item.static_payload?.so_detail_print || "-" }}
               </template>
               <template #item.ref_qty="{ item }">
-                {{ item.static_payload?.so_detail_qty || "-" }}
+                {{ item.static_payload?.wip_process_sealing_qty || "-" }}
               </template>
 
               <!-- Editable fields -->
@@ -273,7 +273,7 @@ const headers = ref([
       { title: "Print", key: "print", align: "center" },
     ],
   },
-  { title: "Reference Qty", key: "ref_qty", align: "center" },
+  { title: "Sealing Qty", key: "ref_qty", align: "center" },
   { title: "OUT Qty", key: "out_qty", align: "center", width: "150" },
   { title: "Balance Qty", key: "balance_qty", align: "center" },
   { title: "Price", key: "price", align: "center", width: "150px" },
@@ -321,6 +321,7 @@ const addSelectedProduct = async (ids: number[]) => {
           so_customer_po_number: null,
           reff_number: null,
           hs_code: res.hs_code.common_code_name,
+          wip_process_sealing_qty: null,
         },
       });
     }
@@ -383,6 +384,7 @@ const selectWorkInProgress = async (ids: number[]) => {
         so_customer_po_number: wipResponses[0].so_customer_po_number,
         reff_number: wipResponses[0].wip_number,
         hs_code: d.product_hs_code,
+        wip_process_sealing_qty: d.wip_process_sealing_qty,
       },
     }))
   );
@@ -410,6 +412,19 @@ const duplicateDetail = (i: number) => {
     });
   }
 };
+
+watch(
+  () =>
+    packingPayload.value.packing_details.map(
+      (d) => d.static_payload?.wip_process_sealing_qty
+    ),
+  (newVals) => {
+    packingPayload.value.packing_details.forEach((d, i) => {
+      d.packing_detail_qty = newVals[i] ?? 0;
+    });
+  },
+  { immediate: true, deep: true }
+);
 
 const selectedWorkInProgress = computed(() => {
   return Array.from(

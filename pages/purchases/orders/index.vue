@@ -214,6 +214,11 @@
               <template #[`item.po_status`]="{ item }">
                 <status-text :status="item?.po_status || 'Delivered'" />
               </template>
+              <template #[`item.inv_in_total_idr`]="{ item }">
+                {{
+                  formatNumber(item.inv_in_total * item.inv_in_exchange_rate)
+                }}
+              </template>
             </v-data-table-server>
           </template>
         </y-card>

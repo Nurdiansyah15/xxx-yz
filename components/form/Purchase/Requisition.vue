@@ -243,7 +243,7 @@
       <template #content>
         <modal-global-need
           :already-selected="payload.request_details"
-          @close="globalNeedModal = false"
+          @close-modal="minimumStockModal = false"
           @add-selected="handleAddSelectedGlobalNeed"
         />
       </template>
@@ -259,7 +259,7 @@
       <template #content>
         <modal-global-need-per-order
           :already-selected="payload.request_details"
-          @close="globalNeedModalPerOrder = false"
+          @close-modal="minimumStockModal = false"
           @add-selected="handleAddSelectedGlobalNeedPerOrder"
         />
       </template>
@@ -274,7 +274,7 @@
       <template #content>
         <modal-minimum-stock
           :already-selected="payload.request_details"
-          @close="minimumStockModal = false"
+          @close-modal="minimumStockModal = false"
           @add-selected="handleAddSelectedMinimumStock"
         />
       </template>
@@ -295,6 +295,7 @@
 
 <script lang="ts" setup>
 import Toast from "~/components/y/Toast.vue";
+import { useCommonCodeStore } from "~/stores/master/common-code.store";
 import { useMaterialStore } from "~/stores/master/material.store";
 import { useUserStore } from "~/stores/master/user.store";
 import { useMyPurchaseItemNeedsStore } from "~/stores/purchase/purchase-item-needs";
@@ -315,6 +316,7 @@ const editMaterialModal = ref(false);
 const editIndex = ref(-1);
 const materialStore = useMaterialStore();
 const requestStore = usePurchaseRequestStore();
+const commonCodeStore = useCommonCodeStore();
 const toast = useToast();
 const userStore = useUserStore();
 const purchaseItemNeedsStore = useMyPurchaseItemNeedsStore();
@@ -378,24 +380,30 @@ const addSelectedMaterial = async (ids: number[]) => {
     }
 
     const material = await materialStore.getByIdData(id);
+    const sourceType = await commonCodeStore.getCommonCodeByCodeName(
+      "Manual",
+      "SOURCETYPE"
+    );
+    console.log("material", sourceType);
 
     await nextTick();
 
     payload.value.request_details.push({
-      req_detail_id: null,
-      key: randomString(),
-      item_id: id,
-      req_detail_note: null,
-      req_detail_qty: 0,
-      req_detail_qty_reff: 0,
-      sales_order_id: null,
+      so_id: null,
       so_detail_id: null,
-      source_type_id: 94,
-      unit_id: material?.inventory_unit_id,
-      material_code: material.item_code,
+      product_id: null, // default null karena belum ada product_id
+      item_id: id,
+      source_type_id: sourceType[0]?.id,
+      reff_no: null, // default null
+      customer_po_no: "-", // sesuai default yang kamu pakai
       material_name: material.item_name,
+      material_code: material.item_code,
       material_unit: material?.inventory_unit?.common_code_name || "-",
-      customer_po_no: "-",
+      req_detail_qty_reff: 0,
+      source_type: sourceType[0]?.name || "Manual", // default null
+      req_detail_qty: 0,
+      req_detail_note: null,
+      req_id: null,
     });
   });
 
