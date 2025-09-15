@@ -13,7 +13,10 @@
           click: onSave,
           roles: ['super_admin'],
           permission: { module: 'master', action: 'create' },
-          disabled: !formValid && payloadBOM.length == 0 && !payloadProduct.unit_convert_id,
+          disabled:
+            !formValid &&
+            payloadProduct.product_bom.length == 0 &&
+            !payloadProduct.unit_convert_id,
         },
         {
           label: 'Cancel',
@@ -36,19 +39,20 @@
 </template>
 
 <script lang="ts" setup>
-import { useProductStore } from '~/stores/master/product.store'
-import { VForm } from 'vuetify/components'
+import { useProductStore } from "~/stores/master/product.store";
+import { VForm } from "vuetify/components";
 
-const formValid = ref(false)
-const formRef = ref<InstanceType<typeof VForm>>()
-const productStore = useProductStore()
-const { payloadBOM, productId, payloadProduct } = storeToRefs(productStore)
+const formValid = ref(false);
+const formRef = ref<InstanceType<typeof VForm>>();
+const toast = useToast();
+const productStore = useProductStore();
+const { productId, payloadProduct } = storeToRefs(productStore);
 const onSave = async () => {
-  // if (payloadBOM.value.length === 0) {
-  //   toast.warning('Warning', 'Detail Information is required')
+  if (payloadProduct.value.product_bom.length === 0) {
+    toast.warning("Warning", "Product BOM Information is required");
 
-  //   return
-  // }
+    return;
+  }
 
   // if (!payloadProduct.value.unit_convert_id) {
   //   toast.warning('Warning', 'Unit Conversion is required')
@@ -56,32 +60,32 @@ const onSave = async () => {
   //   return
   // }
 
-  await productStore.saveProduct()
-}
+  await productStore.saveProduct();
+};
 
 onMounted(() => {
-  payloadProduct.value.category_id = null
-  payloadProduct.value.currency_id = null
-  payloadProduct.value.group_id = null
-  payloadProduct.value.hs_code_id = null
-  payloadProduct.value.plastic_type_id = null
-  payloadProduct.value.product_code = null
-  payloadProduct.value.product_description = null
-  payloadProduct.value.product_name = null
-  payloadProduct.value.sub_group_id = null
-  payloadProduct.value.type_id = null
-  payloadProduct.value.unit_id = null
-  payloadProduct.value.unit_convert_id = null
-  payloadProduct.value.product_plastic = 0
-  payloadProduct.value.product_price = 0
-  payloadProduct.value.product_tape_price = 0
-  payloadProduct.value.product_double = true
-  payloadProduct.value.is_product_active = true
-  payloadProduct.value.product_seal_tape = true
-  payloadProduct.value.product_zipper = true
+  payloadProduct.value.category_id = null;
+  payloadProduct.value.currency_id = null;
+  payloadProduct.value.group_id = null;
+  payloadProduct.value.hs_code_id = null;
+  payloadProduct.value.plastic_type_id = null;
+  payloadProduct.value.product_code = null;
+  payloadProduct.value.product_description = null;
+  payloadProduct.value.product_name = null;
+  payloadProduct.value.sub_group_id = null;
+  payloadProduct.value.type_id = null;
+  payloadProduct.value.unit_id = null;
+  payloadProduct.value.unit_convert_id = null;
+  payloadProduct.value.product_plastic = 0;
+  payloadProduct.value.product_price = 0;
+  payloadProduct.value.product_tape_price = 0;
+  payloadProduct.value.product_double = true;
+  payloadProduct.value.is_product_active = true;
+  payloadProduct.value.product_seal_tape = true;
+  payloadProduct.value.product_zipper = true;
 
-  payloadBOM.value = []
-  productId.value = 0
-  formRef.value?.resetValidation()
-})
+  payloadProduct.value.product_bom.value = [];
+  productId.value = 0;
+  formRef.value?.resetValidation();
+});
 </script>

@@ -1,221 +1,235 @@
 <template>
-  <v-dialog
-    :model-value="props.isOpen"
-    max-width="1200px"
-    max-height="700px"
-    persistent
-    @update:model-value="(val) => emit('update:isOpen', val)"
-  >
-    <v-card>
-      <v-card-title>
-        <div class="flex justify-between w-full">
-          <span class="text-lg font-semibold">Master Product</span>
-          <v-btn
-            size="sm"
-            icon="mdi-close"
-            @click="emit('update:isOpen', false)"
-          />
-        </div>
-      </v-card-title>
-
-      <v-container fluid>
-        <y-row>
-          <y-col cols="2">
-            <dropdown-common-code
-              v-model="filters.category"
-              label="Category"
-              category-code="CATEGORY"
-              hide-details
-            />
-          </y-col>
-          <y-col cols="2">
-            <y-autocomplete
-              v-model="filters.type"
-              label="Type"
-              :items="[
-                'Small Size',
-                'Medium Size',
-                'Large',
-                'Transparent',
-                'Reinforced',
-              ]"
-              hide-details
-            />
-          </y-col>
-          <y-col cols="2">
-            <dropdown-common-code
-              v-model="filters.group"
-              label="Group"
-              category-code="GROUP"
-              hide-details
-            />
-          </y-col>
-          <y-col cols="2">
-            <dropdown-common-code
-              v-model="filters.subGroup"
-              label="Sub Group"
-              category-code="SUBGROUP"
-              hide-details
-            />
-          </y-col>
-          <y-col cols="2">
-            <y-input
-              v-model="filters.search"
-              label="Global Search"
-              hide-details
-            />
-          </y-col>
-          <y-col cols="6">
-            <div class="flex justify-start gap-2">
-              <v-btn
-                color="grey-lighten-2"
-                prepend-icon="mdi-magnify"
-                elevation="0"
-                :loading="loading"
-                @click="fetchData"
-              >
-                Search
-              </v-btn>
-
-              <v-btn
-                color="grey-darken-1"
-                prepend-icon="mdi-refresh"
-                elevation="0"
-                :loading="loading"
-                @click="clearFilters"
-              >
-                Clear
-              </v-btn>
-            </div>
-          </y-col>
-        </y-row>
-
-        <v-data-table-server
-          class="rounded"
-          density="compact"
-          sticky
-          :header-props="{
-            class:
-              'bg-primary text-white whitespace-nowrap border border-zinc-30',
-          }"
-          :row-props="{
-            class: 'whitespace-nowrap border-b border-zinc-200',
-          }"
-          :cell-props="{
-            class: 'border-x border-zinc-200 px-2 py-2',
-          }"
-          :headers="headers"
-          :items="products"
-          :items-length="totalItems"
-          :loading="loading"
-          :items-per-page="pagination.itemsPerPage"
-          :page="pagination.page"
-          item-value="id"
-          show-select
-          @update:page="
-            (page) => {
-              pagination.page = page
-              fetchData()
-            }
-          "
-          @update:items-per-page="
-            (n) => {
-              pagination.itemsPerPage = n
-              pagination.page = 1
-              fetchData()
-            }
-          "
+  <main>
+    <v-row>
+      <v-col cols="12">
+        <y-card
+          title="Filter Search"
+          :default-show-content="true"
+          @show-content-change="handleFilterShowContentChange"
         >
-          <template #[`item.select`]="{ item }">
-            <v-checkbox
-              :model-value="selectedItems.includes(item)"
-              density="compact"
-              hide-details
-              @update:model-value="toggleItem(item)"
-            />
+          <template #content>
+            <y-row>
+              <y-col cols="2">
+                <y-autocomplete
+                  v-model="wipParams.date_type"
+                  label="Date Type"
+                  item-title="name"
+                  item-value="id"
+                  :items="[
+                    { id: 'sales_order_date', name: 'Order Date' },
+                    { id: 'sales_order_delivery_date', name: 'Delivery Date' },
+                    {
+                      id: 'worksheet_schedule',
+                      name: 'Schedule Date',
+                    },
+                  ]"
+                  class="col-span-2"
+                />
+              </y-col>
+
+              <y-col cols="2">
+                <y-date-picker
+                  label="Start Date"
+                  v-model="wipParams.date_from"
+                  class="col-span-2"
+                />
+              </y-col>
+              <y-col cols="2">
+                <y-date-picker
+                  label="End Date"
+                  v-model="wipParams.date_to"
+                  class="col-span-2"
+                />
+              </y-col>
+              <y-col cols="2">
+                <y-input
+                  label="Customer PO No."
+                  v-model="wipParams.worksheet_so_customer_po_no"
+                  class="col-span-3"
+                />
+              </y-col>
+              <y-col cols="2">
+                <y-input
+                  label="Customer Name"
+                  v-model="wipParams.worksheet_so_customer_name"
+                  class="col-span-3"
+                />
+              </y-col>
+              <y-col cols="2">
+                <y-input
+                  label="Product Name"
+                  v-model="wipParams.worksheet_so_product_name"
+                  class="col-span-2"
+                />
+              </y-col>
+              <y-col cols="2">
+                <infinite-autocomplete
+                  v-model="wipParams.so_detail_unit_id"
+                  endpoint="/api/v1/master/common-codes?common_category_code=UNIT"
+                  label="Unit"
+                  item-title="common_code_name"
+                  item-value="common_code_id"
+                  class="col-span-2"
+                />
+              </y-col>
+              <y-col cols="2">
+                <infinite-autocomplete
+                  v-model="wipParams.status_id"
+                  endpoint="/api/v1/master/common-codes?common_category_code=WIPSTATUS"
+                  label="Status"
+                  item-title="common_code_name"
+                  item-value="common_code_id"
+                  class="col-span-2"
+                />
+              </y-col>
+              <y-col cols="2">
+                <y-input
+                  v-model="wipParams.search"
+                  label="Global Search"
+                  class="col-span-4"
+                />
+              </y-col>
+              <y-col cols="3" class="pb-0">
+                <div class="flex justify-start gap-2">
+                  <v-btn
+                    color="grey-lighten-2"
+                    prepend-icon="mdi-magnify"
+                    elevation="0"
+                    @click="handleBtnSearchClick"
+                  >
+                    Search
+                  </v-btn>
+
+                  <v-btn
+                    color="grey-darken-1"
+                    prepend-icon="mdi-refresh"
+                    elevation="0"
+                    @click="workInProgressStore.clear()"
+                  >
+                    Clear
+                  </v-btn>
+                </div>
+              </y-col>
+            </y-row>
           </template>
-        </v-data-table-server>
-        <div class="flex justify-end mt-2">
-          <v-btn color="primary">
-            ADD
-          </v-btn>
-          <v-btn class="ml-2">
-            CANCEL
-          </v-btn>
-        </div>
-      </v-container>
-    </v-card>
-  </v-dialog>
+        </y-card>
+      </v-col>
+
+      <v-col cols="12" class="mt-[-10px]">
+        <y-card title="List purchase order" :show-eye-icon="false">
+          <template #content>
+            <v-data-table-server
+              v-model="selected"
+              class="mb-2 border-none"
+              density="compact"
+              :header-props="{
+                class:
+                  'bg-primary text-white whitespace-nowrap border border-zinc-300',
+              }"
+              :row-props="{
+                class:
+                  'whitespace-nowrap border-b border-zinc-200 cursor-pointer hover:bg-gray-100',
+              }"
+              :cell-props="{
+                class: 'border-x border-zinc-200 px-2 py-2',
+              }"
+              sticky
+              hover
+              height="48vh"
+              :headers="headers"
+              :items="allWips.data"
+              :items-length="allWips.meta.total || 0"
+              :loading="false"
+              :item-value="'wip_id'"
+              :items-per-page-options="[10, 20, 50, 100]"
+              loading-text="Loading... Please wait"
+              @dblclick:row="addSelected"
+              @update:page="
+                (page) => {
+                  wipParams.page = page;
+                  workInProgressStore.getAllWip();
+                }
+              "
+              @update:items-per-page="
+                (perPage) => {
+                  wipParams.limit = perPage;
+                  wipParams.page = 1;
+                  workInProgressStore.getAllWip();
+                }
+              "
+            >
+              <template #[`item.wip_status`]="{ item }">
+                <!-- <status-text :status="item?.wip_status || 'IN PROGRESS'" /> -->
+                <div
+                  class="px-1 rounded bg-orange-400 text-white text-xs font-mono text-center"
+                >
+                  {{ item?.wip_status }}
+                </div>
+              </template>
+            </v-data-table-server>
+          </template>
+        </y-card>
+      </v-col>
+    </v-row>
+  </main>
 </template>
 
-<script setup lang="ts">
-import type { Product } from '~/types/master/product.types'
+<script lang="ts" setup>
+import { useWorkInProgressStore } from "~/stores/production/work-in-progress.store";
+import type { DbClick } from "~/types/ui/dbclick.types";
+
+const emits = defineEmits(["addSelected"]);
+const showFilterCard = ref(false);
+const workInProgressStore = useWorkInProgressStore();
+const { allWips, loading, wipParams } = storeToRefs(workInProgressStore);
+const selected = ref<Array<number>>([]);
 
 const props = defineProps({
-  isOpen: Boolean,
-})
-const emit = defineEmits(['update:isOpen', 'selected'])
+  selectedWorkInProgress: {
+    type: Array as PropType<Array<number>>,
+    default: () => [],
+  },
+});
 
-const loading = ref(false)
-const products = ref<Product[]>([])
-const selectedItems = ref<Product[]>([])
-const totalItems = ref(0)
+const headers = ref([
+  { title: "Status", key: "wip_status" },
+  { title: "WO No.", key: "ws_number" },
+  { title: "Schedule Start Date", key: "ws_schedule_date_from" },
+  { title: "Schedule End Date", key: "ws_schedule_date_to" },
+  { title: "Order Date", key: "so_order_date" },
+  { title: "Delivery Date", key: "so_delivery_date" },
+  { title: "Customer PO No.", key: "so_customer_po_number" },
+  { title: "Customer Name", key: "so_customer_name" },
+  { title: "Product Code", key: "so_detail_product_code" },
+  { title: "Product Name", key: "so_detail_product_name" },
+  { title: "Unit", key: "so_detail_unit" },
+  { title: "Qty Order", key: "so_detail_qty" },
+]);
 
-const pagination = reactive({
-  page: 1,
-  itemsPerPage: 10,
-})
+const handleFilterShowContentChange = (val: boolean) =>
+  (showFilterCard.value = val);
+const handleBtnSearchClick = async () => {
+  wipParams.value.page = 1;
 
-const filters = reactive({
-  category: '',
-  type: '',
-  group: '',
-  subGroup: '',
-  search: '',
-})
-
-const headers = [
-  { title: 'Group', key: 'group', sortable: true },
-  { title: 'Customer PO No.', key: 'customer_po_no', sortable: true },
-  { title: 'Product Code', key: 'product_code', sortable: true },
-  { title: 'Product Name', key: 'product_name', sortable: true },
-  { title: 'Description', key: 'description', sortable: true },
-  { title: 'Unit', key: 'unit', sortable: true },
-  { title: 'Qty FG', key: 'qty_fg', sortable: true },
-  { title: 'Qty Delivery', key: 'qty_delivery', sortable: true },
-  { title: 'Qty Balance', key: 'qty_balance', sortable: true },
-]
-
-const toggleItem = (item: Product) => {
-  const index = selectedItems.value.findIndex(
-    i => i.product_id === item.product_id,
-  )
-  if (index !== -1) selectedItems.value.splice(index, 1)
-  else selectedItems.value.push(item)
-}
-
-const fetchData = async () => {
-  loading.value = true
-  try {
-    totalItems.value = 10 // total from server
+  await Promise.all([workInProgressStore.getAllWip()]);
+};
+const addSelected = (_e: MouseEvent, row: DbClick) => {
+  if (row.item?.wip_id) {
+    emits("addSelected", [row.item.wip_id]);
+    console.log(row.item.wip_id);
   }
-  finally {
-    loading.value = false
-  }
-}
+};
 
-const clearFilters = () => {
-  Object.assign(filters, {
-    category: '',
-    type: '',
-    group: '',
-    subGroup: '',
-    search: '',
-  })
-  fetchData()
-}
+// Sinkronkan setiap kali props berubah
+watch(
+  () => props.selectedWorkInProgress,
+  (newVal) => {
+    selected.value = [...newVal];
+  },
+  { immediate: true }
+);
 
-onMounted(() => {
-  fetchData()
-})
+onMounted(async () => {
+  await Promise.all([workInProgressStore.getAllWip()]);
+});
 </script>

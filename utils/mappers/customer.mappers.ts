@@ -1,7 +1,7 @@
-import type { Customer, RawCustomer } from '~/types/master/customer.types'
-import { commonCodeMapper } from './common-code.mappers'
+import type { Customer, RawCustomer } from "~/types/master/customer.types";
+import { commonCodeMapper } from "./common-code.mappers";
 
-import type { CustomerPayload } from '@/types'
+import type { CustomerPayload } from "@/types";
 
 export function customerMapper(raw: RawCustomer): Customer {
   return {
@@ -30,7 +30,7 @@ export function customerMapper(raw: RawCustomer): Customer {
     createdAt: raw.created_at,
     updatedAt: raw.updated_at,
     shortName: raw.customer_name, // fallback, bisa disesuaikan nanti
-  }
+  };
 }
 
 export function toRawPayloadCustomer(payload: CustomerPayload) {
@@ -53,5 +53,5 @@ export function toRawPayloadCustomer(payload: CustomerPayload) {
     customer_swift: payload.swift,
     customer_type_id: Number(payload.typeId),
     is_customer_active: payload.isActive,
-  }
+  };
 }

@@ -1,9 +1,6 @@
 <template>
   <v-row>
-    <v-col
-      cols="12"
-      class="mt-[-10px]"
-    >
+    <v-col cols="12" class="mt-[-10px]">
       <y-card
         title="Filter Search"
         :default-show-content="true"
@@ -12,23 +9,23 @@
         <template #content>
           <y-row>
             <y-col cols="2">
-              <y-autocomplete
+              <infinite-autocomplete
                 v-model="params.buyer_id"
-                label="Buyer"
-                :items="customers"
-                item-title="name"
-                item-value="id"
+                endpoint="/api/v1/master/customers?customer_type=Customer"
+                :return-object="false"
+                label="Customer"
+                item-title="customer_name"
+                item-value="customer_id"
                 :loading="loadingCustomer"
               />
             </y-col>
             <y-col cols="2">
-              <y-autocomplete
+              <infinite-autocomplete
                 v-model="params.brand_id"
+                endpoint="/api/v1/master/customers?customer_type=Brand"
                 label="Brand"
-                :items="customers"
-                item-title="name"
-                item-value="id"
-                :loading="loadingCustomer"
+                item-title="customer_name"
+                item-value="customer_id"
               />
             </y-col>
             <y-col cols="2">
@@ -43,19 +40,26 @@
               <y-autocomplete
                 v-model="params.date_type"
                 label="Date Type"
-                :items="['ORDER DATA', 'EXPIRED DATE']"
+                :items="[
+                  { id: 'quo_date', name: 'Quotation Date' },
+                  { id: 'quo_expired', name: 'Quotation Expired' },
+                ]"
+                item-title="name"
+                item-value="id"
               />
             </y-col>
-            <y-col cols="2">
+            <y-col cols="2" class="pr-2 pb-3">
               <y-date-picker
-                v-model="params.start_date"
+                v-model="params.quo_date_from"
                 label="Start Date"
+                :hide-details="true"
               />
             </y-col>
-            <y-col cols="2">
+            <y-col cols="2" class="pr-2 pb-3">
               <y-date-picker
-                v-model="params.end_date"
+                v-model="params.quo_date_to"
                 label="End Date"
+                :hide-details="true"
               />
             </y-col>
             <y-col cols="2">
@@ -67,10 +71,7 @@
               />
             </y-col>
             <y-col cols="4">
-              <y-input
-                v-model="params.search"
-                label="Search"
-              />
+              <y-input v-model="params.search" label="Search" />
             </y-col>
             <y-col cols="4">
               <div class="flex justify-start gap-2">
@@ -99,14 +100,8 @@
         </template>
       </y-card>
     </v-col>
-    <v-col
-      cols="12"
-      class="mt-[-10px]"
-    >
-      <y-card
-        title="List quotation"
-        :show-eye-icon="false"
-      >
+    <v-col cols="12" class="mt-[-10px]">
+      <y-card title="List quotation" :show-eye-icon="false">
         <template #content>
           <v-data-table-server
             density="compact"
@@ -127,15 +122,15 @@
             @dblclick:row="dbClick"
             @update:page="
               (page) => {
-                params.page = page
-                quoStore.getAll()
+                params.page = page;
+                quoStore.getAll();
               }
             "
             @update:items-per-page="
               (n) => {
-                params.limit = n
-                params.page = 1
-                quoStore.getAll()
+                params.limit = n;
+                params.page = 1;
+                quoStore.getAll();
               }
             "
           >
@@ -171,44 +166,46 @@
 </template>
 
 <script lang="ts" setup>
-import { useCustomerStore } from '~/stores/master/customer.store'
-import { useQuotationStore } from '~/stores/sales/quotation.store'
-import type { DbClick } from '~/types/ui/dbclick.types'
+import { useCustomerStore } from "~/stores/master/customer.store";
+import { useQuotationStore } from "~/stores/sales/quotation.store";
+import type { DbClick } from "~/types/ui/dbclick.types";
 
-const emits = defineEmits(['selectQuotation'])
+const emits = defineEmits(["selectQuotation"]);
 
-const quoStore = useQuotationStore()
-const customerStore = useCustomerStore()
-const { loading, quotations, params } = storeToRefs(quoStore)
-const { customers, loading: loadingCustomer } = storeToRefs(customerStore)
-const showFilterCard = ref(true)
+const quoStore = useQuotationStore();
+const customerStore = useCustomerStore();
+const { loading, quotations, params } = storeToRefs(quoStore);
+const { customers, loading: loadingCustomer } = storeToRefs(customerStore);
+const showFilterCard = ref(true);
 const headers = ref([
-  { title: 'Status', key: 'quo_status', sortable: false },
-  { title: 'Quo. No.', key: 'quo_no', sortable: false },
-  { title: 'Buyer', key: 'buyer.customer_name', sortable: false },
-  { title: 'Brand', key: 'brand.customer_name', sortable: false },
-  { title: 'Quo. Date', key: 'quo_date', sortable: false },
-  { title: 'Exp. Date', key: 'quo_expired', sortable: false },
-  { title: 'Currency', key: 'currency.common_code_name', sortable: false },
-  { title: 'Exc. Rate', key: 'quo_rate', sortable: false, align: 'end' },
-  { title: 'Subtotal', key: 'quo_total', sortable: false, align: 'end' },
-  { title: 'Disc.', key: 'quo_discount', sortable: false, align: 'end' },
-  { title: 'Grand Total', key: 'quo_grand_total', sortable: false, align: 'end' },
-])
+  { title: "Status", key: "quo_status", sortable: false },
+  { title: "Quo. No.", key: "quo_no", sortable: false },
+  { title: "Customer", key: "quo_customer_name", sortable: false },
+  { title: "Brand", key: "quo_customer_brand", sortable: false },
+  { title: "Quo. Date", key: "quo_date", sortable: false },
+  { title: "Exp. Date", key: "quo_expired", sortable: false },
+  { title: "Currency", key: "quo_currency", sortable: false },
+  { title: "Exc. Rate", key: "quo_rate", sortable: false, align: "end" },
+  { title: "Subtotal", key: "quo_total", sortable: false, align: "end" },
+  { title: "Disc.", key: "quo_discount", sortable: false, align: "end" },
+  {
+    title: "Grand Total",
+    key: "quo_grand_total",
+    sortable: false,
+    align: "end",
+  },
+]);
 
 const dbClick = (_e: MouseEvent, row: DbClick) => {
   if (row.item?.quo_id) {
-    emits('selectQuotation', row.item.quo_id)
+    emits("selectQuotation", row.item.quo_id);
   }
-}
+};
 
 onMounted(async () => {
-  customerStore.filter.page = 1
-  customerStore.filter.limit = 1000
+  customerStore.filter.page = 1;
+  customerStore.filter.limit = 1000;
 
-  await Promise.all([
-    quoStore.clear(),
-    customerStore.getCustomers(),
-  ])
-})
+  await Promise.all([quoStore.clear(), customerStore.getCustomers()]);
+});
 </script>

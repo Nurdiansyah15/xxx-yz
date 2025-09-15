@@ -19,7 +19,7 @@
           label: 'Cancel',
           icon: 'mdi-arrow-left',
           color: 'grey',
-          to: '/master/customers',
+          to: '/master/materials',
         },
       ]"
     />
@@ -29,11 +29,11 @@
 </template>
 
 <script lang="ts" setup>
-import { useMaterialStore } from '~/stores/master/material.store'
+import { useMaterialStore } from "~/stores/master/material.store";
 
-const materialStore = useMaterialStore()
+const materialStore = useMaterialStore();
 
-const { payload, loading } = storeToRefs(materialStore)
+const { payload, loading } = storeToRefs(materialStore);
 
 onMounted(async () => {
   payload.value = {
@@ -45,17 +45,17 @@ onMounted(async () => {
     hs_code_id: null,
     inventory_unit_id: null,
     is_item_active: true,
-    item_code: '',
+    item_code: "",
     item_convert_qty: 0,
-    item_description: '',
+    item_description: "",
     item_minimum: 0,
-    item_name: '',
+    item_name: "",
     item_price_buy: 0,
     item_price_sales: 0,
     maker_id: null,
     purchase_unit_id: null,
     sub_group_id: null,
     type_id: null,
-  }
-})
+  };
+});
 </script>

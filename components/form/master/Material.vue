@@ -2,10 +2,7 @@
   <v-form>
     <v-row>
       <v-col cols="12">
-        <y-card
-          title="Material Information"
-          class="mt-2"
-        >
+        <y-card title="Material Information" class="mt-2">
           <template #content>
             <y-row>
               <y-col cols="2">
@@ -47,11 +44,13 @@
                 />
               </y-col>
               <y-col cols="2">
-                <dropdown-customer
+                <infinite-autocomplete
                   v-model="payload.maker_id"
+                  endpoint="/api/v1/master/customers?customer_type=Maker"
                   :return-object="false"
                   label="Maker"
-                  :hide-details="true"
+                  item-title="customer_name"
+                  item-value="customer_id"
                 />
               </y-col>
               <y-col cols="2">
@@ -133,10 +132,7 @@
                   :required="true"
                   :hide-details="true"
                 /> -->
-                <y-input
-                  v-model="payload.item_color"
-                  label="Color"
-                />
+                <y-input v-model="payload.item_color" label="Color" />
               </y-col>
               <y-col cols="2">
                 <y-currency
@@ -188,15 +184,16 @@
 </template>
 
 <script lang="ts" setup>
-import { useCustomerStore } from '~/stores/master/customer.store'
-import { useMaterialStore } from '~/stores/master/material.store'
+import { useCustomerStore } from "~/stores/master/customer.store";
+import { useMaterialStore } from "~/stores/master/material.store";
 
-const materialStore = useMaterialStore()
-const customerStore = useCustomerStore()
-const { payload } = storeToRefs(materialStore)
-const { required } = useValidationRules()
+const materialStore = useMaterialStore();
+const customerStore = useCustomerStore();
+const { payload } = storeToRefs(materialStore);
+const { required } = useValidationRules();
+const { customers } = storeToRefs(customerStore);
 
 onMounted(() => {
-  customerStore.filter.search = ''
-})
+  customerStore.filter.search = "";
+});
 </script>

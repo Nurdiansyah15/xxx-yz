@@ -99,7 +99,7 @@ defineProps({
 function handleSaveClick(e: MouseEvent) {
   e.stopPropagation()
 
-  console.log('Save clicked')
+  // console.log('Save clicked')
 
   emit('onSave')
 }

@@ -41,16 +41,14 @@
 <script lang="ts" setup>
 import { useUserStore } from '@/stores/master/user.store'
 
-// const headerActions = ref<any>()
 const formRef = ref()
 const userStore = useUserStore()
 
 const onSave = async () => {
   const isValid = await formRef.value?.validate?.()
   if (!isValid) return
-
-  const formData = formRef.value.getFormData()
-
+  
+  const formData = formRef.value.getFormData()  
   try {
     await userStore.createUser(formData)
     navigateTo('/master/users')

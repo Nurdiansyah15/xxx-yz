@@ -20,11 +20,14 @@
               </y-col>
               <y-col cols="2">
                 <dropdown-common-code
-                  v-model="params.type_id"
+                  v-model="selectedSourceType"
+                  category-code="SOURCETYPE"
+                  :item-value="'id'"
+                  :item-title="'name'"
                   :return-object="false"
-                  category-code="CATEGORY"
-                  label="Type"
-                  :hide-details="true"
+                  @update-id="selectedSourceTypeId = $event"
+                  label="Minimum Stock"
+                  :disabled="true"
                 />
               </y-col>
               <y-col cols="2">
@@ -61,10 +64,7 @@
                   :hide-details="true"
                 />
               </y-col>
-              <y-col
-                cols="4"
-                class="mb-0"
-              >
+              <y-col cols="4" class="mb-0">
                 <div class="flex justify-start gap-2">
                   <v-btn
                     color="grey-lighten-2"
@@ -103,14 +103,8 @@
         </y-card>
       </v-col>
 
-      <v-col
-        cols="12"
-        class="mt-[-10px]"
-      >
-        <y-card
-          title="List Materials"
-          :show-eye-icon="false"
-        >
+      <v-col cols="12" class="mt-[-10px]">
+        <y-card title="List Materials" :show-eye-icon="false">
           <template #content>
             <v-data-table-server
               v-model="selected"
@@ -135,15 +129,15 @@
               @dblclick:row="dbClick"
               @update:page="
                 (page) => {
-                  params.page = page
-                  materialStore.getAll()
+                  params.page = page;
+                  materialStore.getAll();
                 }
               "
               @update:items-per-page="
                 (n) => {
-                  params.limit = n
-                  params.page = 1
-                  materialStore.getAll()
+                  params.limit = n;
+                  params.page = 1;
+                  materialStore.getAll();
                 }
               "
             >
@@ -163,12 +157,12 @@
               <template #[`item.item_minimum`]="{ item }">
                 {{ formatNumber(item.item_minimum) }}
               </template>
-              <template #[`item.item_wh`]="{ item }">
+              <!-- <template #[`item.item_wh`]="{ item }">
                 {{ formatNumber(item?.item_wh || 0) }}
               </template>
               <template #[`item.item_balance`]="{ item }">
                 {{ formatNumber(item?.item_balance || 0) }}
-              </template>
+              </template> -->
             </v-data-table-server>
           </template>
         </y-card>
@@ -178,8 +172,8 @@
 </template>
 
 <script lang="ts" setup>
-import { useMaterialStore } from '~/stores/master/material.store'
-import type { Material } from '~/types/master/material.types'
+import { useMaterialStore } from "~/stores/master/material.store";
+import type { Material } from "~/types/master/material.types";
 
 const props = defineProps({
   selectedMaterial: {
@@ -190,33 +184,46 @@ const props = defineProps({
     type: Boolean as PropType<boolean>,
     default: true,
   },
-})
+});
 
-const emits = defineEmits(['addSelectedMaterial', 'dbClick'])
-const showFilterCard = ref(true)
-const materialStore = useMaterialStore()
-const { materials, params, loading } = storeToRefs(materialStore)
-
-const selected = ref<number[]>([])
+const emits = defineEmits(["addSelectedMaterial", "dbClick"]);
+const showFilterCard = ref(true);
+const materialStore = useMaterialStore();
+const { materials, params, loading } = storeToRefs(materialStore);
+const selected = ref<number[]>([]);
+const selectedSourceType = ref("Manual");
+const selectedSourceTypeId = ref<number | null>(null);
 
 const dbClick = (e: MouseEvent, material: { item: Material }) => {
   if (!props.showSelect) {
-    console.log('emits dbClick', material.item)
-    emits('dbClick', e, material.item)
+    // console.log('emits dbClick', material.item)
+    emits("dbClick", e, material.item);
   }
-}
+};
+const addSelectedMaterial = () => {
+  // console.log('selectedMaterial', selected.value)
+  emits("addSelectedMaterial", selected.value);
+};
 
 const headers = ref([
-  { title: 'Material', sortable: false, align: 'center', children:
-    [
-      { title: 'Item Code', key: 'item_code', sortable: false },
-      { title: 'Item Name', key: 'item_name', sortable: false },
-      { title: 'Unit', key: 'purchase_unit.common_code_name', sortable: false },
+  {
+    title: "Material",
+    sortable: false,
+    align: "center",
+    children: [
+      { title: "Item Code", key: "item_code", sortable: false },
+      { title: "Item Name", key: "item_name", sortable: false },
+      { title: "Unit", key: "purchase_unit.common_code_name", sortable: false },
     ],
   },
-  { title: 'Min. Stock', key: 'item_minimum', sortable: false, align: 'end' },
-  { title: 'WH. Stock', key: 'item_wh', sortable: false, align: 'end' },
-  { title: 'Balance Stock', key: 'item_balance', sortable: false, align: 'end' },
+  { title: "Min. Stock", key: "item_minimum", sortable: false, align: "end" },
+  { title: "WH. Stock", key: "item_wh", sortable: false, align: "end" },
+  {
+    title: "Balance Stock",
+    key: "item_balance",
+    sortable: false,
+    align: "end",
+  },
   // { title: 'Category', key: 'category.common_code_name', sortable: false },
   // { title: 'Type', key: 'type.common_code_name', sortable: false },
   // { title: 'Group', key: 'group.common_code_name', sortable: false },
@@ -235,20 +242,15 @@ const headers = ref([
   // { title: 'Price Sales', key: 'item_price_sales', sortable: false },
   // { title: 'Currency', key: 'currency.common_code_name', sortable: false },
   // { title: 'Is Active', key: 'is_item_active', sortable: false },
-])
+]);
 
 const handleFilterShowContentChange = (value: boolean) => {
-  showFilterCard.value = value
-}
-
-const addSelectedMaterial = () => {
-  console.log('selectedMaterial', selected.value)
-  emits('addSelectedMaterial', selected.value)
-}
+  showFilterCard.value = value;
+};
 
 onMounted(async () => {
-  selected.value = props.selectedMaterial
+  selected.value = props.selectedMaterial;
 
-  await materialStore.clear()
-})
+  await materialStore.clear();
+});
 </script>

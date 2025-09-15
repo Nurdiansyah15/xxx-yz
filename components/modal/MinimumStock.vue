@@ -2,96 +2,78 @@
   <main>
     <v-row>
       <v-col cols="12">
-        <y-card
-          title="Filter Search"
-          :default-show-content="true"
-          @show-content-change="handleFilterShowContentChange"
-        >
+        <y-card title="Filter Search" :default-show-content="true">
           <template #content>
             <y-row>
               <y-col cols="2">
-                <dropdown-common-code
-                  v-model="params.category_id"
+                <dropdown-warehouse
+                  v-model="params.warehouseID"
                   :return-object="false"
-                  category-code="CATEGORY"
-                  label="Category"
+                  label="Warehouse"
                   :hide-details="true"
+                  item-title="warehouse_name"
+                  item-value="warehouse_id"
+                />
+              </y-col>
+              <y-col cols="3">
+                <dropdown-common-code
+                  v-model="selectedSourceType"
+                  category-code="SOURCETYPE"
+                  :item-value="'id'"
+                  :item-title="'name'"
+                  :return-object="false"
+                  @update-id="selectedSourceTypeId = $event"
+                  label="Minimum Stock"
+                  :disabled="true"
                 />
               </y-col>
               <y-col cols="2">
-                <dropdown-common-code
-                  v-model="params.type_id"
-                  :return-object="false"
-                  category-code="CATEGORY"
-                  label="Type"
-                  :hide-details="true"
+                <y-autocomplete
+                  v-model="params.date_type"
+                  label="Date Type"
+                  :items="[
+                    { id: 'order_date', name: 'Order Date' },
+                    { id: 'delivery_date', name: 'Delivery Date' },
+                  ]"
+                  item-title="name"
+                  item-value="id"
                 />
               </y-col>
               <y-col cols="2">
-                <dropdown-common-code
-                  v-model="params.group_id"
-                  :return-object="false"
-                  :category-code="'GROUP'"
-                  label="Group"
-                  :hide-details="true"
-                />
+                <y-date-picker label="Start Date" v-model="params.start_date" />
               </y-col>
               <y-col cols="2">
-                <dropdown-common-code
-                  v-model="params.sub_group_id"
-                  :return-object="false"
-                  :category-code="'SUBGROUP'"
-                  label="Subgroup"
-                  :hide-details="true"
-                />
+                <y-date-picker label="End Date" v-model="params.end_date" />
               </y-col>
               <y-col cols="2">
-                <dropdown-common-code
-                  v-model="params.hs_code_id"
-                  :return-object="false"
-                  :category-code="'HSCODE'"
-                  label="HS Code"
-                  :hide-details="true"
-                />
+                <y-input label="Search" v-model="params.search" />
               </y-col>
-              <y-col cols="2">
-                <y-input
-                  v-model="params.search"
-                  label="Search"
-                  :hide-details="true"
-                />
-              </y-col>
-              <y-col
-                cols="4"
-                class="mb-0"
-              >
+              <y-col cols="4" class="mb-0">
                 <div class="flex justify-start gap-2">
                   <v-btn
                     color="grey-lighten-2"
                     prepend-icon="mdi-magnify"
                     elevation="0"
                     :loading="loading"
-                    @click="materialStore.getAll"
+                    @click="fetchData"
                   >
                     Search
                   </v-btn>
-
                   <v-btn
                     color="grey-darken-1"
                     prepend-icon="mdi-refresh"
                     elevation="0"
                     :loading="loading"
-                    @click="materialStore.clear"
+                    @click="handleClear"
                   >
                     Clear
                   </v-btn>
-
                   <v-btn
                     color="green-darken-2"
                     prepend-icon="mdi-plus"
                     elevation="0"
                     :loading="loading"
-                    :disabled="selected.length === 0"
+                    :disabled="validSelected.length === 0"
                     @click="addSelected"
                   >
                     Add Select
@@ -103,73 +85,45 @@
         </y-card>
       </v-col>
 
-      <v-col
-        cols="12"
-        class="mt-[-10px]"
-      >
-        <y-card
-          title="List Minimum Stock"
-          :show-eye-icon="false"
-        >
+      <v-col cols="12" class="mt-[-10px]">
+        <y-card title="List Minimum Stock" :show-eye-icon="false">
           <template #content>
+            <div class="mb-3">
+              Date Stock:
+              <v-chip color="primary" class="ma-1" variant="outlined">
+                <v-icon start>mdi-calendar-range</v-icon>
+                {{
+                  params.date_stock
+                    ? formatDate(params.date_stock)
+                    : formatDate(new Date().toDateString())
+                }}
+              </v-chip>
+            </div>
             <v-data-table-server
               v-model="selected"
+              return-object
               class="rounded"
               density="compact"
               :header-props="{
                 class: 'bg-primary !whitespace-nowrap text-zinc-100',
               }"
-              :row-props="{
-                class: 'whitespace-nowrap',
-              }"
+              :row-props="rowProps"
               fixed-header
               hover
               :loading="loading"
               :height="showFilterCard ? '37vh' : '54vh'"
               :headers="headers"
               :items-per-page-options="[10, 20, 50, 100]"
-              :items="materials.data"
-              :items-length="materials.data.length"
+              :items="payload.data ?? []"
+              :items-length="payload.meta.total ?? 0"
               :show-select="showSelect"
               item-value="item_id"
               @dblclick:row="dbClick"
-              @update:page="
-                (page) => {
-                  params.page = page
-                  materialStore.getAll()
-                }
-              "
-              @update:items-per-page="
-                (n) => {
-                  params.limit = n
-                  params.page = 1
-                  materialStore.getAll()
-                }
-              "
-            >
-              <template #[`item.is_item_active`]="{ item }">
-                <div class="text-center">
-                  <v-chip
-                    density="compact"
-                    size="small"
-                    :color="item.is_item_active ? 'green' : 'red'"
-                    dark
-                    small
-                  >
-                    {{ item.is_item_active ? "Active" : "Inactive" }}
-                  </v-chip>
-                </div>
-              </template>
-              <template #[`item.item_minimum`]="{ item }">
-                {{ formatNumber(item.item_minimum) }}
-              </template>
-              <template #[`item.item_wh`]="{ item }">
-                {{ formatNumber(item?.item_wh || 0) }}
-              </template>
-              <template #[`item.item_balance`]="{ item }">
-                {{ formatNumber(item?.item_balance || 0) }}
-              </template>
-            </v-data-table-server>
+              @update:page="handlePageChange"
+              @update:items-per-page="handleItemsPerPageChange"
+              @update:sort-desc="handleSortChange"
+              :item-disabled="isItemDisabled"
+            />
           </template>
         </y-card>
       </v-col>
@@ -178,55 +132,146 @@
 </template>
 
 <script lang="ts" setup>
-import { useMaterialStore } from '~/stores/master/material.store'
-import type { Material } from '~/types/master/material.types'
+import { useMyPurchaseItemNeedsStore } from "~/stores/purchase/purchase-item-needs";
+import type { PurchaseItemNeedsMinimumStock } from "~/types/purchase/purchase-items-needs.types";
+const selectedSourceType = ref("Minimum Stocks");
+const selectedSourceTypeId = ref<number | null>(null);
+const showFilterCard = ref(true);
+const purchaseItemNeedsStore = useMyPurchaseItemNeedsStore();
+const { payload, params, loading } = storeToRefs(purchaseItemNeedsStore);
+const { clear } = purchaseItemNeedsStore;
+const selected = ref<PurchaseItemNeedsMinimumStock[]>([]);
 
 const props = defineProps({
   selectedStocks: {
-    type: Array as PropType<number[]>,
+    type: Array as PropType<PurchaseItemNeedsMinimumStock[]>,
     default: () => [],
   },
   showSelect: {
     type: Boolean as PropType<boolean>,
     default: true,
   },
-})
+  alreadySelected: {
+    type: Array as PropType<{ item_id: number }[]>,
+    default: () => [],
+  },
+});
 
-const emits = defineEmits(['addSelected', 'dbClick'])
-const showFilterCard = ref(true)
-const materialStore = useMaterialStore()
-const { materials, params, loading } = storeToRefs(materialStore)
-const selected = ref<number[]>([])
+const emits = defineEmits<{
+  (e: "dbClick", e2: MouseEvent, item: PurchaseItemNeedsMinimumStock): void;
+  (e: "close"): void;
+  (e: "add-selected", items: PurchaseItemNeedsMinimumStock[]): void;
+}>();
 
-const handleFilterShowContentChange = (v: boolean) => showFilterCard.value = v
-const dbClick = (e: MouseEvent, material: { item: Material }) => {
+const dbClick = (
+  e: MouseEvent,
+  minimumStock: { item: PurchaseItemNeedsMinimumStock }
+) => {
   if (!props.showSelect) {
-    console.log('emits dbClick', material.item)
-    emits('dbClick', e, material.item)
+    console.log("emits dbClick", minimumStock.item);
+    emits("dbClick", e, minimumStock.item);
   }
-}
+};
 
 const headers = ref([
-  { title: 'Material', sortable: false, align: 'center', children:
-    [
-      { title: 'Item Code', key: 'item_code', sortable: false },
-      { title: 'Item Name', key: 'item_name', sortable: false },
-      { title: 'Unit', key: 'purchase_unit.common_code_name', sortable: false },
-    ],
-  },
-  { title: 'Min. Stock', key: 'item_minimum', sortable: false, align: 'end' },
-  { title: 'WH. Stock', key: 'item_wh', sortable: false, align: 'end' },
-  { title: 'Balance Stock', key: 'item_balance', sortable: false, align: 'end' },
-])
+  { title: "Item Name", key: "item_name", sortable: true },
+  { title: "Item Code", key: "item_code", sortable: true },
+  { title: "Item Desc", key: "item_description", sortable: false },
+  { title: "Item Unit", key: "item_unit", sortable: false },
+  { title: "Minimum Stock", key: "min_stock", sortable: true },
+  { title: "WH Stock", key: "wh_stock", sortable: true },
+  { title: "Balance", key: "balance", sortable: true },
+]);
 
 const addSelected = () => {
-  console.log('selectedStocks', selected.value)
-  emits('addSelected', selected.value)
-}
+  purchaseItemNeedsStore.setSelectedMinimumStocks(
+    selected.value,
+    selectedSourceTypeId.value ?? 0,
+    selectedSourceType.value
+  );
+  emits("add-selected", selected.value);
+  emits("close");
+};
+
+const fetchData = () => {
+  if (!params.value.warehouseID) {
+    alert("Please select a warehouse first");
+    return;
+  }
+  purchaseItemNeedsStore.getMinimumNeeds(params.value.warehouseID);
+};
+
+const handleSortChange = (sortDesc: boolean[]) => {
+  if (sortDesc.length > 0) {
+    params.value.sort_type = sortDesc[0] ? "desc" : "asc";
+  } else {
+    params.value.sort_type = null;
+  }
+  fetchData();
+};
+
+const handlePageChange = (page: number) => {
+  params.value.page = page;
+  fetchData();
+};
+
+const handleItemsPerPageChange = (n: number) => {
+  params.value.limit = n;
+  params.value.page = 1;
+  fetchData();
+};
+
+const handleClear = () => {
+  params.value = {
+    warehouseID: null,
+  };
+  purchaseItemNeedsStore.clear();
+};
+const isItemDisabled = (item: PurchaseItemNeedsMinimumStock) => {
+  return props.alreadySelected.some((d) => d.item_id === item.item_id);
+};
+
+// ✅ Highlight row yang disabled
+const rowProps = (item: PurchaseItemNeedsMinimumStock) => {
+  return {
+    class: isItemDisabled(item) ? "bg-gray-200 text-gray-500" : "",
+  };
+};
+
+const validSelected = computed(() => {
+  return selected.value.filter((item) => !isItemDisabled(item));
+});
+
+watch(
+  () => payload.value.data,
+  (newItems) => {
+    if (!newItems) return;
+
+    const preselected = newItems.filter((item) =>
+      props.alreadySelected.some((d) => d.item_id === item.item_id)
+    );
+
+    // pakai "as" supaya TypeScript berhenti protes
+    selected.value = preselected as unknown as PurchaseItemNeedsMinimumStock[];
+  },
+  { immediate: true }
+);
 
 onMounted(async () => {
-  selected.value = props.selectedStocks
-
-  await materialStore.clear()
-})
+  params.value.limit = 10;
+  params.value.page = 1;
+  selected.value = [
+    ...props.selectedStocks, // kalau ada yang dari parent
+    ...props.alreadySelected.map((d) => {
+      return {
+        ...d,
+        // pastikan shape sesuai `PurchaseItemNeedsMinimumStock`
+        item_id: d.item_id,
+      } as PurchaseItemNeedsMinimumStock;
+    }),
+  ];
+  if (params.value.warehouseID) {
+    await purchaseItemNeedsStore.getMinimumNeeds(params.value.warehouseID);
+  }
+});
 </script>
