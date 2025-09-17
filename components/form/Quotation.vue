@@ -2,10 +2,10 @@
   <div>
     <v-row>
       <v-col cols="12">
-        <y-card title="Quotation Information" class="mt-2">
+        <y-card title="Quotation Information">
           <template #content>
             <y-row>
-              <y-col cols="2" class="pr-3 pb-2">
+              <y-col cols="2" class="pr-3">
                 <p class="text-zinc-700 dark:text-zinc-200 mb-1">
                   Customer Information
                 </p>
@@ -21,7 +21,7 @@
                   :required="true"
                 />
               </y-col>
-              <y-col cols="2" class="pr-3 pb-2">
+              <y-col cols="2" class="pr-3">
                 <infinite-autocomplete
                   v-model="payload.brand_id"
                   class="mt-6"
@@ -35,7 +35,7 @@
                   :required="true"
                 />
               </y-col>
-              <y-col cols="2" class="pr-3 pb-2">
+              <y-col cols="2" class="pr-3">
                 <p class="text-zinc-700 dark:text-zinc-200 mb-1">
                   Quotation Information
                 </p>
@@ -45,7 +45,7 @@
                   disabled
                 />
               </y-col>
-              <y-col cols="2" class="pr-3 pb-2">
+              <y-col cols="2" class="pr-3">
                 <y-date-picker
                   v-model="payload.quo_date"
                   label="Quotation Date"
@@ -54,7 +54,7 @@
                   :rules="[required('Quotation Date')]"
                 />
               </y-col>
-              <y-col cols="2" class="pr-3 pb-2">
+              <y-col cols="2" class="pr-3">
                 <y-date-picker
                   v-model="payload.quo_expired"
                   label="Expired Date"
@@ -63,7 +63,7 @@
                   :rules="[required('Expired Date')]"
                 />
               </y-col>
-              <y-col cols="2" class="pr-3 pb-2">
+              <y-col cols="2" class="pr-3">
                 <dropdown-common-code
                   v-model="payload.status_id"
                   category-code="ORDERSTATUS"
@@ -106,39 +106,40 @@
         </y-card>
       </v-col>
 
-      <v-col cols="12">
-        <y-card title="Product Information" class="mt-[-10px]">
-          <template #content>
-            <y-row>
-              <y-col cols="12">
-                <div
-                  class="flex justify-between text-zinc-700 dark:text-zinc-300"
-                >
-                  <p>Reference Data</p>
-                  <v-btn
-                    prepend-icon="mdi-cart"
-                    density="compact"
-                    :color="
-                      theme.global.current.value.dark
-                        ? 'grey-darken-2'
-                        : 'grey-lighten-2'
-                    "
-                    elevation="0"
-                    @click="productModal = true"
+      <y-scrollable max-height="520px">
+        <v-col cols="12">
+          <y-card title="Product Information" class="mt-[-15px]">
+            <template #content>
+              <y-row>
+                <y-col cols="12">
+                  <div
+                    class="flex justify-between text-zinc-700 dark:text-zinc-300"
                   >
-                    Add Product
-                  </v-btn>
-                </div>
-              </y-col>
-              <y-col cols="12">
-                <form-quotation-table />
-              </y-col>
-            </y-row>
-          </template>
-        </y-card>
-      </v-col>
-
-      <form-quotation-summary />
+                    <p>Reference Data</p>
+                    <v-btn
+                      prepend-icon="mdi-cart"
+                      density="compact"
+                      :color="
+                        theme.global.current.value.dark
+                          ? 'grey-darken-2'
+                          : 'grey-lighten-2'
+                      "
+                      elevation="0"
+                      @click="productModal = true"
+                    >
+                      Add Product
+                    </v-btn>
+                  </div>
+                </y-col>
+                <y-col cols="12">
+                  <form-quotation-table />
+                </y-col>
+              </y-row>
+            </template>
+          </y-card>
+        </v-col>
+        <form-quotation-summary />
+      </y-scrollable>
     </v-row>
 
     <y-modal
@@ -161,7 +162,7 @@
 import { useCustomerStore } from "~/stores/master/customer.store";
 // import { useExchangeRateStore } from '~/stores/master/exchange-rate.store'
 import { useProductStore } from "~/stores/master/product.store";
-import { useQuotationStore } from "~/stores/sales/quotation.store";
+import { useQuotationStore } from "~/stores/order/quotation.store";
 
 const theme = useTheme();
 const customerStore = useCustomerStore();

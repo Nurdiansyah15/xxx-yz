@@ -63,10 +63,10 @@
 <script lang="ts" setup>
 // import { useCommonCodeStore } from '~/stores/master/common-code.store'
 // import { useExchangeRateStore } from '~/stores/master/exchange-rate.store'
-import { useSalesStore } from "~/stores/sales/sales.store";
+import { useSalesStore } from "~/stores/order/sales.store";
 // import type { ExchangeRate } from '~/types'
 // import type { CommonCode } from '~/types/master/common-code.types'
-import type { Unit } from "~/types/sales/sales.types";
+import type { Unit } from "~/types/order/sales.types";
 
 const salesStore = useSalesStore();
 // const commonCodeStore = useCommonCodeStore()

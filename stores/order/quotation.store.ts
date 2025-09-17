@@ -8,9 +8,9 @@ import type {
   Quotation,
   Quotations,
   Widget,
-} from "~/types/sales/quotation.types";
+} from "~/types/order/quotation.types";
 import { useProductStore } from "../master/product.store";
-import type { Unit } from "~/types/sales/sales.types";
+import type { Unit } from "~/types/order/sales.types";
 
 export const useQuotationStore = defineStore("quotations", () => {
   const productStore = useProductStore();
@@ -105,7 +105,7 @@ export const useQuotationStore = defineStore("quotations", () => {
   const getWidget = async () => {
     loading.value = true;
     await api
-      .get<Widget>(endpoint + "/widgets")
+      .get<Widget>(endpoint + "/widgets", formatParams(params.value))
       .then((res) => (widget.value = res))
       .catch((err) =>
         toast.error(
@@ -277,6 +277,11 @@ export const useQuotationStore = defineStore("quotations", () => {
     params.value = {};
     await getAll();
     await getAllDetails();
+  };
+
+  const clearParams = async () => {
+    loading.value = true;
+    params.value = {};
   };
 
   const formatPayload = () => {
@@ -489,6 +494,28 @@ export const useQuotationStore = defineStore("quotations", () => {
       .finally(() => (loading.value = false));
   };
 
+  const exportPdfById = async (id: number) => {
+    loading.value = true;
+    await api
+      .get<ExportExcelResponse>(
+        `${endpoint}/${id}/pdf`,
+        cleanFilter(params.value)
+      )
+      .then((res) => {
+        toast.success("Success", "Opening...");
+        setTimeout(() => {
+          window.open(res.data.file_path, "_blank");
+        }, 300);
+      })
+      .catch((err) =>
+        toast.error(
+          "Error",
+          err?.message || err?.response?.data?.message || "Something went wrong"
+        )
+      )
+      .finally(() => (loading.value = false));
+  };
+
   return {
     endpoint,
     loading,
@@ -502,6 +529,7 @@ export const useQuotationStore = defineStore("quotations", () => {
     update,
     params,
     clear,
+    clearParams,
     countConKG,
     countPriceModal,
     countSubtotal,
@@ -513,6 +541,7 @@ export const useQuotationStore = defineStore("quotations", () => {
     getAllSummary,
     allQuotationSummary,
     exportExcel,
+    exportPdfById,
   };
 });
 

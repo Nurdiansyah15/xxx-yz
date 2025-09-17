@@ -1,14 +1,14 @@
 <script lang="ts" setup>
 import { useCommonCodeStore } from "~/stores/master/common-code.store";
 import { useCustomerStore } from "~/stores/master/customer.store";
-import { useSalesStore } from "~/stores/sales/sales.store";
+import { useSalesStore } from "~/stores/order/sales.store";
 import type { CommonCodeAutocomplete } from "~/types/master/common-code.types";
 import type { ActiveTab } from "~/types/ui/active-tab.types";
 import type { CardWidget } from "~/types/ui/card-widget.types";
 import type { DbClick } from "~/types/ui/dbclick.types";
 
 const toast = useToast();
-const showFilterCard = ref(false);
+const showFilterCard = ref(true);
 const salesStore = useSalesStore();
 const { salesOrders, loading, params, widget, allSalesOrderDetail } =
   storeToRefs(salesStore);
@@ -65,13 +65,13 @@ const headers = ref([
   },
   {
     title: "Grand Total (Currency)",
-    key: "so_total_currency",
+    key: "so_total_price",
     sortable: false,
     align: "center",
   },
   {
     title: "Grand Total (IDR)",
-    key: "so_total_price",
+    key: "so_total_idr",
     sortable: false,
     align: "center",
   },
@@ -240,20 +240,20 @@ const detailHeaders = ref([
     align: "center",
   },
   {
+    title: "Qty",
+    key: "so_detail_total_qty",
+    sortable: false,
+    align: "center",
+  },
+  {
     title: "Grand Total (Currency)",
-    key: "so_detail_sub_total",
+    key: "so_detail_total_price",
     sortable: false,
     align: "center",
   },
   {
     title: "Grand Total (IDR)",
-    key: "so_detail_sub_total",
-    sortable: false,
-    align: "center",
-  },
-  {
-    title: "Total",
-    key: "so_detail_total_price",
+    key: "so_detail_total_idr",
     sortable: false,
     align: "center",
   },
@@ -282,7 +282,9 @@ const handleProcess = () => {
 };
 
 const exportExcel = async () => {
-  await salesStore.exportExcel(activeTabName.value == "Summary" ? "all" : "detail");
+  await salesStore.exportExcel(
+    activeTabName.value == "Summary" ? "all" : "detail"
+  );
 };
 
 const dbClick = (_e: MouseEvent, row: DbClick) => {
@@ -340,10 +342,9 @@ const handleBulkApproval = async () => {
   ];
 };
 
-const handleSearch = () => {
+const handleSearch = async () => {
   const { date_type, quo_date_from, quo_date_to } = params.value;
 
-  // validasi
   if (date_type && (!quo_date_from || !quo_date_to)) {
     return toast.error(
       "Error",
@@ -364,20 +365,26 @@ const handleSearch = () => {
       "Jika End Date diisi, maka Date Type dan Start Date juga wajib diisi!"
     );
   }
-  salesStore.getAll();
-  salesStore.getAllDetail();
+
+  await salesStore.getAll();
+  await salesStore.getAllDetail();
+  await salesStore.getWidgets();
+  await nextTick();
+
+  summaryData.value = buildSummaryData();
 };
 
-onMounted(async () => {
-  const res = await Promise.all([
-    salesStore.getAll(),
-    salesStore.getAllDetail(),
-    salesStore.getWidgets(),
-  ]);
+const handleClear = async () => {
+  await salesStore.clear();
+  await Promise.all([salesStore.getWidgets()]);
 
   await nextTick();
 
-  summaryData.value = [
+  summaryData.value = buildSummaryData();
+};
+
+const buildSummaryData = () => {
+  return [
     {
       icon: "mdi-note-text",
       header: "Total Sales Order",
@@ -413,6 +420,25 @@ onMounted(async () => {
       color: "bg-red-600 dark:bg-red-500",
     },
   ];
+};
+
+onMounted(async () => {
+  const today = new Date();
+  const firstDay = new Date(today.getFullYear(), today.getMonth(), 1);
+  const lastDay = new Date(today.getFullYear(), today.getMonth() + 1, 0);
+  await salesStore.clearParams();
+  params.value.date_type = "sales_order_date";
+  params.value.quo_date_from = formatDate(firstDay.toString());
+  params.value.quo_date_to = formatDate(lastDay.toString());
+
+  const res = await Promise.all([
+    salesStore.getAll(),
+    salesStore.getAllDetail(),
+    salesStore.getWidgets(),
+  ]);
+
+  await nextTick();
+  summaryData.value = buildSummaryData();
 });
 </script>
 <template>
@@ -577,7 +603,7 @@ onMounted(async () => {
                     prepend-icon="mdi-refresh"
                     elevation="0"
                     :loading="loading"
-                    @click="salesStore.clear()"
+                    @click="handleClear"
                   >
                     Clear
                   </v-btn>
@@ -610,6 +636,7 @@ onMounted(async () => {
               :item-selectable="(item) => !item.so_status.includes('Approved')"
               item-value="so_id"
               density="compact"
+              fixed-header
               :header-props="{
                 class: 'bg-primary !whitespace-nowrap text-zinc-100',
               }"
@@ -617,13 +644,13 @@ onMounted(async () => {
                 class: 'whitespace-nowrap',
               }"
               hover
-              :height="showFilterCard ? '32vh' : '49vh'"
               :headers="headers"
+              :height="!showFilterCard ? '42vh' : '23vh'"
               :items-per-page-options="[10, 20, 50, 100]"
               :items="salesOrders.data"
               :items-length="salesOrders.meta.total"
               :loading="loading"
-              class="mb-2 rounded"
+              class="rounded"
               show-select
               @dblclick:row="dbClick"
               @update:page="
@@ -649,22 +676,31 @@ onMounted(async () => {
                 </div>
               </template>
               <template #[`item.so_exchange_rate`]="{ item }">
-                {{ formatNumber(item?.so_exchange_rate) }}
+                {{ formatNumberTwoDecimal(item?.so_exchange_rate) }}
               </template>
-              <template #[`item.so_total_currency`]="{ item }">
+              <template #[`item.so_total_qty`]="{ item }">
+                {{ formatNumberTwoDecimal(item?.so_total_qty) }}
+              </template>
+              <template #[`item.so_total_qty`]="{ item }">
+                {{ formatNumberTwoDecimal(item?.so_total_qty) }}
+              </template>
+              <template #[`item.so_total_idr`]="{ item }">
                 <span>
                   {{
-                    item?.so_currency === "IDR"
-                      ? formatNumber(item?.so_total_price)
-                      : formatNumber(
-                          item?.so_total_price / item?.so_exchange_rate
-                        )
+                    formatNumberTwoDecimal(
+                      item?.so_currency === "IDR"
+                        ? item?.so_total_price
+                        : item?.so_total_price * item?.so_exchange_rate
+                    )
                   }}
                 </span>
               </template>
+              <template #[`item.so_reff_number`]="{ item }">
+                {{ item?.so_reff_number || "-" }}
+              </template>
 
               <template #[`item.so_total_price`]="{ item }">
-                {{ formatNumber(item?.so_total_price) }}
+                {{ formatNumberTwoDecimal(item?.so_total_price) }}
               </template>
             </v-data-table-server>
           </template>
@@ -674,68 +710,124 @@ onMounted(async () => {
       <v-col v-if="activeTabName === 'Detail'" cols="12" class="mt-[-10px]">
         <y-card title="List sales order" :show-eye-icon="false">
           <template #content>
-            <v-data-table-server
-              v-model="selectedSalesOrderIds"
-              :item-selectable="(item: any) => !item.so_status.includes('Approved')"
-              item-value="so_detail_id"
-              density="compact"
-              :header-props="{
-                class: 'bg-primary !whitespace-nowrap text-zinc-100',
-              }"
-              :row-props="{
-                class: 'whitespace-nowrap',
-              }"
-              hover
-              :height="!showFilterCard ? '49vh' : '38vh'"
-              :headers="detailHeaders"
-              :items-per-page-options="[10, 20, 50, 100]"
-              :items="allSalesOrderDetail.data"
-              :items-length="allSalesOrderDetail.meta.total"
-              :loading="loading"
-              class="mb-2 rounded"
-              show-select
-              @dblclick:row="dbClick"
-              @update:page="
-                (page) => {
-                  params.page = page;
-                  salesStore.getAllDetail();
-                }
-              "
-              @update:items-per-page="
-                (n) => {
-                  params.limit = n;
-                  params.page = 1;
-                  salesStore.getAllDetail();
-                }
-              "
+            <div
+              class="overflow-y-auto"
+              :style="{ maxHeight: !showFilterCard ? '49vh' : '38vh' }"
             >
-              <template #[`item.so_status`]="{ item }">
-                <div
-                  :class="setStatusColor(item.so_status)"
-                  class="px-1 rounded text-zinc-900 text-xs font-mono font-semibold"
-                >
-                  {{ item.so_status || "IN PROGRESS" }}
-                </div>
-              </template>
-              <template #[`item.so_exchange_rate`]="{ item }">
-                {{ formatNumber(item?.so_exchange_rate) }}
-              </template>
-              <template #[`item.inv_in_total_currency`]="{ item }">
-                <span>
-                  {{
-                    item?.so_currency === "IDR"
-                      ? formatNumber(item?.so_total_price)
-                      : formatNumber(
-                          item?.so_total_price / item?.so_exchange_rate
-                        )
-                  }}
-                </span>
-              </template>
+              <v-data-table-server
+                v-model="selectedSalesOrderIds"
+                :item-selectable="(item: any) => !item.so_status.includes('Approved')"
+                item-value="so_detail_id"
+                density="compact"
+                :header-props="{
+                  class: 'bg-primary !whitespace-nowrap text-zinc-100',
+                }"
+                :row-props="{
+                  class: 'whitespace-nowrap',
+                }"
+                hover
+                fixed-header
+                :height="!showFilterCard ? '40vh' : '21vh'"
+                :headers="detailHeaders"
+                :items-per-page-options="[10, 20, 50, 100]"
+                :items="allSalesOrderDetail.data"
+                :items-length="allSalesOrderDetail.meta.total"
+                :loading="loading"
+                class="rounded"
+                show-select
+                @dblclick:row="dbClick"
+                @update:page="
+                  (page) => {
+                    params.page = page;
+                    salesStore.getAllDetail();
+                  }
+                "
+                @update:items-per-page="
+                  (n) => {
+                    params.limit = n;
+                    params.page = 1;
+                    salesStore.getAllDetail();
+                  }
+                "
+              >
+                <template #[`item.so_status`]="{ item }">
+                  <div
+                    :class="setStatusColor(item.so_status)"
+                    class="px-1 rounded text-zinc-900 text-xs font-mono font-semibold"
+                  >
+                    {{ item.so_status || "IN PROGRESS" }}
+                  </div>
+                </template>
+                <template #[`item.so_exchange_rate`]="{ item }">
+                  {{ formatNumberTwoDecimal(item?.so_exchange_rate) }}
+                </template>
+                <template #[`item.so_detail_plastic`]="{ item }">
+                  {{ formatNumberTwoDecimal(item?.so_detail_plastic) }}
+                </template>
 
-              <template #[`item.so_total_price`]="{ item }">
-                {{ formatNumber(item?.so_total_price) }}
-              </template>
-            </v-data-table-server>
+                <template #[`item.so_detail_thick`]="{ item }">
+                  {{ formatNumberTwoDecimal(item?.so_detail_thick) }}
+                </template>
+
+                <template #[`item.so_detail_width`]="{ item }">
+                  {{ formatNumberTwoDecimal(item?.so_detail_width) }}
+                </template>
+
+                <template #[`item.so_detail_gusset`]="{ item }">
+                  {{ formatNumberTwoDecimal(item?.so_detail_gusset) }}
+                </template>
+
+                <template #[`item.so_detail_length`]="{ item }">
+                  {{ formatNumberTwoDecimal(item?.so_detail_length) }}
+                </template>
+
+                <template #[`item.so_detail_flap`]="{ item }">
+                  {{ formatNumberTwoDecimal(item?.so_detail_flap) }}
+                </template>
+
+                <template #[`item.so_detail_under_gusset`]="{ item }">
+                  {{ formatNumberTwoDecimal(item?.so_detail_under_gusset) }}
+                </template>
+
+                <template #[`item.so_detail_print`]="{ item }">
+                  {{ formatNumberTwoDecimal(item?.so_detail_print) }}
+                </template>
+
+                <template #[`item.so_detail_con_kg`]="{ item }">
+                  {{ formatNumberTwoDecimal(item?.so_detail_con_kg) }}
+                </template>
+
+                <template #[`item.so_detail_price_sales`]="{ item }">
+                  {{ formatNumberTwoDecimal(item?.so_detail_price_sales) }}
+                </template>
+                <template #[`item.so_detail_total_qty`]="{ item }">
+                  {{ formatNumberTwoDecimal(item?.so_detail_total_qty) }}
+                </template>
+                <template #[`item.so_detail_tape`]="{ item }">
+                  <y-chip
+                    :is-active="item.so_detail_tape"
+                    :text="['Yes', 'No']"
+                  />
+                </template>
+                <template #[`item.so_detail_total_price`]="{ item }">
+                  {{ formatNumberTwoDecimal(item?.so_detail_total_price) }}
+                </template>
+                <template #[`item.so_detail_total_idr`]="{ item }">
+                  <span>
+                    {{
+                      formatNumberTwoDecimal(
+                        item?.so_currency === "IDR"
+                          ? item?.so_detail_total_price
+                          : item?.so_detail_total_price * item?.so_exchange_rate
+                      )
+                    }}
+                  </span>
+                </template>
+                <template #[`item.so_detail_reff_number`]="{ item }">
+                  {{ item?.so_detail_reff_number || "-" }}
+                </template>
+              </v-data-table-server>
+            </div>
           </template>
         </y-card>
       </v-col>

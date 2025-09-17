@@ -167,7 +167,7 @@
 
 <script lang="ts" setup>
 import { useCustomerStore } from "~/stores/master/customer.store";
-import { useQuotationStore } from "~/stores/sales/quotation.store";
+import { useQuotationStore } from "~/stores/order/quotation.store";
 import type { DbClick } from "~/types/ui/dbclick.types";
 
 const emits = defineEmits(["selectQuotation"]);

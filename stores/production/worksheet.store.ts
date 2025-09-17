@@ -8,8 +8,8 @@ import type {
   WorksheetQueryParams,
   WorksheetResponse,
 } from "~/types/production/worksheet.types";
-import type { SalesOrder, SalesOrderDetail } from "~/types/sales/sales.types";
-import { useSalesStore } from "../sales/sales.store";
+import type { SalesOrder, SalesOrderDetail } from "~/types/order/sales.types";
+import { useSalesStore } from "../order/sales.store";
 import { useProductStore } from "../master/product.store";
 import { useCommonCodeStore } from "../master/common-code.store";
 

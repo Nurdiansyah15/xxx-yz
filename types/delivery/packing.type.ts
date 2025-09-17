@@ -45,11 +45,13 @@ export type PackingDetailResponse = {
   so_detail_buyer_style: string | null;
   product_hs_code?: string;
   so_detail_qty: number | null;
+  so_detail_price_sales?: number;
 };
 
 // 🔹 PackingResponse
 export type PackingResponse = {
   packing_id: number;
+  so_id: number;
   wip_id?: number | null;
   status_id: number;
   warehouse_id: number;

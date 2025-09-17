@@ -149,7 +149,7 @@
         </template>
       </v-navigation-drawer>
       <!-- 🔵 SCROLLABLE CONTENT AREA -->
-      <div class="flex-1 overflow-y-auto px-4 py-4 custom-scroll">
+      <div class="flex-1 px-4 py-4">
         <slot />
       </div>
     </v-main>

@@ -259,7 +259,7 @@
 import { useMaterialStore } from "~/stores/master/material.store";
 import type { Thead } from "~/types/ui/thead-table.types";
 import { useProductStore } from "~/stores/master/product.store";
-import { useSalesStore } from "~/stores/sales/sales.store";
+import { useSalesStore } from "~/stores/order/sales.store";
 import { useInventoryOutStore } from "~/stores/inventory/inventory-out.store";
 import { useMaterialRequestStore } from "~/stores/inventory/material-request.store";
 import { useCustomerStore } from "~/stores/master/customer.store";

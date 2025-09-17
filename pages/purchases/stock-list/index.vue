@@ -13,7 +13,7 @@
     />
 
     <v-row>
-      <v-col cols="12" class="mt-[-10px]">
+      <v-col cols="12" >
         <y-card
           title="Filter Search"
           :default-show-content="true"
@@ -149,16 +149,19 @@
           v-if="activeTabName === 'Minimum Stock'"
           :filters="params"
           :trigger="searchTrigger"
+          :show-filter-card="showFilterCard" 
         />
         <ListGlobalNeed
           v-if="activeTabName === 'Global Need'"
           :filters="params"
           :trigger="searchTrigger"
+          :show-filter-card="showFilterCard" 
         />
         <ListGlobalNeedsPerOrder
           v-if="activeTabName === 'Global Need Per Order'"
           :filters="params"
           :trigger="searchTrigger"
+          :show-filter-card="showFilterCard" 
         />
       </v-col>
     </v-row>

@@ -12,7 +12,7 @@ import type {
 import { usePurchaseRequestStore } from "./purchase-request.store";
 import { useMaterialStore } from "../master/material.store";
 import { useProductStore } from "../master/product.store";
-import { useSalesStore } from "../sales/sales.store";
+import { useSalesStore } from "../order/sales.store";
 
 export const usePurchaseOrderStore = defineStore("purchase-order", () => {
   const api = useApi();

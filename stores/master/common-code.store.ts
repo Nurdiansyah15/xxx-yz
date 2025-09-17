@@ -7,6 +7,7 @@ import type {
   CommonCode,
   CommonCodeFilter,
   CommonCodePayload,
+  CommonCodeResponse,
 } from "~/types/master/common-code.types";
 
 export const useCommonCodeStore = defineStore("commonCode", () => {
@@ -103,7 +104,7 @@ export const useCommonCodeStore = defineStore("commonCode", () => {
     loading.value = true;
     console.log(name, category);
 
-    const res = await api.get<ApiResponse<CommonCode[]>>(endpoint, {
+    const res = await api.get<ApiResponse<CommonCodeResponse[]>>(endpoint, {
       common_code_name: name,
       common_category_code: category,
       limit: 100,
