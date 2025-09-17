@@ -32,7 +32,7 @@
 
 <script lang="ts" setup>
 import { VForm } from "vuetify/components";
-import { useSalesStore } from "~/stores/sales/sales.store";
+import { useSalesStore } from "~/stores/order/sales.store";
 
 const route = useRoute();
 const id = Number(route.params?.id || 0);

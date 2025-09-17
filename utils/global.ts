@@ -29,6 +29,39 @@ function formatNumber(
     : formattedInt;
 }
 
+function formatNumberTwoDecimal(
+  value: unknown,
+  thousandSeparator: string = ",",
+  decimalSeparator: string = ".",
+  fractionDigits: number = 2
+): string {
+  if (value === null || value === undefined) return "0";
+
+  let num: number;
+
+  if (typeof value === "string") {
+    num = parseFloat(value);
+  } else if (typeof value === "number") {
+    num = value;
+  } else {
+    return "0";
+  }
+
+  if (isNaN(num)) return "0";
+
+  const fixed = num.toFixed(fractionDigits);
+  const [integerPart, decimalPart] = fixed.split(".");
+
+  const formattedInt = integerPart.replace(
+    /\B(?=(\d{3})+(?!\d))/g,
+    thousandSeparator
+  );
+
+  return decimalPart !== undefined
+    ? `${formattedInt}${decimalSeparator}${decimalPart}`
+    : formattedInt;
+}
+
 function randomString(length = 10): string {
   let result = "";
   const characters =
@@ -81,4 +114,11 @@ const setStatusColor = (status: string | null | undefined) => {
   }
 };
 
-export { formatNumber, randomString, isNotNumber, setStatusColor, safeNumber };
+export {
+  formatNumber,
+  randomString,
+  isNotNumber,
+  setStatusColor,
+  safeNumber,
+  formatNumberTwoDecimal,
+};

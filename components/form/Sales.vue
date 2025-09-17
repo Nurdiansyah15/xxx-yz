@@ -165,56 +165,58 @@
         </y-card>
       </v-col>
 
-      <v-col cols="12">
-        <y-card title="Product Information" class="mt-[-10px]">
-          <template #content>
-            <y-row>
-              <y-col cols="12">
-                <div
-                  class="flex justify-between text-zinc-700 dark:text-zinc-300"
-                >
-                  <p>Reference Data</p>
-                  <div class="flex justify-end gap-3">
-                    <v-btn
-                      prepend-icon="mdi-cart"
-                      density="compact"
-                      :color="
-                        theme.global.current.value.dark
-                          ? 'grey-darken-2'
-                          : 'grey-lighten-5'
-                      "
-                      elevation="0"
-                      @click="productModal = true"
-                      :disabled="hasQuoDetail"
-                    >
-                      Add Product
-                    </v-btn>
+      <y-scrollable class="mt-[-5px]" max-height="440px">
+        <v-col cols="12">
+          <y-card title="Product Information" class="mt-[-10px]">
+            <template #content>
+              <y-row>
+                <y-col cols="12">
+                  <div
+                    class="flex justify-between text-zinc-700 dark:text-zinc-300"
+                  >
+                    <p>Reference Data</p>
+                    <div class="flex justify-end gap-3">
+                      <v-btn
+                        prepend-icon="mdi-cart"
+                        density="compact"
+                        :color="
+                          theme.global.current.value.dark
+                            ? 'grey-darken-2'
+                            : 'grey-lighten-5'
+                        "
+                        elevation="0"
+                        @click="productModal = true"
+                        :disabled="hasQuoDetail"
+                      >
+                        Add Product
+                      </v-btn>
 
-                    <v-btn
-                      prepend-icon="mdi-quora"
-                      density="compact"
-                      :color="
-                        theme.global.current.value.dark
-                          ? 'grey-darken-2'
-                          : 'grey-lighten-2'
-                      "
-                      elevation="0"
-                      @click="quotationModal = true"
-                      :disabled="hasQuoDetailAndProduct"
-                    >
-                      Add Quotation
-                    </v-btn>
+                      <v-btn
+                        prepend-icon="mdi-quora"
+                        density="compact"
+                        :color="
+                          theme.global.current.value.dark
+                            ? 'grey-darken-2'
+                            : 'grey-lighten-2'
+                        "
+                        elevation="0"
+                        @click="quotationModal = true"
+                        :disabled="hasQuoDetailAndProduct"
+                      >
+                        Add Quotation
+                      </v-btn>
+                    </div>
                   </div>
-                </div>
-              </y-col>
-              <y-col cols="12">
-                <form-sales-table :units="units" />
-              </y-col>
-            </y-row>
-          </template>
-        </y-card>
-      </v-col>
-      <form-sales-summary :currencies="currencies" :units="units" />
+                </y-col>
+                <y-col cols="12">
+                  <form-order-table :units="units" />
+                </y-col>
+              </y-row>
+            </template>
+          </y-card>
+        </v-col>
+        <form-order-summary :currencies="currencies" :units="units" />
+      </y-scrollable>
     </v-row>
 
     <y-modal
@@ -248,10 +250,10 @@
 import { useProductStore } from "~/stores/master/product.store";
 import { useCustomerStore } from "~/stores/master/customer.store";
 import { useExchangeRateStore } from "~/stores/master/exchange-rate.store";
-import { useSalesStore } from "~/stores/sales/sales.store";
+import { useSalesStore } from "~/stores/order/sales.store";
 import { useCommonCodeStore } from "~/stores/master/common-code.store";
 import type { CommonCodeAutocomplete } from "~/types/master/common-code.types";
-import { useQuotationStore } from "~/stores/sales/quotation.store";
+import { useQuotationStore } from "~/stores/order/quotation.store";
 
 const theme = useTheme();
 const productModal = ref(false);
@@ -330,6 +332,13 @@ const selectQuotation = async (id: number) => {
       so_detail_qty_actual: d.quo_detail_qty,
     });
   });
+
+  payload.value.brand_id = quoStore.payload.brand_id;
+  payload.value.buyer_id = quoStore.payload.buyer_id;
+  payload.value.currency_id = quoStore.payload.currency_id;
+  payload.value.sales_order_exchange_rate =
+    quoStore.payload.quo_exchange_rate ?? 1;
+  payload.value.sales_order_remarks = quoStore.payload.quo_remarks;
 
   payload.value.quo_id = id;
 

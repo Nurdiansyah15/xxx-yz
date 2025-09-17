@@ -7,7 +7,7 @@ import type {
   SalesOrders,
   Unit,
   Widget,
-} from "~/types/sales/sales.types";
+} from "~/types/order/sales.types";
 import type { ApiResponse, ExportExcelResponse, NewAPIResponse } from "~/types";
 import { useProductStore } from "../master/product.store";
 
@@ -131,7 +131,7 @@ export const useSalesStore = defineStore("sales", () => {
   const getWidgets = async () => {
     loading.value = true;
     await api
-      .get<{ data: Widget }>(endpoint + "/widgets")
+      .get<{ data: Widget }>(endpoint + "/widgets", formatParams(params.value))
       .then((res) => (widget.value = res.data))
       .catch((err) =>
         toast.error(
@@ -146,6 +146,30 @@ export const useSalesStore = defineStore("sales", () => {
     params.value = {};
     await getAll();
     await getAllDetail();
+  };
+
+  const resetPayload = () => {
+    payload.value = {
+      brand_id: null,
+      buyer_id: null,
+      currency_consumption_id: null,
+      currency_id: null,
+      order_type_id: null,
+      quo_id: null,
+      sales_order_attachment: null,
+      sales_order_customer_po_number: null,
+      sales_order_date: null,
+      sales_order_delivery_date: null,
+      sales_order_exchange_rate: 0,
+      sales_order_remarks: null,
+      sales_order_ship_to: null,
+      status_id: null,
+      vat_id: null,
+      work_place_id: null,
+      pph_id: null,
+      is_sales_order_use_vat: false,
+      sales_order_details: [],
+    };
   };
 
   const getById = async (id: number) => {
@@ -619,6 +643,7 @@ export const useSalesStore = defineStore("sales", () => {
     exportExcel,
     getByIdData,
     bulkApproval,
+    resetPayload,
   };
 });
 

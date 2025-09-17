@@ -240,6 +240,10 @@ export type Params = {
   sort_type?: string | null;
   vat_id?: number | null;
   date_type?: "quo_date" | "quo_expired" | null;
+  status_id?: number | null;
+  quo_detail_product_name?: string | null;
+  quo_detail_product_code?: string | null;
+  quo_detail_buyer_style?: string | null;
 };
 
 export type Widget = {
@@ -268,6 +272,7 @@ export type AllQuotationDetail = {
   quo_date: string;
   quo_expired: string;
   quo_exchange_rate: number;
+  quo_currency_name: string;
   quo_detail_buyer_style: string;
   quo_detail_product_code: string;
   quo_detail_product_name: string;

@@ -32,7 +32,7 @@
 
 <script lang="ts" setup>
 import { VForm } from "vuetify/components";
-import { useQuotationStore } from "~/stores/sales/quotation.store";
+import { useQuotationStore } from "~/stores/order/quotation.store";
 
 const route = useRoute();
 const id = Number(route.params?.id || 0);

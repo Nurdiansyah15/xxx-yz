@@ -1,5 +1,5 @@
 import type { Product } from "../master/product.types";
-import type { SalesOrder, SalesOrderDetail } from "../sales/sales.types";
+import type { SalesOrder, SalesOrderDetail } from "../order/sales.types";
 
 // === RESPONSE ===
 export interface WorksheetResponse {

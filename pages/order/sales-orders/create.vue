@@ -16,7 +16,7 @@
           type: 'submit',
         },
         {
-          label: 'Cancel',
+          label: 'Go To List',
           icon: 'mdi-arrow-left',
           color: 'grey',
           to: '/order/sales-orders',
@@ -32,7 +32,7 @@
 
 <script lang="ts" setup>
 import { VForm } from "vuetify/components";
-import { useSalesStore } from "~/stores/sales/sales.store";
+import { useSalesStore } from "~/stores/order/sales.store";
 
 const formValid = ref(false);
 const formRef = ref<InstanceType<typeof VForm>>();
@@ -64,6 +64,6 @@ const onSave = async () => {
 onMounted(() => {
   formRef.value?.resetValidation();
   formRef.value?.reset();
-  payload.value.sales_order_details = [];
+  salesStore.resetPayload();
 });
 </script>

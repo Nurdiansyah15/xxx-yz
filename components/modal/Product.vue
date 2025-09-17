@@ -84,15 +84,9 @@
               <y-input label="Product Name" />
             </y-col> -->
             <y-col cols="4">
-              <y-input
-                v-model="params.search"
-                label="Search"
-              />
+              <y-input v-model="params.search" label="Search" />
             </y-col>
-            <y-col
-              cols="4"
-              class="pb-0"
-            >
+            <y-col cols="4" class="pb-0">
               <div class="flex justify-start gap-2 mb-0">
                 <v-btn
                   color="grey-lighten-2"
@@ -132,14 +126,8 @@
       </y-card>
     </v-col>
 
-    <v-col
-      cols="12"
-      class="mt-[-10px]"
-    >
-      <y-card
-        title="List Products"
-        :show-eye-icon="false"
-      >
+    <v-col cols="12" class="mt-[-10px]">
+      <y-card title="List Products" :show-eye-icon="false">
         <template #content>
           <v-data-table-server
             v-model="selected"
@@ -147,8 +135,7 @@
             density="compact"
             sticky
             :header-props="{
-              class:
-                'bg-primary text-white whitespace-nowrap border',
+              class: 'bg-primary text-white whitespace-nowrap border',
             }"
             :row-props="{
               class: 'whitespace-nowrap',
@@ -165,15 +152,15 @@
             @dblclick:row="dbClick"
             @update:page="
               (page) => {
-                params.page = page
-                productStore.getAllProducts()
+                params.page = page;
+                productStore.getAllProducts();
               }
             "
             @update:items-per-page="
               (n) => {
-                params.limit = n
-                params.page = 1
-                productStore.getAllProducts()
+                params.limit = n;
+                params.page = 1;
+                productStore.getAllProducts();
               }
             "
           >
@@ -181,16 +168,10 @@
               <y-chip :is-active="item.is_product_active" />
             </template>
             <template #[`item.product_double`]="{ item }">
-              <y-chip
-                :is-active="item.product_double"
-                :text="['Yes', 'No']"
-              />
+              <y-chip :is-active="item.product_double" :text="['Yes', 'No']" />
             </template>
             <template #[`item.product_zipper`]="{ item }">
-              <y-chip
-                :is-active="item.product_zipper"
-                :text="['Yes', 'No']"
-              />
+              <y-chip :is-active="item.product_zipper" :text="['Yes', 'No']" />
             </template>
             <template #[`item.product_seal_tape`]="{ item }">
               <y-chip
@@ -209,8 +190,9 @@
 </template>
 
 <script lang="ts" setup>
-import { useProductStore } from '~/stores/master/product.store'
-import type { Product } from '~/types/master/product.types'
+import { useCommonCodeStore } from "~/stores/master/common-code.store";
+import { useProductStore } from "~/stores/master/product.store";
+import type { Product } from "~/types/master/product.types";
 
 const props = defineProps({
   selectedProduct: {
@@ -221,71 +203,79 @@ const props = defineProps({
     type: Boolean as PropType<boolean>,
     default: true,
   },
-})
+});
 
-const emits = defineEmits(['addSelectedProduct', 'dbClick'])
+const emits = defineEmits(["addSelectedProduct", "dbClick"]);
 
-const showFilterCard = ref(false)
-const productStore = useProductStore()
-const { products, loading, params } = storeToRefs(productStore)
-const selected = ref<number[]>([])
+const showFilterCard = ref(false);
+const productStore = useProductStore();
+const commonCodeStore = useCommonCodeStore();
+const { products, loading, params } = storeToRefs(productStore);
+const selected = ref<number[]>([]);
 
 const addSelectedProduct = () => {
-  emits('addSelectedProduct', selected.value)
-}
+  emits("addSelectedProduct", selected.value);
+};
 
 const dbClick = (e: MouseEvent, product: { item: Product }) => {
   if (!props.showSelect) {
     // console.log('emits dbClick', product.item)
-    emits('dbClick', e, product.item)
+    emits("dbClick", e, product.item);
   }
-}
+};
 
 const headers = ref([
   {
-    title: 'Category',
-    key: 'category.common_code_name',
+    title: "Category",
+    key: "category.common_code_name",
     sortable: false,
   },
-  { title: 'Type', key: 'type.common_code_name', sortable: false },
-  { title: 'Group', key: 'group.common_code_name', sortable: false },
+  { title: "Type", key: "type.common_code_name", sortable: false },
+  { title: "Group", key: "group.common_code_name", sortable: false },
   {
-    title: 'Subgroup',
-    key: 'sub_group.common_code_name',
+    title: "Subgroup",
+    key: "sub_group.common_code_name",
     sortable: false,
   },
-  { title: 'HS Code', key: 'hs_code.common_code_name', sortable: false },
-  { title: 'Product Code', key: 'product_code', sortable: false },
-  { title: 'Product name', key: 'product_name', sortable: false },
-  { title: 'Description', key: 'product_description', sortable: false },
-  { title: 'Unit', key: 'unit.common_code_name', sortable: false },
+  { title: "HS Code", key: "hs_code.common_code_name", sortable: false },
+  { title: "Product Code", key: "product_code", sortable: false },
+  { title: "Product name", key: "product_name", sortable: false },
+  { title: "Description", key: "product_description", sortable: false },
+  { title: "Unit", key: "unit.common_code_name", sortable: false },
   {
-    title: 'Currency',
-    key: 'currency.common_code_name',
+    title: "Currency",
+    key: "currency.common_code_name",
     sortable: false,
   },
-  { title: 'Basic Price', key: 'product_price', sortable: false, align: 'end' },
+  { title: "Basic Price", key: "product_price", sortable: false, align: "end" },
   // { title: 'Basic Type', key: 'product_basic_type', sortable: false },
   {
-    title: 'Plastic Type',
-    key: 'plastic_type.common_code_name',
+    title: "Plastic Type",
+    key: "plastic_type.common_code_name",
     sortable: false,
   },
   {
-    title: 'Plastic Type Price',
-    key: 'product_plastic',
+    title: "Plastic Type Price",
+    key: "product_plastic",
     sortable: false,
   },
-  { title: 'Tape Price', key: 'product_tape_price', sortable: false },
-  { title: 'Tape', key: 'product_seal_tape', sortable: false },
-  { title: 'Sheet 1/Double', key: 'product_double', sortable: false },
-  { title: 'Zipper', key: 'product_zipper', sortable: false },
-  { title: 'Is Active', key: 'is_product_active', sortable: false },
-])
+  { title: "Tape Price", key: "product_tape_price", sortable: false },
+  { title: "Tape", key: "product_seal_tape", sortable: false },
+  { title: "Sheet 1/Double", key: "product_double", sortable: false },
+  { title: "Zipper", key: "product_zipper", sortable: false },
+  { title: "Is Active", key: "is_product_active", sortable: false },
+]);
 
 onMounted(async () => {
-  await productStore.clear()
-  await nextTick()
-  selected.value = props.selectedProduct
-})
+  await productStore.clearParams();
+  await nextTick();
+
+  const categories = await commonCodeStore.getCommonCodeByCodeName(
+    "Product",
+    "CATEGORY"
+  );
+  params.value.category_id = categories[0]?.common_code_id || null;
+  await productStore.getAllProducts();
+  selected.value = props.selectedProduct;
+});
 </script>

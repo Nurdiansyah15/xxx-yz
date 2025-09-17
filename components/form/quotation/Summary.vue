@@ -64,8 +64,8 @@
 <script lang="ts" setup>
 import { useCommonCodeStore } from "~/stores/master/common-code.store";
 // import { useExchangeRateStore } from '~/stores/master/exchange-rate.store'
-import { useQuotationStore } from "~/stores/sales/quotation.store";
-import type { Unit } from "~/types/sales/sales.types";
+import { useQuotationStore } from "~/stores/order/quotation.store";
+import type { Unit } from "~/types/order/sales.types";
 // import type { ExchangeRate } from '~/types'
 // import type { CommonCode } from '~/types/master/common-code.types'
 

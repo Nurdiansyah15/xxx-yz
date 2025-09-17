@@ -15,7 +15,7 @@
           disabled: !formValid,
         },
         {
-          label: 'Cancel',
+          label: 'Go To List',
           icon: 'mdi-arrow-left',
           color: 'grey',
           to: '/order/quotations',
@@ -31,7 +31,7 @@
 
 <script lang="ts" setup>
 import { VForm } from "vuetify/components";
-import { useQuotationStore } from "~/stores/sales/quotation.store";
+import { useQuotationStore } from "~/stores/order/quotation.store";
 
 const quoStore = useQuotationStore();
 const { payload, loading } = storeToRefs(quoStore);

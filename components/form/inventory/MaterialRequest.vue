@@ -250,11 +250,11 @@
 import { useMaterialRequestStore } from "~/stores/inventory/material-request.store";
 import { useMaterialStore } from "~/stores/master/material.store";
 import { useProductStore } from "~/stores/master/product.store";
-import { useSalesStore } from "~/stores/sales/sales.store";
+import { useSalesStore } from "~/stores/order/sales.store";
 import { useCustomerStore } from "~/stores/master/customer.store";
 import type { Material } from "~/types/master/material.types";
 import type { Product } from "~/types/master/product.types";
-import type { SalesOrder } from "~/types/sales/sales.types";
+import type { SalesOrder } from "~/types/order/sales.types";
 
 const theme = useTheme();
 const materialModal = ref(false);

@@ -1,8 +1,8 @@
 <template>
   <main>
     <page-header
-      title="Edit Inventory In"
-      subtitle="Fill all inventory in information data"
+      title="Edit Packing / Delivery Order"
+      subtitle="Fill all packign information data"
       :actions="[
         {
           label: 'Update',

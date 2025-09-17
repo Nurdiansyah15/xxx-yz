@@ -188,7 +188,7 @@ export const usePackingStore = defineStore("packing", () => {
                 so_detail_qty: d.so_detail_qty,
                 so_detail_buyer_style: d.so_detail_buyer_style,
                 hs_code: d.product_hs_code,
-                so_customer_po_number: res.data.so_customer_po_number ,
+                so_customer_po_number: res.data.so_customer_po_number,
                 reff_number: res.data.wip_number,
               },
             })
@@ -218,6 +218,11 @@ export const usePackingStore = defineStore("packing", () => {
       .finally(() => (loading.value = false));
   };
 
+  const getPackingByIdData = async (id: number) => {
+    loading.value = true;
+    const res = await api.get<{ data: PackingResponse }>(`${endpoint}/${id}`);
+    return res.data;
+  };
   const savePacking = async () => {
     loading.value = true;
     packingPayload.value = formatPayload(packingPayload.value);
@@ -318,6 +323,7 @@ export const usePackingStore = defineStore("packing", () => {
     getAllPackingDetails,
     getAllPacking,
     getPackingById,
+    getPackingByIdData,
     savePacking,
     updatePacking,
     packingParams,

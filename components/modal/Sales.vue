@@ -123,17 +123,6 @@
                 >
                   Clear
                 </v-btn>
-
-                <v-btn
-                  color="green-darken-2"
-                  prepend-icon="mdi-plus"
-                  elevation="0"
-                  :loading="loading"
-                  :disabled="selected.length === 0"
-                  @click="addSelected"
-                >
-                  Add Select
-                </v-btn>
               </div>
             </y-col>
           </y-row>
@@ -151,11 +140,15 @@
             :header-props="{
               class: 'bg-primary !whitespace-nowrap text-zinc-100',
             }"
-            :row-props="{
-              class: 'whitespace-nowrap',
-            }"
+            :row-props="({ item }) => {
+    const row = item as SalesOrders['data'][number]
+    return {
+      class: row.so_status.includes('In Progress')
+        ? 'whitespace-nowrap bg-gray-100 text-gray-400 cursor-not-allowed'
+                  : 'whitespace-nowrap cursor-pointer hover:bg-gray-100',
+    }
+  }"
             hover
-            :item-selectable="(item) => !item.so_status.includes('In Progress')"
             :height="showFilterCard ? '32vh' : '49vh'"
             :headers="headers"
             :items-per-page-options="[10, 20, 50, 100]"
@@ -163,8 +156,7 @@
             :items-length="salesOrders.meta.total"
             :loading="loading"
             class="mb-2 rounded"
-            show-select
-            @dblclick:row="dbClick"
+            @dblclick:row="handleRowDblClick"
             @update:page="
               (page) => {
                 params.page = page;
@@ -218,9 +210,9 @@
 <script lang="ts" setup>
 import { useCommonCodeStore } from "~/stores/master/common-code.store";
 import { useCustomerStore } from "~/stores/master/customer.store";
-import { useSalesStore } from "~/stores/sales/sales.store";
+import { useSalesStore } from "~/stores/order/sales.store";
 import type { CommonCodeAutocomplete } from "~/types/master/common-code.types";
-import type { SalesOrder } from "~/types/sales/sales.types";
+import type { SalesOrder, SalesOrders } from "~/types/order/sales.types";
 
 const emits = defineEmits(["addSelected", "dbClick"]);
 const props = defineProps({
@@ -268,9 +260,20 @@ const dbClick = (e: MouseEvent, sales: { item: SalesOrder }) => {
   }
 };
 
-const addSelected = () => {
-  // console.log('addSelected', selected.value)
-  emits("addSelected", selected.value);
+const addSelected = (row?: SalesOrders["data"][number]) => {
+  if (row && row.so_status.includes("In Progress")) {
+    return; // abaikan
+  }
+  emits("addSelected", row ? [row.so_id] : selected.value);
+};
+
+const handleRowDblClick = (
+  _: MouseEvent,
+  { item }: { item: SalesOrders["data"][number] }
+) => {
+  if (!item.so_status.includes("In Progress")) {
+    addSelected(item);
+  }
 };
 
 const handleFilterShowContentChange = (value: boolean) => {
