@@ -355,9 +355,9 @@
 
 <script lang="ts" setup>
 import { useProductStore } from "~/stores/master/product.store";
-import { useSalesStore } from "~/stores/sales/sales.store";
+import { useSalesStore } from "~/stores/order/sales.store";
 import type { Product } from "~/types/master/product.types";
-import type { Unit } from "~/types/sales/sales.types";
+import type { Unit } from "~/types/order/sales.types";
 
 const salesStore = useSalesStore();
 const { payload, deletedDetailIds } = storeToRefs(salesStore);
@@ -487,5 +487,4 @@ watch(
   },
   { deep: true }
 );
-
 </script>

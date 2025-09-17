@@ -111,7 +111,6 @@
               item-value="customer_id"
             />
           </v-col>
-
           <!-- Start Date -->
           <v-col cols="12" md="2">
             <y-date-picker

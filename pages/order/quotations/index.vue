@@ -58,6 +58,14 @@
               </y-col>
               <y-col cols="2" class="pr-2 pb-3">
                 <dropdown-common-code
+                  category-code="ORDERSTATUS"
+                  label="Status"
+                  :return-object="false"
+                  v-model="params.status_id"
+                />
+              </y-col>
+              <y-col cols="2" class="pr-2 pb-3">
+                <dropdown-common-code
                   v-model="params.currency_id"
                   :return-object="false"
                   category-code="CURRENCY"
@@ -100,8 +108,26 @@
                   :hide-details="true"
                 />
               </y-col>
-              <y-col cols="4" class="pr-2 pb-0">
-                <y-input v-model="params.search" label="Search" />
+              <y-col cols="2" class="pr-2 pb-0">
+                <y-input
+                  v-model="params.quo_detail_product_name"
+                  label="Product Name"
+                />
+              </y-col>
+              <y-col cols="2" class="pr-2 pb-0">
+                <y-input
+                  v-model="params.quo_detail_product_code"
+                  label="Product Code"
+                />
+              </y-col>
+              <y-col cols="2" class="pr-2 pb-0">
+                <y-input
+                  v-model="params.quo_detail_buyer_style"
+                  label="Customer Style"
+                />
+              </y-col>
+              <y-col cols="2" class="pr-2 pb-0">
+                <y-input v-model="params.search" label="Global Search" />
               </y-col>
               <y-col cols="4" class="pr-2 pb-0">
                 <div class="flex justify-start gap-2">
@@ -120,7 +146,7 @@
                     prepend-icon="mdi-refresh"
                     elevation="0"
                     :loading="loading"
-                    @click="quoStore.clear"
+                    @click="handleClear"
                   >
                     Clear
                   </v-btn>
@@ -154,7 +180,8 @@
                 class: 'whitespace-nowrap',
               }"
               hover
-              :height="showFilterCard ? '49vh' : '36vh'"
+              fixed-header
+              :height="showFilterCard ? '42vh' : '24vh'"
               :headers="headers"
               :items-per-page-options="[10, 20, 50, 100]"
               :items="quotations.data"
@@ -185,16 +212,36 @@
                 {{ formatDate(item?.quo_expired) }}
               </template>
               <template #[`item.quo_total`]="{ item }">
-                {{ formatNumber(item?.quo_sub_total_price) }}
+                {{ formatNumberTwoDecimal(item?.quo_sub_total_price) }}
               </template>
               <template #[`item.quo_rate`]="{ item }">
-                {{ formatNumber(item?.quo_exchange_rate) }}
+                {{ formatNumberTwoDecimal(item?.quo_exchange_rate) }}
               </template>
               <template #[`item.quo_discount`]="{ item }">
-                {{ formatNumber(item?.quo_discount) }}
+                {{ formatNumberTwoDecimal(item?.quo_discount) }}
               </template>
               <template #[`item.quo_grand_total`]="{ item }">
-                {{ formatNumber(item?.quo_total_price) }}
+                {{ formatNumberTwoDecimal(item?.quo_total_price) }}
+              </template>
+              <template #[`item.quo_grand_total_idr`]="{ item }">
+                {{
+                  formatNumberTwoDecimal(
+                    item?.quo_currency === "IDR"
+                      ? item?.quo_total_price
+                      : (item?.quo_total_price ?? 0) *
+                          (item?.quo_exchange_rate ?? 1)
+                  )
+                }}
+              </template>
+              <template #[`item.actions`]="{ item }">
+                <v-btn
+                  prepend-icon="mdi-file-document-outline"
+                  size="small"
+                  color="primary"
+                  variant="outlined"
+                  @click="quoStore.exportPdfById(item.quo_id)"
+                  >PDF</v-btn
+                >
               </template>
             </v-data-table-server>
           </template>
@@ -214,7 +261,8 @@
                 class: 'whitespace-nowrap',
               }"
               hover
-              :height="showFilterCard ? '49vh' : '36vh'"
+              fixed-header
+              :height="showFilterCard ? '40vh' : '22vh'"
               :headers="detailHeaders"
               :items-per-page-options="[10, 20, 50, 100]"
               :items="allQuotationDetail.data"
@@ -245,31 +293,78 @@
                 {{ formatDate(item?.quo_expired) }}
               </template>
               <template #[`item.quo_detail_total_price`]="{ item }">
-                {{ formatNumber(item?.quo_detail_total_price) }}
+                {{ formatNumberTwoDecimal(item?.quo_detail_total_price) }}
               </template>
               <template #[`item.quo_detail_qty`]="{ item }">
-                {{ formatNumber(item?.quo_detail_qty) }}
+                {{ formatNumberTwoDecimal(item?.quo_detail_qty) }}
               </template>
               <template #[`item.quo_detail_discount_amount`]="{ item }">
-                {{ formatNumber(item?.quo_detail_discount_amount) }}
+                {{ formatNumberTwoDecimal(item?.quo_detail_discount_amount) }}
               </template>
               <template #[`item.quo_detail_unit_price`]="{ item }">
-                {{ formatNumber(item?.quo_detail_unit_price) }}
+                {{ formatNumberTwoDecimal(item?.quo_detail_unit_price) }}
               </template>
               <template #[`item.quo_detail_additional_price`]="{ item }">
-                {{ formatNumber(item?.quo_detail_additional_price) }}
+                {{ formatNumberTwoDecimal(item?.quo_detail_additional_price) }}
               </template>
               <template #[`item.quo_detail_price_basic`]="{ item }">
-                {{ formatNumber(item?.quo_detail_price_basic) }}
+                {{ formatNumberTwoDecimal(item?.quo_detail_price_basic) }}
               </template>
               <template #[`item.quo_detail_plastic`]="{ item }">
-                {{ formatNumber(item?.quo_detail_plastic) }}
+                {{ formatNumberTwoDecimal(item?.quo_detail_plastic) }}
               </template>
-              <template #[`quo_detail_seal_tape`]="{ item }">
+
+              <template #[`item.quo_detail_thick`]="{ item }">
+                {{ formatNumberTwoDecimal(item?.quo_detail_thick) }}
+              </template>
+
+              <template #[`item.quo_detail_width`]="{ item }">
+                {{ formatNumberTwoDecimal(item?.quo_detail_width) }}
+              </template>
+
+              <template #[`item.quo_detail_gusset`]="{ item }">
+                {{ formatNumberTwoDecimal(item?.quo_detail_gusset) }}
+              </template>
+
+              <template #[`item.quo_detail_length`]="{ item }">
+                {{ formatNumberTwoDecimal(item?.quo_detail_length) }}
+              </template>
+
+              <template #[`item.quo_detail_flap`]="{ item }">
+                {{ formatNumberTwoDecimal(item?.quo_detail_flap) }}
+              </template>
+
+              <template #[`item.quo_detail_under_gusset`]="{ item }">
+                {{ formatNumberTwoDecimal(item?.quo_detail_under_gusset) }}
+              </template>
+              <template #[`item.quo_detail_con_kg`]="{ item }">
+                {{ formatNumberTwoDecimal(item?.quo_detail_con_kg) }}
+              </template>
+              <template #[`item.quo_detail_price_basic`]="{ item }">
+                {{ formatNumberTwoDecimal(item?.quo_detail_price_basic) }}
+              </template>
+              <template #[`item.quo_detail_price_print`]="{ item }">
+                {{ formatNumberTwoDecimal(item?.quo_detail_price_print) }}
+              </template>
+              <template #[`item.quo_detail_margin_percent`]="{ item }">
+                {{ formatNumberTwoDecimal(item?.quo_detail_margin_percent) }}
+              </template>
+
+              <template #[`item.quo_detail_seal_tape`]="{ item }">
                 <y-chip
                   :is-active="item.quo_detail_seal_tape"
                   :text="['Yes', 'No']"
                 />
+              </template>
+              <template #[`item.quo_detail_grand_total_idr`]="{ item }">
+                {{
+                  formatNumberTwoDecimal(
+                    item?.quo_currency_name === "IDR"
+                      ? item?.quo_detail_total_price
+                      : (item?.quo_detail_total_price ?? 0) *
+                          (item?.quo_exchange_rate ?? 1)
+                  )
+                }}
               </template>
             </v-data-table-server>
           </template>
@@ -281,7 +376,7 @@
 
 <script lang="ts" setup>
 import { useCustomerStore } from "~/stores/master/customer.store";
-import { useQuotationStore } from "~/stores/sales/quotation.store";
+import { useQuotationStore } from "~/stores/order/quotation.store";
 import type { CardWidget } from "~/types/ui/card-widget.types";
 import type { DbClick } from "~/types/ui/dbclick.types";
 
@@ -302,16 +397,28 @@ const headers = ref([
   { title: "Brand", key: "quo_customer_brand", sortable: false },
   { title: "Quo. Date", key: "quo_date", sortable: false },
   { title: "Exp. Date", key: "quo_expired", sortable: false },
+  { title: "Total Qty", key: "quo_total_qty", sortable: false },
   { title: "Currency", key: "quo_currency", sortable: false },
   { title: "Exc. Rate", key: "quo_rate", sortable: false, align: "end" },
   // { title: 'Subtotal', key: 'quo_total', sortable: false, align: 'end' },
-  { title: "Disc.", key: "quo_discount", sortable: false, align: "end" },
-  // { title: 'VAT', key: 'quo_vat', sortable: false, align: 'end' },
   {
-    title: "Grand Total",
+    title: "Grand Total (Currency)",
     key: "quo_grand_total",
     sortable: false,
     align: "end",
+  },
+  // { title: 'VAT', key: 'quo_vat', sortable: false, align: 'end' },
+  {
+    title: "Grand Total (IDR)",
+    key: "quo_grand_total_idr",
+    sortable: false,
+    align: "end",
+  },
+  {
+    title: "Actions",
+    key: "actions",
+    sortable: false,
+    align: "center",
   },
 ]);
 
@@ -321,29 +428,76 @@ const detailHeaders = ref([
   { title: "Date", key: "quo_date", sortable: false },
   { title: "Exp. Date", key: "quo_expired", sortable: false },
   { title: "Customer Style", key: "quo_detail_buyer_style", sortable: false },
-  { title: "Product Code", key: "quo_detail_product_code", sortable: false },
-  { title: "Product Name", key: "quo_detail_product_name", sortable: false },
-  { title: "Unit", key: "quo_detail_unit", sortable: false },
+  {
+    title: "Product Information",
+    align: "center",
+    children: [
+      {
+        title: "Product Code",
+        key: "quo_detail_product_code",
+        sortable: false,
+      },
+      {
+        title: "Product Name",
+        key: "quo_detail_product_name",
+        sortable: false,
+      },
+      { title: "Unit", key: "quo_detail_unit", sortable: false },
+    ],
+  },
   { title: "Print Info", key: "quo_detail_print_info", sortable: false },
-  { title: "Plastic Masa", key: "quo_detail_plastic", sortable: false },
-  { title: "Thick", key: "quo_detail_thick", sortable: false, align: "end" },
-  { title: "Width", key: "quo_detail_width", sortable: false, align: "end" },
-  { title: "Gusset", key: "quo_detail_gusset", sortable: false, align: "end" },
-  { title: "Length", key: "quo_detail_length", sortable: false, align: "end" },
-  { title: "Flap", key: "quo_detail_flap", sortable: false, align: "end" },
-  {
-    title: "Under Gusset",
-    key: "quo_detail_under_gusset",
-    sortable: false,
-    align: "end",
-  },
-  {
-    title: "Seal Tape",
-    key: "quo_detail_seal_tape",
-    sortable: false,
-    align: "end",
-  },
   { title: "Con/KG", key: "quo_detail_con_kg", sortable: false, align: "end" },
+  {
+    title: "Spesification",
+    align: "center",
+    children: [
+      { title: "Plastic Masa", key: "quo_detail_plastic", sortable: false },
+      {
+        title: "Thick",
+        key: "quo_detail_thick",
+        sortable: false,
+        align: "end",
+      },
+      {
+        title: "Width",
+        key: "quo_detail_width",
+        sortable: false,
+        align: "end",
+      },
+      {
+        title: "Gusset",
+        key: "quo_detail_gusset",
+        sortable: false,
+        align: "end",
+      },
+      {
+        title: "Length",
+        key: "quo_detail_length",
+        sortable: false,
+        align: "end",
+      },
+      { title: "Flap", key: "quo_detail_flap", sortable: false, align: "end" },
+      {
+        title: "Under Gusset",
+        key: "quo_detail_under_gusset",
+        sortable: false,
+        align: "end",
+      },
+      {
+        title: "Seal Tape",
+        key: "quo_detail_seal_tape",
+        sortable: false,
+        align: "end",
+      },
+    ],
+  },
+  { title: "Currency", key: "quo_currency_name", sortable: false },
+  {
+    title: "Exc. Rate",
+    key: "quo_exchange_rate",
+    sortable: false,
+    align: "end",
+  },
   {
     title: "Price Basic",
     key: "quo_detail_price_basic",
@@ -393,62 +547,13 @@ const detailHeaders = ref([
     sortable: false,
     align: "end",
   },
+  {
+    title: "Grand Total (IDR)",
+    key: "quo_detail_grand_total_idr",
+    sortable: false,
+    align: "end",
+  },
 ]);
-
-// const detailHeaders = ref([
-//   { title: 'Status', key: 'quo_status', sortable: false },
-//   { title: 'Quo. No.', key: 'quo_no', sortable: false },
-//   { title: 'Buyer', key: 'buyer.customer_name', sortable: false },
-//   { title: 'Brand', key: 'brand.customer_name', sortable: false },
-//   { title: 'Quo. Date', key: 'quo_date', sortable: false },
-//   { title: 'Exp. Date', key: 'quo_expired', sortable: false },
-//   { title: 'Currency', key: 'currency_id', sortable: false },
-//   { title: 'Exc. Rate', key: 'quo_rate', sortable: false, align: 'end' },
-//   { title: 'Subtotal', key: 'quo_total', sortable: false, align: 'end' },
-//   { title: 'Disc.', key: 'quo_discount', sortable: false, align: 'end' },
-//   { title: 'VAT', key: 'quo_vat', sortable: false, align: 'end' },
-//   { title: 'Total', key: 'quo_grand_total', sortable: false, align: 'end' },
-//   { title: 'Buyer Style', key: 'asd', sortable: false },
-//   { title: 'Product Information', sortable: false, align: 'center', children:
-//     [
-//       { title: 'Product Code', key: 'product_code', sortable: false },
-//       { title: 'Product Name', key: 'product_name', sortable: false },
-//       { title: 'Unit', key: 'product_unit', sortable: false },
-//     ],
-//   },
-//   { title: 'Print Info', key: 'print_info', sortable: false },
-//   { title: 'Mass Plastic', key: 'plastic_type', sortable: false },
-//   { title: 'Spec.', sortable: false, align: 'center', children:
-//     [
-//       { title: 'Thick', key: 'detail_thick', sortable: false, align: 'end' },
-//       { title: 'Width', key: 'detail_width', sortable: false, align: 'end' },
-//       { title: 'Gusset', key: 'detail_gusset', sortable: false, align: 'end' },
-//       { title: 'Length', key: 'detail_length', sortable: false, align: 'end' },
-//       { title: 'Flap', key: 'detail_flap', sortable: false, align: 'end' },
-//       { title: 'Under Gusset', key: 'detail_under_gusset', sortable: false, align: 'end' },
-//       { title: 'Tape', key: 'detail_tape', sortable: false, align: 'end' },
-//       { title: 'Print', key: 'detail_print', sortable: false, align: 'end' },
-//     ],
-//   },
-//   { title: 'Con/KG', key: 'con_kg', sortable: false, align: 'end' },
-//   { title: 'Consumption/Modal', sortable: false, align: 'center', children:
-//     [
-//       { title: 'Basic Price/KG', key: 'basic_price', sortable: false },
-//       { title: 'Tape Price', key: 'tape_price', sortable: false },
-//       { title: 'Print Price', key: 'print_price', sortable: false },
-//       { title: 'Add. Price', key: 'add_price', sortable: false },
-//     ],
-//   },
-//   { title: 'Price Modal', key: 'price_modal', sortable: false, align: 'end' },
-//   { title: 'Margin %', key: 'margin', sortable: false, align: 'end' },
-//   { title: 'Unit Price', key: 'price_unit', sortable: false, align: 'end' },
-//   { title: 'Disc.', key: 'discount', sortable: false, align: 'end' },
-//   { title: 'Price Sales', key: 'price_sales', sortable: false, align: 'end' },
-//   { title: 'Qty', key: 'qty', sortable: false, align: 'end' },
-//   { title: 'Remark', key: 'remark', sortable: false },
-//   { title: 'Grand Total (USD)', key: 'quo_grand_total', sortable: false, align: 'end' },
-//   { title: 'Grand Total (IDR)', key: 'quo_grand_total', sortable: false, align: 'end' },
-// ])
 
 const activeTabName = ref<"All" | "Detail">("All");
 
@@ -471,7 +576,16 @@ const dbClick = (_e: MouseEvent, row: DbClick) => {
   }
 };
 
-const handleSearch = () => {
+const handleClear = async () => {
+  await quoStore.clear();
+  await Promise.all([quoStore.getWidget()]);
+
+  await nextTick();
+
+  summaryData.value = buildSummaryData();
+};
+
+const handleSearch = async () => {
   const { date_type, quo_date_from, quo_date_to } = params.value;
 
   // validasi
@@ -495,24 +609,18 @@ const handleSearch = () => {
       "Jika End Date diisi, maka Date Type dan Start Date juga wajib diisi!"
     );
   }
-  quoStore.getAll();
-  quoStore.getAllDetails();
-};
-
-onMounted(async () => {
-  customerStore.filter.page = 1;
-  customerStore.filter.limit = 1000;
-
   await Promise.all([
-    quoStore.clear(),
     quoStore.getWidget(),
+    quoStore.getAll(),
     quoStore.getAllDetails(),
-    customerStore.getCustomers(),
   ]);
 
   await nextTick();
+  summaryData.value = buildSummaryData();
+};
 
-  summaryData.value = [
+const buildSummaryData = () => {
+  return [
     {
       icon: "mdi-note-text",
       header: "Total Quotation",
@@ -559,5 +667,29 @@ onMounted(async () => {
       color: "bg-red-600 dark:bg-red-500",
     },
   ];
+};
+
+onMounted(async () => {
+  customerStore.filter.page = 1;
+  customerStore.filter.limit = 1000;
+
+  // deklarasi dulu tanggal
+  const today = new Date();
+  const firstDay = new Date(today.getFullYear(), today.getMonth(), 1);
+  const lastDay = new Date(today.getFullYear(), today.getMonth() + 1, 0);
+
+  await quoStore.clearParams(), (params.value.date_type = "quo_date");
+  params.value.quo_date_from = formatDate(firstDay.toString());
+  params.value.quo_date_to = formatDate(lastDay.toString());
+
+  await Promise.all([
+    quoStore.getWidget(),
+    quoStore.getAll(),
+    quoStore.getAllDetails(),
+    customerStore.getCustomers(),
+  ]);
+
+  await nextTick();
+  summaryData.value = buildSummaryData();
 });
 </script>

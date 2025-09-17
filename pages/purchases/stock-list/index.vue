@@ -13,7 +13,7 @@
     />
 
     <v-row>
-      <v-col cols="12" class="mt-[-10px]">
+      <v-col cols="12" >
         <y-card
           title="Filter Search"
           :default-show-content="true"

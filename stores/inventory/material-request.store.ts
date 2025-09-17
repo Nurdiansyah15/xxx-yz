@@ -9,7 +9,7 @@ import type {
   ReqMaterialResponse,
   ReqMaterialDetailResponse,
 } from "~/types/inventories/material-request.type";
-import { useSalesStore } from "../sales/sales.store";
+import { useSalesStore } from "../order/sales.store";
 import { useMaterialStore } from "../master/material.store";
 import { useCustomerStore } from "../master/customer.store";
 

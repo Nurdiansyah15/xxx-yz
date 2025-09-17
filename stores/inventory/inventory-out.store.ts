@@ -19,7 +19,7 @@ import type {
 } from "~/types/inventories/inventory-out.type";
 import { useCustomerStore } from "../master/customer.store";
 import { useProductStore } from "../master/product.store";
-import { useSalesStore } from "../sales/sales.store";
+import { useSalesStore } from "../order/sales.store";
 import { useCommonCodeStore } from "../master/common-code.store";
 import { useMaterialStore } from "../master/material.store";
 import { useInventoryInStore } from "./inventory-in.store";

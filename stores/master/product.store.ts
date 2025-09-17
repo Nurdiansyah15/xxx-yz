@@ -8,8 +8,10 @@ import type {
   ProductPayload,
   Products,
 } from "~/types/master/product.types";
+import { useCommonCodeStore } from "./common-code.store";
 
 export const useProductStore = defineStore("product", () => {
+  const commonCodeStore = useCommonCodeStore();
   const api = useApi();
   const toast = useToast();
   const loading = ref(false);
@@ -168,8 +170,6 @@ export const useProductStore = defineStore("product", () => {
       .finally(() => (loading.value = false));
   };
 
-  
-
   const saveProduct = async () => {
     loading.value = true;
 
@@ -284,6 +284,30 @@ export const useProductStore = defineStore("product", () => {
         )
       )
       .finally(() => (loading.value = false));
+  };
+
+  const clearParams = async () => {
+    loading.value = true;
+    params.value = {
+      type_id: null,
+      category_id: null,
+      group_id: null,
+      sub_group_id: null,
+      hs_code_id: null,
+      product_code: null,
+      product_name: null,
+      unit_id: null,
+      currency_id: null,
+      plastic_type_id: null,
+      product_seal_tape: null,
+      product_zipper: null,
+      product_double: null,
+      product_print: null,
+      is_product_active: null,
+      search: "",
+      limit: 10,
+      page: 1,
+    };
   };
 
   // const getProductBOMById = async (id: number | string) => {
@@ -489,6 +513,7 @@ export const useProductStore = defineStore("product", () => {
     updateProduct,
     deleteProduct,
     clear,
+    clearParams,
     // getProductBOMById,
     // saveProductBOM,
     // updateProductBOM,

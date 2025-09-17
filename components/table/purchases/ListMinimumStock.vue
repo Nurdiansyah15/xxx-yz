@@ -29,7 +29,7 @@
         fixed-header
         hover
         :loading="loading"
-        :height="showFilterCard ? '37vh' : '54vh'"
+        :height="!showFilterCard ? '36vh' : '100vh'"
         :headers="headers"
         :items-per-page-options="[10, 20, 50, 100]"
         :items="payload.data ?? []"
@@ -84,7 +84,7 @@ import { useCommonCodeStore } from "~/stores/master/common-code.store";
 import { useMyPurchaseItemNeedsStore } from "~/stores/purchase/purchase-item-needs";
 import type { PurchaseItemNeedsMinimumStock } from "~/types/purchase/purchase-items-needs.types";
 
-const showFilterCard = ref(true);
+const showFilterCard = ref(false);
 const purchaseItemNeedsStore = useMyPurchaseItemNeedsStore();
 const commonCodeStore = useCommonCodeStore();
 const { filter, codes } = storeToRefs(commonCodeStore);

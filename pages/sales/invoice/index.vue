@@ -1,26 +1,14 @@
 <template>
   <main>
     <page-header
-      title="INVOICE list"
-      subtitle="List of packing / delivery orders"
+      title="INVOICE LIST"
+      subtitle="Report Of Invoices"
       :actions="[
-        {
-          label: 'Search',
-          icon: 'mdi-magnify',
-          color: 'white',
-          to: '/packing',
-        },
-        {
-          label: 'clear',
-          icon: 'mdi-refresh',
-          color: 'gray',
-          to: '/packing',
-        },
         {
           label: 'Export',
           icon: 'mdi-download',
           color: 'info',
-          to: '/packing',
+          click: exportExcel,
         },
         {
           label: 'Register',
@@ -87,153 +75,152 @@
     <y-card title="Filter">
       <template #content>
         <v-row dense>
-          <!-- Packing No -->
-          <v-col
-            cols="12"
-            md="2"
-          >
+          <!-- Invoice No -->
+          <v-col cols="12" md="2">
             <y-input
-              v-model="filters.invoiceNo"
+              v-model="salesInvoiceParams.sales_invoice_number"
               label="Invoice No."
             />
           </v-col>
 
           <!-- Customer -->
-          <v-col
-            cols="12"
-            md="2"
-          >
-            <dropdown-customer
-              v-model="filters.customer"
+          <!-- <v-col cols="12" md="2">
+            <y-input
+              v-model="salesInvoiceParams.so_customer_id"
+              label="Customer Po No."
+            />
+          </v-col> -->
+          <v-col cols="12" md="2">
+            <infinite-autocomplete
+              endpoint="/api/v1/master/customers?customer_type=Customer"
+              v-model="salesInvoiceParams.so_customer_id"
+              :return-object="false"
               label="Customer"
+              item-title="customer_name"
+              item-value="customer_id"
             />
           </v-col>
-
           <!-- Brand -->
-          <v-col
-            cols="12"
-            md="2"
-          >
-            <dropdown-common-code
-              v-model="filters.brand"
-              category-code="BRAND"
+          <v-col cols="12" md="2">
+            <infinite-autocomplete
+              endpoint="/api/v1/master/customers?customer_type=Brand"
+              :return-object="false"
+              v-model="salesInvoiceParams.so_brand_id"
               label="Brand"
-              dense
+              item-title="customer_name"
+              item-value="customer_id"
             />
           </v-col>
 
           <!-- Start Date -->
-          <v-col
-            cols="12"
-            md="2"
-          >
+          <v-col cols="12" md="2">
             <y-date-picker
-              v-model="filters.startDate"
+              v-model="salesInvoiceParams.date_from"
               label="Start Date"
             />
           </v-col>
 
+          <v-col cols="12" md="2">
+            <y-autocomplete
+              v-model="salesInvoiceParams.date_type"
+              label="Date Type"
+              :items="[
+                { id: 'sales_order_date', name: 'Sales Date' },
+                { id: 'sales_order_delivery_date', name: 'Delivery Date' },
+                { id: 'sales_invoice_date', name: 'Invoice Date' },
+              ]"
+              :hide-details="true"
+              item-title="name"
+              item-value="id"
+            />
+          </v-col>
           <!-- End Date -->
-          <v-col
-            cols="12"
-            md="2"
-          >
+          <v-col cols="12" md="2">
             <y-date-picker
-              v-model="filters.endDate"
+              v-model="salesInvoiceParams.date_to"
               label="End Date"
             />
           </v-col>
 
           <!-- Workplace -->
-          <v-col
-            cols="12"
-            md="2"
-          >
+          <v-col cols="12" md="2">
             <dropdown-common-code
-              v-model="filters.workplace"
+              v-model="salesInvoiceParams.so_work_place_id"
               category-code="WORKPLACE"
               label="Workplace"
+              :return-object="false"
               dense
             />
           </v-col>
 
           <!-- Warehouse -->
-          <v-col
-            cols="12"
-            md="2"
-          >
-            <y-input
-              v-model="filters.shippingAddress"
-              label="Shipping Address"
-              dense
+          <v-col cols="12" md="2">
+            <dropdown-common-code
+              category-code="INVOICESTATUS"
+              label="Status"
+              :return-object="false"
+              v-model="salesInvoiceParams.status_id"
             />
           </v-col>
 
-          <!-- Currency -->
-          <v-col
-            cols="12"
-            md="2"
-          >
+          <v-col cols="12" md="2">
             <dropdown-common-code
-              v-model="filters.currency"
               category-code="CURRENCY"
               label="Currency"
-              dense
+              :return-object="false"
+              v-model="salesInvoiceParams.currency_id"
             />
           </v-col>
-
-          <!-- Exchange Rate -->
-          <v-col
-            cols="12"
-            md="2"
-          >
-            <dropdown-exchange-rate
-              v-model="filters.exchangeRate"
+          <v-col cols="12" md="2">
+            <y-currency
+              v-model="salesInvoiceParams.sales_invoice_exchange_rate"
               label="Exchange Rate"
+              :hide-details="true"
+              :clearable="false"
+              :precision="3"
             />
           </v-col>
-
-          <!-- Status -->
-          <v-col
-            cols="12"
-            md="2"
-          >
-            <v-select
-              v-model="filters.status"
-              :items="[
-                'Invoiced',
-                'In Progress',
-                'Delivered',
-                'Completed',
-                'Cancelled',
-              ]"
-              label="Status"
-              density="compact"
-              variant="outlined"
-              dense
-            />
-          </v-col>
-
-          <!-- Global Search -->
-          <v-col
-            cols="12"
-            md="4"
-          >
+          <v-col cols="12" md="2">
             <y-input
-              v-model="filters.global"
+              v-model="salesInvoiceParams.sales_invoice_number"
+              label="Salex Invoice No."
+              clearable
+            />
+          </v-col>
+          <!-- Global Search -->
+          <v-col cols="12" md="2">
+            <y-input
+              v-model="salesInvoiceParams.search"
               label="Global Search"
               clearable
             />
           </v-col>
+          <y-col cols="3">
+            <div class="flex justify-start gap-2">
+              <v-btn
+                color="grey-lighten-2"
+                prepend-icon="mdi-magnify"
+                elevation="0"
+                @click="handleBtnSearchClick"
+              >
+                Search
+              </v-btn>
+
+              <v-btn
+                color="grey-darken-1"
+                prepend-icon="mdi-refresh"
+                elevation="0"
+                @click="salesInvoiceStore.clear()"
+              >
+                Clear
+              </v-btn>
+            </div>
+          </y-col>
         </v-row>
       </template>
     </y-card>
 
-    <transition
-      name="fade"
-      mode="out-in"
-      class="mt-4"
-    >
+    <transition name="fade" mode="out-in" class="mt-4">
       <div :key="activeTabName">
         <table-invoice-all v-if="activeTabName === 'All'" />
         <table-invoice-detail v-else-if="activeTabName === 'Detail'" />
@@ -243,27 +230,61 @@
 </template>
 
 <script setup lang="ts">
-import type { ActiveTab } from '~/types/ui/active-tab.types'
+import { useSalesInvoiceStore } from "~/stores/sales/sales-invoice.store";
+import type { ActiveTab } from "~/types/ui/active-tab.types";
 
-const activeTabName = ref<ActiveTab>('All')
+const toast = useToast();
+const activeTabName = ref<ActiveTab>("All");
+const salesInvoiceStore = useSalesInvoiceStore();
+const { salesInvoiceParams } = storeToRefs(salesInvoiceStore);
 
 const setActive = (name: ActiveTab) => {
-  activeTabName.value = name
-}
+  activeTabName.value = name;
+};
 
-const filters = ref({
-  invoiceNo: '',
-  customer: '',
-  brand: '',
-  startDate: '',
-  endDate: '',
-  workplace: '',
-  shippingAddress: '',
-  currency: '',
-  exchangeRate: '',
-  status: '',
-  global: '',
-})
+const handleBtnSearchClick = async () => {
+  salesInvoiceParams.value.page = 1;
+  const { date_from, date_to } = salesInvoiceParams.value;
+  if (date_from && !date_to) {
+    return toast.error(
+      "Error",
+      "Jika Start Date diisi, maka End Date juga wajib diisi!"
+    );
+  }
+
+  if (date_to && !date_from) {
+    return toast.error(
+      "Error",
+      "Jika End Date diisi, maka Start Date juga wajib diisi!"
+    );
+  }
+
+  await Promise.all([
+    salesInvoiceStore.getAllSalesInvoice(),
+    salesInvoiceStore.getAllSalesInvoiceDetails(),
+  ]);
+};
+
+const exportExcel = async () => {
+  await salesInvoiceStore.exportExcel(
+    activeTabName.value == "All" ? "all" : "detail"
+  );
+};
+
+watch(activeTabName, (tab) => {
+  salesInvoiceParams.value.page = 1;
+  salesInvoiceParams.value.limit = 10;
+  if (tab === "All") {
+    salesInvoiceStore.getAllSalesInvoice();
+  } else if (tab === "Detail") {
+    salesInvoiceStore.getAllSalesInvoiceDetails();
+  }
+});
+
+onMounted(async () => {
+  await salesInvoiceStore.getAllSalesInvoice();
+  await salesInvoiceStore.getAllSalesInvoiceDetails();
+});
 </script>
 
 <style></style>

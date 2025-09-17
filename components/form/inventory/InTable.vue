@@ -225,7 +225,7 @@ import { usePurchaseOrderStore } from "~/stores/purchase/purchase-order.store";
 import { useInventoryInStore } from "~/stores/inventory/inventory-in.store";
 import type { Thead } from "~/types/ui/thead-table.types";
 import { useProductStore } from "~/stores/master/product.store";
-import { useSalesStore } from "~/stores/sales/sales.store";
+import { useSalesStore } from "~/stores/order/sales.store";
 
 const invInStore = useInventoryInStore();
 const { inventoryInPayload } = storeToRefs(invInStore);
