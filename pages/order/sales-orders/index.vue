@@ -345,7 +345,6 @@ const handleBulkApproval = async () => {
 const handleSearch = () => {
   const { date_type, quo_date_from, quo_date_to } = params.value;
 
-  // validasi
   if (date_type && (!quo_date_from || !quo_date_to)) {
     return toast.error(
       "Error",
