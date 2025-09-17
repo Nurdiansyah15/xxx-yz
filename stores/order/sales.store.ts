@@ -148,6 +148,11 @@ export const useSalesStore = defineStore("sales", () => {
     await getAllDetail();
   };
 
+  const clearParams = async () => {
+    loading.value = true;
+    params.value = {};
+  };
+
   const resetPayload = () => {
     payload.value = {
       brand_id: null,
@@ -639,6 +644,7 @@ export const useSalesStore = defineStore("sales", () => {
     countTotalPrice,
     countTotalConsumption,
     clear,
+    clearParams,
     getWidgets,
     exportExcel,
     getByIdData,

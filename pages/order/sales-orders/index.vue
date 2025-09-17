@@ -420,6 +420,14 @@ const buildSummaryData = () => {
 };
 
 onMounted(async () => {
+  const today = new Date();
+  const firstDay = new Date(today.getFullYear(), today.getMonth(), 1);
+  const lastDay = new Date(today.getFullYear(), today.getMonth() + 1, 0);
+  await salesStore.clearParams();
+  params.value.date_type = "sales_order_date";
+  params.value.quo_date_from = formatDate(firstDay.toString());
+  params.value.quo_date_to = formatDate(lastDay.toString());
+
   const res = await Promise.all([
     salesStore.getAll(),
     salesStore.getAllDetail(),
