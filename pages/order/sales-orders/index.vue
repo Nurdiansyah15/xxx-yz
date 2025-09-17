@@ -342,7 +342,7 @@ const handleBulkApproval = async () => {
   ];
 };
 
-const handleSearch = () => {
+const handleSearch = async () => {
   const { date_type, quo_date_from, quo_date_to } = params.value;
 
   if (date_type && (!quo_date_from || !quo_date_to)) {
@@ -365,9 +365,12 @@ const handleSearch = () => {
       "Jika End Date diisi, maka Date Type dan Start Date juga wajib diisi!"
     );
   }
-  salesStore.getAll();
-  salesStore.getAllDetail();
-  salesStore.getWidgets();
+
+  await salesStore.getAll();
+  await salesStore.getAllDetail();
+  await salesStore.getWidgets();
+  await nextTick();
+
   summaryData.value = buildSummaryData();
 };
 
