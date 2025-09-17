@@ -149,16 +149,19 @@
           v-if="activeTabName === 'Minimum Stock'"
           :filters="params"
           :trigger="searchTrigger"
+          :show-filter-card="showFilterCard" 
         />
         <ListGlobalNeed
           v-if="activeTabName === 'Global Need'"
           :filters="params"
           :trigger="searchTrigger"
+          :show-filter-card="showFilterCard" 
         />
         <ListGlobalNeedsPerOrder
           v-if="activeTabName === 'Global Need Per Order'"
           :filters="params"
           :trigger="searchTrigger"
+          :show-filter-card="showFilterCard" 
         />
       </v-col>
     </v-row>
