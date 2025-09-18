@@ -466,7 +466,7 @@ export const useSalesStore = defineStore("sales", () => {
         const H = safeNumber(p.so_detail_additional_price);
         const res = E + F + G + H;
 
-        return Number(res.toFixed(2));
+        return Number(res.toFixed(5));
       }
       case "kg": {
         const E = 1 * safeNumber(p.so_detail_price_basic);
@@ -477,7 +477,7 @@ export const useSalesStore = defineStore("sales", () => {
         const H = safeNumber(p.so_detail_additional_price);
         const res = E + F + G + H;
 
-        return Number(res.toFixed(2));
+        return Number(res.toFixed(5));
       }
       case "cm": {
         const A =
@@ -491,7 +491,7 @@ export const useSalesStore = defineStore("sales", () => {
 
         const res = E * F + G;
 
-        return Number(res.toFixed(2));
+        return Number(res.toFixed(5));
       }
       case "m":
       case "meter": {
@@ -502,14 +502,14 @@ export const useSalesStore = defineStore("sales", () => {
 
         const res = F + G;
 
-        return Number(res.toFixed(2));
+        return Number(res.toFixed(5));
       }
       case "roll": {
         const E = countConKG(p, u);
         const F = 1 * safeNumber(p.so_detail_price_basic);
         const res = E + F;
 
-        return Number(res.toFixed(2));
+        return Number(res.toFixed(5));
       }
       default:
         return 0;
@@ -519,7 +519,7 @@ export const useSalesStore = defineStore("sales", () => {
     // const margin = Number(p.so_detail_margin_percent) / 100
     const conKg = countConKG(p, u);
     const priceModal = countPriceModal(p, u);
-    return Number(conKg * priceModal).toFixed(2);
+    return Number(conKg * priceModal).toFixed(5);
   };
 
   const countSubtotal = (p: PayloadDetail, u: Unit) => {
