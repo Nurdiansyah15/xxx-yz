@@ -13,10 +13,10 @@
     />
 
     <v-row>
-      <v-col cols="12" >
+      <v-col cols="12">
         <y-card
           title="Filter Search"
-          :default-show-content="true"
+          :default-show-content="showFilterCard"
           @show-content-change="handleFilterShowContentChange"
         >
           <template #content>
@@ -149,19 +149,19 @@
           v-if="activeTabName === 'Minimum Stock'"
           :filters="params"
           :trigger="searchTrigger"
-          :show-filter-card="showFilterCard" 
+          :show-filter-card="showFilterCard"
         />
         <ListGlobalNeed
           v-if="activeTabName === 'Global Need'"
           :filters="params"
           :trigger="searchTrigger"
-          :show-filter-card="showFilterCard" 
+          :show-filter-card="showFilterCard"
         />
         <ListGlobalNeedsPerOrder
           v-if="activeTabName === 'Global Need Per Order'"
           :filters="params"
           :trigger="searchTrigger"
-          :show-filter-card="showFilterCard" 
+          :show-filter-card="showFilterCard"
         />
       </v-col>
     </v-row>
@@ -177,7 +177,7 @@ import type { CardWidget } from "~/types/ui/card-widget.types";
 
 const purchaseItemNeedsStore = useMyPurchaseItemNeedsStore();
 const { params, payload } = storeToRefs(purchaseItemNeedsStore);
-const showFilterCard = ref(false);
+const showFilterCard = ref(true);
 const activeTabName = ref<
   "Minimum Stock" | "Global Need" | "Global Need Per Order"
 >("Minimum Stock");

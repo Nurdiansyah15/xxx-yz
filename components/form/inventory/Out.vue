@@ -5,7 +5,7 @@
         <y-card title="Inventory Out Information" class="mt-2">
           <template #content>
             <y-row>
-              <y-col cols="2" class="pr-3 pb-2">
+              <y-col cols="2" class="pr-3">
                 <p class="text-zinc-700 dark:text-zinc-200 mb-1">
                   Inventory Out Information
                 </p>
@@ -15,7 +15,7 @@
                   v-model="inventoryOutPayload.inv_out_no"
                 />
               </y-col>
-              <y-col cols="2" class="pr-3 pb-2">
+              <y-col cols="2" class="pr-3">
                 <y-date-picker
                   v-model="inventoryOutPayload.inv_out_date"
                   label="Outgoing Date"
@@ -24,7 +24,7 @@
                   :rules="[required('Outgoing Date')]"
                 />
               </y-col>
-              <y-col cols="2" class="pr-3 pb-2">
+              <y-col cols="2" class="pr-3">
                 <infinite-autocomplete
                   v-model="inventoryOutPayload.io_type_id"
                   endpoint="/api/v1/master/common-codes?common_category_code=IOTYPE&common_code_name=Out"
@@ -36,7 +36,7 @@
                   :rules="[required('IO Type')]"
                 />
               </y-col>
-              <y-col cols="2" class="pr-3 pb-2">
+              <y-col cols="2" class="pr-3">
                 <p class="text-zinc-700 dark:text-zinc-200 mb-1">
                   Customer Information
                 </p>
@@ -50,7 +50,7 @@
                   :rules="[required('Customer')]"
                 />
               </y-col>
-              <y-col cols="2" class="pr-3 pb-2">
+              <y-col cols="2" class="pr-3">
                 <p class="text-zinc-700 dark:text-zinc-200 mb-1">
                   DO Information
                 </p>
@@ -59,14 +59,14 @@
                   v-model="inventoryOutPayload.inv_out_do_no"
                 />
               </y-col>
-              <y-col cols="2" class="pr-3 pb-2">
+              <y-col cols="2" class="pr-3">
                 <y-date-picker
                   label="DO Date"
                   class="mt-6"
                   v-model="inventoryOutPayload.inv_out_do_date"
                 />
               </y-col>
-              <y-col cols="2" class="pr-3 pb-2">
+              <y-col cols="2" class="pr-3">
                 <p class="text-zinc-700 dark:text-zinc-200 mb-1">
                   Invoice Information
                 </p>
@@ -76,14 +76,14 @@
                   v-model="inventoryOutPayload.inv_out_invoice_no"
                 />
               </y-col>
-              <y-col cols="2" class="pr-3 pb-2">
+              <y-col cols="2" class="pr-3">
                 <y-date-picker
                   label="Invoice Date"
                   v-model="inventoryOutPayload.inv_out_invoice_date"
                   class="mt-6"
                 />
               </y-col>
-              <y-col cols="2" class="pr-3 pb-2">
+              <y-col cols="2" class="pr-3">
                 <p class="text-zinc-700 dark:text-zinc-200 mb-1">
                   Document Information
                 </p>
@@ -93,14 +93,14 @@
                   v-model="inventoryOutPayload.inv_out_aju_no"
                 />
               </y-col>
-              <y-col cols="2" class="pr-3 pb-2">
+              <y-col cols="2" class="pr-3">
                 <y-input
                   label="Document No."
                   class="mt-6"
                   v-model="inventoryOutPayload.inv_out_doc_no"
                 />
               </y-col>
-              <y-col cols="2" class="pr-3 pb-2">
+              <y-col cols="2" class="pr-3">
                 <infinite-autocomplete
                   v-model="inventoryOutPayload.document_type_id"
                   endpoint="/api/v1/master/common-codes?common_category_code=DOCTYPE"
@@ -110,14 +110,14 @@
                   item-value="common_code_id"
                 />
               </y-col>
-              <y-col cols="2" class="pr-3 pb-2">
+              <y-col cols="2" class="pr-3">
                 <y-date-picker
                   label="Document Date"
                   class="mt-6"
                   v-model="inventoryOutPayload.inv_out_doc_date"
                 />
               </y-col>
-              <y-col cols="2" class="pr-3 pb-2">
+              <y-col cols="2" class="pr-3">
                 <p class="text-zinc-700 dark:text-zinc-300 mb-1">
                   Doc. Dest. Information
                 </p>
@@ -131,7 +131,7 @@
                   :rules="[required('Doc. Destination')]"
                 />
               </y-col>
-              <y-col cols="2" class="pr-3 pb-2">
+              <y-col cols="2" class="pr-3">
                 <infinite-autocomplete
                   endpoint="/api/v1/master/warehouses"
                   label="Warehouse"
@@ -143,7 +143,7 @@
                   item-value="warehouse_id"
                 />
               </y-col>
-              <y-col cols="2" class="pr-3 pb-2">
+              <y-col cols="2" class="pr-3">
                 <dropdown-common-code
                   category-code="WORKPLACE"
                   label="Workplace"
@@ -154,7 +154,7 @@
                   :rules="[required('Workplace')]"
                 />
               </y-col>
-              <y-col cols="2" class="pr-3 pb-2">
+              <y-col cols="2" class="pr-3">
                 <dropdown-common-code
                   category-code="CURRENCY"
                   label="Currency"
@@ -165,7 +165,7 @@
                   :rules="[required('Currency')]"
                 />
               </y-col>
-              <y-col cols="2" class="pr-3 pb-2">
+              <y-col cols="2" class="pr-3">
                 <y-currency
                   v-model="inventoryOutPayload.inv_out_exchange_rate"
                   label="Exchange Rate"
@@ -177,14 +177,14 @@
                   :precision="3"
                 />
               </y-col>
-              <y-col cols="2" class="pr-3 pb-2">
+              <y-col cols="2" class="pr-3">
                 <y-input
                   label="Remark"
                   class="mt-6"
                   v-model="inventoryOutPayload.inv_out_remark"
                 />
               </y-col>
-              <y-col cols="2" class="pr-3 pb-2">
+              <y-col cols="2" class="pr-3">
                 <p class="text-zinc-700 dark:text-zinc-300 mb-1">
                   TAX Information
                 </p>
@@ -199,13 +199,14 @@
           </template>
         </y-card>
       </v-col>
-
-      <v-col cols="12">
-        <form-inventory-out-table />
-      </v-col>
-      <v-col cols="12">
-        <form-inventory-out-summary />
-      </v-col>
+      <y-scrollable class="mt-[0px]" max-height="380px">
+        <v-col cols="12">
+          <form-inventory-out-table />
+        </v-col>
+        <v-col cols="12">
+          <form-inventory-out-summary />
+        </v-col>
+      </y-scrollable>
     </v-row>
   </v-form>
 </template>
@@ -216,5 +217,4 @@ import { useInventoryOutStore } from "~/stores/inventory/inventory-out.store";
 const invOutStore = useInventoryOutStore();
 const { inventoryOutPayload } = storeToRefs(invOutStore);
 const { required } = useValidationRules();
-
 </script>

@@ -23,7 +23,7 @@
         <y-card
           title="Filter Search"
           class="mt-2"
-          :default-show-content="true"
+          :default-show-content="showFilterCard"
           @show-content-change="handleFilterShowContentChange"
         >
           <template #content>
@@ -180,7 +180,7 @@
                 <y-input v-model="params.search" label="Search" />
               </y-col>
               <y-col cols="2">
-                <p class="text-zinc-700 dark:text-zinc-300 mb-1">
+                <p class="text-zinc-700 dark:text-zinc-300 mt-[-15px]">
                   TAX Information
                 </p>
                 <y-radio v-model="params.is_inv_out_use_vat" label="Use VAT" />
@@ -221,7 +221,7 @@
         />
       </v-col>
 
-      <v-col v-if="activeTabName === 'All'" cols="12" class="mt-[-10px]">
+      <v-col v-if="activeTabName === 'All'" cols="12" class="mt-[-20px]">
         <y-card title="List quotation" :show-eye-icon="false">
           <template #content>
             <v-data-table-server
@@ -233,7 +233,7 @@
                 class: 'whitespace-nowrap',
               }"
               hover
-              :height="!showFilterCard ? '49vh' : '27vh'"
+              :height="!showFilterCard ? '54vh' : '26vh'"
               :headers="headers"
               :items-per-page-options="[10, 20, 50, 100]"
               :items="allInventoryOuts.data"
@@ -241,7 +241,7 @@
               @dblclick:row="dbClick"
               v-model:page="params.page"
               v-model:items-per-page="params.limit"
-              class="mb-2 rounded"
+              class="rounded"
               @update:page="
                 (page) => {
                   params.page = page;
@@ -276,7 +276,7 @@
         </y-card>
       </v-col>
 
-      <v-col v-if="activeTabName === 'Detail'" cols="12" class="mt-[-10px]">
+      <v-col v-if="activeTabName === 'Detail'" cols="12" class="mt-[-20px]">
         <y-card title="List quotation" :show-eye-icon="false">
           <template #content>
             <v-data-table-server
@@ -288,7 +288,7 @@
                 class: 'whitespace-nowrap',
               }"
               hover
-              :height="!showFilterCard ? '49vh' : '38vh'"
+              :height="!showFilterCard ? '54vh' : '26vh'"
               :headers="detailHeaders"
               :items-per-page-options="[10, 20, 50, 100]"
               :items="inventoryOutDetails.data"
@@ -296,7 +296,7 @@
               @dblclick:row="dbClick"
               v-model:page="params.page"
               v-model:items-per-page="params.limit"
-              class="mb-2 rounded"
+              class="rounded"
               @update:page="
                 (page) => {
                   params.page = page;

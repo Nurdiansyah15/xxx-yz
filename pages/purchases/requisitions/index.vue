@@ -27,7 +27,7 @@
         <y-card
           title="Filter Search"
           class="mt-2"
-          :default-show-content="true"
+          :default-show-content="showFilterCard"
           @show-content-change="handleFilterShowContentChange"
         >
           <template #content>
@@ -115,7 +115,7 @@
         />
       </v-col>
 
-      <v-col v-if="activeTabName === 'All'" cols="12" class="mt-[-20px]">
+      <v-col v-if="activeTabName === 'All'" cols="12" class="mt-[-24px]">
         <y-card title="List purchase requisition" :show-eye-icon="false">
           <template #content>
             <v-data-table-server
@@ -128,7 +128,7 @@
                 class: 'whitespace-nowrap',
               }"
               hover
-              :height="showFilterCard ? '34vh' : '43vh'"
+              :height="!showFilterCard ? '44vh' : '31vh'"
               :headers="headers"
               :items-per-page-options="[10, 20, 50, 100]"
               :items="purchaseRequestAll.data"
@@ -165,7 +165,7 @@
         </y-card>
       </v-col>
 
-      <v-col v-if="activeTabName === 'Detail'" cols="12" class="mt-[-10px]">
+      <v-col v-if="activeTabName === 'Detail'" cols="12" class="mt-[-24px]">
         <y-card title="List purchase requisition detail" :show-eye-icon="false">
           <template #content>
             <v-data-table-server
@@ -177,7 +177,7 @@
                 class: 'whitespace-nowrap',
               }"
               hover
-              :height="!showFilterCard ? '49vh' : '38vh'"
+              :height="!showFilterCard ? '44vh' : '31vh'"
               :headers="detailHeaders"
               :items-per-page-options="[10, 20, 50, 100]"
               :items="purchaseRequestAllDetail.data"
@@ -226,7 +226,7 @@ import { usePurchaseRequestStore } from "~/stores/purchase/purchase-request.stor
 import type { CardWidget } from "~/types/ui/card-widget.types";
 import type { DbClick } from "~/types/ui/dbclick.types";
 
-const showFilterCard = ref(false);
+const showFilterCard = ref(true);
 const summaryData = ref<Array<CardWidget>>([]);
 const requestStore = usePurchaseRequestStore();
 const userStore = useUserStore();

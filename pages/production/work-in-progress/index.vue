@@ -96,6 +96,10 @@ const dbClick = (_e: MouseEvent, row: DbClick) => {
     navigateTo(`/production/work-in-progress/${row.item.wip_id}`);
   }
 };
+const handleFilterShowContentChange = (value: boolean) => {
+  // console.log("handleFilterShowContentChange", value);
+  showFilterCard.value = value;
+};
 
 onMounted(async () => {
   await Promise.all([
@@ -120,7 +124,12 @@ onMounted(async () => {
     />
     <v-row>
       <v-col cols="12">
-        <y-card title="Filter Search">
+        <y-card
+          title="Filter Search"
+          class="mt-2"
+          :default-show-content="showFilterCard"
+          @show-content-change="handleFilterShowContentChange"
+        >
           <template #content>
             <y-row>
               <y-col cols="2">
@@ -259,7 +268,7 @@ onMounted(async () => {
             }"
             sticky
             hover
-            height="48vh"
+            :height="!showFilterCard ? '53vh' : '34vh'"
             :headers="headers"
             :items="allWips.data"
             :items-length="allWips.data.length"
@@ -316,7 +325,7 @@ onMounted(async () => {
             }"
             sticky
             hover
-            height="48vh"
+            :height="!showFilterCard ? '53vh' : '34vh'"
             :headers="headerDetails"
             :items="wipDetail.data"
             :items-length="wipDetail.data.length"

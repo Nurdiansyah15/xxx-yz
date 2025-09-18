@@ -353,12 +353,12 @@ onMounted(async () => {
                 class: 'whitespace-nowrap',
               }"
               hover
-              :height="!showFilterCard ? '49vh' : '38vh'"
+              :height="!showFilterCard ? '45vh' : '33vh'"
               :headers="headers"
               :items-per-page-options="[10, 20, 50, 100]"
               :items="materialRequestAll.data"
               :items-length="materialRequestAll.meta.total"
-              class="mb-2 rounded"
+              class="rounded"
               @dblclick:row="dbClick"
               @update:page="
                 (page) => {
@@ -394,12 +394,12 @@ onMounted(async () => {
                 class: 'whitespace-nowrap',
               }"
               hover
-              :height="!showFilterCard ? '49vh' : '38vh'"
+              :height="!showFilterCard ? '45vh' : '33vh'"
               :headers="detailHeaders"
               :items-per-page-options="[10, 20, 50, 100]"
               :items="materialRequestDetail.data"
               :items-length="materialRequestDetail.meta.total"
-              class="mb-2 rounded"
+              class="rounded"
               @dblclick:row="dbClick"
               v-model:page="params.page"
               v-model:items-per-page="params.limit"

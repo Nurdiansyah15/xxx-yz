@@ -151,203 +151,206 @@
           </template>
         </y-card>
       </v-col>
-
-      <v-col cols="12">
-        <y-card title="Product Information" class="mt-[-10px]">
-          <template #content>
-            <y-row>
-              <y-col cols="12">
-                <div
-                  class="flex justify-between text-zinc-700 dark:text-zinc-300"
-                >
-                  <p>Reference Data</p>
-                  <div class="flex justify-end gap-3">
-                    <v-btn
-                      prepend-icon="mdi-air-purifier"
-                      density="compact"
-                      :color="
-                        theme.global.current.value.dark
-                          ? 'grey-darken-2'
-                          : 'grey-lighten-2'
-                      "
-                      elevation="0"
-                      @click="purchaseRequestModal = true"
-                    >
-                      Purchase Request
-                    </v-btn>
-
-                    <v-btn
-                      prepend-icon="mdi-basket"
-                      density="compact"
-                      :color="
-                        theme.global.current.value.dark
-                          ? 'grey-darken-2'
-                          : 'grey-lighten-2'
-                      "
-                      elevation="0"
-                      :disabled="
-                        !!payload.purchase_order_details[0]?.req_detail_id
-                      "
-                      @click="materialModal = true"
-                    >
-                      Add Material
-                    </v-btn>
-                  </div>
-                </div>
-              </y-col>
-              <y-col cols="12" class="pb-0">
-                <y-table :thead="thead" height="27vh" class="mb-0">
-                  <template #tbody>
-                    <template v-if="payload.purchase_order_details.length > 0">
-                      <tr
-                        v-for="(d, i) in payload.purchase_order_details"
-                        :key="i"
+      <y-scrollable class="mt-[-5px]" max-height="440px">
+        <v-col cols="12">
+          <y-card title="Product Information" class="mt-[-10px]">
+            <template #content>
+              <y-row>
+                <y-col cols="12">
+                  <div
+                    class="flex justify-between text-zinc-700 dark:text-zinc-300"
+                  >
+                    <p>Reference Data</p>
+                    <div class="flex justify-end gap-3">
+                      <v-btn
+                        prepend-icon="mdi-air-purifier"
+                        density="compact"
+                        :color="
+                          theme.global.current.value.dark
+                            ? 'grey-darken-2'
+                            : 'grey-lighten-2'
+                        "
+                        elevation="0"
+                        @click="purchaseRequestModal = true"
                       >
-                        <td class="whitespace-nowrap">
-                          {{ i + 1 }}
-                        </td>
-                        <td class="whitespace-nowrap">
-                          {{ d?.ref_no || "Material" }}
-                        </td>
-                        <td class="whitespace-nowrap">
-                          {{ d.customer_po_no ?? "-" }}
-                        </td>
-                        <td class="whitespace-nowrap">
-                          {{ d.product_code ?? "-" }}
-                        </td>
-                        <td class="whitespace-nowrap">
-                          {{ d.product_name ?? "-" }}
-                        </td>
-                        <td class="whitespace-nowrap">
-                          {{ d.product_unit ?? "-" }}
-                        </td>
-                        <td class="whitespace-nowrap">
-                          {{ d.material_code ?? "-" }}
-                        </td>
-                        <td class="whitespace-nowrap">
-                          {{ d.material_name ?? "-" }}
-                        </td>
-                        <td class="whitespace-nowrap">
-                          {{ d.material_unit ?? "-" }}
-                        </td>
-                        <td align="right">
-                          {{ formatNumber(d.po_detail_req_detail_qty) }}
-                        </td>
-                        <td width="140">
-                          <y-currency
-                            v-model="d.po_detail_qty"
-                            width="140"
-                            placeholder="PO Qty"
-                            :hide-details="true"
-                            class="my-1"
-                          />
-                        </td>
-                        <td width="140">
-                          <y-currency
-                            v-model="d.po_detail_price"
-                            width="140"
-                            placeholder="Price Buy"
-                            :hide-details="true"
-                            class="my-1"
-                          />
-                        </td>
-                        <td class="whitespace-nowrap">
-                          {{
-                            formatNumber(d.po_detail_qty * d.po_detail_price)
-                          }}
-                        </td>
-                        <td>
-                          <y-input
-                            v-model="d.po_detail_remark"
-                            placeholder="Remark"
-                            width="140"
-                            class="my-1"
-                            :hide-details="true"
-                          />
-                        </td>
-                        <td class="whitespace-nowrap">
-                          <div class="flex justify-between gap-3">
-                            <v-btn
-                              icon="mdi-close"
-                              density="compact"
-                              elevation="0"
-                              @click="removeDetail(i)"
-                            />
-                            <v-btn
-                              icon="mdi-content-copy"
-                              density="compact"
-                              elevation="0"
-                              :disabled="!!d.req_detail_id"
-                              @click="duplicateDetail(i)"
-                            />
-                            <v-btn
-                              icon="mdi-pencil"
-                              density="compact"
-                              elevation="0"
-                              :disabled="!!d.req_detail_id"
-                              @click="showEditMaterialModal(i)"
-                            />
-                          </div>
-                        </td>
-                      </tr>
-                    </template>
-                  </template>
-                </y-table>
-              </y-col>
-            </y-row>
-          </template>
-        </y-card>
-      </v-col>
+                        Purchase Request
+                      </v-btn>
 
-      <v-col cols="12">
-        <y-card title="Summary Information" class="mt-[-10px]">
-          <template #content>
-            <y-row class="!pb-0">
-              <y-col cols="12" class="!pb-0">
-                <template v-if="currencies.length > 0">
-                  <div class="flex justify-end gap-3 w-full">
-                    <div class="flex flex-col">
-                      <card-summary
-                        title="Total Qty"
-                        :value="formatNumber(countTotalQty)"
-                      />
-                    </div>
-                    <div
-                      v-for="(d, i) in filteredCurrencies"
-                      :key="d.id"
-                      class="flex flex-col gap-2"
-                      :class="{ 'mb-2': i !== 2 }"
-                    >
-                      <card-summary
-                        :title="`Subtotal (${d.name})`"
-                        :value="formatNumber(countSubtotal)"
-                      />
-                      <card-summary
-                        :title="`VAT (${d.name})`"
-                        :value="formatNumber(countTotalVat)"
-                      />
-                      <card-summary
-                        :title="`PPH (${d.name})`"
-                        :value="formatNumber(countTotalPph)"
-                      />
-                      <card-summary
-                        :title="`Grandtotal (${d.name})`"
-                        :value="formatNumber(countGrandTotal(d.id))"
-                        variant="primary"
-                      />
+                      <v-btn
+                        prepend-icon="mdi-basket"
+                        density="compact"
+                        :color="
+                          theme.global.current.value.dark
+                            ? 'grey-darken-2'
+                            : 'grey-lighten-2'
+                        "
+                        elevation="0"
+                        :disabled="
+                          !!payload.purchase_order_details[0]?.req_detail_id
+                        "
+                        @click="materialModal = true"
+                      >
+                        Add Material
+                      </v-btn>
                     </div>
                   </div>
-                </template>
-                <template v-else>
-                  <div class="grid grid-cols-1 gap-3">
-                    <p class="text-center">Loading...</p>
-                  </div>
-                </template>
-              </y-col>
-            </y-row>
-          </template>
-        </y-card>
-      </v-col>
+                </y-col>
+                <y-col cols="12" class="pb-0">
+                  <y-table :thead="thead" height="27vh" class="mb-0">
+                    <template #tbody>
+                      <template
+                        v-if="payload.purchase_order_details.length > 0"
+                      >
+                        <tr
+                          v-for="(d, i) in payload.purchase_order_details"
+                          :key="i"
+                        >
+                          <td class="whitespace-nowrap">
+                            {{ i + 1 }}
+                          </td>
+                          <td class="whitespace-nowrap">
+                            {{ d?.ref_no || "Material" }}
+                          </td>
+                          <td class="whitespace-nowrap">
+                            {{ d.customer_po_no ?? "-" }}
+                          </td>
+                          <td class="whitespace-nowrap">
+                            {{ d.product_code ?? "-" }}
+                          </td>
+                          <td class="whitespace-nowrap">
+                            {{ d.product_name ?? "-" }}
+                          </td>
+                          <td class="whitespace-nowrap">
+                            {{ d.product_unit ?? "-" }}
+                          </td>
+                          <td class="whitespace-nowrap">
+                            {{ d.material_code ?? "-" }}
+                          </td>
+                          <td class="whitespace-nowrap">
+                            {{ d.material_name ?? "-" }}
+                          </td>
+                          <td class="whitespace-nowrap">
+                            {{ d.material_unit ?? "-" }}
+                          </td>
+                          <td align="right">
+                            {{ formatNumber(d.po_detail_req_detail_qty) }}
+                          </td>
+                          <td width="140">
+                            <y-currency
+                              v-model="d.po_detail_qty"
+                              width="140"
+                              placeholder="PO Qty"
+                              :hide-details="true"
+                              class="my-1"
+                            />
+                          </td>
+                          <td width="140">
+                            <y-currency
+                              v-model="d.po_detail_price"
+                              width="140"
+                              placeholder="Price Buy"
+                              :hide-details="true"
+                              class="my-1"
+                            />
+                          </td>
+                          <td class="whitespace-nowrap">
+                            {{
+                              formatNumber(d.po_detail_qty * d.po_detail_price)
+                            }}
+                          </td>
+                          <td>
+                            <y-input
+                              v-model="d.po_detail_remark"
+                              placeholder="Remark"
+                              width="140"
+                              class="my-1"
+                              :hide-details="true"
+                            />
+                          </td>
+                          <td class="whitespace-nowrap">
+                            <div class="flex justify-between gap-3">
+                              <v-btn
+                                icon="mdi-close"
+                                density="compact"
+                                elevation="0"
+                                @click="removeDetail(i)"
+                              />
+                              <v-btn
+                                icon="mdi-content-copy"
+                                density="compact"
+                                elevation="0"
+                                :disabled="!!d.req_detail_id"
+                                @click="duplicateDetail(i)"
+                              />
+                              <v-btn
+                                icon="mdi-pencil"
+                                density="compact"
+                                elevation="0"
+                                :disabled="!!d.req_detail_id"
+                                @click="showEditMaterialModal(i)"
+                              />
+                            </div>
+                          </td>
+                        </tr>
+                      </template>
+                    </template>
+                  </y-table>
+                </y-col>
+              </y-row>
+            </template>
+          </y-card>
+        </v-col>
+
+        <v-col cols="12">
+          <y-card title="Summary Information" class="mt-[-10px]">
+            <template #content>
+              <y-row class="!pb-0">
+                <y-col cols="12" class="!pb-0">
+                  <template v-if="currencies.length > 0">
+                    <div class="flex justify-end gap-3 w-full">
+                      <div class="flex flex-col">
+                        <card-summary
+                          title="Total Qty"
+                          :value="formatNumber(countTotalQty)"
+                        />
+                      </div>
+                      <div
+                        v-for="(d, i) in filteredCurrencies"
+                        :key="d.id"
+                        class="flex flex-col gap-2"
+                        :class="{ 'mb-2': i !== 2 }"
+                      >
+                        <card-summary
+                          :title="`Subtotal (${d.name})`"
+                          :value="formatNumber(countSubtotal)"
+                        />
+                        <card-summary
+                          :title="`VAT (${d.name})`"
+                          :value="formatNumber(countTotalVat)"
+                        />
+                        <card-summary
+                          :title="`PPH (${d.name})`"
+                          :value="formatNumber(countTotalPph)"
+                        />
+                        <card-summary
+                          :title="`Grandtotal (${d.name})`"
+                          :value="formatNumber(countGrandTotal(d.id))"
+                          variant="primary"
+                        />
+                      </div>
+                    </div>
+                  </template>
+                  <template v-else>
+                    <div class="grid grid-cols-1 gap-3">
+                      <p class="text-center">Loading...</p>
+                    </div>
+                  </template>
+                </y-col>
+              </y-row>
+            </template>
+          </y-card>
+        </v-col>
+      </y-scrollable>
     </v-row>
 
     <y-modal

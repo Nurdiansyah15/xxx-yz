@@ -192,6 +192,7 @@
 <script lang="ts" setup>
 import { useMyPurchaseItemNeedsStore } from "~/stores/purchase/purchase-item-needs";
 import type { PurchaseItemNeedsGlobalNeedPerOrders } from "~/types/purchase/purchase-items-needs.types";
+import type { PurchaseRequestDetailPayload } from "~/types/purchase/purchase-request.types";
 const selectedSourceType = ref("Global Needs Per Order");
 const selectedSourceTypeId = ref<number | null>(null);
 const showFilterCard = ref(true);

@@ -5,7 +5,7 @@
         <y-card title="Inventory In Information" class="mt-2">
           <template #content>
             <y-row>
-              <y-col cols="2" class="pr-3 pb-2">
+              <y-col cols="2" class="pr-3">
                 <p class="text-zinc-700 dark:text-zinc-200 mb-1">
                   Supplier Information
                 </p>
@@ -19,7 +19,7 @@
                   :rules="[required('Supplier')]"
                 />
               </y-col>
-              <y-col cols="2" class="pr-3 pb-2">
+              <y-col cols="2" class="pr-3">
                 <p class="text-zinc-700 dark:text-zinc-200 mb-1">
                   Inventory In Information
                 </p>
@@ -29,7 +29,7 @@
                   v-model="inventoryInPayload.inv_in_no"
                 />
               </y-col>
-              <y-col cols="2" class="pr-3 pb-2">
+              <y-col cols="2" class="pr-3">
                 <y-date-picker
                   v-model="inventoryInPayload.inv_in_date"
                   label="Ingoing Date"
@@ -38,7 +38,7 @@
                   :rules="[required('Ingoing Date')]"
                 />
               </y-col>
-              <y-col cols="2" class="pr-3 pb-2">
+              <y-col cols="2" class="pr-3">
                 <infinite-autocomplete
                   v-model="inventoryInPayload.io_type_id"
                   endpoint="/api/v1/master/common-codes?common_category_code=IOTYPE&common_code_name=In"
@@ -49,7 +49,7 @@
                   :rules="[required('IO Type')]"
                 />
               </y-col>
-              <y-col cols="2" class="pr-3 pb-2">
+              <y-col cols="2" class="pr-3">
                 <p class="text-zinc-700 dark:text-zinc-200 mb-1">
                   DO Information
                 </p>
@@ -58,14 +58,14 @@
                   v-model="inventoryInPayload.inv_in_do_no"
                 />
               </y-col>
-              <y-col cols="2" class="pr-3 pb-2">
+              <y-col cols="2" class="pr-3">
                 <y-date-picker
                   label="DO Date"
                   v-model="inventoryInPayload.inv_in_do_date"
                   class="mt-6"
                 />
               </y-col>
-              <y-col cols="2" class="pr-3 pb-2">
+              <y-col cols="2" class="pr-3">
                 <p class="text-zinc-700 dark:text-zinc-200 mb-1">
                   Invoice Information
                 </p>
@@ -74,14 +74,14 @@
                   v-model="inventoryInPayload.inv_in_invoice_no"
                 />
               </y-col>
-              <y-col cols="2" class="pr-3 pb-2">
+              <y-col cols="2" class="pr-3">
                 <y-date-picker
                   label="Invoice Date"
                   v-model="inventoryInPayload.inv_in_invoice_date"
                   class="mt-6"
                 />
               </y-col>
-              <y-col cols="2" class="pr-3 pb-2">
+              <y-col cols="2" class="pr-3">
                 <p class="text-zinc-700 dark:text-zinc-200 mb-1">
                   Document Information
                 </p>
@@ -90,14 +90,14 @@
                   v-model="inventoryInPayload.inv_in_aju_no"
                 />
               </y-col>
-              <y-col cols="2" class="pr-3 pb-2">
+              <y-col cols="2" class="pr-3">
                 <y-input
                   label="Document No."
                   class="mt-6"
                   v-model="inventoryInPayload.inv_in_doc_no"
                 />
               </y-col>
-              <y-col cols="2" class="pr-3 pb-2">
+              <y-col cols="2" class="pr-3">
                 <infinite-autocomplete
                   v-model="inventoryInPayload.document_type_id"
                   endpoint="/api/v1/master/common-codes?common_category_code=DOCTYPE"
@@ -107,7 +107,7 @@
                   item-value="common_code_id"
                 />
               </y-col>
-              <y-col cols="2" class="pr-3 pb-2">
+              <y-col cols="2" class="pr-3">
                 <y-date-picker
                   label="Document Date"
                   class="mt-6"
@@ -162,7 +162,7 @@
                   :rules="[required('Currency')]"
                 />
               </y-col>
-              <y-col cols="2" class="pr-3 pb-2">
+              <y-col cols="2" class="pr-3">
                 <y-currency
                   v-model="inventoryInPayload.inv_in_exchange_rate"
                   label="Exchange Rate"
@@ -197,13 +197,15 @@
         </y-card>
       </v-col>
 
-      <v-col cols="12">
-        <form-inventory-in-table />
-      </v-col>
+      <y-scrollable class="mt-[0px]" max-height="380px">
+        <v-col cols="12">
+          <form-inventory-in-table />
+        </v-col>
 
-      <v-col cols="12">
-        <form-inventory-in-summary />
-      </v-col>
+        <v-col cols="12">
+          <form-inventory-in-summary />
+        </v-col>
+      </y-scrollable>
     </v-row>
   </div>
 </template>
