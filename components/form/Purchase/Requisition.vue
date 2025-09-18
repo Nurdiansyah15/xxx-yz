@@ -87,7 +87,7 @@
                           : 'grey-lighten-2'
                       "
                       elevation="0"
-                      @click="globalNeedModalPerOrder = true"
+                      @click="globalNeedModalPerOrderModal = true"
                       :disabled="disableGlobalNeedsPerOrder"
                     >
                       Global Need Per Order
@@ -139,7 +139,7 @@
                 </div>
               </y-col>
               <y-col cols="12">
-                <y-table :thead="thead" height="55vh" class="mb-[-10px]">
+                <y-table :thead="thead" height="51vh" class="mb-[-10px]">
                   <template #tbody>
                     <template v-if="payload.request_details.length > 0">
                       <template
@@ -243,7 +243,7 @@
       <template #content>
         <modal-global-need
           :already-selected="payload.request_details"
-          @close-modal="minimumStockModal = false"
+          @close-modal="globalNeedModal = false"
           @add-selected="handleAddSelectedGlobalNeed"
         />
       </template>
@@ -251,15 +251,15 @@
 
     <y-modal
       class="global-need-modal"
-      :show-modal="globalNeedModalPerOrder"
+      :show-modal="globalNeedModalPerOrderModal"
       title="Global Need List Per Order"
       icon="mdi-package"
-      @close-modal="globalNeedModalPerOrder = false"
+      @close-modal="globalNeedModalPerOrderModal = false"
     >
       <template #content>
         <modal-global-need-per-order
           :already-selected="payload.request_details"
-          @close-modal="minimumStockModal = false"
+          @close-modal="globalNeedModalPerOrderModal = false"
           @add-selected="handleAddSelectedGlobalNeedPerOrder"
         />
       </template>
@@ -310,7 +310,7 @@ import type {
 const theme = useTheme();
 const materialModal = ref(false);
 const globalNeedModal = ref(false);
-const globalNeedModalPerOrder = ref(false);
+const globalNeedModalPerOrderModal = ref(false);
 const minimumStockModal = ref(false);
 const editMaterialModal = ref(false);
 const editIndex = ref(-1);
@@ -393,14 +393,14 @@ const addSelectedMaterial = async (ids: number[]) => {
       so_detail_id: null,
       product_id: null, // default null karena belum ada product_id
       item_id: id,
-      source_type_id: sourceType[0]?.id,
+      source_type_id: sourceType[0]?.common_code_id,
       reff_no: null, // default null
       customer_po_no: "-", // sesuai default yang kamu pakai
       material_name: material.item_name,
       material_code: material.item_code,
       material_unit: material?.inventory_unit?.common_code_name || "-",
       req_detail_qty_reff: 0,
-      source_type: sourceType[0]?.name || "Manual", // default null
+      source_type: sourceType[0]?.common_code_name || "Manual", // default null
       req_detail_qty: 0,
       req_detail_note: null,
       req_id: null,
@@ -417,6 +417,7 @@ const handleAddSelectedMinimumStock = (
 ) => {
   selectedMinimumStocks.value = items;
   addMinStock();
+  minimumStockModal.value = false;
 };
 
 const addMinStock = async () => {
@@ -451,6 +452,7 @@ const addMinStock = async () => {
 const handleAddSelectedGlobalNeed = (items: PurchaseItemNeedsGlobalNeeds[]) => {
   selectedGlobalNeeds.value = items;
   addGlobalNeed();
+  globalNeedModal.value = false;
 };
 
 const addGlobalNeed = async () => {
@@ -486,6 +488,7 @@ const handleAddSelectedGlobalNeedPerOrder = (
 ) => {
   selectedGlobalNeedsPerOrder.value = items;
   addGlobalNeedPerOrder();
+  globalNeedModalPerOrderModal.value = false;
 };
 
 const addGlobalNeedPerOrder = async () => {

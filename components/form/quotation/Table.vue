@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div class="overflow-x-auto">
     <v-data-table
       :headers="headers"
       :items="payload.quotation_details"

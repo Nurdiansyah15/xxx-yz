@@ -388,7 +388,7 @@ export const useQuotationStore = defineStore("quotations", () => {
         const H = safeNumber(p.quo_detail_additional_price);
         const res = E + F + G + H;
 
-        return Number(res.toFixed(2));
+        return Number(res.toFixed(5));
       }
       case "kg": {
         const E = 1 * safeNumber(p.quo_detail_price_basic);
@@ -399,7 +399,7 @@ export const useQuotationStore = defineStore("quotations", () => {
         const H = safeNumber(p.quo_detail_additional_price);
         const res = E + F + G + H;
 
-        return Number(res.toFixed(2));
+        return Number(res.toFixed(5));
       }
       case "cm": {
         const A =
@@ -413,7 +413,7 @@ export const useQuotationStore = defineStore("quotations", () => {
 
         const res = E * F + G;
 
-        return Number(res.toFixed(2));
+        return Number(res.toFixed(5));
       }
       case "m":
       case "meter": {
@@ -424,14 +424,14 @@ export const useQuotationStore = defineStore("quotations", () => {
 
         const res = F + G;
 
-        return Number(res.toFixed(2));
+        return Number(res.toFixed(5));
       }
       case "roll": {
         const E = countConKG(p, unit);
         const F = 1 * safeNumber(p.quo_detail_price_basic);
         const res = E + F;
 
-        return Number(res.toFixed(2));
+        return Number(res.toFixed(5));
       }
       default:
         return 0;

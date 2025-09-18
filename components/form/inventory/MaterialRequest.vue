@@ -109,7 +109,7 @@
                 </div>
               </y-col>
               <y-col cols="12">
-                <y-table :thead="thead" height="55vh" class="mb-[-10px]">
+                <y-table :thead="thead" height="48vh" class="mb-[-10px]">
                   <template #tbody>
                     <template v-if="payload.req_material_detail.length > 0">
                       <tr

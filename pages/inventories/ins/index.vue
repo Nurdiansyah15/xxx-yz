@@ -23,7 +23,7 @@
         <y-card
           title="Filter Search"
           class="mt-2"
-          :default-show-content="true"
+          :default-show-content="showFilterCard"
           @show-content-change="handleFilterShowContentChange"
         >
           <template #content>
@@ -176,7 +176,7 @@
         />
       </v-col>
 
-      <v-col v-if="activeTabName === 'All'" cols="12" class="mt-[-15px]">
+      <v-col v-if="activeTabName === 'All'" cols="12" class="mt-[-20px]">
         <y-card title="List inventory in" :show-eye-icon="false">
           <template #content>
             <v-data-table-server
@@ -188,7 +188,7 @@
                 class: 'whitespace-nowrap',
               }"
               hover
-              :height="!showFilterCard ? '49vh' : '27vh'"
+              :height="!showFilterCard ? '54vh' : '27vh'"
               :headers="headers"
               :items-per-page-options="[10, 20, 50, 100]"
               :items="allInventoryIns.data"
@@ -196,7 +196,7 @@
               @dblclick:row="dbClick"
               v-model:page="params.page"
               v-model:items-per-page="params.limit"
-              class="mb-2 rounded"
+              class="rounded"
               @update:page="
                 (page) => {
                   params.page = page;
@@ -231,7 +231,7 @@
         </y-card>
       </v-col>
 
-      <v-col v-if="activeTabName === 'Detail'" cols="12" class="mt-[-10px]">
+      <v-col v-if="activeTabName === 'Detail'" cols="12" class="mt-[-20px]">
         <y-card title="List inventory in" :show-eye-icon="false">
           <template #content>
             <v-data-table-server
@@ -244,14 +244,14 @@
               }"
               :headers="detailHeaders"
               hover
-              :height="!showFilterCard ? '49vh' : '38vh'"
+              :height="!showFilterCard ? '54vh' : '27vh'"
               :items-per-page-options="[10, 20, 50, 100]"
               :items="inventoryInDetails.data"
               :items-length="inventoryInDetails.meta.total"
               @dblclick:row="dbClick"
               v-model:page="params.page"
               v-model:items-per-page="params.limit"
-              class="mb-2 rounded"
+              class="rounded"
               @update:page="
                 (page) => {
                   params.page = page;
@@ -290,7 +290,7 @@ import type { DbClick } from "~/types/ui/dbclick.types";
 import { useInventoryInStore } from "~/stores/inventory/inventory-in.store";
 
 const toast = useToast();
-const showFilterCard = ref(false);
+const showFilterCard = ref(true);
 const invInStore = useInventoryInStore();
 const { allInventoryIns, inventoryInDetails, params } = storeToRefs(invInStore);
 

@@ -26,11 +26,11 @@
     </v-col>
 
     <v-row>
-      <v-col cols="12">
+      <v-col cols="12" class="mt-[-10px]">
         <y-card
           title="Filter Search"
           class="mt-2"
-          :default-show-content="true"
+          :default-show-content="showFilterCard"
           @show-content-change="handleFilterShowContentChange"
         >
           <template #content>
@@ -166,7 +166,7 @@
                 class: 'whitespace-nowrap',
               }"
               hover
-              :height="showFilterCard ? '32vh' : '49vh'"
+              :height="!showFilterCard ? '44vh' : '30vh'"
               :headers="headers"
               :items-per-page-options="[10, 20, 50, 100]"
               :items="purchaseOrderAll.data"
@@ -214,9 +214,9 @@
               <template #[`item.po_status`]="{ item }">
                 <status-text :status="item?.po_status || 'Delivered'" />
               </template>
-              <template #[`item.inv_in_total_idr`]="{ item }">
+              <template #[`item.po_sub_total_idr`]="{ item }">
                 {{
-                  formatNumber(item.inv_in_total * item.inv_in_exchange_rate)
+                  formatNumber(item.po_sub_total_price * item.po_exchange_rate)
                 }}
               </template>
             </v-data-table-server>
@@ -236,12 +236,12 @@
                 class: 'whitespace-nowrap',
               }"
               hover
-              :height="!showFilterCard ? '49vh' : '38vh'"
+              :height="!showFilterCard ? '44vh' : '30vh'"
               :headers="detailHeaders"
               :items-per-page-options="[10, 20, 50, 100]"
               :items="purchaseOrderAllDetail.data"
               :items-length="purchaseOrderAllDetail.meta?.total || 0"
-              class="mb-2 rounded"
+              class="rounded"
               @dblclick:row="dbClick"
               @update:page="
                 (page) => {
@@ -296,7 +296,7 @@ import { usePurchaseOrderStore } from "~/stores/purchase/purchase-order.store";
 import type { CardWidget } from "~/types/ui/card-widget.types";
 import type { DbClick } from "~/types/ui/dbclick.types";
 
-const showFilterCard = ref(false);
+const showFilterCard = ref(true);
 const excRateStore = useExchangeRateStore();
 const { pagination } = storeToRefs(excRateStore);
 const cardWidgetData = ref<CardWidget[]>([]);
@@ -308,53 +308,137 @@ const handleFilterShowContentChange = (val: boolean) =>
   (showFilterCard.value = val);
 
 const headers = ref([
-  // { title: "No", key: "no", sortable: false },
-  { title: "Status", key: "po_status", sortable: false },
-  { title: "PO. No.", key: "po_no", sortable: false },
-  { title: "Supplier", key: "po_supplier", sortable: false },
-  { title: "Delivery To", key: "po_delivery_date", sortable: false },
-  { title: "Workplace", key: "po_work_place", sortable: false },
-  { title: "PO. Date", key: "po_date", sortable: false },
-  { title: "Delivery Date", key: "po_delivery_date", sortable: false },
-  { title: "PO Type", key: "po_type", sortable: false },
-  { title: "PO Qty", key: "po_qty", sortable: false },
-  { title: "Currency", key: "po_currency", sortable: false },
-  { title: "Exc. Rate", key: "po_exchange_rate", sortable: false },
-  { title: "Payment Terms", key: "po_payment_term", sortable: false },
-  { title: "VAT Type", key: "is_po_use_vat", sortable: false },
-  { title: "Subtotal", key: "po_sub_total_price", sortable: false },
-  { title: "VAT", key: "po_vat_total", sortable: false },
-  // { title: 'PPH', key: 'Brand', sortable: false },
-  { title: "Total", key: "po_total_price", sortable: false },
-  // { title: 'Status', key: 'Brand', sortable: false },
+  { title: "Status", key: "po_status", sortable: false, align: "center" },
+  { title: "PO. No.", key: "po_no", sortable: false, align: "center" },
+  { title: "Supplier", key: "po_supplier", sortable: false, align: "center" },
+  {
+    title: "Delivery To",
+    key: "po_delivery_date",
+    sortable: false,
+    align: "center",
+  },
+  {
+    title: "Workplace",
+    key: "po_work_place",
+    sortable: false,
+    align: "center",
+  },
+  { title: "PO. Date", key: "po_date", sortable: false, align: "center" },
+  {
+    title: "Delivery Date",
+    key: "po_delivery_date",
+    sortable: false,
+    align: "center",
+  },
+  { title: "PO Type", key: "po_type", sortable: false, align: "center" },
+  { title: "PO Qty", key: "po_qty", sortable: false, align: "center" },
+  { title: "Currency", key: "po_currency", sortable: false, align: "center" },
+  {
+    title: "Exc. Rate",
+    key: "po_exchange_rate",
+    sortable: false,
+    align: "center",
+  },
+  {
+    title: "Payment Terms",
+    key: "po_payment_term",
+    sortable: false,
+    align: "center",
+  },
+  { title: "VAT Type", key: "is_po_use_vat", sortable: false, align: "center" },
+  {
+    title: "Subtotal",
+    key: "po_sub_total_price",
+    sortable: false,
+    align: "center",
+  },
+  { title: "VAT", key: "po_vat_total", sortable: false, align: "center" },
+  {
+    title: "Total (Currency)",
+    key: "po_total_price",
+    sortable: false,
+    align: "center",
+  },
+  {
+    title: "Total (IDR)",
+    key: "po_sub_total_idr",
+    sortable: false,
+    align: "center",
+  },
 ]);
 
 const detailHeaders = ref([
-  // { title: "No", key: "no", sortable: false },
-  { title: "Status", key: "po_status", sortable: false },
-  { title: "PO. No.", key: "po_no", sortable: false },
-  { title: "Supplier", key: "po_supplier", sortable: false },
-  { title: "Workplace", key: "po_work_place", sortable: false },
-  { title: "PO. Date", key: "po_date", sortable: false },
-  { title: "Delivery Date", key: "po_delivery_date", sortable: false },
-  { title: "PO. Type", key: "po_type", sortable: false },
-  { title: "Currency", key: "po_currency", sortable: false },
-  { title: "Exc. Rate", key: "po_exchange_rate", sortable: false },
-  { title: "VAT Type", key: "is_po_use_vat", sortable: false },
-  // material item code
-  // material item name
-  // material item description
-  { title: "Maker", key: "po_detail_maker", sortable: false },
-  { title: "Unit", key: "po_detail_unit", sortable: false },
-  { title: "PO Qty", key: "po_detail_qty", sortable: false },
-  { title: "Unit Price", key: "po_detail_price", sortable: false },
-  { title: "Subtotal", key: "po_detail_total_price", sortable: false },
-  { title: "VAT", key: "po_vat_total", sortable: false },
-  { title: "Grand Total. (USD)", key: "po_grand_total", sortable: false }, // blm diisi
-  { title: "Grand Total. (IDR)", key: "po_grand_total", sortable: false }, // blm diisi
-  { title: "Reference No.", key: "po_reff_no", sortable: false },
-  { title: "Ingoing Qty", key: "po_ingoing_qty", sortable: false },
-  { title: "Balance Qty", key: "po_balance_qty", sortable: false },
+  { title: "Status", key: "po_status", sortable: false, align: "center" },
+  { title: "PO. No.", key: "po_no", sortable: false, align: "center" },
+  { title: "Supplier", key: "po_supplier", sortable: false, align: "center" },
+  {
+    title: "Workplace",
+    key: "po_work_place",
+    sortable: false,
+    align: "center",
+  },
+  { title: "PO. Date", key: "po_date", sortable: false, align: "center" },
+  {
+    title: "Delivery Date",
+    key: "po_delivery_date",
+    sortable: false,
+    align: "center",
+  },
+  { title: "PO. Type", key: "po_type", sortable: false, align: "center" },
+  { title: "Currency", key: "po_currency", sortable: false, align: "center" },
+  {
+    title: "Exc. Rate",
+    key: "po_exchange_rate",
+    sortable: false,
+    align: "center",
+  },
+  { title: "VAT Type", key: "is_po_use_vat", sortable: false, align: "center" },
+  { title: "Maker", key: "po_detail_maker", sortable: false, align: "center" },
+  { title: "Unit", key: "po_detail_unit", sortable: false, align: "center" },
+  { title: "PO Qty", key: "po_detail_qty", sortable: false, align: "center" },
+  {
+    title: "Unit Price",
+    key: "po_detail_price",
+    sortable: false,
+    align: "center",
+  },
+  {
+    title: "Subtotal",
+    key: "po_detail_total_price",
+    sortable: false,
+    align: "center",
+  },
+  { title: "VAT", key: "po_vat_total", sortable: false, align: "center" },
+  {
+    title: "Grand Total. (USD)",
+    key: "po_grand_total",
+    sortable: false,
+    align: "center",
+  },
+  {
+    title: "Grand Total. (IDR)",
+    key: "po_grand_total",
+    sortable: false,
+    align: "center",
+  },
+  {
+    title: "Reference No.",
+    key: "po_reff_no",
+    sortable: false,
+    align: "center",
+  },
+  {
+    title: "Ingoing Qty",
+    key: "po_ingoing_qty",
+    sortable: false,
+    align: "center",
+  },
+  {
+    title: "Balance Qty",
+    key: "po_balance_qty",
+    sortable: false,
+    align: "center",
+  },
 ]);
 
 const dbClick = (_e: MouseEvent, row: DbClick) => {
