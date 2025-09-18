@@ -340,9 +340,6 @@
               <template #[`item.quo_detail_con_kg`]="{ item }">
                 {{ formatNumberTwoDecimal(item?.quo_detail_con_kg) }}
               </template>
-              <template #[`item.quo_detail_price_basic`]="{ item }">
-                {{ formatNumberTwoDecimal(item?.quo_detail_price_basic) }}
-              </template>
               <template #[`item.quo_detail_price_print`]="{ item }">
                 {{ formatNumberTwoDecimal(item?.quo_detail_price_print) }}
               </template>

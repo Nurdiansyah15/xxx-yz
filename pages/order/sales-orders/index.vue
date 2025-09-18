@@ -681,9 +681,6 @@ onMounted(async () => {
               <template #[`item.so_total_qty`]="{ item }">
                 {{ formatNumberTwoDecimal(item?.so_total_qty) }}
               </template>
-              <template #[`item.so_total_qty`]="{ item }">
-                {{ formatNumberTwoDecimal(item?.so_total_qty) }}
-              </template>
               <template #[`item.so_total_idr`]="{ item }">
                 <span>
                   {{
