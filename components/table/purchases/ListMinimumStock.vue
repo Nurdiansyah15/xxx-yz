@@ -29,7 +29,7 @@
         fixed-header
         hover
         :loading="loading"
-        :height="!showFilterCard ? '36vh' : '100vh'"
+        :height="!showFilterCard ? '49vh' : '36vh'"
         :headers="headers"
         :items-per-page-options="[10, 20, 50, 100]"
         :items="payload.data ?? []"
